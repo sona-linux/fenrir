@@ -6,7 +6,7 @@ from shutil import copyfile
 from setuptools import find_packages
 from setuptools import setup
 
-fenrirVersion = '1.9.7'
+fenrirVersion = '1.9.9'
 packageVersion = 'post1'
 
 # handle flags for package manager like aurman and pacaur.
@@ -59,8 +59,8 @@ setup(
     long_description=read('README.md'),
     keywords=['screenreader', 'a11y', 'accessibility', 'terminal', 'TTY', 'console'],
     license="License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
-    url="https://github.com/chrys87/fenrir/",
-    download_url = 'https://github.com/chrys87/fenrir/archive/' + fenrirVersion + '.tar.gz',	
+    url="https://git.stormux.org/storm/fenrir/",
+    download_url = 'https://git.stormux.org/storm/fenrir/archive/' + fenrirVersion + '.tar.gz',	
     classifiers=[
         "Programming Language :: Python",
         "License :: OSI Approved :: GNU Lesser General Public License v3 (LGPLv3)",
@@ -70,8 +70,8 @@ setup(
     ],
 
     # Application author details:
-    author="Chrys, Storm_dragon, Jeremiah and others",
-    author_email="chrysg@linux-a11y.org",
+    author="Storm Dragon, Jeremiah, Chrys and others",
+    author_email="storm_dragon@stormux.org",
 
     # Packages
     packages=find_packages('src/'),
