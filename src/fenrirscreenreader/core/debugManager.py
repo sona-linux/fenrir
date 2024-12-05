@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 # Debugger module for the Fenrir screen reader.
 
 from fenrirscreenreader.core import debug
