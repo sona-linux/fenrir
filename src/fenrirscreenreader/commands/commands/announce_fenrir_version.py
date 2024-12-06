@@ -19,7 +19,7 @@ class command():
     
     def run(self):
         try:
-            self.env['runtime']['outputManager'].presentText(f'Fenrir screen reader version {fenrirVersion.version}', interrupt=True)
+            self.env['runtime']['outputManager'].presentText(f'Fenrir screen reader version {fenrirVersion.version}-{fenrirVersion.codeName}', interrupt=True)
         except exception as e:
             self.env['runtime']['outputManager'].presentText(_('Version information is unavailable.'), interrupt=True)
             

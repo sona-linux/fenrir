@@ -47,7 +47,7 @@ class fenrirManager():
         parser.add_argument(
             '-v', '--version',
             action='version',
-            version=f'Fenrir screen reader version {fenrirVersion.version}',
+            version=f'Fenrir screen reader version {fenrirVersion.version}-{fenrirVersion.codeName}',
             help='Show version information and exit'
         )
         parser.add_argument(
