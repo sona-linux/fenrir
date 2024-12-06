@@ -32,7 +32,7 @@ class fenrirManager():
         self.singleKeyCommand = False
         self.command = ''
         self.setProcessName()
-def handleArgs(self):
+    def handleArgs(self):
         """
         Parse and handle command line arguments for Fenrir.
         
