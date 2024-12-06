@@ -4,5 +4,4 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
-version = '1.9.7'
-codename = 'krug'
+version = '2024.12'
