@@ -76,7 +76,7 @@ setup(
     # Packages
     packages=find_packages('src/'),
     package_dir={'': 'src/'},
-    scripts=['src/fenrir','src/fenrir-daemon'],
+    scripts=['src/fenrir'],
 
     # Include additional files into the package
     include_package_data=True,
