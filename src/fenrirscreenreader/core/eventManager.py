@@ -42,12 +42,8 @@ class eventManager():
             self.env['runtime']['fenrirManager'].handleScreenUpdate(event)
         elif event['Type'] == fenrirEventType.KeyboardInput:
             self.env['runtime']['fenrirManager'].handleInput(event)
-        elif event['Type'] == fenrirEventType.BrailleInput:
-            pass            
         elif event['Type'] == fenrirEventType.PlugInputDevice:
             self.env['runtime']['fenrirManager'].handlePlugInputDevice(event)
-        elif event['Type'] == fenrirEventType.BrailleFlush:
-            pass            
         elif event['Type'] == fenrirEventType.ScreenChanged:
             self.env['runtime']['fenrirManager'].handleScreenChange(event)
         elif event['Type'] == fenrirEventType.HeartBeat:

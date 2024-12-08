@@ -36,17 +36,6 @@ settingsData = {
   'fenrirMinRate':80,
   'fenrirMaxRate':450,
 },
-'braille':{
-  'enabled': False, 
-  'driver':'brlapiDriver',
-  'layout': 'en',
-  'flushMode': 'word', #NONE,FIX,CHAR,WORD
-  'flushTimeout': 3,
-  'cursorFocusMode':'page', # page,fixCell
-  'fixCursorOnCell': -1,
-  'cursorFollowMode': 'review', # none, review, last, text
-  'panSizeHorizontal': 0 # 0 = display size
-},
 'screen':{
     'driver': 'vcsaDriver',
     'encoding': 'auto',
