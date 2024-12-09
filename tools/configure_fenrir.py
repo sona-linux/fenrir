@@ -31,13 +31,9 @@ class FenrirConfigTool:
         self.presetOptions = {
             'sound.driver': ['genericDriver', 'gstreamerDriver'],
             'speech.driver': ['speechdDriver', 'genericDriver'],
-            'braille.driver': ['dummyDriver', 'brailttyDriver', 'brlapiDriver'],
             'screen.driver': ['vcsaDriver', 'dummyDriver', 'ptyDriver', 'debugDriver'],
             'keyboard.driver': ['evdevDriver', 'dummyDriver'],
             'remote.driver': ['unixDriver', 'tcpDriver'],
-            'braille.flushMode': ['word', 'char', 'fix', 'none'],
-            'braille.cursorFocusMode': ['page', 'fixCell'],
-            'braille.cursorFollowMode': ['review', 'last', 'none'],
             'keyboard.charEchoMode': ['0', '1', '2'],
             'general.punctuationLevel': ['none', 'some', 'most', 'all'],
             'general.debugMode': ['File', 'Print']
@@ -47,8 +43,7 @@ class FenrirConfigTool:
             'sound.volume': 'Volume level from 0 (quietest) to 1.0 (loudest)',
             'speech.rate': 'Speech rate from 0 (slowest) to 1.0 (fastest)',
             'speech.pitch': 'Voice pitch from 0 (lowest) to 1.0 (highest)',
-            'keyboard.charEchoMode': '0 = None, 1 = always, 2 = only while capslock',
-            'braille.flushMode': 'word = flush after words, char = flush after chars, fix = flush after time, none = manual flush'
+            'keyboard.charEchoMode': '0 = None, 1 = always, 2 = only while capslock'
         }
 
     def check_root(self) -> bool:

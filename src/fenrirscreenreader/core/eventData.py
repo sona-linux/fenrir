@@ -12,14 +12,12 @@ class fenrirEventType(Enum):
     StopMainLoop = 1
     ScreenUpdate = 2
     KeyboardInput = 3
-    BrailleInput = 4
-    PlugInputDevice = 5
-    BrailleFlush = 6
-    ScreenChanged = 7
-    HeartBeat = 8 # for time based scheduling
-    ExecuteCommand = 9
-    ByteInput = 10
-    RemoteIncomming = 11
+    PlugInputDevice = 4
+    ScreenChanged = 5
+    HeartBeat = 6
+    ExecuteCommand = 7
+    ByteInput = 8
+    RemoteIncomming = 9
     def __int__(self):
         return self.value
     def __str__(self):

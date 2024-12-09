@@ -12,7 +12,6 @@ runtimeData = {
 'soundDriver': None,
 'inputDriver': None,
 'remoteDriver': None,
-'brailleDriver': None,
 'inputManager': None,
 'commandManager': None,
 'screenManager': None,

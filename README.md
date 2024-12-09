@@ -16,7 +16,7 @@ This software is licensed under the LGPL v3.
 # Core Requirements
 
 - python3 >= 3.3
-- screen, input, speech, sound or braille drivers dependencies see "Features, Drivers, Extras".
+- screen, input, speech, sound drivers dependencies see "Features, Drivers, Extras".
 
 
 # Features, Drivers, Extras, Dependencies
@@ -57,13 +57,6 @@ This software is licensed under the LGPL v3.
   - python-speechd
 4. "emacspeakDriver" speech driver for emacspeak
   - emacspeak
-
-
-# Braille Drivers:
-
-1. "BrlttyDriver" braille driver (WIP):
-  - brltty (configured and running)
-  - python-brlapi
 
 
 # Sound Drivers:
@@ -113,7 +106,6 @@ Take care to use drivers from the config matching your installed drivers.
 By default it uses:
 - sound driver: genericDriver (via sox, could configured in settings.conf)
 - speech driver: genericDriver (via espeak or espeak-ng, could configured in settings.conf)
-- braille driver: brlttyDriver (WIP)
 - input driver: evdevDriver
 
 

@@ -59,8 +59,6 @@ class screenManager():
         if self.isCurrScreenIgnoredChanged():
             self.env['runtime']['inputManager'].setExecuteDeviceGrab()
         self.env['runtime']['inputManager'].handleDeviceGrab()
-        if self.isScreenChange():
-            self.changeBrailleScreen() 
         if not self.isSuspendingScreen(self.env['screen']['newTTY']):
             self.update(eventData, 'onScreenChange')
             self.env['screen']['lastScreenUpdate'] = time.time()
@@ -74,9 +72,6 @@ class screenManager():
         self.env['runtime']['inputManager'].handleDeviceGrab()
         if not self.getCurrScreenIgnored():
             self.update(eventData, 'onScreenUpdate')
-            #if trigger == 'onUpdate' or self.isScreenChange() \
-            #  or len(self.env['screen']['newDelta']) > 6:
-            #    self.env['runtime']['screenDriver'].getCurrApplication()
             self.env['screen']['lastScreenUpdate'] = time.time()
         elif self.isCurrScreenIgnoredChanged():
             self.env['runtime']['outputManager'].interruptOutput()
@@ -145,14 +140,10 @@ class screenManager():
                   self.env['screen']['newContentText'][cursorLineEnd:] == self.env['screen']['oldContentText'][cursorLineEnd:]:
                     cursorLineStartOffset = cursorLineStart
                     cursorLineEndOffset = cursorLineEnd
-                    #if cursorLineStart < cursorLineStart + self.env['screen']['newCursor']['x'] - 4:
-                    #    cursorLineStartOffset = cursorLineStart + self.env['screen']['newCursor']['x'] - 4
                     if cursorLineEnd > cursorLineStart + self.env['screen']['newCursor']['x'] + 3:
                         cursorLineEndOffset = cursorLineStart + self.env['screen']['newCursor']['x'] + 3
                     oldScreenText = self.env['screen']['oldContentText'][cursorLineStartOffset:cursorLineEndOffset] 
-                    # oldScreenText = re.sub(' +',' ',oldScreenText)
                     newScreenText = self.env['screen']['newContentText'][cursorLineStartOffset:cursorLineEndOffset]
-                    #newScreenText = re.sub(' +',' ',newScreenText)
                     diff = self.differ.compare(oldScreenText, newScreenText) 
                     diffList = list(diff)
                     typing = True
@@ -221,21 +212,4 @@ class screenManager():
         try:
             self.env['runtime']['screenDriver'].injectTextToScreen(text, screen) 
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('screenManager:injectTextToScreen ' + str(e),debug.debugLevel.ERROR) 
-            
-    def changeBrailleScreen(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool('braille', 'enabled'):
-            return    
-        if not self.env['runtime']['brailleDriver']:
-            return
-        if self.env['screen']['oldTTY']:
-            if not self.isSuspendingScreen(self.env['screen']['oldTTY']):
-                try:
-                    self.env['runtime']['brailleDriver'].leveScreen() 
-                except Exception as e:
-                    self.env['runtime']['debug'].writeDebugOut('screenManager:changeBrailleScreen:leveScreen ' + str(e),debug.debugLevel.ERROR) 
-        if not self.isSuspendingScreen():
-            try:
-                self.env['runtime']['brailleDriver'].enterScreen(self.env['screen']['newTTY'])
-            except Exception as e:
-                self.env['runtime']['debug'].writeDebugOut('screenManager:changeBrailleScreen:enterScreen ' + str(e),debug.debugLevel.ERROR) 
+            self.env['runtime']['debug'].writeDebugOut('screenManager:injectTextToScreen ' + str(e),debug.debugLevel.ERROR)
