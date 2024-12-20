@@ -60,9 +60,6 @@ def read(fname):
 setup(
     # Application name:
     name="fenrir-screenreader",
-    # Version is now handled by setuptools_scm
-    use_scm_version=True,
-    setup_requires=['setuptools_scm'],
     # description
     description="A TTY Screen Reader for Linux.",
     long_description=read('README.md'),
