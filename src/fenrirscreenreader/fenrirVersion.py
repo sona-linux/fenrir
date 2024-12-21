@@ -5,4 +5,4 @@
 # By Chrys, Storm Dragon, and contributers.
 
 version = "2024.12.20"
-codeName = "stable"
+codeName = "master"
