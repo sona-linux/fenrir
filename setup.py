@@ -103,7 +103,6 @@ setup(
         "rapidfuzz>=2.0.0",
         "setuptools",
         "pexpect",
-        "pyttsx3",
         "pyte>=0.7.0",
     ],
 )
