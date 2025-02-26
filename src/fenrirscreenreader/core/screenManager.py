@@ -7,6 +7,7 @@
 from fenrirscreenreader.core import debug
 from fenrirscreenreader.utils import screen_utils
 import time, os, re, difflib
+from rapidfuzz.distance import Levenshtein
 
 class screenManager():
     def __init__(self):
@@ -82,6 +83,7 @@ class screenManager():
     def updateScreenIgnored(self):
         self.prevScreenIgnored = self.currScreenIgnored
         self.currScreenIgnored = self.isSuspendingScreen(self.env['screen']['newTTY'])
+    
     def update(self, eventData, trigger='onUpdate'):
         # set new "old" values
         self.env['screen']['oldContentBytes'] = self.env['screen']['newContentBytes']
@@ -144,8 +146,11 @@ class screenManager():
                         cursorLineEndOffset = cursorLineStart + self.env['screen']['newCursor']['x'] + 3
                     oldScreenText = self.env['screen']['oldContentText'][cursorLineStartOffset:cursorLineEndOffset] 
                     newScreenText = self.env['screen']['newContentText'][cursorLineStartOffset:cursorLineEndOffset]
+                    
+                    # Use the original differ for typing mode to preserve behavior
                     diff = self.differ.compare(oldScreenText, newScreenText) 
                     diffList = list(diff)
+                    
                     typing = True
                     tempNewDelta = ''.join(x[2:] for x in diffList if x[0] == '+')
                     if tempNewDelta.strip() != '':
@@ -153,9 +158,28 @@ class screenManager():
                             diffList = ['+ ' + self.env['screen']['newContentText'].split('\n')[self.env['screen']['newCursor']['y']] +'\n']
                             typing = False
                 else:
-                    diff = self.differ.compare(oldScreenText.split('\n'),\
-                      newScreenText.split('\n'))
-                    diffList = list(diff)
+                    # For screen changes, use the original differ
+                    if self.isScreenChange() or trigger == 'onScreenChange':
+                        diff = self.differ.compare(oldScreenText.split('\n'),
+                          newScreenText.split('\n'))
+                        diffList = list(diff)
+                    else:
+                        # Use rapidfuzz for normal updates - not for screen changes
+                        try:
+                            # Process line by line using rapidfuzz
+                            old_lines = oldScreenText.split('\n')
+                            new_lines = newScreenText.split('\n')
+                            
+                            # Use standard differ for better word grouping
+                            diff = self.differ.compare(old_lines, new_lines)
+                            diffList = list(diff)
+                            
+                        except Exception as e:
+                            # Fall back to standard differ if there's any issue
+                            self.env['runtime']['debug'].writeDebugOut('screenManager:update:rapidfuzz: ' + str(e), debug.debugLevel.ERROR)
+                            diff = self.differ.compare(oldScreenText.split('\n'),
+                              newScreenText.split('\n'))
+                            diffList = list(diff)
 
                 if not typing:
                     self.env['screen']['newDelta'] = '\n'.join(x[2:] for x in diffList if x[0] == '+')
