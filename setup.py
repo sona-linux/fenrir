@@ -100,6 +100,7 @@ setup(
         "daemonize>=2.5.0",
         "dbus-python>=1.2.8",
         "pyudev>=0.21.0",
+        "rapidfuzz>=2.0.0",
         "setuptools",
         "pexpect",
         "pyttsx3",
