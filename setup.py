@@ -102,7 +102,6 @@ setup(
         "pyudev>=0.21.0",
         "setuptools",
         "pexpect",
-        "pyttsx3",
         "pyte>=0.7.0",
     ],
 )
