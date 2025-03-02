@@ -4,5 +4,10 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
-version = "2025.02.26"
+<<<<<<< HEAD
+version = "2025.03.02"
 codeName = "master"
+=======
+version = "2025.03.02"
+codeName = "testing"
+>>>>>>> testing
