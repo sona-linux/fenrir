@@ -99,6 +99,7 @@ setup(
         "evdev>=1.1.2",
         "daemonize>=2.5.0",
         "dbus-python>=1.2.8",
+        "pyperclip",
         "pyudev>=0.21.0",
         "rapidfuzz>=2.0.0",
         "setuptools",
