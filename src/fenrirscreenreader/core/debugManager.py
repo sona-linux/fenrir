@@ -36,14 +36,14 @@ class debugManager():
             except Exception as e:
                 print(e)
     def writeDebugOut(self, text, level = debug.debugLevel.DEACTIVE, onAnyLevel=False):
-    
+
         mode = self.env['runtime']['settingsManager'].getSetting('general','debugMode')
         if mode == '':
             mode = 'FILE' 
         mode = mode.upper().split(',')
         fileMode = 'FILE' in mode
         printMode = 'PRINT' in mode
-              
+
         if (self.env['runtime']['settingsManager'].getSettingAsInt('general','debugLevel') < int(level)) and \
         not (onAnyLevel and self.env['runtime']['settingsManager'].getSettingAsInt('general','debugLevel') > int(debug.debugLevel.DEACTIVE)) :
             if self._fileOpened:

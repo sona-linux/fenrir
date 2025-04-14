@@ -29,7 +29,7 @@ class speechDriver():
             return
         if not queueable: 
             self.cancel()
-    
+
     def cancel(self):
         if not self._isInitialized:
             return

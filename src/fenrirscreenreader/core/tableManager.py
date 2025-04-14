@@ -34,7 +34,7 @@ class tableManager():
         return ''
     def setRowColumnSep(self, columnSep = ''):
         self.rowColumnSep = columnSep                
-        
+
     def setHeadLine(self, headLine = ''):        
         self.setHeadColumnSep()
         self.setRowColumnSep()                    

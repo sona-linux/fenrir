@@ -20,7 +20,7 @@ class processManager():
         self.addSimpleEventThread(fenrirEventType.HeartBeat, self.heartBeatTimer, multiprocess=True)        
     def shutdown(self):
         self.terminateAllProcesses()
-        
+
     def terminateAllProcesses(self):
         for proc in self._Processes:
             #try:

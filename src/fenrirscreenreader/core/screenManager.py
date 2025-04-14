@@ -83,7 +83,7 @@ class screenManager():
     def updateScreenIgnored(self):
         self.prevScreenIgnored = self.currScreenIgnored
         self.currScreenIgnored = self.isSuspendingScreen(self.env['screen']['newTTY'])
-    
+
     def update(self, eventData, trigger='onUpdate'):
         # set new "old" values
         self.env['screen']['oldContentBytes'] = self.env['screen']['newContentBytes']
@@ -146,11 +146,11 @@ class screenManager():
                         cursorLineEndOffset = cursorLineStart + self.env['screen']['newCursor']['x'] + 3
                     oldScreenText = self.env['screen']['oldContentText'][cursorLineStartOffset:cursorLineEndOffset] 
                     newScreenText = self.env['screen']['newContentText'][cursorLineStartOffset:cursorLineEndOffset]
-                    
+
                     # Use the original differ for typing mode to preserve behavior
                     diff = self.differ.compare(oldScreenText, newScreenText) 
                     diffList = list(diff)
-                    
+
                     typing = True
                     tempNewDelta = ''.join(x[2:] for x in diffList if x[0] == '+')
                     if tempNewDelta.strip() != '':
@@ -169,11 +169,11 @@ class screenManager():
                             # Process line by line using rapidfuzz
                             old_lines = oldScreenText.split('\n')
                             new_lines = newScreenText.split('\n')
-                            
+
                             # Use standard differ for better word grouping
                             diff = self.differ.compare(old_lines, new_lines)
                             diffList = list(diff)
-                            
+
                         except Exception as e:
                             # Fall back to standard differ if there's any issue
                             self.env['runtime']['debug'].writeDebugOut('screenManager:update:rapidfuzz: ' + str(e), debug.debugLevel.ERROR)
@@ -209,7 +209,7 @@ class screenManager():
             ignoreScreens.extend(self.env['screen']['autoIgnoreScreens'])
         self.env['runtime']['debug'].writeDebugOut('screenManager:isSuspendingScreen ignore:' + str(ignoreScreens) + ' current:'+ str(screen ), debug.debugLevel.INFO)
         return (screen in ignoreScreens)
- 
+
     def isScreenChange(self):
         if not self.env['screen']['oldTTY']:
             return False

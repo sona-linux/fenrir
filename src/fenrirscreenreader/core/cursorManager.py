@@ -11,6 +11,14 @@ class cursorManager():
         pass
     def initialize(self, environment):
         self.env = environment
+    def shouldProcessNumpadCommands(self):
+        """
+        Check if numpad commands should be processed based on numlock state
+        Return True if numlock is OFF (commands should work)
+        Return False if numlock is ON (let keys type numbers)
+        """
+        # Return False if numlock is ON
+        return not self.env['input']['newNumLock']
     def shutdown(self):
         pass
     def clearMarks(self):
@@ -47,7 +55,7 @@ class cursorManager():
             return
         self.env['screen']['oldCursorReview'] = None
         self.env['screen']['newCursorReview'] = None
-        
+
     def isCursorHorizontalMove(self):
         return self.env['screen']['newCursor']['x'] != self.env['screen']['oldCursor']['x']
 
@@ -56,7 +64,7 @@ class cursorManager():
 
     def isReviewMode(self):
         return self.env['screen']['newCursorReview'] != None
-        
+
     def enterReviewModeCurrTextCursor(self, overwrite=False):
         if self.isReviewMode() and not overwrite:
             return
@@ -73,7 +81,7 @@ class cursorManager():
         self.env['screen']['oldCursorReview'] = self.env['screen']['newCursorReview']
         self.env['screen']['newCursorReview']['x'] = x
         self.env['screen']['newCursorReview']['y'] = y
-        
+
     def isApplicationWindowSet(self):
         try:
             currApp = self.env['runtime']['applicationManager'].getCurrentApplication()
@@ -108,7 +116,7 @@ class cursorManager():
 
         currApp = self.env['runtime']['applicationManager'].getCurrentApplication()
         self.env['commandBuffer']['windowArea'][currApp] = {}
-        
+
         if x1 * y1 <= \
           x2 * y2:
             self.env['commandBuffer']['windowArea'][currApp]['1'] = {'x':x1, 'y':y1}
