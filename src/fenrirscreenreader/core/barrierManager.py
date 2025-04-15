@@ -18,7 +18,7 @@ class barrierManager():
     def updateBarrierChange(self, isBarrier):  
         self.prefIsBarrier = self.currIsBarrier
         self.currIsBarrier = isBarrier
-       
+
     def resetBarrierChange(self):  
         self.currIsBarrier = False
         self.prefIsBarrier = False
@@ -38,7 +38,7 @@ class barrierManager():
                     self.env['runtime']['outputManager'].playSoundIcon(soundIcon='BarrierStart', interrupt=doInterrupt)
                 else:
                     self.env['runtime']['outputManager'].playSoundIcon(soundIcon='BarrierEnd', interrupt=doInterrupt)
-                
+
         if not isBarrier:
             sayLine = ''   
         return isBarrier, sayLine

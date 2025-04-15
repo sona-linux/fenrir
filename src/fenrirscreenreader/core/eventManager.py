@@ -21,7 +21,7 @@ class eventManager():
         self.env = environment
     def shutdown(self):
         self.cleanEventQueue()       
-         
+
     def proceedEventLoop(self):
         event = self._eventQueue.get()
         st = time.time()

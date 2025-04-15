@@ -105,7 +105,7 @@ class attributeManager():
         cursorPos = cursor.copy()
         try:
             attribute = self.getAttributeByXY( cursorPos['x'], cursorPos['y'])
-            
+
             if update:
                 self.setLastCursorAttribute(attribute)
             if not self.isLastCursorAttributeChange():
@@ -155,13 +155,13 @@ class attributeManager():
             attributeFormatString = attributeFormatString.replace('fenrirFGColor', _(attribute[0]))
         except Exception as e:
             attributeFormatString = attributeFormatString.replace('fenrirFGColor', '')
-        
+
         # 1 BG color (name)
         try:
             attributeFormatString = attributeFormatString.replace('fenrirBGColor', _(attribute[1]))
         except Exception as e:
             attributeFormatString = attributeFormatString.replace('fenrirBGColor', '')
-        
+
         # 2 bold (True/ False)
         try:
             if attribute[2]:
@@ -169,7 +169,7 @@ class attributeManager():
         except Exception as e:
             pass
         attributeFormatString = attributeFormatString.replace('fenrirBold', '')
-        
+
         # 3 italics (True/ False)
         try:
             if attribute[3]:
@@ -177,7 +177,7 @@ class attributeManager():
         except Exception as e:
             pass
         attributeFormatString = attributeFormatString.replace('fenrirItalics', '')
-        
+
         # 4 underline (True/ False)
         try:
             if attribute[4]:
@@ -185,7 +185,7 @@ class attributeManager():
         except Exception as e:
             pass
         attributeFormatString = attributeFormatString.replace('fenrirUnderline', '')
-        
+
         # 5 strikethrough (True/ False)
         try:
             if attribute[5]:
@@ -193,7 +193,7 @@ class attributeManager():
         except Exception as e:
             pass
         attributeFormatString = attributeFormatString.replace('fenrirStrikethrough', '')
-        
+
         # 6 reverse (True/ False)
         try:
             if attribute[6]:
@@ -201,7 +201,7 @@ class attributeManager():
         except Exception as e:
             pass
         attributeFormatString = attributeFormatString.replace('fenrirReverse', '')
-        
+
         # 7 blink (True/ False)
         try:
             if attribute[7]:
@@ -209,7 +209,7 @@ class attributeManager():
         except Exception as e:
             pass
         attributeFormatString = attributeFormatString.replace('fenrirBlink', '')
-        
+
         # 8 font size (int/ string)
         try:
             try:
@@ -223,14 +223,14 @@ class attributeManager():
         except Exception as e:
             pass
         attributeFormatString = attributeFormatString.replace('fenrirFontSize', _('default'))
-        
+
         # 9 font family (string)
         try:
             attributeFormatString = attributeFormatString.replace('fenrirFont', attribute[9])   
         except Exception as e:
             pass
         attributeFormatString = attributeFormatString.replace('fenrirFont', _('default'))
-                 
+
         return attributeFormatString
     def trackHighlights(self):
         result = ''
@@ -287,4 +287,4 @@ class attributeManager():
             useful = True
 
         return useful
-        
+
