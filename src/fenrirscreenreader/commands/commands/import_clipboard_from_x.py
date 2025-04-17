@@ -5,6 +5,7 @@
 # By Chrys, Storm Dragon, and contributers.
 
 from fenrirscreenreader.core import debug
+import importlib
 import _thread
 import pyperclip
 import os
@@ -34,6 +35,7 @@ class command():
                     # Set display environment variable
                     os.environ['DISPLAY'] = display
                     # Attempt to get clipboard content
+                    importlib.reload(pyperclip) # Weird workaround for some distros
                     clipboardContent = pyperclip.paste()
                     # If we get here without exception, we found a working display
                     if clipboardContent:
