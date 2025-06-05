@@ -33,7 +33,7 @@ class command():
         
         if os.path.exists(keyboardPath):
             for file in os.listdir(keyboardPath):
-                if file.endswith('.conf') and not file.startswith('__'):
+                if file.endswith('.conf') and not file.startswith('__') and not file.lower().startswith('pty'):
                     layout_name = file.replace('.conf', '')
                     if layout_name not in layouts:
                         layouts.append(layout_name)
