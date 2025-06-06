@@ -177,6 +177,9 @@ class screenManager():
     def isIgnoredScreen(self, screen = None):
         if screen == None:
             screen = self.env['screen']['newTTY']
+        # Check if force all screens flag is set
+        if self.env['runtime'].get('force_all_screens', False):
+            return False
         ignoreScreens = []
         fixIgnoreScreens = self.env['runtime']['settingsManager'].getSetting('screen', 'ignoreScreen')
         if fixIgnoreScreens != '':
