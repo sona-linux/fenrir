@@ -46,22 +46,52 @@ class command():
         if not self.env['commandBuffer']['silenceUntilPrompt']:
             return False
             
-        # Look for common shell prompt patterns
-        # $ prompt (user)
-        # # prompt (root)  
-        # > prompt (some shells)
-        # Also check for common prompt prefixes like user@host:path$
-        promptPatterns = [
-            r'[^$]*\$$',  # Ends with $ (user prompt)
-            r'[^#]*#$',   # Ends with # (root prompt)
-            r'[^>]*>$',   # Ends with > (some shells)
-            r'.*[\w@]+:.*[$#>]\s*$',  # user@host:path$ style
-        ]
+        # First check for exact matches from settings (with backward compatibility)
+        try:
+            exactMatches = self.env['runtime']['settingsManager'].getSetting('prompt', 'exactMatches')
+            if exactMatches:
+                exactList = [match.strip() for match in exactMatches.split(',') if match.strip()]
+                for exactMatch in exactList:
+                    if text.strip() == exactMatch:
+                        self.env['runtime']['debug'].writeDebugOut("Found exact prompt match: " + exactMatch, debug.debugLevel.INFO)
+                        self.disableSilence()
+                        return True
+        except:
+            # Prompt section doesn't exist in settings, skip custom exact matches
+            pass
+        
+        # Get custom patterns from settings (with backward compatibility)
+        promptPatterns = []
+        try:
+            customPatterns = self.env['runtime']['settingsManager'].getSetting('prompt', 'customPatterns')
+            # Add custom patterns from settings if they exist
+            if customPatterns:
+                customList = [pattern.strip() for pattern in customPatterns.split(',') if pattern.strip()]
+                promptPatterns.extend(customList)
+        except:
+            # Prompt section doesn't exist in settings, skip custom patterns
+            pass
+        
+        # Add default shell prompt patterns
+        promptPatterns.extend([
+            r'^\s*\\\$\s*$',  # Just $ (with whitespace)
+            r'^\s*#\s*$',   # Just # (with whitespace)  
+            r'^\s*>\s*$',   # Just > (with whitespace)
+            r'.*@.*[\\\$#>]\s*$',  # Contains @ and ends with prompt char (user@host style)
+            r'^\[.*\]\s*[\\\$#>]\s*$',  # [anything]$ style prompts
+            r'^[a-zA-Z0-9._-]+[\\\$#>]\s*$',  # Simple shell names like bash-5.1$
+        ])
         
         for pattern in promptPatterns:
-            if re.search(pattern, text.strip()):
-                self.disableSilence()
-                return True
+            try:
+                if re.search(pattern, text.strip()):
+                    self.env['runtime']['debug'].writeDebugOut("Found prompt pattern: " + pattern, debug.debugLevel.INFO)
+                    self.disableSilence()
+                    return True
+            except re.error as e:
+                # Invalid regex pattern, skip it and log the error
+                self.env['runtime']['debug'].writeDebugOut("Invalid prompt pattern: " + pattern + " Error: " + str(e), debug.debugLevel.ERROR)
+                continue
                 
         return False
         
