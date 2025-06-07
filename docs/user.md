@@ -297,6 +297,7 @@ fenrir [OPTIONS]
 - `-e, --emulated-pty` - PTY emulation for desktop use
 - `-E, --emulated-evdev` - PTY + evdev emulation
 - `-F, --force-all-screens` - Ignore ignoreScreen setting
+- `-i, -I, --ignore-screen SCREEN` - Ignore specific screen(s), can be used multiple times
 
 ## Troubleshooting
 
