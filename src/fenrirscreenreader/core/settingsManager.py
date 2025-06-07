@@ -320,6 +320,14 @@ class settingsManager():
         
         if cliArgs.force_all_screens:
             environment['runtime']['force_all_screens'] = True
+        
+        if cliArgs.ignore_screen:
+            currentIgnoreScreen = self.getSetting('screen', 'ignoreScreen')
+            if currentIgnoreScreen:
+                ignoreScreens = currentIgnoreScreen.split(',') + cliArgs.ignore_screen
+            else:
+                ignoreScreens = cliArgs.ignore_screen
+            self.setSetting('screen', 'ignoreScreen', ','.join(ignoreScreens))
 
         if not os.path.exists(self.getSetting('sound','theme') + '/soundicons.conf'):
             if os.path.exists(soundRoot + self.getSetting('sound','theme')):

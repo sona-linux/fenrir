@@ -65,6 +65,10 @@ Use PTY emulation with evdev for input (single instance mode).
 .BR \-F ", " \-\-force-all-screens
 Force Fenrir to respond on all screens, ignoring the ignoreScreen setting. This temporarily overrides screen filtering for the current session.
 
+.TP
+.BR \-i ", " \-I ", " \-\-ignore-screen " \fISCREEN\fR"
+Ignore specific screen(s). Can be used multiple times to ignore multiple screens. This is equivalent to setting ignoreScreen in the configuration file and will be combined with any existing ignore settings.
+
 .SH KEY CONCEPTS
 
 .SS Fenrir Key

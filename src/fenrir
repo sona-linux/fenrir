@@ -72,6 +72,12 @@ def create_argument_parser():
         action='store_true',
         help='Force Fenrir to respond on all screens, ignoring ignoreScreen setting'
     )
+    argumentParser.add_argument(
+        '-i', '-I', '--ignore-screen',
+        metavar='SCREEN',
+        action='append',
+        help='Ignore specific screen(s). Can be used multiple times. Same as ignoreScreen setting.'
+    )
     return argumentParser
 
 def validate_arguments(cliArgs):
