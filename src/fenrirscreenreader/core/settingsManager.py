@@ -317,6 +317,9 @@ class settingsManager():
 
         environment['runtime']['debug'] = debugManager.debugManager(self.env['runtime']['settingsManager'].getSetting('general','debugFile'))
         environment['runtime']['debug'].initialize(environment)
+        
+        if cliArgs.force_all_screens:
+            environment['runtime']['force_all_screens'] = True
 
         if not os.path.exists(self.getSetting('sound','theme') + '/soundicons.conf'):
             if os.path.exists(soundRoot + self.getSetting('sound','theme')):
