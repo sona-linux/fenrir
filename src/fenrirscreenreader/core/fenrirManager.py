@@ -116,7 +116,7 @@ class fenrirManager():
         self.environment['runtime']['remoteManager'].handleRemoteIncomming(event['Data'])
 
     def handleScreenChange(self, event):
-        self.environment['runtime']['screenManager'].hanldeScreenChange(event['Data'])
+        self.environment['runtime']['screenManager'].handleScreenChange(event['Data'])
         if self.environment['runtime']['vmenuManager'].getActive():
             return
         self.environment['runtime']['commandManager'].executeDefaultTrigger('onScreenChanged')

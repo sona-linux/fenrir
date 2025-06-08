@@ -11,7 +11,6 @@ try:
 except:
     pass
 
-from fenrirscreenreader.core import debug
 
 class command():
     def __init__(self):

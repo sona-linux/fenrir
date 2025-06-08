@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 
 
-from fenrirscreenreader.core import debug
 from fenrirscreenreader.utils import mark_utils
 class command():
     def __init__(self):

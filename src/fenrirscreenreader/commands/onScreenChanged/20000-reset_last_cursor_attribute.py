@@ -5,8 +5,6 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
-from fenrirscreenreader.core import debug
-
 class command():
     def __init__(self):
         pass

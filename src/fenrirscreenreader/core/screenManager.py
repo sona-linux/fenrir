@@ -52,7 +52,7 @@ class screenManager():
         self.env['runtime']['settingsManager'].shutdownDriver('screenDriver')
     def isCurrScreenIgnoredChanged(self):
         return self.getCurrScreenIgnored() != self.getPrevScreenIgnored()
-    def hanldeScreenChange(self, eventData):
+    def handleScreenChange(self, eventData):
         self.getCurrScreen()
         self.getSessionInformation()
         self.updateScreenIgnored()

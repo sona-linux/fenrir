@@ -76,7 +76,7 @@ def getShell():
     except:
         pass
     try:
-        if os.acess('/etc/passwd'):
+        if os.access('/etc/passwd', os.R_OK):
             with open('/etc/passwd') as f:
                 users = f.readlines()
                 for user in users:
