@@ -24,7 +24,7 @@ class speechDriver():
             self.cancel()
         self._isInitialized = False
 
-    def speak(self,text, queueable=True):
+    def speak(self,text, queueable=True, ignorePunctuation=False):
         if not self._isInitialized:
             return
         if not queueable: 

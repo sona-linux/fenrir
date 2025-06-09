@@ -101,7 +101,7 @@ class outputManager():
             cleanText = self.env['runtime']['textManager'].replaceHeadLines(cleanText)        
             cleanText = self.env['runtime']['punctuationManager'].proceedPunctuation(cleanText, ignorePunctuation) 
             cleanText = re.sub(' +$', ' ', cleanText)            
-            self.env['runtime']['speechDriver'].speak(cleanText)
+            self.env['runtime']['speechDriver'].speak(cleanText, True, ignorePunctuation)
             self.env['runtime']['debug'].writeDebugOut("Speak: "+ cleanText, debug.debugLevel.INFO)                
         except Exception as e:
             self.env['runtime']['debug'].writeDebugOut("\"speak\" in outputManager.speakText ", debug.debugLevel.ERROR)

@@ -65,15 +65,16 @@ class punctuationManager():
     def isPuctuation(self, char):
         return char in self.env['punctuation']['PUNCTDICT']
     def proceedPunctuation(self, text, ignorePunctuation=False):
+        if ignorePunctuation:
+            return text
         resultText = text
         resultText = self.useCustomDict(resultText, self.env['punctuation']['CUSTOMDICT'])
         if self.env['runtime']['settingsManager'].getSettingAsBool('general', 'emoticons'):
             resultText = self.useCustomDict(resultText, self.env['punctuation']['EMOTICONDICT'], ' ')
         currPunctLevel = ''
-        if not ignorePunctuation and self.env['runtime']['settingsManager'].getSetting('general', 'punctuationLevel').lower() in self.env['punctuation']['LEVELDICT']:
+        if self.env['runtime']['settingsManager'].getSetting('general', 'punctuationLevel').lower() in self.env['punctuation']['LEVELDICT']:
             currPunctLevel = self.env['punctuation']['LEVELDICT'][self.env['runtime']['settingsManager'].getSetting('general', 'punctuationLevel').lower()]
-        elif not ignorePunctuation:
-            # Only use fallback punctuation if ignorePunctuation is False
+        else:
             currPunctLevel = string.punctuation +' §'
         resultText = self.usePunctuationDict(resultText, self.env['punctuation']['PUNCTDICT'], currPunctLevel)
         resultText = self.removeUnused(resultText, currPunctLevel)
