@@ -4,6 +4,9 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+import gettext
+_ = gettext.gettext
+
 from fenrirscreenreader.utils import mark_utils
 from fenrirscreenreader.utils import line_utils
 
