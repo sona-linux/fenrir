@@ -57,7 +57,7 @@ class command():
         # Don't control speech - progress monitor is beep-only
             
     def detectProgress(self, text):
-        if not self.env['runtime']['progressMonitoring']:
+        if not self.env['commandBuffer']['progressMonitoring']:
             return
             
         # Skip progress detection if current screen looks like a prompt
@@ -70,10 +70,10 @@ class command():
         percentMatch = re.search(r'(\d+(?:\.\d+)?)\s*%', text)
         if percentMatch:
             percentage = float(percentMatch.group(1))
-            if percentage != self.env['runtime']['lastProgressValue']:
+            if percentage != self.env['commandBuffer']['lastProgressValue']:
                 self.playProgressTone(percentage)
-                self.env['runtime']['lastProgressValue'] = percentage
-                self.env['runtime']['lastProgressTime'] = currentTime
+                self.env['commandBuffer']['lastProgressValue'] = percentage
+                self.env['commandBuffer']['lastProgressTime'] = currentTime
             return
             
         # Pattern 2: Fraction (15/100, 3 of 10, etc.)
@@ -83,10 +83,10 @@ class command():
             total = int(fractionMatch.group(2))
             if total > 0:
                 percentage = (current / total) * 100
-                if percentage != self.env['runtime']['lastProgressValue']:
+                if percentage != self.env['commandBuffer']['lastProgressValue']:
                     self.playProgressTone(percentage)
-                    self.env['runtime']['lastProgressValue'] = percentage
-                    self.env['runtime']['lastProgressTime'] = currentTime
+                    self.env['commandBuffer']['lastProgressValue'] = percentage
+                    self.env['commandBuffer']['lastProgressTime'] = currentTime
                 return
                 
         # Pattern 3: Progress bars ([####    ], [====>   ], etc.)
@@ -99,19 +99,19 @@ class command():
             # Require at least 2 progress chars total and unfilled portion must be spaces/dots
             if total >= 2 and (not barMatch.group(2) or re.match(r'^[\s\.]*$', barMatch.group(2))):
                 percentage = (filled / total) * 100
-                if percentage != self.env['runtime']['lastProgressValue']:
+                if percentage != self.env['commandBuffer']['lastProgressValue']:
                     self.playProgressTone(percentage)
-                    self.env['runtime']['lastProgressValue'] = percentage
-                    self.env['runtime']['lastProgressTime'] = currentTime
+                    self.env['commandBuffer']['lastProgressValue'] = percentage
+                    self.env['commandBuffer']['lastProgressTime'] = currentTime
                 return
                 
         # Pattern 4: Generic activity indicators (Loading..., Working..., etc.)
         activityPattern = re.search(r'(loading|processing|working|installing|downloading|compiling|building).*\.{2,}', text, re.IGNORECASE)
         if activityPattern:
             # Play a steady beep every 2 seconds for ongoing activity
-            if currentTime - self.env['runtime']['lastProgressTime'] >= 2.0:
+            if currentTime - self.env['commandBuffer']['lastProgressTime'] >= 2.0:
                 self.playActivityBeep()
-                self.env['runtime']['lastProgressTime'] = currentTime
+                self.env['commandBuffer']['lastProgressTime'] = currentTime
                 
     def playProgressTone(self, percentage):
         # Map 0-100% to 400-1200Hz frequency range

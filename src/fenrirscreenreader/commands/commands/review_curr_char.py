@@ -22,7 +22,7 @@ class command():
         self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], currChar = \
           char_utils.getCurrentChar(self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])
         
-        self.env['runtime']['outputManager'].presentText(currChar ,interrupt=True, ignorePunctuation=True, announceCapital=True, flush=False)
+        char_utils.presentCharForReview(self.env, currChar, interrupt=True, announceCapital=True, flush=False)
         # is has attribute it enabled?    
         if self.env['runtime']['settingsManager'].getSettingAsBool('general', 'hasAttributes'):
             cursorPos = self.env['screen']['newCursorReview']
