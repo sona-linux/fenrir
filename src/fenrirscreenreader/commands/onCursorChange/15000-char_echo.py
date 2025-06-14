@@ -4,7 +4,6 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
-from fenrirscreenreader.core import debug
 
 class command():
     def __init__(self):
@@ -48,7 +47,6 @@ class command():
           currDelta.strip() != '':
             currDelta = currDelta.strip()
         self.env['runtime']['outputManager'].presentText(currDelta, interrupt=True, ignorePunctuation=True, announceCapital=True, flush=False)
-        print(currDelta)
 
     def setCallback(self, callback):
         pass

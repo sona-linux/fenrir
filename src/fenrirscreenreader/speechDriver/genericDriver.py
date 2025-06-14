@@ -52,7 +52,7 @@ class driver(speechDriver):
         self.cancel()
         self.textQueue.put(-1)
 
-    def speak(self,text, queueable=True):
+    def speak(self,text, queueable=True, ignorePunctuation=False):
         if not self._isInitialized:
             return
         if not queueable:
@@ -174,7 +174,8 @@ class driver(speechDriver):
                 word = word.replace('fenrirVoice', str(utterance['voice']))
                 word = word.replace('fenrirPitch', str(utterance['pitch']))
                 word = word.replace('fenrirRate', str(utterance['rate']))
-                word = word.replace('fenrirText', str(utterance['text']))
+                # Properly quote text to prevent command injection
+                word = word.replace('fenrirText', shlex.quote(str(utterance['text'])))
                 popenSpeechCommand[idx] = word
 
             try:

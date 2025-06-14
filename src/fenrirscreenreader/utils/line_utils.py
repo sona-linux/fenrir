@@ -5,7 +5,6 @@
 # By Chrys, Storm Dragon, and contributers.
 
 from fenrirscreenreader.core import debug
-from collections import Counter
 
 def getPrevLine(currX,currY, currText):
     endOfScreen = False

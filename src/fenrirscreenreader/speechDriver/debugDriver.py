@@ -22,7 +22,7 @@ class driver(speechDriver):
         self._isInitialized = False
         print('Speech Debug Driver: Shutdown')
 
-    def speak(self,text, queueable=True):
+    def speak(self,text, queueable=True, ignorePunctuation=False):
         if not self._isInitialized:
             return
         if not queueable: 
