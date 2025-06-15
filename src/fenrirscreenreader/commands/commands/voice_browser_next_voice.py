@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+
+class command():
+    def __init__(self):
+        pass
+    
+    def initialize(self, environment):
+        self.env = environment
+    
+    def shutdown(self):
+        pass
+    
+    def getDescription(self):
+        return "Voice browser: next voice"
+    
+    def run(self):
+        if 'voiceBrowserInstance' in self.env['runtime']:
+            self.env['runtime']['voiceBrowserInstance'].nextVoice()
+    
+    def setCallback(self, callback):
+        pass

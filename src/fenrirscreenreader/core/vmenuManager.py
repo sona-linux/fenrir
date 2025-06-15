@@ -152,6 +152,14 @@ class vmenuManager():
         menu = self.fs_tree_to_dict( self.defaultVMenuPath)
         if menu:
             self.menuDict = menu
+        
+        # Add dynamic voice menus
+        try:
+            from fenrirscreenreader.core.dynamicVoiceMenu import addDynamicVoiceMenus
+            addDynamicVoiceMenus(self)
+        except Exception as e:
+            print(f"Error adding dynamic voice menus: {e}")
+        
         # index still valid?
         if self.currIndex != None:
             try:
