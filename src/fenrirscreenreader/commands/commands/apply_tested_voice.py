@@ -37,16 +37,18 @@ class command():
             oldVoice = settingsManager.getSetting('speech', 'voice')
             
             try:
-                # Apply new settings to runtime only
-                settingsManager.settings['speech']['driver'] = 'speechdDriver'
-                settingsManager.settings['speech']['module'] = module
-                settingsManager.settings['speech']['voice'] = voice
+                # Apply new settings to runtime only (use setSetting to update settingArgDict)
+                settingsManager.setSetting('speech', 'driver', 'speechdDriver')
+                settingsManager.setSetting('speech', 'module', module)
+                settingsManager.setSetting('speech', 'voice', voice)
                 
-                # Try to reinitialize speech driver
+                # Apply to speech driver instance directly
                 if 'speechDriver' in self.env['runtime']:
                     speechDriver = self.env['runtime']['speechDriver']
-                    speechDriver.shutdown()
-                    speechDriver.initialize(self.env)
+                    
+                    # Set the module and voice on the driver instance
+                    speechDriver.setModule(module)
+                    speechDriver.setVoice(voice)
                     
                     self.env['runtime']['outputManager'].presentText("Voice applied successfully!", interrupt=True)
                     self.env['runtime']['outputManager'].presentText("Use save settings to make permanent", interrupt=True)
@@ -54,9 +56,9 @@ class command():
                     
             except Exception as e:
                 # Revert on failure
-                settingsManager.settings['speech']['driver'] = oldDriver
-                settingsManager.settings['speech']['module'] = oldModule
-                settingsManager.settings['speech']['voice'] = oldVoice
+                settingsManager.setSetting('speech', 'driver', oldDriver)
+                settingsManager.setSetting('speech', 'module', oldModule)
+                settingsManager.setSetting('speech', 'voice', oldVoice)
                 
                 self.env['runtime']['outputManager'].presentText(f"Failed to apply voice, reverted: {str(e)}", interrupt=True)
                 self.env['runtime']['outputManager'].playSound('Error')
