@@ -192,3 +192,12 @@ class outputManager():
             self.presentText(' review cursor ', interrupt=interrupt_p)
         else:
             self.presentText(' text cursor ', interrupt=interrupt_p)
+
+    def resetSpeechDriver(self):
+        """Reset speech driver to clean state - called by settingsManager"""
+        if 'speechDriver' in self.env['runtime'] and self.env['runtime']['speechDriver']:
+            try:
+                self.env['runtime']['speechDriver'].reset()
+                self.env['runtime']['debug'].writeDebugOut("Speech driver reset successfully", debug.debugLevel.INFO)
+            except Exception as e:
+                self.env['runtime']['debug'].writeDebugOut(f"resetSpeechDriver error: {e}", debug.debugLevel.ERROR)

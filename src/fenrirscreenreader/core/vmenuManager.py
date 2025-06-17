@@ -138,6 +138,9 @@ class vmenuManager():
                 self.env['bindings'][str([1, ['KEY_X']])] = 'SEARCH_X'
                 self.env['bindings'][str([1, ['KEY_Y']])] = 'SEARCH_Y'
                 self.env['bindings'][str([1, ['KEY_Z']])] = 'SEARCH_Z'
+                # page navigation
+                self.env['bindings'][str([1, ['KEY_PAGEUP']])] = 'PAGE_UP_VMENU'
+                self.env['bindings'][str([1, ['KEY_PAGEDOWN']])] = 'PAGE_DOWN_VMENU'
             except Exception as e:
                 print(e)
         else:
@@ -152,6 +155,14 @@ class vmenuManager():
         menu = self.fs_tree_to_dict( self.defaultVMenuPath)
         if menu:
             self.menuDict = menu
+        
+        # Add dynamic voice menus
+        try:
+            from fenrirscreenreader.core.dynamicVoiceMenu import addDynamicVoiceMenus
+            addDynamicVoiceMenus(self)
+        except Exception as e:
+            print(f"Error adding dynamic voice menus: {e}")
+        
         # index still valid?
         if self.currIndex != None:
             try:
@@ -217,6 +228,32 @@ class vmenuManager():
            self.currIndex[len(self.currIndex) - 1] = len(self.getNestedByPath(self.menuDict, self.currIndex[:-1])) - 1
         else:
             self.currIndex[len(self.currIndex) - 1] -= 1
+        return True
+    
+    def pageUp(self):
+        if self.currIndex == None:
+            return False
+        menuSize = len(self.getNestedByPath(self.menuDict, self.currIndex[:-1]))
+        if menuSize <= 1:
+            return False
+        jumpSize = max(1, int(menuSize * 0.1))  # 10% of menu size, minimum 1
+        newIndex = self.currIndex[len(self.currIndex) - 1] - jumpSize
+        if newIndex < 0:
+            newIndex = 0
+        self.currIndex[len(self.currIndex) - 1] = newIndex
+        return True
+    
+    def pageDown(self):
+        if self.currIndex == None:
+            return False
+        menuSize = len(self.getNestedByPath(self.menuDict, self.currIndex[:-1]))
+        if menuSize <= 1:
+            return False
+        jumpSize = max(1, int(menuSize * 0.1))  # 10% of menu size, minimum 1
+        newIndex = self.currIndex[len(self.currIndex) - 1] + jumpSize
+        if newIndex >= menuSize:
+            newIndex = menuSize - 1
+        self.currIndex[len(self.currIndex) - 1] = newIndex
         return True
 
     def getCurrentEntry(self):
