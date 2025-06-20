@@ -45,21 +45,27 @@ class driver(remoteDriver):
                 continue
             if self.fenrirSock in r:
                 client_sock, client_addr = self.fenrirSock.accept()
-            try:
-                rawdata = client_sock.recv(8129)
-            except Exception as e:
-                self.env['runtime']['debug'].writeDebugOut('unixDriver watchDog: Error receiving data from client: ' + str(e), debug.debugLevel.ERROR)
-            try:
-                data = rawdata.decode("utf-8").rstrip().lstrip()
-                eventQueue.put({"Type":fenrirEventType.RemoteIncomming,
-                    "Data": data
-                })
-            except Exception as e:
-                self.env['runtime']['debug'].writeDebugOut('unixDriver watchDog: Error decoding/queuing data: ' + str(e), debug.debugLevel.ERROR)
-            try:
-                client_sock.close()
-            except Exception as e:
-                self.env['runtime']['debug'].writeDebugOut('unixDriver watchDog: Error closing client socket: ' + str(e), debug.debugLevel.ERROR)
+                # Ensure client socket is always closed to prevent resource leaks
+                try:
+                    try:
+                        rawdata = client_sock.recv(8129)
+                    except Exception as e:
+                        self.env['runtime']['debug'].writeDebugOut('unixDriver watchDog: Error receiving data from client: ' + str(e), debug.debugLevel.ERROR)
+                        rawdata = b''  # Set default empty data if recv fails
+                    
+                    try:
+                        data = rawdata.decode("utf-8").rstrip().lstrip()
+                        eventQueue.put({"Type":fenrirEventType.RemoteIncomming,
+                            "Data": data
+                        })
+                    except Exception as e:
+                        self.env['runtime']['debug'].writeDebugOut('unixDriver watchDog: Error decoding/queuing data: ' + str(e), debug.debugLevel.ERROR)
+                finally:
+                    # Always close client socket, even if data processing fails
+                    try:
+                        client_sock.close()
+                    except Exception as e:
+                        self.env['runtime']['debug'].writeDebugOut('unixDriver watchDog: Error closing client socket: ' + str(e), debug.debugLevel.ERROR)
         if self.fenrirSock:
             self.fenrirSock.close()
             self.fenrirSock = None
