@@ -58,8 +58,8 @@ class byteManager():
             return
         try:
             self.env['runtime']['debug'].writeDebugOut("handleByteInput " + eventData.decode('utf8') ,debug.debugLevel.INFO)
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('byteManager handleByteInput: Error decoding byte data: ' + str(e), debug.debugLevel.ERROR)
         self.handleByteStream(eventData)
     def handleSingleByteSequence(self, eventData):
         convertedEscapeSequence = self.unifyEscapeSeq(eventData)
@@ -140,7 +140,8 @@ class byteManager():
                     try:
                         repeat = int(chr(cleanShortcut[0]))
                         cleanShortcut = cleanShortcut[2:]
-                    except:
+                    except Exception as e:
+                        self.env['runtime']['debug'].writeDebugOut('byteManager loadByteShortcuts: Error parsing repeat count: ' + str(e), debug.debugLevel.ERROR)
                         repeat = 1
                         cleanShortcut = cleanShortcut
             shortcut = b''                    

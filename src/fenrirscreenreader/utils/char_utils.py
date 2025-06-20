@@ -117,7 +117,8 @@ def getPhonetic(currChar):
         if currChar.isupper():
             phonChar = phonChar[0].upper() + phonChar[1:]
         return phonChar
-    except:
+    except Exception as e:
+        # Utility function, no env access - return fallback
         return currChar
 
 def presentCharForReview(env, char, interrupt=True, announceCapital=True, flush=False):

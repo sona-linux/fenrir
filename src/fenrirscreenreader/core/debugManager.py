@@ -19,8 +19,9 @@ class debugManager():
     def __del__(self):
         try:
             self.shutdown()
-        except:
-            pass
+        except Exception as e:
+            # Cannot use debug manager to log its own shutdown errors
+            print(f'debugManager shutdown: Error during shutdown: {e}')
 
     def openDebugFile(self, fileName = ''):
         self._fileOpened = False

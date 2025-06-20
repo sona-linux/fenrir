@@ -10,7 +10,7 @@ initialized = False
 try:
     import enchant
     initialized = True
-except:
+except Exception as e:
     pass
     
 class command():

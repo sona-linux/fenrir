@@ -41,13 +41,13 @@ class screenManager():
     def getCurrScreen(self):
         try:
             self.env['runtime']['screenDriver'].getCurrScreen()
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('screenManager getCurrScreen: Error getting current screen: ' + str(e), debug.debugLevel.ERROR)
     def getSessionInformation(self):
         try:
             self.env['runtime']['screenDriver'].getSessionInformation()
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('screenManager getSessionInformation: Error getting session info: ' + str(e), debug.debugLevel.ERROR)
     def shutdown(self):
         self.env['runtime']['settingsManager'].shutdownDriver('screenDriver')
     def isCurrScreenIgnoredChanged(self):

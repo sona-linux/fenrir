@@ -138,8 +138,8 @@ class fenrirManager():
     def handlePlugInputDevice(self, event):
         try:
             self.environment['runtime']['inputManager'].setLastDetectedDevices(event['Data'])
-        except:
-            pass
+        except Exception as e:
+            self.environment['runtime']['debug'].writeDebugOut('handlePlugInputDevice: Error setting last detected devices: ' + str(e), debug.debugLevel.ERROR)
         self.environment['runtime']['inputManager'].handlePlugInputDevice(event['Data'])
         self.environment['runtime']['commandManager'].executeDefaultTrigger('onPlugInputDevice', force=True)
         self.environment['runtime']['inputManager'].setLastDetectedDevices(None)
@@ -200,16 +200,16 @@ class fenrirManager():
             stringBuffer.value = bytes(name, 'UTF-8')
             libc.prctl(15, byref(stringBuffer), 0, 0, 0)
             return True
-        except:
-            pass
+        except Exception as e:
+            self.environment['runtime']['debug'].writeDebugOut('setProcName: Error setting process name: ' + str(e), debug.debugLevel.ERROR)
 
         return False
 
     def shutdownRequest(self):
         try:
             self.environment['runtime']['eventManager'].stopMainEventLoop()
-        except:
-            pass
+        except Exception as e:
+            self.environment['runtime']['debug'].writeDebugOut('shutdownRequest: Error stopping main event loop: ' + str(e), debug.debugLevel.ERROR)
 
     def captureSignal(self, sigInit, frame):
         self.shutdownRequest()

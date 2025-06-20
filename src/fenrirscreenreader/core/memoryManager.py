@@ -102,7 +102,8 @@ class memoryManager():
             return False        
         try:        
             return self.listStorage[name]['index']    
-        except:
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('memoryManager getCurrentIndex: Error accessing index for ' + name + ': ' + str(e), debug.debugLevel.ERROR)
             return -1
     def isIndexListEmpty(self, name):
         if not self.listStorageValid(name):
@@ -119,5 +120,6 @@ class memoryManager():
             return None
         try:       
             return self.listStorage[name]['list'][currIndex]
-        except:
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('memoryManager getIndexListElement: Error accessing element for ' + name + ': ' + str(e), debug.debugLevel.ERROR)
             return None

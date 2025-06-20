@@ -94,7 +94,8 @@ class settingsManager():
         self.env['settings'] = ConfigParser()
         try:
             self.env['settings'].read(settingConfigPath)
-        except:
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('settingsManager loadSettings: Error reading config file: ' + str(e), debug.debugLevel.ERROR)
             return False
         self.setSettingsFile(settingConfigPath)
         return True
@@ -112,7 +113,7 @@ class settingsManager():
             configFile = open(settingConfigPath, 'w')
             self.env['settings'].write(configFile)
             configFile.close()
-            os.chmod(settingConfigPath, 0o666)
+            os.chmod(settingConfigPath, 0o644)
         except Exception as e:
             self.env['runtime']['debug'].writeDebugOut('saveSettings: save settingsfile:' + settingConfigPath + 'failed. Error:' + str(e), debug.debugLevel.ERROR)
     def setSetting(self, section, setting, value):
@@ -124,11 +125,11 @@ class settingsManager():
         try:
             value = self.settingArgDict[section][setting]
             return value
-        except:
+        except Exception as e:
             pass
         try:
             value = self.env['settings'].get(section, setting)
-        except:
+        except Exception as e:
             value = str(self.settings[section][setting])
         return value
 
@@ -141,7 +142,7 @@ class settingsManager():
             pass
         try:
             value = self.env['settings'].getint(section, setting)
-        except:
+        except Exception as e:
             value = self.settings[section][setting]
         return value
 
@@ -154,7 +155,7 @@ class settingsManager():
             pass
         try:
             value = self.env['settings'].getfloat(section, setting)
-        except:
+        except Exception as e:
             value = self.settings[section][setting]
         return value
 
@@ -167,15 +168,15 @@ class settingsManager():
             pass
         try:
             value = self.env['settings'].getboolean(section, setting)
-        except:
+        except Exception as e:
             value = self.settings[section][setting]
         return value
 
     def loadDriver(self, driverName, driverType):
         try:
             self.env['runtime'][driverType].shutdown(self.env)
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('settingsManager loadDriver: Error shutting down driver: ' + str(e), debug.debugLevel.ERROR)
         try:
             driver_mod = module_utils.importModule(driverName,
               fenrirPath + "/" + driverType + '/' + driverName + '.py')
@@ -223,7 +224,7 @@ class settingsManager():
             self.settingArgDict[section] = {}
         try:
             t = self.settings[section][setting]
-        except:
+        except Exception as e:
             print(section,setting, 'not found')
             return
         try:

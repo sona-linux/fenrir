@@ -38,7 +38,7 @@ class command():
                         runtimeValue = runtimeSettings[section][option]
                         try:
                             fileValue = fileConfig[section][option]
-                        except:
+                        except Exception as e:
                             fileValue = ""
                         
                         if runtimeValue != fileValue:

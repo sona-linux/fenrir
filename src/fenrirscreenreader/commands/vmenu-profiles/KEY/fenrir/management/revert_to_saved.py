@@ -27,8 +27,8 @@ class command():
                     speechDriver = self.env['runtime']['speechDriver']
                     speechDriver.shutdown()
                     speechDriver.initialize(self.env)
-                except:
-                    pass
+                except Exception as e:
+                    print(f'revert_to_saved speechDriver: Error reinitializing speech driver: {str(e)}')
             
             # Reinitialize sound system with restored settings  
             if 'soundDriver' in self.env['runtime']:
@@ -36,8 +36,8 @@ class command():
                     soundDriver = self.env['runtime']['soundDriver']
                     soundDriver.shutdown()
                     soundDriver.initialize(self.env)
-                except:
-                    pass
+                except Exception as e:
+                    print(f'revert_to_saved soundDriver: Error reinitializing sound driver: {str(e)}')
             
             self.env['runtime']['outputManager'].presentText("Successfully reverted to saved settings", interrupt=False, flush=False)
             self.env['runtime']['outputManager'].presentText("All temporary changes have been discarded", interrupt=False, flush=False)

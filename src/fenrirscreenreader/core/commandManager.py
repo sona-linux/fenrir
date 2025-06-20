@@ -87,7 +87,7 @@ class commandManager():
                 try:
                     if self.env['commands'][section][fileName.upper()] != None:
                         continue
-                except:
+                except Exception as e:
                     pass
                 if fileExtension.lower() == '.py':
                     command_mod = module_utils.importModule(fileName, command)
@@ -249,7 +249,7 @@ class commandManager():
     def commandExists(self, command, section = 'commands'):
         try:
             return( command in self.env['commands'][section])
-        except:
+        except Exception as e:
             return False
     def getShortcutForCommand(self, command, formatKeys = False):
         shortcut = []
@@ -282,6 +282,6 @@ class commandManager():
                     formattedKey = formattedKey.replace('key_kp', ' keypad ')
                     formattedKey = formattedKey.replace('key_', ' ')
                 shortcut.append(formattedKey)                
-        except:
+        except Exception as e:
             pass
         return shortcut      

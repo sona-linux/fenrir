@@ -76,5 +76,5 @@ class inputDriver():
             return
         try:
             self.removeAllDevices()
-        except:
-            pass
+        except Exception as e:
+            print(f'inputDriver __del__: Error removing devices: {str(e)}')

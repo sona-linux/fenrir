@@ -19,7 +19,7 @@ class command():
             # Check if progress monitoring should be enabled by default from settings
             try:
                 defaultEnabled = self.env['runtime']['settingsManager'].getSettingAsBool('sound', 'progressMonitoring')
-            except:
+            except Exception as e:
                 # If setting doesn't exist, default to False
                 defaultEnabled = False
             self.env['commandBuffer']['progressMonitoring'] = defaultEnabled
@@ -201,7 +201,7 @@ class command():
                         
             return False
             
-        except Exception:
+        except Exception as e:
             # If anything fails, assume it's not a prompt to be safe
             return False
         

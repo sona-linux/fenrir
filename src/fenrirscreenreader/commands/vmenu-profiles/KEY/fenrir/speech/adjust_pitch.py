@@ -17,7 +17,7 @@ class command():
         try:
             # Get current pitch
             currentPitch = float(self.env['runtime']['settingsManager'].getSetting('speech', 'pitch'))
-        except:
+        except Exception as e:
             currentPitch = 0.5
         
         # Present current pitch

@@ -31,7 +31,7 @@ class punctuationManager():
         for char in currLevel:
             try:
                 del currAllPunctNone[ord(char)]
-            except:
+            except Exception as e:
                 pass
         return text.translate(currAllPunctNone)
     def useCustomDict(self, text, customDict, seperator=''):
@@ -84,7 +84,7 @@ class punctuationManager():
         punctList = list(self.env['punctuation']['LEVELDICT'].keys())
         try:
             currIndex = punctList.index(self.env['runtime']['settingsManager'].getSetting('general', 'punctuationLevel').lower()) # curr punctuation
-        except:
+        except Exception as e:
             return False
         currIndex += 1
         if currIndex >= len(punctList):

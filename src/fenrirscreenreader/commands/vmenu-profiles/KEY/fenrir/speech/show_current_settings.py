@@ -38,19 +38,19 @@ class command():
         try:
             ratePercent = int(float(rate) * 100)
             self.env['runtime']['outputManager'].presentText(f"Rate: {ratePercent} percent", interrupt=True)
-        except:
+        except Exception as e:
             self.env['runtime']['outputManager'].presentText(f"Rate: {rate}", interrupt=True)
         
         try:
             pitchPercent = int(float(pitch) * 100)
             self.env['runtime']['outputManager'].presentText(f"Pitch: {pitchPercent} percent", interrupt=True)
-        except:
+        except Exception as e:
             self.env['runtime']['outputManager'].presentText(f"Pitch: {pitch}", interrupt=True)
         
         try:
             volumePercent = int(float(volume) * 100)
             self.env['runtime']['outputManager'].presentText(f"Volume: {volumePercent} percent", interrupt=True)
-        except:
+        except Exception as e:
             self.env['runtime']['outputManager'].presentText(f"Volume: {volume}", interrupt=True)
         
         self.env['runtime']['outputManager'].playSound('Accept')

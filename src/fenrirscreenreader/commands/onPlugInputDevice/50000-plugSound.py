@@ -23,7 +23,7 @@ class command():
             for deviceEntry in deviceList:
             # dont play sounds for virtual devices
                 playSound = playSound or not deviceEntry['virtual']
-        except:
+        except Exception as e:
             playSound = True
         if playSound:
             if time.time() - self.lastTime > 5:

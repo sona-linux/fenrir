@@ -147,8 +147,8 @@ class vmenuManager():
             try:
                 self.currIndex = None
                 self.env['bindings'] = self.env['runtime']['settingsManager'].getBindingBackup()
-            except:
-                pass
+            except Exception as e:
+                self.env['runtime']['debug'].writeDebugOut('vmenuManager setActive: Error loading binding backup: ' + str(e), debug.debugLevel.ERROR)
     def createMenuTree(self, resetIndex = True):
         if resetIndex:
             self.currIndex = None
@@ -169,7 +169,8 @@ class vmenuManager():
                 r = self.getValueByPath(self.menuDict, self.currIndex)
                 if r == {}:
                     self.currIndex = None
-            except:
+            except Exception as e:
+                self.env['runtime']['debug'].writeDebugOut('vmenuManager createMenuTree: Error checking menu index validity: ' + str(e), debug.debugLevel.ERROR)
                 self.currIndex = None        
     def executeMenu(self):
         if self.currIndex == None:
@@ -185,8 +186,8 @@ class vmenuManager():
                 self.incLevel()
                 text = self.getCurrentEntry()
                 self.env['runtime']['outputManager'].presentText(text, interrupt=True)                
-            except:
-                print(e)
+            except Exception as ex:
+                self.env['runtime']['debug'].writeDebugOut('vmenuManager executeMenu: Error presenting menu text: ' + str(ex), debug.debugLevel.ERROR)
 
     def incLevel(self):
         if self.currIndex == None:
@@ -195,7 +196,8 @@ class vmenuManager():
             r = self.getValueByPath(self.menuDict, self.currIndex +[0])
             if r == {}:
                 return False
-        except:
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('vmenuManager incLevel: Error accessing menu path: ' + str(e), debug.debugLevel.ERROR)
             return False
         self.currIndex.append(0)
         return True

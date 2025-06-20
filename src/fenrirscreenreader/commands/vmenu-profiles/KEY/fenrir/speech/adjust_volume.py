@@ -17,7 +17,7 @@ class command():
         try:
             # Get current volume
             currentVolume = float(self.env['runtime']['settingsManager'].getSetting('speech', 'volume'))
-        except:
+        except Exception as e:
             currentVolume = 1.0
         
         # Present current volume

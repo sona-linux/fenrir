@@ -17,7 +17,7 @@ class command():
         try:
             # Get current rate
             currentRate = float(self.env['runtime']['settingsManager'].getSetting('speech', 'rate'))
-        except:
+        except Exception as e:
             currentRate = 0.5
         
         # Present current rate
