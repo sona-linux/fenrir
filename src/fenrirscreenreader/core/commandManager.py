@@ -84,11 +84,9 @@ class commandManager():
                 fileName = fileName.split('/')[-1]
                 if fileName.startswith('__'):
                     continue
-                try:
-                    if self.env['commands'][section][fileName.upper()] != None:
-                        continue
-                except Exception as e:
-                    pass
+                # Check if command already exists to prevent duplicate loading
+                if fileName.upper() in self.env['commands'][section] and self.env['commands'][section][fileName.upper()] is not None:
+                    continue
                 if fileExtension.lower() == '.py':
                     command_mod = module_utils.importModule(fileName, command)
                     self.env['commands'][section][fileName.upper()] = command_mod.command()

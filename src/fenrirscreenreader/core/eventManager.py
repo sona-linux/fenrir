@@ -15,7 +15,7 @@ from ctypes import c_bool
 class eventManager():
     def __init__(self):
         self.running =  Value(c_bool, True)
-        self._eventQueue = Queue() # multiprocessing.Queue()
+        self._eventQueue = Queue(maxsize=100) # Bounded queue to prevent memory exhaustion
         self.cleanEventQueue()
     def initialize(self, environment):
         self.env = environment
@@ -85,8 +85,16 @@ class eventManager():
             return False
         if event == fenrirEventType.Ignore:
             return False
-        if self.getEventQueueSize() > 50:
-            if not event in [fenrirEventType.ScreenUpdate, fenrirEventType.HeartBeat]:
-                self.cleanEventQueue()
-        self._eventQueue.put({"Type":event,"Data":data})
+        # Use bounded queue - if full, this will block briefly or drop older events
+        try:
+            self._eventQueue.put({"Type":event,"Data":data}, timeout=0.1)
+        except Exception as e:
+            # Queue full - drop oldest event and add new one for critical events
+            if event in [fenrirEventType.ScreenUpdate, fenrirEventType.KeyboardInput]:
+                try:
+                    self._eventQueue.get_nowait()  # Remove oldest
+                    self._eventQueue.put({"Type":event,"Data":data}, timeout=0.1)
+                except:
+                    pass  # If still can't add, drop the event
+            # For non-critical events, just drop them if queue is full
         return True
