@@ -84,6 +84,9 @@ class commandManager():
                 fileName = fileName.split('/')[-1]
                 if fileName.startswith('__'):
                     continue
+                # Skip base classes that shouldn't be loaded as commands
+                if fileName.endswith('_base'):
+                    continue
                 # Check if command already exists to prevent duplicate loading
                 if fileName.upper() in self.env['commands'][section] and self.env['commands'][section][fileName.upper()] is not None:
                     continue

@@ -174,7 +174,8 @@ class settingsManager():
 
     def loadDriver(self, driverName, driverType):
         try:
-            self.env['runtime'][driverType].shutdown(self.env)
+            if self.env['runtime'][driverType] is not None:
+                self.env['runtime'][driverType].shutdown(self.env)
         except Exception as e:
             self.env['runtime']['debug'].writeDebugOut('settingsManager loadDriver: Error shutting down driver: ' + str(e), debug.debugLevel.ERROR)
         try:
