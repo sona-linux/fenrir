@@ -24,6 +24,9 @@ class command():
             return
         self.env['runtime']['settingsManager'].setSetting('speech', 'enabled', str(self.env['commandBuffer']['enableSpeechOnKeypress']))
         self.env['commandBuffer']['enableSpeechOnKeypress'] = False
+        # Also disable prompt watching since speech was manually re-enabled
+        if 'silenceUntilPrompt' in self.env['commandBuffer']:
+            self.env['commandBuffer']['silenceUntilPrompt'] = False
         self.env['runtime']['outputManager'].presentText(_("speech enabled"), soundIcon='SpeechOn', interrupt=True)        
                
     def setCallback(self, callback):

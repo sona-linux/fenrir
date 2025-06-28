@@ -118,6 +118,9 @@ class command():
         """Helper method to restore speech when prompt is detected"""
         # Disable silence mode
         self.env['commandBuffer']['silenceUntilPrompt'] = False
+        # Also disable the keypress-based speech restoration since we're enabling it now
+        if 'enableSpeechOnKeypress' in self.env['commandBuffer']:
+            self.env['commandBuffer']['enableSpeechOnKeypress'] = False
         # Re-enable speech
         self.env['runtime']['settingsManager'].setSetting('speech', 'enabled', 'True')
         self.env['runtime']['outputManager'].presentText(_("Speech restored"), soundIcon='SpeechOn', interrupt=True)

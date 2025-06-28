@@ -184,6 +184,10 @@ class outputManager():
         if self.env['runtime']['settingsManager'].getSettingAsBool('speech', 'enabled'): 
             self.presentText(_("speech temporary disabled"), soundIcon='SpeechOff', interrupt=True)
             self.env['commandBuffer']['enableSpeechOnKeypress'] = True
+            # Also enable prompt watching for automatic speech restoration
+            if 'silenceUntilPrompt' not in self.env['commandBuffer']:
+                self.env['commandBuffer']['silenceUntilPrompt'] = False
+            self.env['commandBuffer']['silenceUntilPrompt'] = True
             self.env['runtime']['settingsManager'].setSetting('speech', 'enabled', str(not self.env['runtime']['settingsManager'].getSettingAsBool('speech', 'enabled')))
             self.interruptOutput()
 
