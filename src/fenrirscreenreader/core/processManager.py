@@ -29,14 +29,14 @@ class processManager():
             #    pass
             #except:
             #    pass
-            proc.join()
+            proc.join(timeout=5.0)  # Timeout to prevent hanging shutdown
         for t in self._Threads:
-            t.join()
+            t.join(timeout=5.0)  # Timeout to prevent hanging shutdown
     def heartBeatTimer(self, active):
         try:
             time.sleep(0.5)
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('processManager heartBeatTimer: Error during sleep: ' + str(e), debug.debugLevel.ERROR)
         return time.time()                          
     def addCustomEventThread(self, function, pargs = None, multiprocess = False, runOnce = False):      
         eventQueue = self.env['runtime']['eventManager'].getEventQueue()

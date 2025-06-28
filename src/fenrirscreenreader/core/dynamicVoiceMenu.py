@@ -159,8 +159,8 @@ class DynamicApplyVoiceCommand:
                         speechDriver = self.env['runtime']['speechDriver']
                         speechDriver.shutdown()
                         speechDriver.initialize(self.env)
-                    except:
-                        pass  # If this fails, at least we tried
+                    except Exception as e:
+                        self.env['runtime']['debug'].writeDebugOut('dynamicVoiceMenu: Error reinitializing speech driver: ' + str(e), debug.debugLevel.ERROR)
                 
                 self.env['runtime']['outputManager'].presentText(f"Failed to apply voice, reverted: {str(e)}", interrupt=False, flush=False)
                 

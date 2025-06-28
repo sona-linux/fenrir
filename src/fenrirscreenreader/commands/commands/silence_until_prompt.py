@@ -56,7 +56,7 @@ class command():
                         self.env['runtime']['debug'].writeDebugOut("Found exact prompt match: " + exactMatch, debug.debugLevel.INFO)
                         self.disableSilence()
                         return True
-        except:
+        except Exception as e:
             # Prompt section doesn't exist in settings, skip custom exact matches
             pass
         
@@ -68,7 +68,7 @@ class command():
             if customPatterns:
                 customList = [pattern.strip() for pattern in customPatterns.split(',') if pattern.strip()]
                 promptPatterns.extend(customList)
-        except:
+        except Exception as e:
             # Prompt section doesn't exist in settings, skip custom patterns
             pass
         

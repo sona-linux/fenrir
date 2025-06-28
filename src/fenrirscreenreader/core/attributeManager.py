@@ -74,8 +74,8 @@ class attributeManager():
         except KeyError:
             try:
                 return self.defaultAttributes[0]
-            except:
-                pass
+            except Exception as e:
+                self.env['runtime']['debug'].writeDebugOut('attributeManager getAttributeByXY: Error accessing default attributes: ' + str(e), debug.debugLevel.ERROR)
         return None
     def appendDefaultAttributes(self, attribute):
         if not attribute:
@@ -214,12 +214,12 @@ class attributeManager():
         try:
             try:
                 attributeFormatString = attributeFormatString.replace('fenrirFontSize', int(attribute[8]))
-            except:
-                pass
+            except Exception as e:
+                self.env['runtime']['debug'].writeDebugOut('attributeManager formatAttributeToString: Error formatting font size as int: ' + str(e), debug.debugLevel.ERROR)
             try:
                 attributeFormatString = attributeFormatString.replace('fenrirFontSize', str(attribute[8]))
-            except:
-                pass 
+            except Exception as e:
+                self.env['runtime']['debug'].writeDebugOut('attributeManager formatAttributeToString: Error formatting font size as string: ' + str(e), debug.debugLevel.ERROR) 
         except Exception as e:
             pass
         attributeFormatString = attributeFormatString.replace('fenrirFontSize', _('default'))

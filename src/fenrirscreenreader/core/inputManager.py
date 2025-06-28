@@ -44,8 +44,8 @@ class inputManager():
         event =  None
         try:
             event = self.env['runtime']['inputDriver'].getInputEvent()
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('inputManager getInputEvent: Error getting input event: ' + str(e), debug.debugLevel.ERROR)
         return event
     def setExecuteDeviceGrab(self, newExecuteDeviceGrab = True):
         self.executeDeviceGrab = newExecuteDeviceGrab
@@ -77,8 +77,8 @@ class inputManager():
                     # Force a release of devices if possible through alternative means
                     try:
                         self.env['runtime']['inputDriver'].forceUngrab()
-                    except:
-                        pass
+                    except Exception as e:
+                        self.env['runtime']['debug'].writeDebugOut('inputManager handleDeviceGrab: Error forcing ungrab: ' + str(e), debug.debugLevel.ERROR)
                     break
                 time.sleep(0.25)
                 self.env['runtime']['debug'].writeDebugOut(f"retry ungrabAllDevices {retryCount}/{maxRetries}", debug.debugLevel.WARNING)
@@ -170,8 +170,8 @@ class inputManager():
                 self.env['runtime']['inputDriver'].toggleLedState(1)
             elif mEvent['EventName'] == 'KEY_SCROLLLOCK':
                 self.env['runtime']['inputDriver'].toggleLedState(2)
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('inputManager handleLedStates: Error toggling LED state: ' + str(e), debug.debugLevel.ERROR)
     def grabAllDevices(self):
         if self.env['runtime']['settingsManager'].getSettingAsBool('keyboard', 'grabDevices'):
             try:
@@ -192,18 +192,18 @@ class inputManager():
     def updateInputDevices(self, newDevice = None):
         try:
             self.env['runtime']['inputDriver'].updateInputDevices(newDevice)
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('inputManager updateInputDevices: Error updating input devices: ' + str(e), debug.debugLevel.ERROR)
         try:
             if self.env['runtime']['screenManager']:
                 self.handleDeviceGrab(force = True)
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('inputManager updateInputDevices: Error handling device grab: ' + str(e), debug.debugLevel.ERROR)
     def removeAllDevices(self):
         try:
             self.env['runtime']['inputDriver'].removeAllDevices()
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('inputManager removeAllDevices: Error removing devices: ' + str(e), debug.debugLevel.ERROR)
 
     def convertEventName(self, eventName):
         if not eventName:
@@ -364,7 +364,7 @@ class inputManager():
             for key in keys:
                 try:
                     shortcutRepeat = int(key)
-                except:
+                except Exception as e:
                     if not self.isValidKey(key.upper()):
                         self.env['runtime']['debug'].writeDebugOut("invalid key : "+ key.upper() + ' command:' +commandName ,debug.debugLevel.WARNING)
                         invalid = True

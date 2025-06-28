@@ -111,8 +111,8 @@ class outputManager():
         try:
             self.env['runtime']['speechDriver'].cancel()
             self.env['runtime']['debug'].writeDebugOut("Interrupt speech", debug.debugLevel.INFO)
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('outputManager interruptOutput: Error canceling speech: ' + str(e), debug.debugLevel.ERROR)
 
     def playSoundIcon(self, soundIcon='', interrupt=True):
         if soundIcon == '':
@@ -124,8 +124,8 @@ class outputManager():
 
         try:
             e = self.env['soundIcons'][soundIcon]
-        except:
-            self.env['runtime']['debug'].writeDebugOut("SoundIcon doesnt exist: " + soundIcon, debug.debugLevel.WARNING)
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('outputManager playSoundIcon: SoundIcon does not exist ' + soundIcon + ': ' + str(e), debug.debugLevel.WARNING)
             return False
 
         if self.env['runtime']['soundDriver'] == None:
@@ -166,8 +166,8 @@ class outputManager():
         adjustVolume = 0.0
         try:
             adjustVolume = 1.0 - (frequence / 20000)
-        except:
-            pass
+        except Exception as e:
+            self.env['runtime']['debug'].writeDebugOut('outputManager playFrequence: Error calculating adjust volume: ' + str(e), debug.debugLevel.ERROR)
         if adjustVolume > 9.0:
             adjustVolume = 9.0
 

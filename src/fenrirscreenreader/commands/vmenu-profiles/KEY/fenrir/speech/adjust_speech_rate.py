@@ -18,7 +18,7 @@ class command():
             # Get current rate from runtime settings (may be temporary)
             settingsManager = self.env['runtime']['settingsManager']
             currentRate = float(settingsManager.getSetting('speech', 'rate'))
-        except:
+        except Exception as e:
             currentRate = 0.5
         
         # Present current rate
@@ -38,8 +38,8 @@ class command():
         if 'speechDriver' in self.env['runtime']:
             try:
                 self.env['runtime']['speechDriver'].setRate(newRate)
-            except:
-                pass
+            except Exception as e:
+                print(f'adjust_speech_rate setRate: Error setting speech rate: {str(e)}')
         
         newPercent = int(newRate * 100)
         self.env['runtime']['outputManager'].presentText(f"Speech rate temporarily set to {newPercent} percent", interrupt=False, flush=False)

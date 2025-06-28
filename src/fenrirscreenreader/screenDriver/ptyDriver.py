@@ -40,7 +40,9 @@ class Terminal:
         for y in lines:
             try:
                 t = self.attributes[y]
-            except:
+            except Exception as e:
+                # Terminal class doesn't have access to env, use fallback logging
+                print(f'ptyDriver Terminal updateAttributes: Error accessing attributes: {e}')
                 self.attributes.append([])
 
             self.attributes[y] = [list(attribute[1:]) + [False, 'default', 'default'] for attribute in (buffer[y].values())]
@@ -135,7 +137,9 @@ class driver(screenDriver):
             try: 
                 if env["TERM"] == '':
                     env["TERM"] = 'linux'
-            except:
+            except Exception as e:
+                # Child process doesn't have access to env, use fallback logging
+                print(f'ptyDriver spawnTerminal: Error checking TERM environment: {e}')
                 env["TERM"] = 'linux'
             os.execvpe(argv[0], argv, env)
         # File-like object for I/O with the child process aka command.
@@ -184,7 +188,8 @@ class driver(screenDriver):
                     if self.shortcutType == 'KEY':
                         try:
                             self.injectTextToScreen(msgBytes)
-                        except:
+                        except Exception as e:
+                            self.env['runtime']['debug'].writeDebugOut('ptyDriver getInputData: Error injecting text to screen: ' + str(e), debug.debugLevel.ERROR)
                             eventQueue.put({"Type":fenrirEventType.StopMainLoop,"Data":None}) 
                             break
                     else:

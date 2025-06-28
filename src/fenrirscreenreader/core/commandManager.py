@@ -84,11 +84,12 @@ class commandManager():
                 fileName = fileName.split('/')[-1]
                 if fileName.startswith('__'):
                     continue
-                try:
-                    if self.env['commands'][section][fileName.upper()] != None:
-                        continue
-                except:
-                    pass
+                # Skip base classes that shouldn't be loaded as commands
+                if fileName.endswith('_base'):
+                    continue
+                # Check if command already exists to prevent duplicate loading
+                if fileName.upper() in self.env['commands'][section] and self.env['commands'][section][fileName.upper()] is not None:
+                    continue
                 if fileExtension.lower() == '.py':
                     command_mod = module_utils.importModule(fileName, command)
                     self.env['commands'][section][fileName.upper()] = command_mod.command()
@@ -249,7 +250,7 @@ class commandManager():
     def commandExists(self, command, section = 'commands'):
         try:
             return( command in self.env['commands'][section])
-        except:
+        except Exception as e:
             return False
     def getShortcutForCommand(self, command, formatKeys = False):
         shortcut = []
@@ -282,6 +283,6 @@ class commandManager():
                     formattedKey = formattedKey.replace('key_kp', ' keypad ')
                     formattedKey = formattedKey.replace('key_', ' ')
                 shortcut.append(formattedKey)                
-        except:
+        except Exception as e:
             pass
         return shortcut      

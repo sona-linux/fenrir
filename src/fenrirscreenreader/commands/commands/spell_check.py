@@ -9,7 +9,7 @@ initialized = False
 try:
     import enchant
     initialized = True
-except:
+except Exception as e:
     pass
     
 class command():
@@ -36,7 +36,7 @@ class command():
         if self.env['runtime']['settingsManager'].getSetting('general', 'spellCheckLanguage') != self.language:
             try:
                 self.updateSpellLanguage()
-            except:
+            except Exception as e:
                 return    
         
         cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
