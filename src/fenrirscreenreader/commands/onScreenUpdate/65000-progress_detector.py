@@ -76,18 +76,21 @@ class command():
         # Note: Auto-disable on 100% completion removed to respect user settings
         
         # Pattern 1: Percentage (50%, 25.5%, etc.)
+        # Filter out common non-progress percentages (weather, system stats, etc.)
         percentMatch = re.search(r'(\d+(?:\.\d+)?)\s*%', text)
         if percentMatch:
             percentage = float(percentMatch.group(1))
             # Only trigger on realistic progress percentages (0-100%)
             if 0 <= percentage <= 100:
-                self.env['runtime']['debug'].writeDebugOut("Found percentage: " + str(percentage), debug.debugLevel.INFO)
-                if percentage != self.env['commandBuffer']['lastProgressValue']:
-                    self.env['runtime']['debug'].writeDebugOut("Playing tone for: " + str(percentage), debug.debugLevel.INFO)
-                    self.playProgressTone(percentage)
-                    self.env['commandBuffer']['lastProgressValue'] = percentage
-                    self.env['commandBuffer']['lastProgressTime'] = currentTime
-                return
+                # Filter out weather/system stats that contain percentages
+                if not re.search(r'\b(?:humidity|cpu|memory|disk|usage|temp|weather|forecast)\b', text, re.IGNORECASE):
+                    self.env['runtime']['debug'].writeDebugOut("Found percentage: " + str(percentage), debug.debugLevel.INFO)
+                    if percentage != self.env['commandBuffer']['lastProgressValue']:
+                        self.env['runtime']['debug'].writeDebugOut("Playing tone for: " + str(percentage), debug.debugLevel.INFO)
+                        self.playProgressTone(percentage)
+                        self.env['commandBuffer']['lastProgressValue'] = percentage
+                        self.env['commandBuffer']['lastProgressTime'] = currentTime
+                    return
             
         # Pattern 1b: Time/token activity (not percentage-based, so use single beep)
         timeMatch = re.search(r'(\d+)s\s', text)
