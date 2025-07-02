@@ -5,22 +5,31 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
         pass
+
     def getDescription(self):
-        return 'No description found'         
+        return 'No description found'
+
     def run(self):
         if self.env['input']['oldNumLock'] == self.env['input']['newNumLock']:
             return
         if self.env['input']['newNumLock']:
-            self.env['runtime']['outputManager'].presentText(_("Numlock on"), interrupt=True)
+            self.env['runtime']['outputManager'].presentText(
+                _("Numlock on"), interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(_("Numlock off"), interrupt=True)
-        
+            self.env['runtime']['outputManager'].presentText(
+                _("Numlock off"), interrupt=True)
+
     def setCallback(self, callback):
         pass

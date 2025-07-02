@@ -15,16 +15,16 @@ from fenrirscreenreader.core.inputData import inputData
 from fenrirscreenreader.core.punctuationData import punctuationData
 
 environment = {
-'screen': screenData,
-'runtime': runtimeData,
-'general': generalData,
-'settings': settingsData,
-'commandInfo': commandData.commandInfo,
-'commandBuffer': commandData.commandBuffer,
-'input': inputData,
-'punctuation': punctuationData,
-'output': outputData,
-'soundIcons': {},
-'bindings': {},
-'rawBindings': {},
+    'screen': screenData,
+    'runtime': runtimeData,
+    'general': generalData,
+    'settings': settingsData,
+    'commandInfo': commandData.commandInfo,
+    'commandBuffer': commandData.commandBuffer,
+    'input': inputData,
+    'punctuation': punctuationData,
+    'output': outputData,
+    'soundIcons': {},
+    'bindings': {},
+    'rawBindings': {},
 }

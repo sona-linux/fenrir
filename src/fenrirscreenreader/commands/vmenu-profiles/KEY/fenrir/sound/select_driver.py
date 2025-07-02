@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from fenrirscreenreader.core.i18n import _
+
 import os
 import importlib.util
 
@@ -10,19 +12,20 @@ _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 ConfigCommand = _module.ConfigCommand
 
+
 class command(ConfigCommand):
     def __init__(self):
         super().__init__()
-    
+
     def getDescription(self):
         return "Select sound driver (genericDriver or gstreamerDriver)"
-    
+
     def run(self):
         currentDriver = self.getSetting('sound', 'driver', 'genericDriver')
-        
+
         # Present current driver
         self.presentText(f"Current sound driver: {currentDriver}")
-        
+
         # Toggle between the two available drivers
         if currentDriver == 'genericDriver':
             newDriver = 'gstreamerDriver'
@@ -30,12 +33,14 @@ class command(ConfigCommand):
         else:
             newDriver = 'genericDriver'
             driverDescription = "Generic Driver - uses SOX for audio playback"
-        
+
         success = self.setSetting('sound', 'driver', newDriver)
-        
+
         if success:
-            self.presentText(f"Sound driver changed to {newDriver}. {driverDescription}")
-            self.presentText("Please restart Fenrir for this change to take effect.")
+            self.presentText(
+                f"Sound driver changed to {newDriver}. {driverDescription}")
+            self.presentText(
+                "Please restart Fenrir for this change to take effect.")
             self.playSound('Accept')
         else:
             self.presentText("Failed to change sound driver")

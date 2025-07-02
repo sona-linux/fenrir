@@ -5,22 +5,31 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
         pass
+
     def getDescription(self):
-        return 'No Description found'      
+        return 'No Description found'
 
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool('barrier','enabled'):
+        if not self.env['runtime']['settingsManager'].getSettingAsBool(
+                'barrier', 'enabled'):
             return
 
-        self.env['runtime']['barrierManager'].handleLineBarrier(self.env['screen']['newContentText'].split('\n'), self.env['screen']['newCursor']['x'],self.env['screen']['newCursor']['y'])
+        self.env['runtime']['barrierManager'].handleLineBarrier(
+            self.env['screen']['newContentText'].split('\n'),
+            self.env['screen']['newCursor']['x'],
+            self.env['screen']['newCursor']['y'])
 
     def setCallback(self, callback):
         pass
-

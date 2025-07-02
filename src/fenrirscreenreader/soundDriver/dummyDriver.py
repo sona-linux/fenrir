@@ -7,6 +7,7 @@
 from fenrirscreenreader.core import debug
 from fenrirscreenreader.core.soundDriver import soundDriver
 
+
 class driver(soundDriver):
     def __init__(self):
         soundDriver.__init__(self)

@@ -5,16 +5,25 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
         pass
+
     def getDescription(self):
-        return 'No description found'         
+        return 'No description found'
+
     def run(self):
-        self.env['runtime']['outputManager'].presentText('ok i run replace macro' , interrupt=True)
+        self.env['runtime']['outputManager'].presentText(
+            'ok i run replace macro', interrupt=True)
+
     def setCallback(self, callback):
         pass

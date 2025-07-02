@@ -8,26 +8,28 @@
 from fenrirscreenreader.core import debug
 from fenrirscreenreader.core.speechDriver import speechDriver
 
+
 class driver(speechDriver):
     def __init__(self):
         speechDriver.__init__(self)
+
     def initialize(self, environment):
         self._isInitialized = True
         self.env = environment
         print('Speech Debug Driver: Iitialized')
-        
+
     def shutdown(self):
         if self._isInitialized:
             self.cancel()
         self._isInitialized = False
         print('Speech Debug Driver: Shutdown')
 
-    def speak(self,text, queueable=True, ignorePunctuation=False):
+    def speak(self, text, queueable=True, ignorePunctuation=False):
         if not self._isInitialized:
             return
-        if not queueable: 
+        if not queueable:
             self.cancel()
-        print('Speech Debug Driver: Speak:'+text)
+        print('Speech Debug Driver: Speak:' + text)
         print('Speech Debug Driver: -----------------------------------')
 
     def cancel(self):
@@ -46,7 +48,7 @@ class driver(speechDriver):
     def setVoice(self, voice):
         if not self._isInitialized:
             return
-        print('Speech Debug Driver: setVoice:' +  str(voice))
+        print('Speech Debug Driver: setVoice:' + str(voice))
 
     def setPitch(self, pitch):
         if not self._isInitialized:

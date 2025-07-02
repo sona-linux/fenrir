@@ -5,15 +5,22 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
         pass
+
     def getDescription(self):
         return 'No description found'
+
     def run(self):
         if self.env['runtime']['helpManager'].isTutorialMode():
             self.env['runtime']['inputManager'].keyEcho()

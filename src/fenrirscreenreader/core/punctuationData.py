@@ -9,14 +9,14 @@ import string
 from collections import OrderedDict
 
 punctuationData = {
-'LEVELDICT':{
-  'none': '',
-  'some': '#-$~+*-/\\@',
-  'most': '.,:-$~ +*-/\\@!#%^&*()[]}{<>;',
-  'all': string.punctuation + ' §',
-  },
-'PUNCTDICT':{
-  },
-'CUSTOMDICT':OrderedDict(), 
-'EMOTICONDICT':OrderedDict(),
+    'LEVELDICT': {
+        'none': '',
+        'some': '#-$~+*-/\\@',
+        'most': '.,:-$~ +*-/\\@!#%^&*()[]}{<>;',
+        'all': string.punctuation + ' §',
+    },
+    'PUNCTDICT': {
+    },
+    'CUSTOMDICT': OrderedDict(),
+    'EMOTICONDICT': OrderedDict(),
 }

@@ -5,25 +5,34 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
+        pass
+
     def getDescription(self):
-        return _('disables speech until next keypress') 
-    
+        return _('disables speech until next keypress')
+
     def run(self):
         if not self.env['commandBuffer']['enableSpeechOnKeypress']:
             return
-        self.env['runtime']['settingsManager'].setSetting('speech', 'enabled', str(self.env['commandBuffer']['enableSpeechOnKeypress']))
+        self.env['runtime']['settingsManager'].setSetting(
+            'speech', 'enabled', str(
+                self.env['commandBuffer']['enableSpeechOnKeypress']))
         self.env['commandBuffer']['enableSpeechOnKeypress'] = False
         # Also disable prompt watching since speech was manually re-enabled
         if 'silenceUntilPrompt' in self.env['commandBuffer']:
             self.env['commandBuffer']['silenceUntilPrompt'] = False
-        self.env['runtime']['outputManager'].presentText(_("speech enabled"), soundIcon='SpeechOn', interrupt=True)        
-               
+        self.env['runtime']['outputManager'].presentText(
+            _("speech enabled"), soundIcon='SpeechOn', interrupt=True)
+
     def setCallback(self, callback):
         pass

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from fenrirscreenreader.core.i18n import _
+
 import os
 import importlib.util
 
@@ -10,16 +12,17 @@ _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 ConfigCommand = _module.ConfigCommand
 
+
 class command(ConfigCommand):
     def __init__(self):
         super().__init__()
-    
+
     def getDescription(self):
         return "Set punctuation verbosity level"
-    
+
     def run(self):
         currentLevel = self.getSetting('general', 'punctuationLevel', 'some')
-        
+
         # Present current level
         levelDescriptions = {
             'none': 'None - no punctuation spoken',
@@ -27,10 +30,10 @@ class command(ConfigCommand):
             'most': 'Most - detailed punctuation',
             'all': 'All - every punctuation mark'
         }
-        
+
         currentDescription = levelDescriptions.get(currentLevel, 'Unknown')
         self.presentText(f"Current punctuation level: {currentDescription}")
-        
+
         # Cycle through the four levels
         levels = ['none', 'some', 'most', 'all']
         try:
@@ -39,9 +42,9 @@ class command(ConfigCommand):
             newLevel = levels[nextIndex]
         except ValueError:
             newLevel = 'some'  # Default to some
-        
+
         success = self.setSetting('general', 'punctuationLevel', newLevel)
-        
+
         if success:
             newDescription = levelDescriptions[newLevel]
             self.presentText(f"Punctuation level set to: {newDescription}")

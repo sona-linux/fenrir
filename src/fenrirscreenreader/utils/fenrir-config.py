@@ -17,7 +17,6 @@ elif os.geteuid() == 0:
 else:
     # Use local settings
     configPath = BaseDirectory.xdg_data_home + "/fenrir"
-    if not os.path.exists(configPath): os.makedirs(configPath)
+    if not os.path.exists(configPath):
+        os.makedirs(configPath)
     configPath = configPath + "/fenrir.conf"
-
-

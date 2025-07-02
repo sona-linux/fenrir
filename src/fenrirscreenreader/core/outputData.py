@@ -8,8 +8,8 @@ import time
 from fenrirscreenreader.core import debug
 
 outputData = {
-'nextFlush': time.time(),
-'messageText': '',
-'messageOffset': None,
-'cursorOffset': None,
+    'nextFlush': time.time(),
+    'messageText': '',
+    'messageOffset': None,
+    'cursorOffset': None,
 }

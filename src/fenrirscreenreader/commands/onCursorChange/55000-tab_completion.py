@@ -5,32 +5,43 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
         pass
+
     def getDescription(self):
         return 'No Description found'
+
     def run(self):
         # try to detect the tab completion by cursor change
-        xMove = self.env['screen']['newCursor']['x'] - self.env['screen']['oldCursor']['x']
+        xMove = self.env['screen']['newCursor']['x'] - \
+            self.env['screen']['oldCursor']['x']
         if xMove <= 0:
             return
         if self.env['runtime']['inputManager'].getShortcutType() in ['KEY']:
-            if not (self.env['runtime']['inputManager'].getLastDeepestInput() in [['KEY_TAB']]):
+            if not (
+                self.env['runtime']['inputManager'].getLastDeepestInput() in [
+                    ['KEY_TAB']]):
                 if xMove < 5:
-                    return 
+                    return
         elif self.env['runtime']['inputManager'].getShortcutType() in ['BYTE']:
             found = False
-            for currByte in self.env['runtime']['byteManager'].getLastByteKey():
+            for currByte in self.env['runtime']['byteManager'].getLastByteKey(
+            ):
                 if currByte == 9:
                     found = True
             if not found:
                 if xMove < 5:
-                    return 
+                    return
         # is there any change?
         if not self.env['runtime']['screenManager'].isDelta():
             return
@@ -39,10 +50,10 @@ class command():
         # filter unneded space on word begin
         currDelta = self.env['screen']['newDelta']
         if len(currDelta.strip()) != len(currDelta) and \
-          currDelta.strip() != '':
+                currDelta.strip() != '':
             currDelta = currDelta.strip()
-        self.env['runtime']['outputManager'].presentText(currDelta, interrupt=True, announceCapital=True, flush=False)
+        self.env['runtime']['outputManager'].presentText(
+            currDelta, interrupt=True, announceCapital=True, flush=False)
 
     def setCallback(self, callback):
         pass
-

@@ -8,6 +8,7 @@
 from fenrirscreenreader.core import debug
 from fenrirscreenreader.core.speechDriver import speechDriver
 
+
 class driver(speechDriver):
     def __init__(self):
         speechDriver.__init__(self)
@@ -16,22 +17,24 @@ class driver(speechDriver):
         self._sd = None
         self.env = environment
         self._isInitialized = False
-        
-        # Only set these if they haven't been set yet (preserve existing values)
+
+        # Only set these if they haven't been set yet (preserve existing
+        # values)
         if not hasattr(self, 'language') or self.language is None:
             self.language = ''
         if not hasattr(self, 'voice') or self.voice is None:
-            self.voice = ''  
+            self.voice = ''
         if not hasattr(self, 'module') or self.module is None:
             self.module = ''
-            
+
         try:
-            import speechd 
-            self._sd =  speechd.SSIPClient('fenrir')
+            import speechd
+            self._sd = speechd.SSIPClient('fenrir')
             self._punct = speechd.PunctuationMode()
             self._isInitialized = True
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('speechDriver initialize:' + str(e),debug.debugLevel.ERROR)
+            self.env['runtime']['debug'].writeDebugOut(
+                'speechDriver initialize:' + str(e), debug.debugLevel.ERROR)
 
     def shutdown(self):
         if not self._isInitialized:
@@ -43,7 +46,7 @@ class driver(speechDriver):
             pass
         self._isInitialized = False
 
-    def speak(self,text, queueable=True, ignorePunctuation=False):
+    def speak(self, text, queueable=True, ignorePunctuation=False):
         if not queueable:
             self.cancel()
         if not self._isInitialized:
@@ -57,19 +60,22 @@ class driver(speechDriver):
             if self.module != '':
                 self._sd.set_output_module(self.module)
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('speechDriver setModule:' + str(e),debug.debugLevel.ERROR)
+            self.env['runtime']['debug'].writeDebugOut(
+                'speechDriver setModule:' + str(e), debug.debugLevel.ERROR)
 
         try:
             if self.language != '':
                 self._sd.set_language(self.language)
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('speechDriver set_language:' + str(e),debug.debugLevel.ERROR)
+            self.env['runtime']['debug'].writeDebugOut(
+                'speechDriver set_language:' + str(e), debug.debugLevel.ERROR)
 
         try:
             if self.voice != '':
                 self._sd.set_synthesis_voice(self.voice)
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('speechDriver setVoice:' + str(e),debug.debugLevel.ERROR)
+            self.env['runtime']['debug'].writeDebugOut(
+                'speechDriver setVoice:' + str(e), debug.debugLevel.ERROR)
 
         try:
             if ignorePunctuation:
@@ -77,12 +83,14 @@ class driver(speechDriver):
             else:
                 self._sd.set_punctuation(self._punct.NONE)
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('speechDriver set_punctuation:' + str(e),debug.debugLevel.ERROR)
+            self.env['runtime']['debug'].writeDebugOut(
+                'speechDriver set_punctuation:' + str(e), debug.debugLevel.ERROR)
 
         try:
             self._sd.speak(text)
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('speechDriver speak:' + str(e),debug.debugLevel.ERROR)
+            self.env['runtime']['debug'].writeDebugOut(
+                'speechDriver speak:' + str(e), debug.debugLevel.ERROR)
             self._isInitialized = False
 
     def cancel(self):
@@ -93,29 +101,33 @@ class driver(speechDriver):
         try:
             self._sd.cancel()
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('speechDriver cancel:' + str(e),debug.debugLevel.ERROR)
+            self.env['runtime']['debug'].writeDebugOut(
+                'speechDriver cancel:' + str(e), debug.debugLevel.ERROR)
             self._isInitialized = False
 
     def setPitch(self, pitch):
         if not self._isInitialized:
             return
         try:
-            self._sd.set_pitch(int(-100 + pitch * 200)) 
+            self._sd.set_pitch(int(-100 + pitch * 200))
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('speechDriver setPitch:' + str(e),debug.debugLevel.ERROR)
+            self.env['runtime']['debug'].writeDebugOut(
+                'speechDriver setPitch:' + str(e), debug.debugLevel.ERROR)
 
     def setRate(self, rate):
         if not self._isInitialized:
-            return 
+            return
         try:
             self._sd.set_rate(int(-100 + rate * 200))
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('speechDriver setRate:' + str(e),debug.debugLevel.ERROR)
+            self.env['runtime']['debug'].writeDebugOut(
+                'speechDriver setRate:' + str(e), debug.debugLevel.ERROR)
 
     def setVolume(self, volume):
         if not self._isInitialized:
-            return 
+            return
         try:
             self._sd.set_volume(int(-100 + volume * 200))
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('speechDriver setVolume:' + str(e),debug.debugLevel.ERROR)
+            self.env['runtime']['debug'].writeDebugOut(
+                'speechDriver setVolume:' + str(e), debug.debugLevel.ERROR)

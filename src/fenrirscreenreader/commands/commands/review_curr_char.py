@@ -4,32 +4,46 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
 from fenrirscreenreader.utils import char_utils
+
 
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
+        pass
+
     def getDescription(self):
-        return _('presents the current character.')        
-    
+        return _('presents the current character.')
+
     def run(self):
         self.env['runtime']['cursorManager'].enterReviewModeCurrTextCursor()
 
-        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], currChar = \
-          char_utils.getCurrentChar(self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])
-        
-        char_utils.presentCharForReview(self.env, currChar, interrupt=True, announceCapital=True, flush=False)
-        # is has attribute it enabled?    
-        if self.env['runtime']['settingsManager'].getSettingAsBool('general', 'hasAttributes'):
+        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], currChar = char_utils.getCurrentChar(
+            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])
+
+        char_utils.presentCharForReview(
+            self.env,
+            currChar,
+            interrupt=True,
+            announceCapital=True,
+            flush=False)
+        # is has attribute it enabled?
+        if self.env['runtime']['settingsManager'].getSettingAsBool(
+                'general', 'hasAttributes'):
             cursorPos = self.env['screen']['newCursorReview']
-            
-            if not self.env['runtime']['attributeManager'].hasAttributes(cursorPos):
+
+            if not self.env['runtime']['attributeManager'].hasAttributes(
+                    cursorPos):
                 return
-            self.env['runtime']['outputManager'].presentText('has attribute', soundIcon='HasAttributes', interrupt=False)        
-  
+            self.env['runtime']['outputManager'].presentText(
+                'has attribute', soundIcon='HasAttributes', interrupt=False)
+
     def setCallback(self, callback):
         pass

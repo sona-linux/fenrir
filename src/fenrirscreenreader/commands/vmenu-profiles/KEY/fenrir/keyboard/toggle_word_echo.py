@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from fenrirscreenreader.core.i18n import _
+
 import os
 import importlib.util
 
@@ -10,24 +12,26 @@ _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 ConfigCommand = _module.ConfigCommand
 
+
 class command(ConfigCommand):
     def __init__(self):
         super().__init__()
-    
+
     def getDescription(self):
         return "Toggle word echo when pressing space"
-    
+
     def run(self):
         currentState = self.getBooleanSetting('keyboard', 'wordEcho', False)
         newState = self.toggleBooleanSetting('keyboard', 'wordEcho')
-        
+
         if newState != currentState:
             stateText = "enabled" if newState else "disabled"
             self.presentText(f"Word echo {stateText}")
             if newState:
                 self.presentText("Words will be spoken when you press space")
             else:
-                self.presentText("Words will not be spoken when you press space")
+                self.presentText(
+                    "Words will not be spoken when you press space")
             self.playSound('Accept')
         else:
             self.presentText("Failed to change word echo setting")

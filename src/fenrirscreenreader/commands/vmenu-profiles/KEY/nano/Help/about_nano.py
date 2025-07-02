@@ -2,6 +2,9 @@
 # -*- encoding: utf-8
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass

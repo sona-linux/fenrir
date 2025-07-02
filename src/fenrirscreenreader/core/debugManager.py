@@ -3,19 +3,25 @@
 
 from fenrirscreenreader.core import debug
 from datetime import datetime
-import pathlib, os
+import pathlib
+import os
+
 
 class debugManager():
-    def __init__(self, fileName = ''):
+    def __init__(self, fileName=''):
         self._file = None
         self._fileOpened = False
-        self._fileName = '/tmp/fenrir_' + str(os.getpid()) + '_' +  str(datetime.utcnow().strftime('%Y-%m-%d_%H-%M-%S')) + '.log'
+        self._fileName = '/tmp/fenrir_' + \
+            str(os.getpid()) + '_' + str(datetime.utcnow().strftime('%Y-%m-%d_%H-%M-%S')) + '.log'
         if fileName != '':
             self._fileName = fileName
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
         self.closeDebugFile()
+
     def __del__(self):
         try:
             self.shutdown()
@@ -23,7 +29,7 @@ class debugManager():
             # Cannot use debug manager to log its own shutdown errors
             print(f'debugManager shutdown: Error during shutdown: {e}')
 
-    def openDebugFile(self, fileName = ''):
+    def openDebugFile(self, fileName=''):
         self._fileOpened = False
         if fileName != '':
             self._fileName = fileName
@@ -32,23 +38,33 @@ class debugManager():
             if not os.path.exists(directory):
                 pathlib.Path(directory).mkdir(parents=True, exist_ok=True)
             try:
-                self._file = open(self._fileName,'a')
+                self._file = open(self._fileName, 'a')
                 # Set readable permissions for all users (644)
                 os.chmod(self._fileName, 0o644)
                 self._fileOpened = True
             except Exception as e:
                 print(e)
-    def writeDebugOut(self, text, level = debug.debugLevel.DEACTIVE, onAnyLevel=False):
 
-        mode = self.env['runtime']['settingsManager'].getSetting('general','debugMode')
+    def writeDebugOut(
+            self,
+            text,
+            level=debug.debugLevel.DEACTIVE,
+            onAnyLevel=False):
+
+        mode = self.env['runtime']['settingsManager'].getSetting(
+            'general', 'debugMode')
         if mode == '':
-            mode = 'FILE' 
+            mode = 'FILE'
         mode = mode.upper().split(',')
         fileMode = 'FILE' in mode
         printMode = 'PRINT' in mode
 
-        if (self.env['runtime']['settingsManager'].getSettingAsInt('general','debugLevel') < int(level)) and \
-        not (onAnyLevel and self.env['runtime']['settingsManager'].getSettingAsInt('general','debugLevel') > int(debug.debugLevel.DEACTIVE)) :
+        if (
+            self.env['runtime']['settingsManager'].getSettingAsInt(
+                'general', 'debugLevel') < int(level)) and not (
+            onAnyLevel and self.env['runtime']['settingsManager'].getSettingAsInt(
+                'general', 'debugLevel') > int(
+                    debug.debugLevel.DEACTIVE)):
             if self._fileOpened:
                 self.closeDebugFile()
             return
@@ -58,27 +74,28 @@ class debugManager():
             timestamp = str(datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S.%f'))
             if onAnyLevel:
                 levelInfo = 'INFO ANY'
-            else:            
+            else:
                 levelInfo = str(level)
-                
+
             # Changed order: text comes first, then level and timestamp
             msg = text + ' - ' + levelInfo + ' ' + timestamp
-            
+
             if printMode:
                 print(msg)
             if fileMode:
                 try:
-                    self._file.write(msg + '\n')            
+                    self._file.write(msg + '\n')
                 except Exception as e:
                     print(e)
+
     def closeDebugFile(self):
         if not self._fileOpened:
             return False
-        if self._file != None:
+        if self._file is not None:
             try:
                 self._file.close()
             except Exception as e:
-                print(e)                
+                print(e)
         self._fileOpened = False
         return True
 

@@ -5,19 +5,28 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
+        pass
+
     def getDescription(self):
-        return _('clears the currently selected clipboard')     
+        return _('clears the currently selected clipboard')
 
     def run(self):
-        self.env['runtime']['memoryManager'].clearCurrentIndexList('clipboardHistory')
-        self.env['runtime']['outputManager'].presentText(_('clipboard cleared'), interrupt=True)
-        return                
+        self.env['runtime']['memoryManager'].clearCurrentIndexList(
+            'clipboardHistory')
+        self.env['runtime']['outputManager'].presentText(
+            _('clipboard cleared'), interrupt=True)
+        return
+
     def setCallback(self, callback):
         pass

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from fenrirscreenreader.core.i18n import _
+
 import os
 import importlib.util
 
@@ -10,19 +12,20 @@ _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 ConfigCommand = _module.ConfigCommand
 
+
 class command(ConfigCommand):
     def __init__(self):
         super().__init__()
-    
+
     def getDescription(self):
         return "Set screen text encoding"
-    
+
     def run(self):
         currentEncoding = self.getSetting('screen', 'encoding', 'auto')
-        
+
         # Present current encoding
         self.presentText(f"Current screen encoding: {currentEncoding}")
-        
+
         # Cycle through available encodings
         encodings = ['auto', 'utf-8', 'cp1252', 'iso-8859-1']
         try:
@@ -31,13 +34,14 @@ class command(ConfigCommand):
             newEncoding = encodings[nextIndex]
         except ValueError:
             newEncoding = 'auto'  # Default to auto
-        
+
         success = self.setSetting('screen', 'encoding', newEncoding)
-        
+
         if success:
             self.presentText(f"Screen encoding set to: {newEncoding}")
             if newEncoding == 'auto':
-                self.presentText("Fenrir will automatically detect text encoding")
+                self.presentText(
+                    "Fenrir will automatically detect text encoding")
             else:
                 self.presentText(f"Fenrir will use {newEncoding} encoding")
             self.playSound('Accept')

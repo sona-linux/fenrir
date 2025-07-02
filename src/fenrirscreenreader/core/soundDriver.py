@@ -6,6 +6,7 @@
 
 from fenrirscreenreader.core import debug
 
+
 class soundDriver():
     def __init__(self):
         self.volume = None
@@ -21,13 +22,18 @@ class soundDriver():
         self.cancel()
         self._isInitialized = False
 
-    def playFrequence(self, frequence, duration, adjustVolume = 0.0, interrupt=True):
+    def playFrequence(
+            self,
+            frequence,
+            duration,
+            adjustVolume=0.0,
+            interrupt=True):
         if not self._initialized:
             return
         if interrupt:
             self.cancel()
 
-    def playSoundFile(self, filePath, interrupt = True):
+    def playSoundFile(self, filePath, interrupt=True):
         if not self._initialized:
             return
         if interrupt:

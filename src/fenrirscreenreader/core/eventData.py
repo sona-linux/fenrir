@@ -7,6 +7,7 @@
 from fenrirscreenreader.core import debug
 from enum import Enum
 
+
 class fenrirEventType(Enum):
     Ignore = 0
     StopMainLoop = 1
@@ -18,7 +19,9 @@ class fenrirEventType(Enum):
     ExecuteCommand = 7
     ByteInput = 8
     RemoteIncomming = 9
+
     def __int__(self):
         return self.value
+
     def __str__(self):
         return self.name

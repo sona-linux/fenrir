@@ -9,6 +9,7 @@ import subprocess
 import shlex
 from fenrirscreenreader.core.soundDriver import soundDriver
 
+
 class driver(soundDriver):
     def __init__(self):
         soundDriver.__init__(self)
@@ -16,30 +17,46 @@ class driver(soundDriver):
         self.soundType = ''
         self.soundFileCommand = ''
         self.frequenceCommand = ''
+
     def initialize(self, environment):
         self.env = environment
-        self.soundFileCommand = self.env['runtime']['settingsManager'].getSetting('sound', 'genericPlayFileCommand')
-        self.frequenceCommand = self.env['runtime']['settingsManager'].getSetting('sound', 'genericFrequencyCommand')
+        self.soundFileCommand = self.env['runtime']['settingsManager'].getSetting(
+            'sound', 'genericPlayFileCommand')
+        self.frequenceCommand = self.env['runtime']['settingsManager'].getSetting(
+            'sound', 'genericFrequencyCommand')
         if self.soundFileCommand == '':
             self.soundFileCommand = 'play -q -v fenrirVolume fenrirSoundFile'
         if self.frequenceCommand == '':
             self.frequenceCommand = 'play -q -v fenrirVolume -n -c1 synth fenrirDuration sine fenrirFrequence'
         self._initialized = True
 
-    def playFrequence(self, frequence, duration,  adjustVolume = 0.0, interrupt=True):
+    def playFrequence(
+            self,
+            frequence,
+            duration,
+            adjustVolume=0.0,
+            interrupt=True):
         if not self._initialized:
             return
         if interrupt:
             self.cancel()
         popenFrequenceCommand = shlex.split(self.frequenceCommand)
         for idx, word in enumerate(popenFrequenceCommand):
-            word = word.replace('fenrirVolume', str(self.volume * adjustVolume))
+            word = word.replace(
+                'fenrirVolume', str(
+                    self.volume * adjustVolume))
             word = word.replace('fenrirDuration', str(duration))
             word = word.replace('fenrirFrequence', str(frequence))
             popenFrequenceCommand[idx] = word
-        self.proc = subprocess.Popen(popenFrequenceCommand, stdin=None, stdout=None, stderr=None, shell=False)
+        self.proc = subprocess.Popen(
+            popenFrequenceCommand,
+            stdin=None,
+            stdout=None,
+            stderr=None,
+            shell=False)
         self.soundType = 'frequence'
-    def playSoundFile(self, filePath, interrupt = True):
+
+    def playSoundFile(self, filePath, interrupt=True):
         if not self._initialized:
             return
         if interrupt:
@@ -50,11 +67,12 @@ class driver(soundDriver):
             return
         popenSoundFileCommand = shlex.split(self.soundFileCommand)
         for idx, word in enumerate(popenSoundFileCommand):
-            word = word.replace('fenrirVolume', str(self.volume ))
+            word = word.replace('fenrirVolume', str(self.volume))
             word = word.replace('fenrirSoundFile', shlex.quote(str(filePath)))
             popenSoundFileCommand[idx] = word
         self.proc = subprocess.Popen(popenSoundFileCommand, shell=False)
         self.soundType = 'file'
+
     def cancel(self):
         if not self._initialized:
             return
@@ -63,7 +81,8 @@ class driver(soundDriver):
         if self.soundType == 'file':
             self.proc.kill()
             try:
-                self.proc.wait(timeout=1.0)  # Wait for process to finish to prevent zombies
+                # Wait for process to finish to prevent zombies
+                self.proc.wait(timeout=1.0)
             except subprocess.TimeoutExpired:
                 pass  # Process already terminated
             except Exception as e:
@@ -71,7 +90,8 @@ class driver(soundDriver):
         if self.soundType == 'frequence':
             self.proc.kill()
             try:
-                self.proc.wait(timeout=1.0)  # Wait for process to finish to prevent zombies
+                # Wait for process to finish to prevent zombies
+                self.proc.wait(timeout=1.0)
             except subprocess.TimeoutExpired:
                 pass  # Process already terminated
             except Exception as e:

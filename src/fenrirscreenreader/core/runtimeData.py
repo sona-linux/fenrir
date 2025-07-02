@@ -7,14 +7,14 @@
 from fenrirscreenreader.core import debug
 
 runtimeData = {
-'speechDriver': None,
-'screenDriver': None,
-'soundDriver': None,
-'inputDriver': None,
-'remoteDriver': None,
-'inputManager': None,
-'commandManager': None,
-'screenManager': None,
-'outputManager': None,
-'debug':None,
+    'speechDriver': None,
+    'screenDriver': None,
+    'soundDriver': None,
+    'inputDriver': None,
+    'remoteDriver': None,
+    'inputManager': None,
+    'commandManager': None,
+    'screenManager': None,
+    'outputManager': None,
+    'debug': None,
 }

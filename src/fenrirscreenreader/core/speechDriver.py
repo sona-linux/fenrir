@@ -6,9 +6,11 @@
 
 from fenrirscreenreader.core import debug
 
+
 class speechDriver():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self._isInitialized = False
         self.language = None
@@ -19,15 +21,16 @@ class speechDriver():
         self.volume = None
         self.env = environment
         self._isInitialized = True
+
     def shutdown(self):
         if self._isInitialized:
             self.cancel()
         self._isInitialized = False
 
-    def speak(self,text, queueable=True, ignorePunctuation=False):
+    def speak(self, text, queueable=True, ignorePunctuation=False):
         if not self._isInitialized:
             return
-        if not queueable: 
+        if not queueable:
             self.cancel()
 
     def cancel(self):
@@ -49,7 +52,7 @@ class speechDriver():
             return
         if voice == '':
             return
-        self.voice = voice 
+        self.voice = voice
 
     def setPitch(self, pitch):
         if not self._isInitialized:
@@ -61,6 +64,7 @@ class speechDriver():
         if pitch > 1.0:
             return
         self.pitch = pitch
+
     def setRate(self, rate):
         if not self._isInitialized:
             return
@@ -71,6 +75,7 @@ class speechDriver():
         if rate > 1.0:
             return
         self.rate = rate
+
     def setModule(self, module):
         if not self._isInitialized:
             return
@@ -79,9 +84,11 @@ class speechDriver():
         if module == '':
             return
         self.module = module
+
     def reset(self):
         self.shutdown()
         self.initialize(self.env)
+
     def setLanguage(self, language):
         if not self._isInitialized:
             return
@@ -89,11 +96,12 @@ class speechDriver():
             return
         if language == '':
             return
-        self.language = language 
+        self.language = language
+
     def setVolume(self, volume):
         if not self._isInitialized:
-            return     
-        if not isinstance(volume,float):
+            return
+        if not isinstance(volume, float):
             return
         if volume < 0.0:
             return

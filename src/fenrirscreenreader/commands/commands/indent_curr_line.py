@@ -4,17 +4,23 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
 from fenrirscreenreader.utils import line_utils
+
 
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
+        pass
+
     def getDescription(self):
-        return _('Presents the indentation level for the current line')        
+        return _('Presents the indentation level for the current line')
 
     def run(self):
         # Prefer review cursor over text cursor
@@ -23,13 +29,15 @@ class command():
             cursorPos = self.env['screen']['newCursorReview'].copy()
         else:
             cursorPos = self.env['screen']['newCursor'].copy()
-        x, y, currLine = \
-          line_utils.getCurrentLine(cursorPos['x'], cursorPos['y'], self.env['screen']['newContentText'])
-        
+        x, y, currLine = line_utils.getCurrentLine(
+            cursorPos['x'], cursorPos['y'], self.env['screen']['newContentText'])
+
         if currLine.isspace():
-            self.env['runtime']['outputManager'].presentText(_("blank"), soundIcon='EmptyLine', interrupt=True)
-        else:        
-            self.env['runtime']['outputManager'].presentText(_("indent {0}").format(len(currLine) - len(currLine.lstrip())), interrupt=True)
+            self.env['runtime']['outputManager'].presentText(
+                _("blank"), soundIcon='EmptyLine', interrupt=True)
+        else:
+            self.env['runtime']['outputManager'].presentText(_("indent {0}").format(
+                len(currLine) - len(currLine.lstrip())), interrupt=True)
 
     def setCallback(self, callback):
         pass

@@ -5,23 +5,33 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
+        pass
+
     def getDescription(self):
-        return _('selects the first clipboard')        
-    
+        return _('selects the first clipboard')
+
     def run(self):
-        if self.env['runtime']['memoryManager'].isIndexListEmpty('clipboardHistory'):
-            self.env['runtime']['outputManager'].presentText(_('clipboard empty'), interrupt=True)
+        if self.env['runtime']['memoryManager'].isIndexListEmpty(
+                'clipboardHistory'):
+            self.env['runtime']['outputManager'].presentText(
+                _('clipboard empty'), interrupt=True)
             return
-        self.env['runtime']['memoryManager'].setFirstIndex('clipboardHistory')     
-        clipboard = self.env['runtime']['memoryManager'].getIndexListElement('clipboardHistory')
-        self.env['runtime']['outputManager'].presentText(clipboard, interrupt=True)
-           
+        self.env['runtime']['memoryManager'].setFirstIndex('clipboardHistory')
+        clipboard = self.env['runtime']['memoryManager'].getIndexListElement(
+            'clipboardHistory')
+        self.env['runtime']['outputManager'].presentText(
+            clipboard, interrupt=True)
+
     def setCallback(self, callback):
         pass

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from fenrirscreenreader.core.i18n import _
+
 import os
 import importlib.util
 
@@ -10,17 +12,18 @@ _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 ConfigCommand = _module.ConfigCommand
 
+
 class command(ConfigCommand):
     def __init__(self):
         super().__init__()
-    
+
     def getDescription(self):
         return "Toggle sound output on or off"
-    
+
     def run(self):
         currentState = self.getBooleanSetting('sound', 'enabled', True)
         newState = self.toggleBooleanSetting('sound', 'enabled')
-        
+
         if newState != currentState:
             stateText = "enabled" if newState else "disabled"
             self.presentText(f"Sound {stateText}")
