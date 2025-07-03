@@ -6,7 +6,7 @@
 
 import time
 from fenrirscreenreader.core import debug
-from fenrirscreenreader.core.inputDriver import inputDriver
+from fenrirscreenreader.core.inputDriver import InputDriver as inputDriver
 
 
 class driver(inputDriver):
@@ -15,65 +15,65 @@ class driver(inputDriver):
 
     def initialize(self, environment):
         self.env = environment
-        self.env['runtime']['inputManager'].setShortcutType('KEY')
+        self.env['runtime']['InputManager'].set_shortcut_type('KEY')
         self._initialized = True
         print('Input Debug Driver: Initialized')
 
     def shutdown(self):
         if self._initialized:
-            self.removeAllDevices()
+            self.remove_all_devices()
         self._initialized = False
         print('Input Debug Driver: Shutdown')
 
-    def getInputEvent(self):
+    def get_input_event(self):
         time.sleep(0.1)
         if not self._initialized:
             return None
-        print('Input Debug Driver: getInputEvent')
+        print('Input Debug Driver: get_input_event')
         return None
 
-    def writeEventBuffer(self):
+    def write_event_buffer(self):
         if not self._initialized:
             return
-        print('Input Debug Driver: writeEventBuffer')
+        print('Input Debug Driver: write_event_buffer')
 
-    def clearEventBuffer(self):
+    def clear_event_buffer(self):
         if not self._initialized:
             return
         del self.env['input']['eventBuffer'][:]
-        print('Input Debug Driver: clearEventBuffer')
+        print('Input Debug Driver: clear_event_buffer')
 
-    def updateInputDevices(self, newDevices=None, init=False):
+    def update_input_devices(self, new_devices=None, init=False):
         if not self._initialized:
             return
-        print('Input Debug Driver: updateInputDevices')
+        print('Input Debug Driver: update_input_devices')
 
-    def getLedState(self, led=0):
+    def get_led_state(self, led=0):
         if not self._initialized:
             return False
         return False
 
-    def toggleLedState(self, led=0):
+    def toggle_led_state(self, led=0):
         if not self._initialized:
             return
-        print('Input Debug Driver: toggleLedState')
+        print('Input Debug Driver: toggle_led_state')
 
-    def grabAllDevices(self):
+    def grab_all_devices(self):
         if not self._initialized:
             return
-        print('Input Debug Driver: grabAllDevices')
+        print('Input Debug Driver: grab_all_devices')
 
-    def ungrabAllDevices(self):
+    def ungrab_all_devices(self):
         if not self._initialized:
             return
-        print('Input Debug Driver: ungrabAllDevices')
+        print('Input Debug Driver: ungrab_all_devices')
 
-    def removeAllDevices(self):
+    def remove_all_devices(self):
         if not self._initialized:
             return
-        print('Input Debug Driver: removeAllDevices')
+        print('Input Debug Driver: remove_all_devices')
 
     def __del__(self):
         if self._initialized:
-            self.removeAllDevices()
+            self.remove_all_devices()
         print('Input Debug Driver: __del__')

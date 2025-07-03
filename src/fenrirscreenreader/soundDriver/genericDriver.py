@@ -7,12 +7,12 @@
 from fenrirscreenreader.core import debug
 import subprocess
 import shlex
-from fenrirscreenreader.core.soundDriver import soundDriver
+from fenrirscreenreader.core.soundDriver import sound_driver
 
 
-class driver(soundDriver):
+class driver(sound_driver):
     def __init__(self):
-        soundDriver.__init__(self)
+        sound_driver.__init__(self)
         self.proc = None
         self.soundType = ''
         self.soundFileCommand = ''
@@ -20,9 +20,9 @@ class driver(soundDriver):
 
     def initialize(self, environment):
         self.env = environment
-        self.soundFileCommand = self.env['runtime']['settingsManager'].getSetting(
+        self.soundFileCommand = self.env['runtime']['SettingsManager'].get_setting(
             'sound', 'genericPlayFileCommand')
-        self.frequenceCommand = self.env['runtime']['settingsManager'].getSetting(
+        self.frequenceCommand = self.env['runtime']['SettingsManager'].get_setting(
             'sound', 'genericFrequencyCommand')
         if self.soundFileCommand == '':
             self.soundFileCommand = 'play -q -v fenrirVolume fenrirSoundFile'
@@ -30,47 +30,47 @@ class driver(soundDriver):
             self.frequenceCommand = 'play -q -v fenrirVolume -n -c1 synth fenrirDuration sine fenrirFrequence'
         self._initialized = True
 
-    def playFrequence(
+    def play_frequence(
             self,
             frequence,
             duration,
-            adjustVolume=0.0,
+            adjust_volume=0.0,
             interrupt=True):
         if not self._initialized:
             return
         if interrupt:
             self.cancel()
-        popenFrequenceCommand = shlex.split(self.frequenceCommand)
-        for idx, word in enumerate(popenFrequenceCommand):
+        popen_frequence_command = shlex.split(self.frequenceCommand)
+        for idx, word in enumerate(popen_frequence_command):
             word = word.replace(
                 'fenrirVolume', str(
-                    self.volume * adjustVolume))
+                    self.volume * adjust_volume))
             word = word.replace('fenrirDuration', str(duration))
             word = word.replace('fenrirFrequence', str(frequence))
-            popenFrequenceCommand[idx] = word
+            popen_frequence_command[idx] = word
         self.proc = subprocess.Popen(
-            popenFrequenceCommand,
+            popen_frequence_command,
             stdin=None,
             stdout=None,
             stderr=None,
             shell=False)
         self.soundType = 'frequence'
 
-    def playSoundFile(self, filePath, interrupt=True):
+    def play_sound_file(self, file_path, interrupt=True):
         if not self._initialized:
             return
         if interrupt:
             self.cancel()
         # Validate file path to prevent injection
         import os
-        if not os.path.isfile(filePath) or '..' in filePath:
+        if not os.path.isfile(file_path) or '..' in file_path:
             return
-        popenSoundFileCommand = shlex.split(self.soundFileCommand)
-        for idx, word in enumerate(popenSoundFileCommand):
+        popen_sound_file_command = shlex.split(self.soundFileCommand)
+        for idx, word in enumerate(popen_sound_file_command):
             word = word.replace('fenrirVolume', str(self.volume))
-            word = word.replace('fenrirSoundFile', shlex.quote(str(filePath)))
-            popenSoundFileCommand[idx] = word
-        self.proc = subprocess.Popen(popenSoundFileCommand, shell=False)
+            word = word.replace('fenrirSoundFile', shlex.quote(str(file_path)))
+            popen_sound_file_command[idx] = word
+        self.proc = subprocess.Popen(popen_sound_file_command, shell=False)
         self.soundType = 'file'
 
     def cancel(self):

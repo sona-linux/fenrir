@@ -3,7 +3,7 @@
 from enum import Enum
 
 
-class debugLevel(Enum):
+class DebugLevel(Enum):
     DEACTIVE = 0
     ERROR = 1
     WARNING = 2

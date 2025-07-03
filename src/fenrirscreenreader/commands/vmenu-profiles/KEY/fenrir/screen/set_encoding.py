@@ -10,41 +10,41 @@ _base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
-ConfigCommand = _module.ConfigCommand
+config_command = _module.config_command
 
 
-class command(ConfigCommand):
+class command(config_command):
     def __init__(self):
         super().__init__()
 
-    def getDescription(self):
+    def get_description(self):
         return "Set screen text encoding"
 
     def run(self):
-        currentEncoding = self.getSetting('screen', 'encoding', 'auto')
+        current_encoding = self.get_setting('screen', 'encoding', 'auto')
 
         # Present current encoding
-        self.presentText(f"Current screen encoding: {currentEncoding}")
+        self.present_text(f"Current screen encoding: {current_encoding}")
 
         # Cycle through available encodings
         encodings = ['auto', 'utf-8', 'cp1252', 'iso-8859-1']
         try:
-            currentIndex = encodings.index(currentEncoding)
-            nextIndex = (currentIndex + 1) % len(encodings)
-            newEncoding = encodings[nextIndex]
+            current_index = encodings.index(current_encoding)
+            next_index = (current_index + 1) % len(encodings)
+            new_encoding = encodings[next_index]
         except ValueError:
-            newEncoding = 'auto'  # Default to auto
+            new_encoding = 'auto'  # Default to auto
 
-        success = self.setSetting('screen', 'encoding', newEncoding)
+        success = self.set_setting('screen', 'encoding', new_encoding)
 
         if success:
-            self.presentText(f"Screen encoding set to: {newEncoding}")
-            if newEncoding == 'auto':
-                self.presentText(
+            self.present_text(f"Screen encoding set to: {new_encoding}")
+            if new_encoding == 'auto':
+                self.present_text(
                     "Fenrir will automatically detect text encoding")
             else:
-                self.presentText(f"Fenrir will use {newEncoding} encoding")
-            self.playSound('Accept')
+                self.present_text(f"Fenrir will use {new_encoding} encoding")
+            self.play_sound('Accept')
         else:
-            self.presentText("Failed to change screen encoding")
-            self.playSound('Error')
+            self.present_text("Failed to change screen encoding")
+            self.play_sound('Error')

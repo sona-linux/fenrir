@@ -19,18 +19,18 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
-        return _('Present the version of Fenrir currrrently in use.')
+    def get_description(self):
+        return _('Present the version of Fenrir currently in use.')
 
     def run(self):
         try:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 f'Fenrir screen reader version {
                     fenrirVersion.version}-{
-                    fenrirVersion.codeName}', interrupt=True)
+                    fenrirVersion.code_name}', interrupt=True)
         except Exception as e:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _('Version information is unavailable.'), interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

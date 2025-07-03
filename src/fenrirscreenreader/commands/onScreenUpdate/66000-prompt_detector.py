@@ -19,7 +19,7 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'Detects shell prompts for silence until prompt feature'
 
     def run(self):
@@ -27,40 +27,40 @@ class command():
         try:
             if 'silenceUntilPrompt' in self.env['commandBuffer'] and self.env['commandBuffer']['silenceUntilPrompt']:
                 # Check the current line for prompt patterns
-                if self.env['screen']['newContentText']:
-                    lines = self.env['screen']['newContentText'].split('\n')
-                    if lines and self.env['screen']['newCursor']['y'] < len(
+                if self.env['screen']['new_content_text']:
+                    lines = self.env['screen']['new_content_text'].split('\n')
+                    if lines and self.env['screen']['new_cursor']['y'] < len(
                             lines):
-                        currentLine = lines[self.env['screen']
-                                            ['newCursor']['y']]
-                        self.checkForPrompt(currentLine)
+                        current_line = lines[self.env['screen']
+                                            ['new_cursor']['y']]
+                        self.check_for_prompt(current_line)
         except Exception as e:
             # Silently ignore errors to avoid disrupting normal operation
-            self.env['runtime']['debug'].writeDebugOut(
+            self.env['runtime']['DebugManager'].write_debug_out(
                 'prompt_detector run: Error in prompt detection: ' + str(e),
-                debug.debugLevel.ERROR)
+                debug.DebugLevel.ERROR)
 
-    def checkForPrompt(self, text):
+    def check_for_prompt(self, text):
         """Check if the current line contains a shell prompt pattern"""
         import re
 
         # Debug: Print what we're checking
-        self.env['runtime']['debug'].writeDebugOut(
-            "Prompt detector checking: '" + text + "'", debug.debugLevel.INFO)
+        self.env['runtime']['DebugManager'].write_debug_out(
+            "Prompt detector checking: '" + text + "'", debug.DebugLevel.INFO)
 
         # First check for exact matches from settings (with backward
         # compatibility)
         try:
-            exactMatches = self.env['runtime']['settingsManager'].getSetting(
-                'prompt', 'exactMatches')
-            if exactMatches:
-                exactList = [match.strip()
-                             for match in exactMatches.split(',') if match.strip()]
-                for exactMatch in exactList:
+            exact_matches = self.env['runtime']['SettingsManager'].get_setting(
+                'prompt', 'exact_matches')
+            if exact_matches:
+                exact_list = [match.strip()
+                             for match in exact_matches.split(',') if match.strip()]
+                for exactMatch in exact_list:
                     if text.strip() == exactMatch:
-                        self.env['runtime']['debug'].writeDebugOut(
-                            "Found exact prompt match: " + exactMatch, debug.debugLevel.INFO)
-                        self._restoreSpeech()
+                        self.env['runtime']['DebugManager'].write_debug_out(
+                            "found exact prompt match: " + exactMatch, debug.DebugLevel.INFO)
+                        self._restore_speech()
                         return True
         except Exception as e:
             # Prompt section doesn't exist in settings, skip custom exact
@@ -68,21 +68,21 @@ class command():
             pass
 
         # Get custom patterns from settings (with backward compatibility)
-        promptPatterns = []
+        prompt_patterns = []
         try:
-            customPatterns = self.env['runtime']['settingsManager'].getSetting(
-                'prompt', 'customPatterns')
+            custom_patterns = self.env['runtime']['SettingsManager'].get_setting(
+                'prompt', 'custom_patterns')
             # Add custom patterns from settings if they exist
-            if customPatterns:
-                customList = [
-                    pattern.strip() for pattern in customPatterns.split(',') if pattern.strip()]
-                promptPatterns.extend(customList)
+            if custom_patterns:
+                custom_list = [
+                    pattern.strip() for pattern in custom_patterns.split(',') if pattern.strip()]
+                prompt_patterns.extend(custom_list)
         except Exception as e:
             # Prompt section doesn't exist in settings, skip custom patterns
             pass
 
         # Add default shell prompt patterns
-        promptPatterns.extend([
+        prompt_patterns.extend([
             r'^\s*\$\s*$',  # Just $ (with whitespace)
             r'^\s*#\s*$',   # Just # (with whitespace)
             r'^\s*>\s*$',   # Just > (with whitespace)
@@ -122,23 +122,23 @@ class command():
             r'.*\([Yy]/[Nn]\)\s*$',  # ends with (Y/n) or (y/N)
         ])
 
-        for pattern in promptPatterns:
+        for pattern in prompt_patterns:
             try:
                 if re.search(pattern, text.strip()):
-                    self.env['runtime']['debug'].writeDebugOut(
-                        "Found prompt pattern: " + pattern, debug.debugLevel.INFO)
-                    self._restoreSpeech()
+                    self.env['runtime']['DebugManager'].write_debug_out(
+                        "found prompt pattern: " + pattern, debug.DebugLevel.INFO)
+                    self._restore_speech()
                     return True
             except re.error as e:
                 # Invalid regex pattern, skip it and log the error
-                self.env['runtime']['debug'].writeDebugOut(
+                self.env['runtime']['DebugManager'].write_debug_out(
                     "Invalid prompt pattern: " + pattern + " Error: " + str(e),
-                    debug.debugLevel.ERROR)
+                    debug.DebugLevel.ERROR)
                 continue
 
         return False
 
-    def _restoreSpeech(self):
+    def _restore_speech(self):
         """Helper method to restore speech when prompt is detected"""
         # Disable silence mode
         self.env['commandBuffer']['silenceUntilPrompt'] = False
@@ -147,10 +147,10 @@ class command():
         if 'enableSpeechOnKeypress' in self.env['commandBuffer']:
             self.env['commandBuffer']['enableSpeechOnKeypress'] = False
         # Re-enable speech
-        self.env['runtime']['settingsManager'].setSetting(
+        self.env['runtime']['SettingsManager'].set_setting(
             'speech', 'enabled', 'True')
-        self.env['runtime']['outputManager'].presentText(
-            _("Speech restored"), soundIcon='SpeechOn', interrupt=True)
+        self.env['runtime']['OutputManager'].present_text(
+            _("Speech restored"), sound_icon ='SpeechOn', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

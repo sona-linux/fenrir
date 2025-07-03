@@ -18,15 +18,15 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('clears the currently selected clipboard')
 
     def run(self):
-        self.env['runtime']['memoryManager'].clearCurrentIndexList(
+        self.env['runtime']['MemoryManager'].clear_current_index_list(
             'clipboardHistory')
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             _('clipboard cleared'), interrupt=True)
         return
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

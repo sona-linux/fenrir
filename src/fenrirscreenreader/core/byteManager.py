@@ -6,7 +6,7 @@
 
 from fenrirscreenreader.core import debug
 from fenrirscreenreader.core.i18n import _
-from fenrirscreenreader.core.eventData import fenrirEventType
+from fenrirscreenreader.core.eventData import FenrirEventType
 import os
 import inspect
 import re
@@ -16,10 +16,10 @@ currentdir = os.path.dirname(
         os.path.abspath(
             inspect.getfile(
                 inspect.currentframe()))))
-fenrirPath = os.path.dirname(currentdir)
+fenrir_path = os.path.dirname(currentdir)
 
 
-class byteManager():
+class ByteManager():
     def __init__(self):
         self.switchCtrlModeOnce = 0
         self.controlMode = True
@@ -33,128 +33,128 @@ class byteManager():
     def shutdown(self):
         pass
 
-    def unifyEscapeSeq(self, escapeSequence):
-        convertedEscapeSequence = escapeSequence
-        if convertedEscapeSequence[0] == 27:
-            convertedEscapeSequence = b'^[' + convertedEscapeSequence[1:]
-        if len(convertedEscapeSequence) > 1:
-            if convertedEscapeSequence[0] == 94 and convertedEscapeSequence[1] == 91:
-                convertedEscapeSequence = b'^[' + convertedEscapeSequence[2:]
-        return convertedEscapeSequence
+    def unify_escape_seq(self, escapeSequence):
+        converted_escape_sequence = escapeSequence
+        if converted_escape_sequence[0] == 27:
+            converted_escape_sequence = b'^[' + converted_escape_sequence[1:]
+        if len(converted_escape_sequence) > 1:
+            if converted_escape_sequence[0] == 94 and converted_escape_sequence[1] == 91:
+                converted_escape_sequence = b'^[' + converted_escape_sequence[2:]
+        return converted_escape_sequence
 
-    def handleByteStream(self, eventData, sep=b'\x1b'):
-        buffer = eventData
+    def handle_byte_stream(self, event_data, sep=b'\x1b'):
+        buffer = event_data
         # handle prefix
-        endIndex = buffer.find(sep)
-        if endIndex > 0:
-            currSequence = buffer[:endIndex]
-            buffer = buffer[endIndex:]
-            self.handleSingleByteSequence(currSequence)
+        end_index = buffer.find(sep)
+        if end_index > 0:
+            curr_sequence = buffer[:end_index]
+            buffer = buffer[end_index:]
+            self.handle_single_byte_sequence(curr_sequence)
         # special handlig for none found (performance)
-        elif endIndex == -1:
-            self.handleSingleByteSequence(buffer)
+        elif end_index == -1:
+            self.handle_single_byte_sequence(buffer)
             return
         # handle outstanding sequence
         while buffer != b'':
-            endIndex = buffer[len(sep):].find(sep)
-            if endIndex == -1:
-                currSequence = buffer
+            end_index = buffer[len(sep):].find(sep)
+            if end_index == -1:
+                curr_sequence = buffer
                 buffer = b''
             else:
-                currSequence = buffer[:endIndex + len(sep)]
-                buffer = buffer[endIndex + len(sep):]
-            self.handleSingleByteSequence(currSequence)
+                curr_sequence = buffer[:end_index + len(sep)]
+                buffer = buffer[end_index + len(sep):]
+            self.handle_single_byte_sequence(curr_sequence)
 
-    def handleByteInput(self, eventData):
-        if not eventData:
+    def handle_byte_input(self, event_data):
+        if not event_data:
             return
-        if eventData == b'':
+        if event_data == b'':
             return
         try:
-            self.env['runtime']['debug'].writeDebugOut(
-                "handleByteInput " + eventData.decode('utf8'), debug.debugLevel.INFO)
+            self.env['runtime']['DebugManager'].write_debug_out(
+                "handle_byte_input " + event_data.decode('utf8'), debug.DebugLevel.INFO)
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut(
-                'byteManager handleByteInput: Error decoding byte data: ' + str(e),
-                debug.debugLevel.ERROR)
-        self.handleByteStream(eventData)
+            self.env['runtime']['DebugManager'].write_debug_out(
+                'ByteManager handle_byte_input: Error decoding byte data: ' + str(e),
+                debug.DebugLevel.ERROR)
+        self.handle_byte_stream(event_data)
 
-    def handleSingleByteSequence(self, eventData):
-        convertedEscapeSequence = self.unifyEscapeSeq(eventData)
+    def handle_single_byte_sequence(self, event_data):
+        converted_escape_sequence = self.unify_escape_seq(event_data)
 
         if self.switchCtrlModeOnce > 0:
             self.switchCtrlModeOnce -= 1
 
-        isControlMode = False
+        is_control_mode = False
         if self.controlMode and not self.switchCtrlModeOnce == 1 or\
                 not self.controlMode:
-            isControlMode = self.handleControlMode(eventData)
+            is_control_mode = self.handle_control_mode(event_data)
 
-        isCommand = False
+        is_command = False
         if self.controlMode and not self.switchCtrlModeOnce == 1 or\
                 not self.controlMode and self.switchCtrlModeOnce == 1:
-            if self.lastByteKey == convertedEscapeSequence:
-                if time.time() - self.lastInputTime <= self.env['runtime']['settingsManager'].getSettingAsFloat(
+            if self.lastByteKey == converted_escape_sequence:
+                if time.time() - self.lastInputTime <= self.env['runtime']['SettingsManager'].get_setting_as_float(
                         'keyboard', 'doubleTapTimeout'):
                     self.repeat += 1
-            shortcutData = b''
+            shortcut_data = b''
             for i in range(self.repeat):
-                shortcutData = shortcutData + convertedEscapeSequence
-            isCommand = self.detectByteCommand(shortcutData)
+                shortcut_data = shortcut_data + converted_escape_sequence
+            is_command = self.detect_byte_command(shortcut_data)
             # fall back to single stroke - do we want this?
-            if not isCommand:
-                isCommand = self.detectByteCommand(convertedEscapeSequence)
+            if not is_command:
+                is_command = self.detect_byte_command(converted_escape_sequence)
                 self.repeat = 1
-        if not (isCommand or isControlMode):
-            self.env['runtime']['screenManager'].injectTextToScreen(eventData)
-        if not isCommand:
+        if not (is_command or is_control_mode):
+            self.env['runtime']['ScreenManager'].inject_text_to_screen(event_data)
+        if not is_command:
             self.repeat = 1
-        self.lastByteKey = convertedEscapeSequence
+        self.lastByteKey = converted_escape_sequence
         self.lastInputTime = time.time()
 
-    def getLastByteKey(self):
+    def get_last_byte_key(self):
         return self.lastByteKey
 
-    def handleControlMode(self, escapeSequence):
-        convertedEscapeSequence = self.unifyEscapeSeq(escapeSequence)
-        if convertedEscapeSequence == b'^[R':
+    def handle_control_mode(self, escapeSequence):
+        converted_escape_sequence = self.unify_escape_seq(escapeSequence)
+        if converted_escape_sequence == b'^[R':
             self.controlMode = not self.controlMode
             self.switchCtrlModeOnce = 0
             if self.controlMode:
-                self.env['runtime']['outputManager'].presentText(
-                    _('Sticky Mode On'), soundIcon='Accept', interrupt=True, flush=True)
+                self.env['runtime']['OutputManager'].present_text(
+                    _('Sticky Mode On'), sound_icon ='Accept', interrupt=True, flush=True)
             else:
-                self.env['runtime']['outputManager'].presentText(
-                    _('Sticky Mode On'), soundIcon='Cancel', interrupt=True, flush=True)
+                self.env['runtime']['OutputManager'].present_text(
+                    _('Sticky Mode On'), sound_icon ='Cancel', interrupt=True, flush=True)
             return True
-        if convertedEscapeSequence == b'^[:':
+        if converted_escape_sequence == b'^[:':
             self.switchCtrlModeOnce = 2
-            self.env['runtime']['outputManager'].presentText(
-                _('bypass'), soundIcon='PTYBypass', interrupt=True, flush=True)
+            self.env['runtime']['OutputManager'].present_text(
+                _('bypass'), sound_icon ='PTYBypass', interrupt=True, flush=True)
             return True
         return False
 
-    def sendBytes(self, byteMacro):
+    def send_bytes(self, byteMacro):
         pass
 
-    def detectByteCommand(self, escapeSequence):
-        convertedEscapeSequence = self.unifyEscapeSeq(escapeSequence)
-        command = self.env['runtime']['inputManager'].getCommandForShortcut(
-            convertedEscapeSequence)
+    def detect_byte_command(self, escapeSequence):
+        converted_escape_sequence = self.unify_escape_seq(escapeSequence)
+        command = self.env['runtime']['InputManager'].get_command_for_shortcut(
+            converted_escape_sequence)
         if command != '':
-            self.env['runtime']['eventManager'].putToEventQueue(
-                fenrirEventType.ExecuteCommand, command)
+            self.env['runtime']['EventManager'].put_to_event_queue(
+                FenrirEventType.execute_command, command)
             command = ''
             return True
         return False
 
-    def loadByteShortcuts(
+    def load_byte_shortcuts(
             self,
-            kbConfigPath=fenrirPath +
+            kb_config_path=fenrir_path +
             '/../../config/keyboard/pty.conf'):
-        kbConfig = open(kbConfigPath, "r")
+        kb_config = open(kb_config_path, "r")
         while (True):
-            line = kbConfig.readline()
+            line = kb_config.readline()
             if not line:
                 break
             line = line.replace('\n', '')
@@ -164,30 +164,30 @@ class byteManager():
                 continue
             if line.count("=") != 1:
                 continue
-            Values = line.split('=')
-            cleanShortcut = bytes(Values[0], 'UTF-8')
+            values = line.split('=')
+            clean_shortcut = bytes(values[0], 'UTF-8')
             repeat = 1
-            if len(cleanShortcut) > 2:
-                if chr(cleanShortcut[1]) == ',':
+            if len(clean_shortcut) > 2:
+                if chr(clean_shortcut[1]) == ',':
                     try:
-                        repeat = int(chr(cleanShortcut[0]))
-                        cleanShortcut = cleanShortcut[2:]
+                        repeat = int(chr(clean_shortcut[0]))
+                        clean_shortcut = clean_shortcut[2:]
                     except Exception as e:
-                        self.env['runtime']['debug'].writeDebugOut(
-                            'byteManager loadByteShortcuts: Error parsing repeat count: ' + str(e),
-                            debug.debugLevel.ERROR)
+                        self.env['runtime']['DebugManager'].write_debug_out(
+                            'ByteManager load_byte_shortcuts: Error parsing repeat count: ' + str(e),
+                            debug.DebugLevel.ERROR)
                         repeat = 1
-                        cleanShortcut = cleanShortcut
+                        clean_shortcut = clean_shortcut
             shortcut = b''
             for i in range(repeat):
-                shortcut += cleanShortcut
-            commandName = Values[1].upper()
-            self.env['bindings'][shortcut] = commandName
-            self.env['runtime']['debug'].writeDebugOut(
+                shortcut += clean_shortcut
+            command_name = values[1].upper()
+            self.env['bindings'][shortcut] = command_name
+            self.env['runtime']['DebugManager'].write_debug_out(
                 "Byte Shortcut: " +
                 str(shortcut) +
                 ' command:' +
-                commandName,
-                debug.debugLevel.INFO,
-                onAnyLevel=True)
-        kbConfig.close()
+                command_name,
+                debug.DebugLevel.INFO,
+                on_any_level=True)
+        kb_config.close()

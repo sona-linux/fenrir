@@ -18,18 +18,18 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
-        self.env['runtime']['vmenuManager'].togglelVMenuMode()
+    def get_description(self):
+        self.env['runtime']['VmenuManager'].toggle_vmenu_mode()
         return _('Entering or Leaving v menu mode.')
 
     def run(self):
-        self.env['runtime']['vmenuManager'].togglelVMenuMode()
-        if self.env['runtime']['vmenuManager'].getActive():
-            self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['VmenuManager'].toggle_vmenu_mode()
+        if self.env['runtime']['VmenuManager'].get_active():
+            self.env['runtime']['OutputManager'].present_text(
                 _('Entering v menu.'), interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _('Leaving v menu.'), interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

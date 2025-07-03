@@ -10,48 +10,48 @@ _base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
-ConfigCommand = _module.ConfigCommand
+config_command = _module.config_command
 
 
-class command(ConfigCommand):
+class command(config_command):
     def __init__(self):
         super().__init__()
 
-    def getDescription(self):
+    def get_description(self):
         return "Select screen driver"
 
     def run(self):
-        currentDriver = self.getSetting('screen', 'driver', 'vcsaDriver')
+        current_driver = self.get_setting('screen', 'driver', 'vcsaDriver')
 
         # Present current driver
-        driverDescriptions = {
+        driver_descriptions = {
             'vcsaDriver': 'VCSA Driver - Linux TTY console access',
             'ptyDriver': 'PTY Driver - terminal emulation',
             'dummyDriver': 'Dummy Driver - for testing only',
             'debugDriver': 'Debug Driver - development/debugging'
         }
 
-        currentDescription = driverDescriptions.get(
-            currentDriver, 'Unknown driver')
-        self.presentText(f"Current screen driver: {currentDescription}")
+        current_description = driver_descriptions.get(
+            current_driver, 'Unknown driver')
+        self.present_text(f"Current screen driver: {current_description}")
 
         # Cycle through the available drivers
         drivers = ['vcsaDriver', 'ptyDriver', 'dummyDriver', 'debugDriver']
         try:
-            currentIndex = drivers.index(currentDriver)
-            nextIndex = (currentIndex + 1) % len(drivers)
-            newDriver = drivers[nextIndex]
+            current_index = drivers.index(current_driver)
+            next_index = (current_index + 1) % len(drivers)
+            new_driver = drivers[next_index]
         except ValueError:
-            newDriver = 'vcsaDriver'  # Default to VCSA
+            new_driver = 'vcsaDriver'  # Default to VCSA
 
-        success = self.setSetting('screen', 'driver', newDriver)
+        success = self.set_setting('screen', 'driver', new_driver)
 
         if success:
-            newDescription = driverDescriptions[newDriver]
-            self.presentText(f"Screen driver changed to: {newDescription}")
-            self.presentText(
+            new_description = driver_descriptions[new_driver]
+            self.present_text(f"Screen driver changed to: {new_description}")
+            self.present_text(
                 "Please restart Fenrir for this change to take effect.")
-            self.playSound('Accept')
+            self.play_sound('Accept')
         else:
-            self.presentText("Failed to change screen driver")
-            self.playSound('Error')
+            self.present_text("Failed to change screen driver")
+            self.play_sound('Error')

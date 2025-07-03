@@ -13,36 +13,36 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return "Adjust speech volume (loudness)"
 
     def run(self):
         try:
             # Get current volume
-            currentVolume = float(
-                self.env['runtime']['settingsManager'].getSetting(
+            current_volume = float(
+                self.env['runtime']['SettingsManager'].get_setting(
                     'speech', 'volume'))
         except Exception as e:
-            currentVolume = 1.0
+            current_volume = 1.0
 
         # Present current volume
-        volumePercent = int(currentVolume * 100)
-        self.env['runtime']['outputManager'].presentText(
-            f"Current speech volume: {volumePercent} percent", interrupt=True)
+        volume_percent = int(current_volume * 100)
+        self.env['runtime']['OutputManager'].present_text(
+            f"Current speech volume: {volume_percent} percent", interrupt=True)
 
         # Increase by 10%, wrap around if at max
-        newVolume = currentVolume + 0.1
-        if newVolume > 1.0:
-            newVolume = 0.1  # Wrap to minimum
+        new_volume = current_volume + 0.1
+        if new_volume > 1.0:
+            new_volume = 0.1  # Wrap to minimum
 
         # Apply the new volume
-        self.env['runtime']['settingsManager'].setSetting(
-            'speech', 'volume', str(newVolume))
+        self.env['runtime']['SettingsManager'].set_setting(
+            'speech', 'volume', str(new_volume))
 
-        newPercent = int(newVolume * 100)
-        self.env['runtime']['outputManager'].presentText(
-            f"Speech volume set to {newPercent} percent", interrupt=True)
-        self.env['runtime']['outputManager'].playSound('Accept')
+        new_percent = int(new_volume * 100)
+        self.env['runtime']['OutputManager'].present_text(
+            f"Speech volume set to {new_percent} percent", interrupt=True)
+        self.env['runtime']['OutputManager'].play_sound('Accept')
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

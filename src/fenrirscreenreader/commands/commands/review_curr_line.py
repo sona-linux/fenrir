@@ -19,21 +19,21 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('current line')
 
     def run(self):
-        self.env['runtime']['cursorManager'].enterReviewModeCurrTextCursor()
+        self.env['runtime']['CursorManager'].enter_review_mode_curr_text_cursor()
 
-        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], currLine = line_utils.getCurrentLine(
-            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])
+        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], curr_line = line_utils.get_current_line(
+            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['new_content_text'])
 
-        if currLine.isspace():
-            self.env['runtime']['outputManager'].presentText(
-                _("blank"), soundIcon='EmptyLine', interrupt=True, flush=False)
+        if curr_line.isspace():
+            self.env['runtime']['OutputManager'].present_text(
+                _("blank"), sound_icon ='EmptyLine', interrupt=True, flush=False)
         else:
-            self.env['runtime']['outputManager'].presentText(
-                currLine, interrupt=True, flush=False)
+            self.env['runtime']['OutputManager'].present_text(
+                curr_line, interrupt=True, flush=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

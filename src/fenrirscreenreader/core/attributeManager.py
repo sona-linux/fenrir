@@ -9,14 +9,14 @@ from fenrirscreenreader.core.i18n import _
 from collections import Counter
 
 
-class attributeManager():
+class AttributeManager():
     def __init__(self):
         self.currAttributes = None
         self.prevAttributes = None
         self.currAttributeDelta = ''
         self.currAttributeCursor = None
         self.prefAttributeCursor = None
-        self.initDefaultAttributes()
+        self.init_default_attributes()
         self.prevLastCursorAttribute = None
         self.currLastCursorAttribute = None
 
@@ -26,60 +26,60 @@ class attributeManager():
     def shutdown(self):
         pass
 
-    def setLastCursorAttribute(self, lastCursorAttribute):
+    def set_last_cursor_attribute(self, lastCursorAttribute):
         self.prevLastCursorAttribute = self.currLastCursorAttribute
         self.currLastCursorAttribute = lastCursorAttribute
 
-    def resetLastCursorAttribute(self):
+    def reset_last_cursor_attribute(self):
         self.prevLastCursorAttribute = None
         self.currLastCursorAttribute = None
 
-    def isLastCursorAttributeChange(self):
+    def is_last_cursor_attribute_change(self):
         if self.prevLastCursorAttribute is None:
             return False
         return self.prevLastCursorAttribute != self.currLastCursorAttribute
 
-    def getCurrAttributeCursor(self):
+    def get_curr_attribute_cursor(self):
         return self.currAttributeCursor
 
-    def isAttributeCursorActive(self):
+    def is_attribute_cursor_active(self):
         return self.currAttributeCursor is not None
 
-    def isAttributeChange(self):
+    def is_attribute_change(self):
         if not self.prevAttributes:
             return False
         return self.currAttributes != self.prevAttributes
 
-    def resetAttributeAll(self):
-        self.resetAttributeDelta()
-        self.resetAttributeCursor()
+    def reset_attribute_all(self):
+        self.reset_attribute_delta()
+        self.reset_attribute_cursor()
 
-    def getAttributeDelta(self):
+    def get_attribute_delta(self):
         return self.currAttributeDelta
 
-    def resetAttributeDelta(self):
+    def reset_attribute_delta(self):
         self.currAttributeDelta = ''
 
-    def setAttributeDelta(self, currAttributeDelta):
+    def set_attribute_delta(self, currAttributeDelta):
         self.currAttributeDelta = currAttributeDelta
 
-    def resetAttributeCursor(self):
+    def reset_attribute_cursor(self):
         self.currAttributeCursor = None
         self.prefAttributeCursor = None
 
-    def setAttributeCursor(self, currAttributeCursor):
+    def set_attribute_cursor(self, currAttributeCursor):
         self.prefAttributeCursor = self.currAttributeCursor
         self.currAttributeCursor = currAttributeCursor.copy()
 
-    def resetAttributes(self, currAttributes):
+    def reset_attributes(self, currAttributes):
         self.prevAttributes = None
         self.currAttributes = currAttributes
 
-    def setAttributes(self, currAttributes):
+    def set_attributes(self, currAttributes):
         self.prevAttributes = self.currAttributes
         self.currAttributes = currAttributes.copy()
 
-    def getAttributeByXY(self, x, y):
+    def get_attribute_by_xy(self, x, y):
         if not self.currAttributes:
             return None
         if len(self.currAttributes) < y:
@@ -92,20 +92,20 @@ class attributeManager():
             try:
                 return self.defaultAttributes[0]
             except Exception as e:
-                self.env['runtime']['debug'].writeDebugOut(
-                    'attributeManager getAttributeByXY: Error accessing default attributes: ' +
+                self.env['runtime']['DebugManager'].write_debug_out(
+                    'AttributeManager get_attribute_by_xy: Error accessing default attributes: ' +
                     str(e),
-                    debug.debugLevel.ERROR)
+                    debug.DebugLevel.ERROR)
         return None
 
-    def appendDefaultAttributes(self, attribute):
+    def append_default_attributes(self, attribute):
         if not attribute:
             return
         if len(attribute) != 10:
             return
         self.defaultAttributes.append(attribute)
 
-    def initDefaultAttributes(self):
+    def init_default_attributes(self):
         self.defaultAttributes = [None]
         self.defaultAttributes.append([
             'default',  # fg
@@ -120,29 +120,29 @@ class attributeManager():
             'default'  # fontfamily
         ])  # end attribute
 
-    def isDefaultAttribute(self, attribute):
+    def is_default_attribute(self, attribute):
         return attribute in self.defaultAttributes
 
-    def hasAttributes(self, cursor, update=True):
+    def has_attributes(self, cursor, update=True):
         if not cursor:
             return False
-        cursorPos = cursor.copy()
+        cursor_pos = cursor.copy()
         try:
-            attribute = self.getAttributeByXY(cursorPos['x'], cursorPos['y'])
+            attribute = self.get_attribute_by_xy(cursor_pos['x'], cursor_pos['y'])
 
             if update:
-                self.setLastCursorAttribute(attribute)
-            if not self.isLastCursorAttributeChange():
+                self.set_last_cursor_attribute(attribute)
+            if not self.is_last_cursor_attribute_change():
                 return False
 
-            if self.isDefaultAttribute(attribute):
+            if self.is_default_attribute(attribute):
                 return False
 
         except Exception as e:
             return False
         return True
 
-    def formatAttributes(self, attribute, attributeFormatString=''):
+    def format_attributes(self, attribute, attribute_format_string=''):
         # "black",
         # "red",
         # "green",
@@ -163,12 +163,12 @@ class attributeManager():
         # "blink"
         # "fontsieze"
         # "fontfamily"
-        if attributeFormatString == '':
-            attributeFormatString = self.env['runtime']['settingsManager'].getSetting(
-                'general', 'attributeFormatString')
-        if not attributeFormatString:
+        if attribute_format_string == '':
+            attribute_format_string = self.env['runtime']['SettingsManager'].get_setting(
+                'general', 'attribute_format_string')
+        if not attribute_format_string:
             return ''
-        if attributeFormatString == '':
+        if attribute_format_string == '':
             return ''
         if not attribute:
             return ''
@@ -177,114 +177,114 @@ class attributeManager():
 
         # 0 FG color (name)
         try:
-            attributeFormatString = attributeFormatString.replace(
+            attribute_format_string = attribute_format_string.replace(
                 'fenrirFGColor', _(attribute[0]))
         except Exception as e:
-            attributeFormatString = attributeFormatString.replace(
+            attribute_format_string = attribute_format_string.replace(
                 'fenrirFGColor', '')
 
         # 1 BG color (name)
         try:
-            attributeFormatString = attributeFormatString.replace(
+            attribute_format_string = attribute_format_string.replace(
                 'fenrirBGColor', _(attribute[1]))
         except Exception as e:
-            attributeFormatString = attributeFormatString.replace(
+            attribute_format_string = attribute_format_string.replace(
                 'fenrirBGColor', '')
 
         # 2 bold (True/ False)
         try:
             if attribute[2]:
-                attributeFormatString = attributeFormatString.replace(
+                attribute_format_string = attribute_format_string.replace(
                     'fenrirBold', _('bold'))
         except Exception as e:
             pass
-        attributeFormatString = attributeFormatString.replace('fenrirBold', '')
+        attribute_format_string = attribute_format_string.replace('fenrirBold', '')
 
         # 3 italics (True/ False)
         try:
             if attribute[3]:
-                attributeFormatString = attributeFormatString.replace(
+                attribute_format_string = attribute_format_string.replace(
                     'fenrirItalics', _('italic'))
         except Exception as e:
             pass
-        attributeFormatString = attributeFormatString.replace(
+        attribute_format_string = attribute_format_string.replace(
             'fenrirItalics', '')
 
         # 4 underline (True/ False)
         try:
             if attribute[4]:
-                attributeFormatString = attributeFormatString.replace(
+                attribute_format_string = attribute_format_string.replace(
                     'fenrirUnderline', _('underline'))
         except Exception as e:
             pass
-        attributeFormatString = attributeFormatString.replace(
+        attribute_format_string = attribute_format_string.replace(
             'fenrirUnderline', '')
 
         # 5 strikethrough (True/ False)
         try:
             if attribute[5]:
-                attributeFormatString = attributeFormatString.replace(
+                attribute_format_string = attribute_format_string.replace(
                     'fenrirStrikethrough', _('strikethrough'))
         except Exception as e:
             pass
-        attributeFormatString = attributeFormatString.replace(
+        attribute_format_string = attribute_format_string.replace(
             'fenrirStrikethrough', '')
 
         # 6 reverse (True/ False)
         try:
             if attribute[6]:
-                attributeFormatString = attributeFormatString.replace(
+                attribute_format_string = attribute_format_string.replace(
                     'fenrirReverse', _('reverse'))
         except Exception as e:
             pass
-        attributeFormatString = attributeFormatString.replace(
+        attribute_format_string = attribute_format_string.replace(
             'fenrirReverse', '')
 
         # 7 blink (True/ False)
         try:
             if attribute[7]:
-                attributeFormatString = attributeFormatString.replace(
+                attribute_format_string = attribute_format_string.replace(
                     'fenrirBlink', _('blink'))
         except Exception as e:
             pass
-        attributeFormatString = attributeFormatString.replace(
+        attribute_format_string = attribute_format_string.replace(
             'fenrirBlink', '')
 
         # 8 font size (int/ string)
         try:
             try:
-                attributeFormatString = attributeFormatString.replace(
+                attribute_format_string = attribute_format_string.replace(
                     'fenrirFontSize', int(attribute[8]))
             except Exception as e:
-                self.env['runtime']['debug'].writeDebugOut(
-                    'attributeManager formatAttributeToString: Error formatting font size as int: ' +
+                self.env['runtime']['DebugManager'].write_debug_out(
+                    'AttributeManager formatAttributeToString: Error formatting font size as int: ' +
                     str(e),
-                    debug.debugLevel.ERROR)
+                    debug.DebugLevel.ERROR)
             try:
-                attributeFormatString = attributeFormatString.replace(
+                attribute_format_string = attribute_format_string.replace(
                     'fenrirFontSize', str(attribute[8]))
             except Exception as e:
-                self.env['runtime']['debug'].writeDebugOut(
-                    'attributeManager formatAttributeToString: Error formatting font size as string: ' +
+                self.env['runtime']['DebugManager'].write_debug_out(
+                    'AttributeManager formatAttributeToString: Error formatting font size as string: ' +
                     str(e),
-                    debug.debugLevel.ERROR)
+                    debug.DebugLevel.ERROR)
         except Exception as e:
             pass
-        attributeFormatString = attributeFormatString.replace(
+        attribute_format_string = attribute_format_string.replace(
             'fenrirFontSize', _('default'))
 
         # 9 font family (string)
         try:
-            attributeFormatString = attributeFormatString.replace(
+            attribute_format_string = attribute_format_string.replace(
                 'fenrirFont', attribute[9])
         except Exception as e:
             pass
-        attributeFormatString = attributeFormatString.replace(
+        attribute_format_string = attribute_format_string.replace(
             'fenrirFont', _('default'))
 
-        return attributeFormatString
+        return attribute_format_string
 
-    def trackHighlights(self):
+    def track_highlights(self):
         """
         Detects text with changed attributes (highlighting) between screen updates.
 
@@ -297,29 +297,29 @@ class attributeManager():
                 - cursor_position: dict {'x': col, 'y': row} of first highlighted char
         """
         result = ''
-        currCursor = None
+        curr_cursor = None
 
         # Early exit conditions - no attribute comparison possible
         if self.prevAttributes is None:
             # First screen load - no previous attributes to compare against
-            return result, currCursor
+            return result, curr_cursor
         if self.prevAttributes == self.currAttributes:
             # No attribute changes detected
-            return result, currCursor
+            return result, curr_cursor
         if self.currAttributes is None:
             # Error condition - current attributes missing
-            return result, currCursor
+            return result, curr_cursor
         if len(self.currAttributes) == 0:
             # Special case for PTY environments with no text content
-            return result, currCursor
+            return result, curr_cursor
 
         # Get current screen text to correlate with attribute changes
-        text = self.env['runtime']['screenManager'].getScreenText()
-        textLines = text.split('\n')
+        text = self.env['runtime']['ScreenManager'].get_screen_text()
+        text_lines = text.split('\n')
 
         # Sanity check: text lines must match attribute array dimensions
-        if len(textLines) != len(self.currAttributes):
-            return result, currCursor
+        if len(text_lines) != len(self.currAttributes):
+            return result, curr_cursor
 
         # Compare attributes line by line, character by character
         for line in range(len(self.prevAttributes)):
@@ -332,20 +332,20 @@ class attributeManager():
                         continue
                     # Attribute changed at this position - check if it's worth
                     # announcing
-                    if self.isUsefulForTracking(
+                    if self.is_useful_for_tracking(
                             line, column, self.currAttributes, self.prevAttributes):
                         # First highlighted character becomes cursor position
                         # for navigation
-                        if not currCursor:
-                            currCursor = {'x': column, 'y': line}
+                        if not curr_cursor:
+                            curr_cursor = {'x': column, 'y': line}
                         # Accumulate highlighted characters
-                        result += textLines[line][column]
+                        result += text_lines[line][column]
                 # Add space between lines of highlighted text for speech
                 # clarity
                 result += ' '
-        return result, currCursor
+        return result, curr_cursor
 
-    def isUsefulForTracking(
+    def is_useful_for_tracking(
             self,
             line,
             column,
@@ -380,7 +380,7 @@ class attributeManager():
 
         if mode == 'default':
             # Simple mode: announce any non-default attribute
-            useful = not self.isDefaultAttribute(currAttributes[line][column])
+            useful = not self.is_default_attribute(currAttributes[line][column])
 
         elif (mode == 'zaxe') or (mode == ''):
             # Context-aware mode: only announce attributes that stand out from surroundings

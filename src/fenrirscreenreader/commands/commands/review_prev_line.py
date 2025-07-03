@@ -19,26 +19,26 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('moves review to the previous line ')
 
     def run(self):
-        self.env['runtime']['cursorManager'].enterReviewModeCurrTextCursor()
+        self.env['runtime']['CursorManager'].enter_review_mode_curr_text_cursor()
 
-        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], prevLine, endOfScreen = line_utils.getPrevLine(
-            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])
+        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], prev_line, end_of_screen = line_utils.get_prev_line(
+            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['new_content_text'])
 
-        if prevLine.isspace():
-            self.env['runtime']['outputManager'].presentText(
-                _("blank"), soundIcon='EmptyLine', interrupt=True, flush=False)
+        if prev_line.isspace():
+            self.env['runtime']['OutputManager'].present_text(
+                _("blank"), sound_icon ='EmptyLine', interrupt=True, flush=False)
         else:
-            self.env['runtime']['outputManager'].presentText(
-                prevLine, interrupt=True, flush=False)
-        if endOfScreen:
-            if self.env['runtime']['settingsManager'].getSettingAsBool(
-                    'review', 'endOfScreen'):
-                self.env['runtime']['outputManager'].presentText(
-                    _('end of screen'), interrupt=True, soundIcon='EndOfScreen')
+            self.env['runtime']['OutputManager'].present_text(
+                prev_line, interrupt=True, flush=False)
+        if end_of_screen:
+            if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                    'review', 'end_of_screen'):
+                self.env['runtime']['OutputManager'].present_text(
+                    _('end of screen'), interrupt=True, sound_icon ='EndOfScreen')
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

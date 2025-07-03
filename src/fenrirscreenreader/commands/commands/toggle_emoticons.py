@@ -17,21 +17,21 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('enables or disables announcement of emoticons instead of chars')
 
     def run(self):
-        self.env['runtime']['settingsManager'].setSetting(
+        self.env['runtime']['SettingsManager'].set_setting(
             'general', 'emoticons', str(
-                not self.env['runtime']['settingsManager'].getSettingAsBool(
+                not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                     'general', 'emoticons')))
-        if self.env['runtime']['settingsManager'].getSettingAsBool(
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'general', 'emoticons'):
-            self.env['runtime']['outputManager'].presentText(
-                _('emoticons enabled'), soundIcon='', interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                _('emoticons enabled'), sound_icon ='', interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(
-                _('emoticons disabled'), soundIcon='', interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                _('emoticons disabled'), sound_icon ='', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

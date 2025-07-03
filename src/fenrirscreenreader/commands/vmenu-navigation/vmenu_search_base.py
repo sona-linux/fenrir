@@ -7,7 +7,7 @@
 from fenrirscreenreader.core.i18n import _
 
 
-class VMenuSearchCommand():
+class vmenu_search_command():
     """Base class for VMenu search commands"""
 
     def __init__(self, search_char):
@@ -19,18 +19,18 @@ class VMenuSearchCommand():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('search for an menu entry')
 
     def run(self):
-        text = self.env['runtime']['vmenuManager'].searchEntry(
+        text = self.env['runtime']['VmenuManager'].search_entry(
             self.search_char)
         if text != '':
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 text, interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(
-                _('not found'), soundIcon='ErrorScreen', interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                _('not found'), sound_icon ='ErrorScreen', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

@@ -20,34 +20,34 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('Phonetically spells the previous word and moves review to it')
 
     def run(self):
-        self.env['runtime']['cursorManager'].enterReviewModeCurrTextCursor()
-        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], prevWord, endOfScreen, lineBreak = word_utils.getPrevWord(
-            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])
+        self.env['runtime']['CursorManager'].enter_review_mode_curr_text_cursor()
+        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], prev_word, end_of_screen, line_break = word_utils.get_prev_word(
+            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['new_content_text'])
 
-        if prevWord.isspace():
-            self.env['runtime']['outputManager'].presentText(
+        if prev_word.isspace():
+            self.env['runtime']['OutputManager'].present_text(
                 _("blank"), interrupt=True, flush=False)
         else:
-            firstSequence = True
-            for c in prevWord:
-                currChar = char_utils.getPhonetic(c)
-                self.env['runtime']['outputManager'].presentText(
-                    currChar, interrupt=firstSequence, announceCapital=True, flush=False)
-                firstSequence = False
-        if endOfScreen:
-            if self.env['runtime']['settingsManager'].getSettingAsBool(
-                    'review', 'endOfScreen'):
-                self.env['runtime']['outputManager'].presentText(
-                    _('end of screen'), interrupt=True, soundIcon='EndOfScreen')
-        if lineBreak:
-            if self.env['runtime']['settingsManager'].getSettingAsBool(
-                    'review', 'lineBreak'):
-                self.env['runtime']['outputManager'].presentText(
-                    _('line break'), interrupt=False, soundIcon='EndOfLine')
+            first_sequence = True
+            for c in prev_word:
+                curr_char = char_utils.get_phonetic(c)
+                self.env['runtime']['OutputManager'].present_text(
+                    curr_char, interrupt=first_sequence, announce_capital=True, flush=False)
+                first_sequence = False
+        if end_of_screen:
+            if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                    'review', 'end_of_screen'):
+                self.env['runtime']['OutputManager'].present_text(
+                    _('end of screen'), interrupt=True, sound_icon ='EndOfScreen')
+        if line_break:
+            if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                    'review', 'line_break'):
+                self.env['runtime']['OutputManager'].present_text(
+                    _('line break'), interrupt=False, sound_icon ='EndOfLine')
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

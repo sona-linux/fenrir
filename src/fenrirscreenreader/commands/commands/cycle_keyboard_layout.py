@@ -20,25 +20,25 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('cycles between available keyboard layouts')
 
-    def getAvailableLayouts(self):
+    def get_available_layouts(self):
         """Get list of available keyboard layout files"""
         layouts = []
 
         # Check standard locations for keyboard layouts
-        settingsRoot = '/etc/fenrirscreenreader/'
-        if not os.path.exists(settingsRoot):
+        settings_root = '/etc/fenrirscreenreader/'
+        if not os.path.exists(settings_root):
             # Fallback to source directory
             import fenrirscreenreader
-            fenrirPath = os.path.dirname(fenrirscreenreader.__file__)
-            settingsRoot = fenrirPath + '/../../config/'
+            fenrir_path = os.path.dirname(fenrirscreenreader.__file__)
+            settings_root = fenrir_path + '/../../config/'
 
-        keyboardPath = settingsRoot + 'keyboard/'
+        keyboard_path = settings_root + 'keyboard/'
 
-        if os.path.exists(keyboardPath):
-            for file in os.listdir(keyboardPath):
+        if os.path.exists(keyboard_path):
+            for file in os.listdir(keyboard_path):
                 if file.endswith('.conf') and not file.startswith(
                         '__') and not file.lower().startswith('pty'):
                     layout_name = file.replace('.conf', '')
@@ -54,7 +54,7 @@ class command():
         return layouts
 
     def run(self):
-        current_layout = self.env['runtime']['settingsManager'].getSetting(
+        current_layout = self.env['runtime']['SettingsManager'].get_setting(
             'keyboard', 'keyboardLayout')
 
         # Extract layout name from full path if needed
@@ -63,7 +63,7 @@ class command():
                 current_layout).replace('.conf', '')
 
         # Get available layouts
-        available_layouts = self.getAvailableLayouts()
+        available_layouts = self.get_available_layouts()
 
         # Find next layout in cycle
         try:
@@ -76,25 +76,25 @@ class command():
         next_layout = available_layouts[next_index]
 
         # Update setting and reload shortcuts
-        self.env['runtime']['settingsManager'].setSetting(
+        self.env['runtime']['SettingsManager'].set_setting(
             'keyboard', 'keyboardLayout', next_layout)
 
         # Reload shortcuts with new layout
         try:
-            self.env['runtime']['inputManager'].reloadShortcuts()
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['InputManager'].reload_shortcuts()
+            self.env['runtime']['OutputManager'].present_text(
                 _('Switched to {} keyboard layout').format(next_layout),
                 interrupt=True
             )
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut(
+            self.env['runtime']['DebugManager'].write_debug_out(
                 "Error reloading shortcuts: " + str(e),
-                debug.debugLevel.ERROR
+                debug.DebugLevel.ERROR
             )
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _('Error switching keyboard layout'),
                 interrupt=True
             )
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

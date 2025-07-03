@@ -22,50 +22,50 @@ class command():
 
     def initialize(self, environment):
         self.env = environment
-        self.updateSpellLanguage()
+        self.update_spell_language()
 
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('checks the spelling of the current word')
 
-    def updateSpellLanguage(self):
+    def update_spell_language(self):
         if not initialized:
             return
         self.spellChecker = enchant.Dict(
-            self.env['runtime']['settingsManager'].getSetting(
+            self.env['runtime']['SettingsManager'].get_setting(
                 'general', 'spellCheckLanguage'))
-        self.language = self.env['runtime']['settingsManager'].getSetting(
+        self.language = self.env['runtime']['SettingsManager'].get_setting(
             'general', 'spellCheckLanguage')
 
     def run(self):
         if not initialized:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _('pyenchant is not installed'), interrupt=True)
             return
-        if self.env['runtime']['settingsManager'].getSetting(
+        if self.env['runtime']['SettingsManager'].get_setting(
                 'general', 'spellCheckLanguage') != self.language:
             try:
-                self.updateSpellLanguage()
+                self.update_spell_language()
             except Exception as e:
                 return
 
-        cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
+        cursor_pos = self.env['runtime']['CursorManager'].get_review_or_text_cursor()
 
         # get the word
-        newContent = self.env['screen']['newContentText'].split('\n')[
-            cursorPos['y']]
-        x, y, currWord, endOfScreen, lineBreak = word_utils.getCurrentWord(
-            cursorPos['x'], 0, newContent)
+        new_content = self.env['screen']['new_content_text'].split('\n')[
+            cursor_pos['y']]
+        x, y, curr_word, end_of_screen, line_break = word_utils.get_current_word(
+            cursor_pos['x'], 0, new_content)
 
-        if not currWord.isspace():
-            if not self.spellChecker.check(currWord):
-                self.env['runtime']['outputManager'].presentText(
-                    _('misspelled'), soundIcon='mispell', interrupt=True)
+        if not curr_word.isspace():
+            if not self.spellChecker.check(curr_word):
+                self.env['runtime']['OutputManager'].present_text(
+                    _('misspelled'), sound_icon ='mispell', interrupt=True)
             else:
-                self.env['runtime']['outputManager'].presentText(
-                    _('correct'), soundIcon='', interrupt=True)
+                self.env['runtime']['OutputManager'].present_text(
+                    _('correct'), sound_icon ='', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

@@ -19,26 +19,26 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('Reads attributes of current cursor position')
 
     def run(self):
         # is it enabled?
-        if not self.env['runtime']['settingsManager'].getSettingAsBool(
-                'general', 'hasAttributes'):
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'general', 'hasattributes'):
             return
         # is a vertical change?
-        if not (self.env['runtime']['cursorManager'].isCursorVerticalMove() or
-                self.env['runtime']['cursorManager'].isCursorHorizontalMove()):
+        if not (self.env['runtime']['CursorManager'].is_cursor_vertical_move() or
+                self.env['runtime']['CursorManager'].is_cursor_horizontal_move()):
             return
 
-        cursorPos = self.env['screen']['newCursor']
+        cursor_pos = self.env['screen']['new_cursor']
 
-        if not self.env['runtime']['attributeManager'].hasAttributes(
-                cursorPos):
+        if not self.env['runtime']['AttributeManager'].has_attributes(
+                cursor_pos):
             return
-        self.env['runtime']['outputManager'].presentText(
-            'has attribute', soundIcon='HasAttributes', interrupt=False)
+        self.env['runtime']['OutputManager'].present_text(
+            'has attribute', sound_icon ='HasAttributes', interrupt=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

@@ -18,22 +18,22 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('places marks to select text to copy to the clipboard')
 
     def run(self):
-        if not self.env['runtime']['cursorManager'].isReviewMode():
-            self.env['runtime']['outputManager'].presentText(
+        if not self.env['runtime']['CursorManager'].is_review_mode():
+            self.env['runtime']['OutputManager'].present_text(
                 _('no review cursor'), interrupt=True)
             return
 
-        currMark = self.env['runtime']['cursorManager'].setMark()
-        if currMark == 1:
-            self.env['runtime']['outputManager'].presentText(
-                _('set mark'), soundIcon='PlaceStartMark', interrupt=True)
-        elif currMark == 2:
-            self.env['runtime']['outputManager'].presentText(
-                _('set mark'), soundIcon='PlaceEndMark', interrupt=True)
+        curr_mark = self.env['runtime']['CursorManager'].set_mark()
+        if curr_mark == 1:
+            self.env['runtime']['OutputManager'].present_text(
+                _('set mark'), sound_icon ='PlaceStartMark', interrupt=True)
+        elif curr_mark == 2:
+            self.env['runtime']['OutputManager'].present_text(
+                _('set mark'), sound_icon ='PlaceEndMark', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

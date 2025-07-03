@@ -17,21 +17,21 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('enables or disables the barrier mode')
 
     def run(self):
-        self.env['runtime']['settingsManager'].setSetting(
+        self.env['runtime']['SettingsManager'].set_setting(
             'barrier', 'enabled', str(
-                not self.env['runtime']['settingsManager'].getSettingAsBool(
+                not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                     'barrier', 'enabled')))
-        if self.env['runtime']['settingsManager'].getSettingAsBool(
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'barrier', 'enabled'):
-            self.env['runtime']['outputManager'].presentText(
-                _("barrier mode enabled"), soundIcon='', interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                _("barrier mode enabled"), sound_icon ='', interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(
-                _("barrier mode disabled"), soundIcon='', interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                _("barrier mode disabled"), sound_icon ='', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

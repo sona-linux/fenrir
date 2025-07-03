@@ -17,17 +17,17 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('enables or disables tracking of highlighted')
 
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool(
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'focus', 'highlight'):
             return
-        attributeDelta = self.env['runtime']['attributeManager'].getAttributeDelta(
+        attribute_delta = self.env['runtime']['AttributeManager'].get_attribute_delta(
         )
-        self.env['runtime']['outputManager'].presentText(
-            attributeDelta, soundIcon='', interrupt=True, flush=False)
+        self.env['runtime']['OutputManager'].present_text(
+            attribute_delta, sound_icon ='', interrupt=True, flush=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

@@ -18,11 +18,11 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('execute v menu entry')
 
     def run(self):
-        self.env['runtime']['vmenuManager'].executeMenu()
+        self.env['runtime']['VmenuManager'].execute_menu()
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

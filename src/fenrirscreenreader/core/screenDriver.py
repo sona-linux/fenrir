@@ -8,9 +8,9 @@ from fenrirscreenreader.core import debug
 from fenrirscreenreader.core.i18n import _
 
 
-class screenDriver():
+class ScreenDriver():
     def __init__(self):
-        self._isInitialized = False
+        self._is_initialized = False
         self.bgColorNames = {
             0: _('black'),
             1: _('blue'),
@@ -40,19 +40,19 @@ class screenDriver():
 
     def initialize(self, environment):
         self.env = environment
-        self._isInitialized = True
+        self._is_initialized = True
 
     def shutdown(self):
-        self._isInitialized = False
+        self._is_initialized = False
 
-    def getCurrScreen(self):
+    def get_curr_screen(self):
         pass
 
-    def injectTextToScreen(self, text, screen=None):
+    def inject_text_to_screen(self, text, screen=None):
         pass
 
-    def getCurrApplication(self):
+    def get_curr_application(self):
         pass
 
-    def getSessionInformation(self):
+    def get_session_information(self):
         pass

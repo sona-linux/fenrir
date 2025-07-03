@@ -7,13 +7,13 @@
 from fenrirscreenreader.core import debug
 
 
-class remoteDriver():
+class RemoteDriver():
     def __init__(self):
-        self._isInitialized = False
+        self._is_initialized = False
 
     def initialize(self, environment):
         self.env = environment
-        self._isInitialized = True
+        self._is_initialized = True
 
     def shutdown(self):
-        self._isInitialized = False
+        self._is_initialized = False

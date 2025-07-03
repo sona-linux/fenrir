@@ -27,11 +27,11 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No description found'
 
     def run(self):
-        self.env['runtime']['inputManager'].sendKeys(self.macro)
+        self.env['runtime']['InputManager'].send_keys(self.macro)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

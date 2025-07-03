@@ -18,11 +18,11 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No Description found'
 
     def run(self):
-        self.env['runtime']['barrierManager'].resetBarrierChange()
+        self.env['runtime']['BarrierManager'].reset_barrier_change()
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

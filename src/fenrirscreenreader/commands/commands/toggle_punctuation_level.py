@@ -18,17 +18,17 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return ''
 
     def run(self):
-        if self.env['runtime']['punctuationManager'].cyclePunctuation():
-            self.env['runtime']['outputManager'].presentText(
-                self.env['runtime']['settingsManager'].getSetting(
-                    'general', 'punctuationLevel'), interrupt=True, ignorePunctuation=True)
+        if self.env['runtime']['PunctuationManager'].cycle_punctuation():
+            self.env['runtime']['OutputManager'].present_text(
+                self.env['runtime']['SettingsManager'].get_setting(
+                    'general', 'punctuationLevel'), interrupt=True, ignore_punctuation=True)
         else:
-            self.env['runtime']['outputManager'].presentText(
-                _('No punctuation found.'), interrupt=True, ignorePunctuation=True)
+            self.env['runtime']['OutputManager'].present_text(
+                _('No punctuation found.'), interrupt=True, ignore_punctuation=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

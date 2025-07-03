@@ -7,7 +7,7 @@
 import time
 from fenrirscreenreader.core import debug
 
-outputData = {
+output_data = {
     'nextFlush': time.time(),
     'messageText': '',
     'messageOffset': None,

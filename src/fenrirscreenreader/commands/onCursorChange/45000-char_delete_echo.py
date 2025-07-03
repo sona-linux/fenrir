@@ -18,23 +18,23 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No Description found'
 
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool(
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'keyboard', 'charDeleteEcho'):
             return
         # detect typing or chilling
-        if self.env['screen']['newCursor']['x'] >= self.env['screen']['oldCursor']['x']:
+        if self.env['screen']['new_cursor']['x'] >= self.env['screen']['old_cursor']['x']:
             return
 
         # More than just a deletion happend
-        if self.env['runtime']['screenManager'].isDelta(ignoreSpace=True):
+        if self.env['runtime']['ScreenManager'].is_delta(ignoreSpace=True):
             return
 
         # no deletion
-        if not self.env['runtime']['screenManager'].isNegativeDelta():
+        if not self.env['runtime']['ScreenManager'].is_negative_delta():
             return
 
         # too much for a single backspace...
@@ -42,16 +42,16 @@ class command():
         if len(self.env['screen']['newNegativeDelta']) > 2:
             return
 
-        currNegativeDelta = self.env['screen']['newNegativeDelta']
-        if len(currNegativeDelta.strip()) != len(currNegativeDelta) and \
-                currNegativeDelta.strip() != '':
-            currNegativeDelta = currNegativeDelta.strip()
-        self.env['runtime']['outputManager'].presentText(
-            currNegativeDelta,
+        curr_negative_delta = self.env['screen']['newNegativeDelta']
+        if len(curr_negative_delta.strip()) != len(curr_negative_delta) and \
+                curr_negative_delta.strip() != '':
+            curr_negative_delta = curr_negative_delta.strip()
+        self.env['runtime']['OutputManager'].present_text(
+            curr_negative_delta,
             interrupt=True,
-            ignorePunctuation=True,
-            announceCapital=True,
+            ignore_punctuation=True,
+            announce_capital=True,
             flush=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

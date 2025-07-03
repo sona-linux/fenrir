@@ -19,19 +19,19 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('present first line')
 
     def run(self):
-        x, y, firstLine = line_utils.getCurrentLine(
-            0, 0, self.env['screen']['newContentText'])
+        x, y, first_line = line_utils.get_current_line(
+            0, 0, self.env['screen']['new_content_text'])
 
-        if firstLine.isspace():
-            self.env['runtime']['outputManager'].presentText(
-                _("blank"), soundIcon='EmptyLine', interrupt=True)
+        if first_line.isspace():
+            self.env['runtime']['OutputManager'].present_text(
+                _("blank"), sound_icon ='EmptyLine', interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(
-                firstLine, interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                first_line, interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

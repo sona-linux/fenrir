@@ -18,13 +18,13 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('sends the following keypress to the terminal or application')
 
     def run(self):
         self.env['input']['keyForeward'] = 3
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             _('Forward next keypress'), interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

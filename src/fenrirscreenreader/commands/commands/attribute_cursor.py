@@ -19,23 +19,23 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('Reads attributes of current cursor position')
 
     def run(self):
-        cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
+        cursor_pos = self.env['runtime']['CursorManager'].get_review_or_text_cursor()
         try:
-            attributes = self.env['runtime']['attributeManager'].getAttributeByXY(
-                cursorPos['x'], cursorPos['y'])
+            attributes = self.env['runtime']['AttributeManager'].get_attribute_by_xy(
+                cursor_pos['x'], cursor_pos['y'])
         except Exception as e:
             print(e)
-        attributeFormatString = self.env['runtime']['settingsManager'].getSetting(
-            'general', 'attributeFormatString')
-        attributeFormatString = self.env['runtime']['attributeManager'].formatAttributes(
-            attributes, attributeFormatString)
+        attribute_format_string = self.env['runtime']['SettingsManager'].get_setting(
+            'general', 'attribute_format_string')
+        attribute_format_string = self.env['runtime']['AttributeManager'].format_attributes(
+            attributes, attribute_format_string)
 
-        self.env['runtime']['outputManager'].presentText(
-            attributeFormatString, soundIcon='', interrupt=True)
+        self.env['runtime']['OutputManager'].present_text(
+            attribute_format_string, sound_icon ='', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

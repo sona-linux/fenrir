@@ -19,24 +19,24 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('Move review to the character below the current position')
 
     def run(self):
-        cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
-        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], downChar, endOfScreen = char_utils.getDownChar(
-            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])
-        self.env['runtime']['outputManager'].presentText(
+        cursor_pos = self.env['runtime']['CursorManager'].get_review_or_text_cursor()
+        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], downChar, end_of_screen = char_utils.get_down_char(
+            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['new_content_text'])
+        self.env['runtime']['OutputManager'].present_text(
             downChar,
             interrupt=True,
-            ignorePunctuation=True,
-            announceCapital=True,
+            ignore_punctuation=True,
+            announce_capital=True,
             flush=False)
-        if endOfScreen:
-            if self.env['runtime']['settingsManager'].getSettingAsBool(
-                    'review', 'endOfScreen'):
-                self.env['runtime']['outputManager'].presentText(
-                    _('end of screen'), interrupt=True, soundIcon='EndOfScreen')
+        if end_of_screen:
+            if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                    'review', 'end_of_screen'):
+                self.env['runtime']['OutputManager'].present_text(
+                    _('end of screen'), interrupt=True, sound_icon ='EndOfScreen')
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

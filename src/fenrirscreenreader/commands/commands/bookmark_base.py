@@ -12,7 +12,7 @@ import gettext
 _ = gettext.gettext
 
 
-class BookmarkCommand():
+class bookmark_command():
     """Base class for bookmark operations - read, set, clear"""
 
     def __init__(self, bookmark_id, action='read'):
@@ -28,7 +28,7 @@ class BookmarkCommand():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         if self.action == 'read':
             return _('read Bookmark {0}').format(self.ID)
         elif self.action == 'set':
@@ -46,83 +46,83 @@ class BookmarkCommand():
             self._clear_bookmark()
 
     def _read_bookmark(self):
-        currApp = self.env['runtime']['applicationManager'].getCurrentApplication()
+        curr_app = self.env['runtime']['ApplicationManager'].get_current_application()
 
         if not self.env['commandBuffer']['bookMarks'][self.ID]:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 'Bookmark {0} not set'.format(self.ID), interrupt=True)
             return
 
-        if currApp not in self.env['commandBuffer']['bookMarks'][self.ID]:
-            self.env['runtime']['outputManager'].presentText(
-                'Bookmark for application {0} not set'.format(currApp), interrupt=True)
+        if curr_app not in self.env['commandBuffer']['bookMarks'][self.ID]:
+            self.env['runtime']['OutputManager'].present_text(
+                'Bookmark for application {0} not set'.format(curr_app), interrupt=True)
             return
 
-        if not self.env['commandBuffer']['bookMarks'][self.ID][currApp].get(
+        if not self.env['commandBuffer']['bookMarks'][self.ID][curr_app].get(
                 '1'):
-            self.env['runtime']['outputManager'].presentText(
-                'Bookmark for application {0} not set'.format(currApp), interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                'Bookmark for application {0} not set'.format(curr_app), interrupt=True)
             return
 
         # Get bookmarked text
         marked = ''
-        startMark = self.env['commandBuffer']['bookMarks'][self.ID][currApp]['1'].copy(
+        start_mark = self.env['commandBuffer']['bookMarks'][self.ID][curr_app]['1'].copy(
         )
 
-        if self.env['commandBuffer']['bookMarks'][self.ID][currApp]['2']:
-            endMark = self.env['commandBuffer']['bookMarks'][self.ID][currApp]['2'].copy(
+        if self.env['commandBuffer']['bookMarks'][self.ID][curr_app]['2']:
+            end_mark = self.env['commandBuffer']['bookMarks'][self.ID][curr_app]['2'].copy(
             )
-            marked = mark_utils.getTextBetweenMarks(
-                startMark, endMark, self.env['screen']['newContentText'])
+            marked = mark_utils.get_text_between_marks(
+                start_mark, end_mark, self.env['screen']['new_content_text'])
         else:
-            x, y, marked = line_utils.getCurrentLine(
-                startMark['x'], startMark['y'], self.env['screen']['newContentText'])
+            x, y, marked = line_utils.get_current_line(
+                start_mark['x'], start_mark['y'], self.env['screen']['new_content_text'])
 
         if marked.isspace():
-            self.env['runtime']['outputManager'].presentText(
-                _('blank'), soundIcon='EmptyLine', interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                _('blank'), sound_icon ='EmptyLine', interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 marked, interrupt=True)
 
     def _set_bookmark(self):
         if not self.env['commandBuffer']['Marks']['1']:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _("No mark found"), interrupt=True)
             return
 
-        currApp = self.env['runtime']['applicationManager'].getCurrentApplication()
-        self.env['commandBuffer']['bookMarks'][self.ID][currApp] = {}
+        curr_app = self.env['runtime']['ApplicationManager'].get_current_application()
+        self.env['commandBuffer']['bookMarks'][self.ID][curr_app] = {}
 
-        self.env['commandBuffer']['bookMarks'][self.ID][currApp]['1'] = self.env['commandBuffer']['Marks']['1'].copy()
+        self.env['commandBuffer']['bookMarks'][self.ID][curr_app]['1'] = self.env['commandBuffer']['Marks']['1'].copy()
 
         if self.env['commandBuffer']['Marks']['2']:
-            self.env['commandBuffer']['bookMarks'][self.ID][currApp]['2'] = self.env['commandBuffer']['Marks']['2'].copy()
+            self.env['commandBuffer']['bookMarks'][self.ID][curr_app]['2'] = self.env['commandBuffer']['Marks']['2'].copy()
         else:
-            self.env['commandBuffer']['bookMarks'][self.ID][currApp]['2'] = None
+            self.env['commandBuffer']['bookMarks'][self.ID][curr_app]['2'] = None
 
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             _('Bookmark {0} set for application {1}').format(
-                self.ID, currApp), interrupt=True)
+                self.ID, curr_app), interrupt=True)
 
         # Clear marks after setting bookmark
         self.env['commandBuffer']['Marks']['1'] = None
         self.env['commandBuffer']['Marks']['2'] = None
 
     def _clear_bookmark(self):
-        currApp = self.env['runtime']['applicationManager'].getCurrentApplication()
+        curr_app = self.env['runtime']['ApplicationManager'].get_current_application()
 
-        if self.ID in self.env['commandBuffer']['bookMarks'] and currApp in self.env['commandBuffer']['bookMarks'][self.ID]:
-            del self.env['commandBuffer']['bookMarks'][self.ID][currApp]
-            self.env['runtime']['outputManager'].presentText(
+        if self.ID in self.env['commandBuffer']['bookMarks'] and curr_app in self.env['commandBuffer']['bookMarks'][self.ID]:
+            del self.env['commandBuffer']['bookMarks'][self.ID][curr_app]
+            self.env['runtime']['OutputManager'].present_text(
                 _('Bookmark {0} removed for application {1}').format(
-                    self.ID, currApp), interrupt=True)
+                    self.ID, curr_app), interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _('Bookmark {0} not set for application {1}').format(
-                    self.ID, currApp), interrupt=True)
+                    self.ID, curr_app), interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass
 
 # Factory function to create bookmark command instances
@@ -134,16 +134,16 @@ def create_bookmark_commands():
 
     # Create read bookmark commands (bookmark_1 through bookmark_10)
     for i in range(1, 11):
-        commands[f'bookmark_{i}'] = lambda i=i: BookmarkCommand(i, 'read')
+        commands[f'bookmark_{i}'] = lambda i=i: bookmark_command(i, 'read')
 
     # Create set bookmark commands (set_bookmark_1 through set_bookmark_10)
     for i in range(1, 11):
-        commands[f'set_bookmark_{i}'] = lambda i=i: BookmarkCommand(i, 'set')
+        commands[f'set_bookmark_{i}'] = lambda i=i: bookmark_command(i, 'set')
 
     # Create clear bookmark commands (clear_bookmark_1 through
     # clear_bookmark_10)
     for i in range(1, 11):
-        commands[f'clear_bookmark_{i}'] = lambda i=i: BookmarkCommand(
+        commands[f'clear_bookmark_{i}'] = lambda i=i: bookmark_command(
             i, 'clear')
 
     return commands
@@ -154,7 +154,7 @@ def create_bookmark_commands():
 
 def _make_command_class(bookmark_id, action):
     """Create a command class for a specific bookmark and action"""
-    class command(BookmarkCommand):
+    class command(bookmark_command):
         def __init__(self):
             super().__init__(bookmark_id, action)
     return command

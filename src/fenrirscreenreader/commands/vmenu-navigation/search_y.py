@@ -13,9 +13,9 @@ _spec = importlib.util.spec_from_file_location(
         os.path.dirname(__file__), "vmenu_search_base.py"))
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
-VMenuSearchCommand = _module.VMenuSearchCommand
+vmenu_search_command = _module.vmenu_search_command
 
 
-class command(VMenuSearchCommand):
+class command(vmenu_search_command):
     def __init__(self):
         super().__init__('y')

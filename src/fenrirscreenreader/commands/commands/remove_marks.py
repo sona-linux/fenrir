@@ -18,13 +18,13 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('Removes marks from selected text')
 
     def run(self):
-        self.env['runtime']['cursorManager'].clearMarks()
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['CursorManager'].clear_marks()
+        self.env['runtime']['OutputManager'].present_text(
             _('Remove marks'), interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

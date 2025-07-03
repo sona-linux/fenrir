@@ -6,9 +6,9 @@
 # generic driver
 
 from fenrirscreenreader.core import debug
-from fenrirscreenreader.core.speechDriver import speechDriver
+from fenrirscreenreader.core.speechDriver import speech_driver
 
 
-class driver(speechDriver):
+class driver(speech_driver):
     def __init__(self):
-        speechDriver.__init__(self)
+        speech_driver.__init__(self)

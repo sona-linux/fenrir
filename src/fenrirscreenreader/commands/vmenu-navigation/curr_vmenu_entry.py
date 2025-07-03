@@ -18,12 +18,12 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('get current v menu entry')
 
     def run(self):
-        text = self.env['runtime']['vmenuManager'].getCurrentEntry()
-        self.env['runtime']['outputManager'].presentText(text, interrupt=True)
+        text = self.env['runtime']['VmenuManager'].get_current_entry()
+        self.env['runtime']['OutputManager'].present_text(text, interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

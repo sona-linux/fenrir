@@ -18,14 +18,14 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('Move review to the bottom of the screen')
 
     def run(self):
         self.env['screen']['newCursorReview'] = {
             'x': 0, 'y': self.env['screen']['lines'] - 1}
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             _("Bottom"), interrupt=True, flush=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

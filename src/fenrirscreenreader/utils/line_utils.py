@@ -7,48 +7,48 @@
 from fenrirscreenreader.core import debug
 
 
-def getPrevLine(currX, currY, currText):
-    endOfScreen = False
-    if currText == '':
-        return -1, -1, '', endOfScreen
-    wrappedLines = currText.split('\n')
-    x = currX
-    y = currY
+def get_prev_line(curr_x, curr_y, curr_text):
+    end_of_screen = False
+    if curr_text == '':
+        return -1, -1, '', end_of_screen
+    wrapped_lines = curr_text.split('\n')
+    x = curr_x
+    y = curr_y
     if y - 1 >= 0:
         y -= 1
     else:
-        endOfScreen = True
-    x = currX
-    currLine = ''
-    if not endOfScreen:
-        currLine = wrappedLines[y]
-    return x, y, currLine, endOfScreen
+        end_of_screen = True
+    x = curr_x
+    curr_line = ''
+    if not end_of_screen:
+        curr_line = wrapped_lines[y]
+    return x, y, curr_line, end_of_screen
 
 
-def getCurrentLine(currX, currY, currText):
-    if currText == '':
+def get_current_line(curr_x, curr_y, curr_text):
+    if curr_text == '':
         return -1, -1, ''
-    wrappedLines = currText.split('\n')
-    x = currX
-    y = currY
+    wrapped_lines = curr_text.split('\n')
+    x = curr_x
+    y = curr_y
     x = 0
-    currLine = wrappedLines[y]
-    return x, y, currLine
+    curr_line = wrapped_lines[y]
+    return x, y, curr_line
 
 
-def getNextLine(currX, currY, currText):
-    endOfScreen = False
-    if currText == '':
-        return -1, -1, '', endOfScreen
-    wrappedLines = currText.split('\n')
-    x = currX
-    y = currY
-    if y + 1 < len(wrappedLines):
+def get_next_line(curr_x, curr_y, curr_text):
+    end_of_screen = False
+    if curr_text == '':
+        return -1, -1, '', end_of_screen
+    wrapped_lines = curr_text.split('\n')
+    x = curr_x
+    y = curr_y
+    if y + 1 < len(wrapped_lines):
         y += 1
     else:
-        endOfScreen = True
-    x = currX
-    currLine = ''
-    if not endOfScreen:
-        currLine = wrappedLines[y]
-    return x, y, currLine, endOfScreen
+        end_of_screen = True
+    x = curr_x
+    curr_line = ''
+    if not end_of_screen:
+        curr_line = wrapped_lines[y]
+    return x, y, curr_line, end_of_screen

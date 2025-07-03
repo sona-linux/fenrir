@@ -20,60 +20,60 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return ''
 
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool(
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'focus', 'cursor'):
             return
-        if self.env['runtime']['screenManager'].isScreenChange():
+        if self.env['runtime']['ScreenManager'].is_screen_change():
             self.lastIdent = 0
             return
         # this leads to problems in vim -> status line change -> no
         # announcement, so we do check the lengh as hack
-        if self.env['runtime']['screenManager'].isDelta():
+        if self.env['runtime']['ScreenManager'].is_delta():
             return
 
         # is a vertical change?
-        if not self.env['runtime']['cursorManager'].isCursorVerticalMove():
+        if not self.env['runtime']['CursorManager'].is_cursor_vertical_move():
             return
 
-        x, y, currLine = line_utils.getCurrentLine(
-            self.env['screen']['newCursor']['x'], self.env['screen']['newCursor']['y'], self.env['screen']['newContentText'])
-        if currLine.isspace():
-            self.env['runtime']['outputManager'].presentText(
-                _("blank"), soundIcon='EmptyLine', interrupt=True, flush=False)
+        x, y, curr_line = line_utils.get_current_line(
+            self.env['screen']['new_cursor']['x'], self.env['screen']['new_cursor']['y'], self.env['screen']['new_content_text'])
+        if curr_line.isspace():
+            self.env['runtime']['OutputManager'].present_text(
+                _("blank"), sound_icon ='EmptyLine', interrupt=True, flush=False)
         else:
             # ident
-            currIdent = len(currLine) - len(currLine.lstrip())
+            curr_ident = len(curr_line) - len(curr_line.lstrip())
             if self.lastIdent == -1:
-                self.lastIdent = currIdent
-            doInterrupt = True
-            if self.env['runtime']['settingsManager'].getSettingAsBool(
+                self.lastIdent = curr_ident
+            do_interrupt = True
+            if self.env['runtime']['SettingsManager'].get_setting_as_bool(
                     'general', 'autoPresentIndent'):
-                if self.env['runtime']['settingsManager'].getSettingAsInt(
+                if self.env['runtime']['SettingsManager'].get_setting_as_int(
                         'general', 'autoPresentIndentMode') in [0, 1]:
-                    self.env['runtime']['outputManager'].playFrequence(
-                        currIdent * 50, 0.1, interrupt=doInterrupt)
-                if self.env['runtime']['settingsManager'].getSettingAsInt(
+                    self.env['runtime']['OutputManager'].play_frequence(
+                        curr_ident * 50, 0.1, interrupt=do_interrupt)
+                if self.env['runtime']['SettingsManager'].get_setting_as_int(
                         'general', 'autoPresentIndentMode') in [0, 2]:
-                    if self.lastIdent != currIdent:
-                        self.env['runtime']['outputManager'].presentText(
-                            _('indented ') + str(currIdent) + ' ', interrupt=doInterrupt, flush=False)
-                        doInterrupt = False
+                    if self.lastIdent != curr_ident:
+                        self.env['runtime']['OutputManager'].present_text(
+                            _('indented ') + str(curr_ident) + ' ', interrupt=do_interrupt, flush=False)
+                        do_interrupt = False
             # barrier
-            sayLine = currLine
-            if self.env['runtime']['settingsManager'].getSettingAsBool(
+            say_line = curr_line
+            if self.env['runtime']['SettingsManager'].get_setting_as_bool(
                     'barrier', 'enabled'):
-                isBarrier, barrierLine = self.env['runtime']['barrierManager'].handleLineBarrier(
-                    self.env['screen']['newContentText'].split('\n'), self.env['screen']['newCursor']['x'], self.env['screen']['newCursor']['y'])
-                if isBarrier:
-                    sayLine = barrierLine
+                is_barrier, barrierLine = self.env['runtime']['BarrierManager'].handle_line_barrier(
+                    self.env['screen']['new_content_text'].split('\n'), self.env['screen']['new_cursor']['x'], self.env['screen']['new_cursor']['y'])
+                if is_barrier:
+                    say_line = barrierLine
             # output
-            self.env['runtime']['outputManager'].presentText(
-                sayLine, interrupt=doInterrupt, flush=False)
-            self.lastIdent = currIdent
+            self.env['runtime']['OutputManager'].present_text(
+                say_line, interrupt=do_interrupt, flush=False)
+            self.lastIdent = curr_ident
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

@@ -16,34 +16,34 @@ class command():
     def __init__(self):
         pass
 
-    def initialize(self, environment, scriptPath=''):
+    def initialize(self, environment, script_path=''):
         self.env = environment
-        self.scriptPath = scriptPath
+        self.script_path = script_path
 
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('Export current fenrir clipboard to X or GUI clipboard')
 
     def run(self):
-        _thread.start_new_thread(self._threadRun, ())
+        _thread.start_new_thread(self._thread_run, ())
 
-    def _threadRun(self):
+    def _thread_run(self):
         try:
             # Check if clipboard is empty
-            if self.env['runtime']['memoryManager'].isIndexListEmpty(
+            if self.env['runtime']['MemoryManager'].is_index_list_empty(
                     'clipboardHistory'):
-                self.env['runtime']['outputManager'].presentText(
+                self.env['runtime']['OutputManager'].present_text(
                     _('clipboard empty'), interrupt=True)
                 return
 
             # Get current clipboard content
-            clipboard = self.env['runtime']['memoryManager'].getIndexListElement(
+            clipboard = self.env['runtime']['MemoryManager'].get_index_list_element(
                 'clipboardHistory')
 
             # Remember original display environment variable if it exists
-            originalDisplay = os.environ.get('DISPLAY', '')
+            original_display = os.environ.get('DISPLAY', '')
             success = False
 
             # Try different display options
@@ -65,22 +65,22 @@ class command():
                     continue
 
             # Restore original display setting
-            if originalDisplay:
-                os.environ['DISPLAY'] = originalDisplay
+            if original_display:
+                os.environ['DISPLAY'] = original_display
             else:
                 os.environ.pop('DISPLAY', None)
 
             # Notify the user of the result
             if success:
-                self.env['runtime']['outputManager'].presentText(
+                self.env['runtime']['OutputManager'].present_text(
                     _('exported to the X session.'), interrupt=True)
             else:
-                self.env['runtime']['outputManager'].presentText(
+                self.env['runtime']['OutputManager'].present_text(
                     _('failed to export to X clipboard. No available display found.'), interrupt=True)
 
         except Exception as e:
-            self.env['runtime']['outputManager'].presentText(
-                str(e), soundIcon='', interrupt=False)
+            self.env['runtime']['OutputManager'].present_text(
+                str(e), sound_icon ='', interrupt=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

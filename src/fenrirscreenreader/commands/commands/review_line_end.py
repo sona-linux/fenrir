@@ -19,24 +19,24 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('Move Review to the end of current line and display the content')
 
     def run(self):
-        cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
-        self.env['runtime']['cursorManager'].setReviewCursorPosition(
-            self.env['screen']['columns'] - 1, cursorPos['y'])
-        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], currChar = char_utils.getCurrentChar(
-            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])
+        cursor_pos = self.env['runtime']['CursorManager'].get_review_or_text_cursor()
+        self.env['runtime']['CursorManager'].set_review_cursor_position(
+            self.env['screen']['columns'] - 1, cursor_pos['y'])
+        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], curr_char = char_utils.get_current_char(
+            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['new_content_text'])
 
-        self.env['runtime']['outputManager'].presentText(
-            currChar,
+        self.env['runtime']['OutputManager'].present_text(
+            curr_char,
             interrupt=True,
-            ignorePunctuation=True,
-            announceCapital=True,
+            ignore_punctuation=True,
+            announce_capital=True,
             flush=False)
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             _("end of line"), interrupt=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

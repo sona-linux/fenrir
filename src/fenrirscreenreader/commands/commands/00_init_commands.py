@@ -6,7 +6,7 @@
 
 
 # this command is just to initialize stuff.
-# like init index lists in memoryManager
+# like init index lists in MemoryManager
 # it is not useful to execute it
 
 from fenrirscreenreader.core.i18n import _
@@ -19,18 +19,18 @@ class command():
     def initialize(self, environment):
         self.env = environment
         # clipboard
-        self.env['runtime']['memoryManager'].addIndexList(
-            'clipboardHistory', self.env['runtime']['settingsManager'].getSettingAsInt(
+        self.env['runtime']['MemoryManager'].add_index_list(
+            'clipboardHistory', self.env['runtime']['SettingsManager'].get_setting_as_int(
                 'general', 'numberOfClipboards'))
 
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No description found'
 
     def run(self):
         pass
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

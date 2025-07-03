@@ -19,23 +19,23 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _(
             'read line to cursor pos, use review cursor if you are in review mode, otherwhise use text cursor')
 
     def run(self):
-        cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
+        cursor_pos = self.env['runtime']['CursorManager'].get_review_or_text_cursor()
 
-        x, y, currLine = line_utils.getCurrentLine(
-            cursorPos['x'], cursorPos['y'], self.env['screen']['newContentText'])
+        x, y, curr_line = line_utils.get_current_line(
+            cursor_pos['x'], cursor_pos['y'], self.env['screen']['new_content_text'])
 
-        if currLine.isspace():
-            self.env['runtime']['outputManager'].presentText(
-                _("blank"), soundIcon='EmptyLine', interrupt=True)
+        if curr_line.isspace():
+            self.env['runtime']['OutputManager'].present_text(
+                _("blank"), sound_icon ='EmptyLine', interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(
-                currLine[:cursorPos['x']], interrupt=True)
-        self.env['runtime']['outputManager'].announceActiveCursor()
+            self.env['runtime']['OutputManager'].present_text(
+                curr_line[:cursor_pos['x']], interrupt=True)
+        self.env['runtime']['OutputManager'].announce_active_cursor()
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

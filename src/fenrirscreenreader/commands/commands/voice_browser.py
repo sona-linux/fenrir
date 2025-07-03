@@ -15,8 +15,8 @@ class command():
         self.testMessage = "This is a voice test. The quick brown fox jumps over the lazy dog."
         self.modules = []
         self.voices = []
-        self.moduleIndex = 0
-        self.voiceIndex = 0
+        self.module_index = 0
+        self.voice_index = 0
         self.browserActive = False
         self.originalBindings = {}
         self.lastAnnounceTime = 0
@@ -24,45 +24,45 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return "Interactive voice browser with arrow key navigation"
 
     def run(self):
         if self.browserActive:
-            self.exitVoiceBrowser()
+            self.exit_voice_browser()
             return
 
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             "Starting voice browser", interrupt=True)
 
         # Load modules
-        self.modules = self.getSpeechdModules()
+        self.modules = self.get_speechd_modules()
         if not self.modules:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 "No speech modules found", interrupt=True)
-            self.env['runtime']['outputManager'].playSound('Error')
+            self.env['runtime']['OutputManager'].play_sound('Error')
             return
 
         # Set current module
-        currentModule = self.env['runtime']['settingsManager'].getSetting(
+        current_module = self.env['runtime']['SettingsManager'].get_setting(
             'speech', 'module')
-        if currentModule and currentModule in self.modules:
-            self.moduleIndex = self.modules.index(currentModule)
+        if current_module and current_module in self.modules:
+            self.module_index = self.modules.index(current_module)
 
         # Load voices
-        self.loadVoicesForCurrentModule()
+        self.load_voices_for_current_module()
 
         # Set current voice
-        currentVoice = self.env['runtime']['settingsManager'].getSetting(
+        current_voice = self.env['runtime']['SettingsManager'].get_setting(
             'speech', 'voice')
-        if currentVoice and currentVoice in self.voices:
-            self.voiceIndex = self.voices.index(currentVoice)
+        if current_voice and current_voice in self.voices:
+            self.voice_index = self.voices.index(current_voice)
 
         # Enter browser mode
-        self.enterVoiceBrowser()
-        self.announceCurrentSelection()
+        self.enter_voice_browser()
+        self.announce_current_selection()
 
-    def enterVoiceBrowser(self):
+    def enter_voice_browser(self):
         """Enter voice browser mode with custom key bindings"""
         self.browserActive = True
 
@@ -83,25 +83,25 @@ class command():
         self.env['bindings'][str([1, ['KEY_ESC']])] = 'VOICE_BROWSER_EXIT'
 
         # Register browser commands
-        self.registerBrowserCommands()
+        self.register_browser_commands()
 
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             "Voice browser active", interrupt=True)
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             "Up/Down=voices, Left/Right=modules, Enter=test, Space=apply, Esc=exit",
             interrupt=True)
 
-    def registerBrowserCommands(self):
+    def register_browser_commands(self):
         """Register voice browser commands with the command manager"""
         # Create command objects for voice browser actions
-        commandManager = self.env['runtime']['commandManager']
+        CommandManager = self.env['runtime']['CommandManager']
 
         # This is a hack - we'll store references to our methods in the environment
         # so the key handlers can call them
         if 'voiceBrowserInstance' not in self.env['runtime']:
             self.env['runtime']['voiceBrowserInstance'] = self
 
-    def exitVoiceBrowser(self):
+    def exit_voice_browser(self):
         """Exit voice browser and restore normal key bindings"""
         if not self.browserActive:
             return
@@ -115,17 +115,17 @@ class command():
         if 'voiceBrowserInstance' in self.env['runtime']:
             del self.env['runtime']['voiceBrowserInstance']
 
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             "Voice browser exited", interrupt=True)
 
-    def loadVoicesForCurrentModule(self):
+    def load_voices_for_current_module(self):
         """Load voices for current module"""
-        if self.moduleIndex < len(self.modules):
-            module = self.modules[self.moduleIndex]
-            self.voices = self.getModuleVoices(module)
-            self.voiceIndex = 0  # Reset to first voice when changing modules
+        if self.module_index < len(self.modules):
+            module = self.modules[self.module_index]
+            self.voices = self.get_module_voices(module)
+            self.voice_index = 0  # Reset to first voice when changing modules
 
-    def announceCurrentSelection(self):
+    def announce_current_selection(self):
         """Announce current module and voice"""
         # Throttle announcements to avoid spam
         now = time.time()
@@ -133,94 +133,94 @@ class command():
             return
         self.lastAnnounceTime = now
 
-        if not self.modules or self.moduleIndex >= len(self.modules):
+        if not self.modules or self.module_index >= len(self.modules):
             return
 
-        module = self.modules[self.moduleIndex]
-        if self.voices and self.voiceIndex < len(self.voices):
-            voice = self.voices[self.voiceIndex]
-            self.env['runtime']['outputManager'].presentText(
-                f"{module}: {voice} ({self.voiceIndex + 1}/{len(self.voices)})", interrupt=True
+        module = self.modules[self.module_index]
+        if self.voices and self.voice_index < len(self.voices):
+            voice = self.voices[self.voice_index]
+            self.env['runtime']['OutputManager'].present_text(
+                f"{module}: {voice} ({self.voice_index + 1}/{len(self.voices)})", interrupt=True
             )
         else:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 f"{module}: No voices", interrupt=True)
 
-    def nextVoice(self):
+    def next_voice(self):
         """Move to next voice"""
         if not self.voices:
             return
-        self.voiceIndex = (self.voiceIndex + 1) % len(self.voices)
-        self.announceCurrentSelection()
+        self.voice_index = (self.voice_index + 1) % len(self.voices)
+        self.announce_current_selection()
 
-    def prevVoice(self):
+    def prev_voice(self):
         """Move to previous voice"""
         if not self.voices:
             return
-        self.voiceIndex = (self.voiceIndex - 1) % len(self.voices)
-        self.announceCurrentSelection()
+        self.voice_index = (self.voice_index - 1) % len(self.voices)
+        self.announce_current_selection()
 
-    def nextModule(self):
+    def next_module(self):
         """Move to next module"""
-        self.moduleIndex = (self.moduleIndex + 1) % len(self.modules)
-        self.loadVoicesForCurrentModule()
-        self.announceCurrentSelection()
+        self.module_index = (self.module_index + 1) % len(self.modules)
+        self.load_voices_for_current_module()
+        self.announce_current_selection()
 
-    def prevModule(self):
+    def prev_module(self):
         """Move to previous module"""
-        self.moduleIndex = (self.moduleIndex - 1) % len(self.modules)
-        self.loadVoicesForCurrentModule()
-        self.announceCurrentSelection()
+        self.module_index = (self.module_index - 1) % len(self.modules)
+        self.load_voices_for_current_module()
+        self.announce_current_selection()
 
-    def testVoice(self):
+    def test_voice(self):
         """Test current voice"""
-        if not self.voices or self.voiceIndex >= len(self.voices):
-            self.env['runtime']['outputManager'].presentText(
+        if not self.voices or self.voice_index >= len(self.voices):
+            self.env['runtime']['OutputManager'].present_text(
                 "No voice selected", interrupt=True)
             return
 
-        module = self.modules[self.moduleIndex]
-        voice = self.voices[self.voiceIndex]
+        module = self.modules[self.module_index]
+        voice = self.voices[self.voice_index]
 
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             "Testing...", interrupt=True)
-        if self.previewVoice(module, voice):
+        if self.preview_voice(module, voice):
             # Store for apply command
             self.env['commandBuffer']['lastTestedModule'] = module
             self.env['commandBuffer']['lastTestedVoice'] = voice
-            self.env['runtime']['outputManager'].playSound('Accept')
+            self.env['runtime']['OutputManager'].play_sound('Accept')
         else:
-            self.env['runtime']['outputManager'].playSound('Error')
+            self.env['runtime']['OutputManager'].play_sound('Error')
 
-    def applyVoice(self):
+    def apply_voice(self):
         """Apply current voice to Fenrir"""
-        if not self.voices or self.voiceIndex >= len(self.voices):
+        if not self.voices or self.voice_index >= len(self.voices):
             return
 
-        module = self.modules[self.moduleIndex]
-        voice = self.voices[self.voiceIndex]
+        module = self.modules[self.module_index]
+        voice = self.voices[self.voice_index]
 
         try:
-            settingsManager = self.env['runtime']['settingsManager']
-            settingsManager.settings['speech']['driver'] = 'speechdDriver'
-            settingsManager.settings['speech']['module'] = module
-            settingsManager.settings['speech']['voice'] = voice
+            SettingsManager = self.env['runtime']['SettingsManager']
+            SettingsManager.settings['speech']['driver'] = 'speechdDriver'
+            SettingsManager.settings['speech']['module'] = module
+            SettingsManager.settings['speech']['voice'] = voice
 
-            if 'speechDriver' in self.env['runtime']:
-                speechDriver = self.env['runtime']['speechDriver']
-                speechDriver.shutdown()
-                speechDriver.initialize(self.env)
+            if 'SpeechDriver' in self.env['runtime']:
+                SpeechDriver = self.env['runtime']['SpeechDriver']
+                SpeechDriver.shutdown()
+                SpeechDriver.initialize(self.env)
 
-                self.env['runtime']['outputManager'].presentText(
+                self.env['runtime']['OutputManager'].present_text(
                     "Voice applied!", interrupt=True)
-                self.env['runtime']['outputManager'].playSound('Accept')
+                self.env['runtime']['OutputManager'].play_sound('Accept')
 
         except Exception as e:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 "Apply failed", interrupt=True)
-            self.env['runtime']['outputManager'].playSound('Error')
+            self.env['runtime']['OutputManager'].play_sound('Error')
 
-    def previewVoice(self, module, voice):
+    def preview_voice(self, module, voice):
         """Test voice with spd-say"""
         try:
             cmd = ['spd-say', '-o', module, '-y', voice, self.testMessage]
@@ -229,7 +229,7 @@ class command():
         except Exception:
             return False
 
-    def getSpeechdModules(self):
+    def get_speechd_modules(self):
         """Get available speech modules"""
         try:
             result = subprocess.run(
@@ -241,7 +241,7 @@ class command():
             pass
         return []
 
-    def getModuleVoices(self, module):
+    def get_module_voices(self, module):
         """Get voices for module"""
         try:
             result = subprocess.run(
@@ -253,7 +253,7 @@ class command():
                     if not line.strip():
                         continue
                     if module.lower() == 'espeak-ng':
-                        voice = self.processEspeakVoice(line)
+                        voice = self.process_espeak_voice(line)
                         if voice:
                             voices.append(voice)
                     else:
@@ -263,14 +263,14 @@ class command():
             pass
         return []
 
-    def processEspeakVoice(self, voiceLine):
+    def process_espeak_voice(self, voiceLine):
         """Process espeak voice format"""
         parts = [p for p in voiceLine.split() if p]
         if len(parts) < 2:
             return None
-        langCode = parts[-2].lower()
+        lang_code = parts[-2].lower()
         variant = parts[-1].lower()
-        return f"{langCode}+{variant}" if variant and variant != 'none' else langCode
+        return f"{lang_code}+{variant}" if variant and variant != 'none' else lang_code
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

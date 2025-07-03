@@ -18,18 +18,18 @@ class command():
 
     def initialize(self, environment):
         self.env = environment
-        self.lastTime = datetime.datetime.now()
+        self.last_time = datetime.datetime.now()
         self.lastDateString = ''
         self.lastTimeString = ''
 
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No Description found'
 
     def run(self):
-        self.env['runtime']['screenDriver'].getSessionInformation()
+        self.env['runtime']['ScreenDriver'].get_session_information()
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

@@ -6,7 +6,7 @@
 
 from fenrirscreenreader.core import debug
 
-settingsData = {
+settings_data = {
     'sound': {
         'enabled': True,
         'driver': 'genericDriver',
@@ -44,8 +44,8 @@ settingsData = {
         'autodetectIgnoreScreen': False,
     },
     'general': {
-        'debugLevel': debug.debugLevel.DEACTIVE,
-        'debugMode': 'FILE',
+        'debug_level': debug.DebugLevel.DEACTIVE,
+        'debug_mode': 'FILE',
         'debugFile': '',
         'punctuationProfile': 'default',
         'punctuationLevel': 'some',
@@ -55,16 +55,16 @@ settingsData = {
         'emoticons': True,
         'fenrirKeys': 'KEY_KP0,KEY_META',
         'scriptKeys': 'KEY_COMPOSE',
-        'timeFormat': '%I:%M%P',
-        'dateFormat': '%A, %B %d, %Y',
+        'time_format': '%I:%M%P',
+        'date_format': '%A, %B %d, %Y',
         'autoSpellCheck': False,
         'spellCheckLanguage': 'en_US',
-        'scriptPath': '/usr/share/fenrirscreenreader/scripts',
-        'commandPath': '/usr/share/fenrirscreenreader/commands',
-        'attributeFormatString': 'Background fenrirBGColor,Foreground fenrirFGColor,fenrirUnderline,fenrirBold,fenrirBlink, Font fenrirFont,Fontsize fenrirFontSize',
+        'script_path': '/usr/share/fenrirscreenreader/scripts',
+        'command_path': '/usr/share/fenrirscreenreader/commands',
+        'attribute_format_string': 'Background fenrirBGColor,Foreground fenrirFGColor,fenrirUnderline,fenrirBold,fenrirBlink, Font fenrirFont,Fontsize fenrirFontSize',
         'autoPresentIndent': False,
         'autoPresentIndentMode': 1,
-        'hasAttributes': True,
+        'has_attributes': True,
         'shell': '',
     },
     'focus': {
@@ -75,18 +75,18 @@ settingsData = {
         'enabled': True,
         'driver': 'unixDriver',
         'port': 22447,
-        'socketFile': '',
+        'socket_file': '',
         'enableSettingsRemote': True,
         'enableCommandRemote': True,
     },
     'barrier': {
         'enabled': True,
-        'leftBarriers': '│└┌─',
-        'rightBarriers': '│┘┐─',
+        'left_barriers': '│└┌─',
+        'right_barriers': '│┘┐─',
     },
     'review': {
-        'lineBreak': True,
-        'endOfScreen': True,
+        'line_break': True,
+        'end_of_screen': True,
         'leaveReviewOnCursorChange': True,
         'leaveReviewOnScreenChange': True,
     },
@@ -101,10 +101,10 @@ settingsData = {
     },
     'time': {
         'enabled': False,
-        'presentTime': True,
-        'presentDate': True,
-        'delaySec': 0,
-        'onMinutes': '00,30',
+        'present_time': True,
+        'present_date': True,
+        'delay_sec': 0,
+        'on_minutes': '00,30',
         'announce': True,
         'interrupt': False,
     },

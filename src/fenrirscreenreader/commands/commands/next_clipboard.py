@@ -18,32 +18,32 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('selects the next clipboard')
 
     def run(self):
-        if self.env['runtime']['memoryManager'].isIndexListEmpty(
+        if self.env['runtime']['MemoryManager'].is_index_list_empty(
                 'clipboardHistory'):
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _('clipboard empty'), interrupt=True)
             return
-        self.env['runtime']['memoryManager'].getNextIndex('clipboardHistory')
-        isFirst = self.env['runtime']['memoryManager'].isFirstIndex(
+        self.env['runtime']['MemoryManager'].get_next_index('clipboardHistory')
+        is_first = self.env['runtime']['MemoryManager'].is_first_index(
             'clipboardHistory')
-        isLast = self.env['runtime']['memoryManager'].isLastIndex(
+        is_last = self.env['runtime']['MemoryManager'].is_last_index(
             'clipboardHistory')
-        clipboard = self.env['runtime']['memoryManager'].getIndexListElement(
+        clipboard = self.env['runtime']['MemoryManager'].get_index_list_element(
             'clipboardHistory')
-        if isFirst:
-            self.env['runtime']['outputManager'].presentText(
+        if is_first:
+            self.env['runtime']['OutputManager'].present_text(
                 _('First clipboard '), interrupt=True)
-        if isLast:
-            self.env['runtime']['outputManager'].presentText(
+        if is_last:
+            self.env['runtime']['OutputManager'].present_text(
                 _('Last clipboard '), interrupt=True)
 
-        speechInterrupt = not (isLast or isFirst)
-        self.env['runtime']['outputManager'].presentText(
-            clipboard, interrupt=speechInterrupt)
+        speech_interrupt = not (is_last or is_first)
+        self.env['runtime']['OutputManager'].present_text(
+            clipboard, interrupt=speech_interrupt)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

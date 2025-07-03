@@ -18,19 +18,19 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('displays the position of the review cursor')
 
     def run(self):
         # Prefer review cursor over text cursor
-        cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
+        cursor_pos = self.env['runtime']['CursorManager'].get_review_or_text_cursor()
 
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             _("line {0}, column {1}, Terminal {2}").format(
-                cursorPos['y'] + 1,
-                cursorPos['x'] + 1,
+                cursor_pos['y'] + 1,
+                cursor_pos['x'] + 1,
                 self.env['screen']['newTTY']),
             interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

@@ -22,19 +22,19 @@ class command():
             # Check if progress monitoring should be enabled by default from
             # settings
             try:
-                defaultEnabled = self.env['runtime']['settingsManager'].getSettingAsBool(
+                default_enabled = self.env['runtime']['SettingsManager'].get_setting_as_bool(
                     'sound', 'progressMonitoring')
             except Exception as e:
                 # If setting doesn't exist, default to False
-                defaultEnabled = False
-            self.env['commandBuffer']['progressMonitoring'] = defaultEnabled
+                default_enabled = False
+            self.env['commandBuffer']['progressMonitoring'] = default_enabled
             self.env['commandBuffer']['lastProgressTime'] = 0
             self.env['commandBuffer']['lastProgressValue'] = -1
 
     def shutdown(self):
-        self.stopProgressMonitoring()
+        self.stop_progress_monitoring()
 
-    def getDescription(self):
+    def get_description(self):
         return _('Toggle progress bar monitoring with ascending tones')
 
     def run(self):
@@ -45,130 +45,130 @@ class command():
             self.env['commandBuffer']['lastProgressValue'] = -1
 
         if self.env['commandBuffer']['progressMonitoring']:
-            self.stopProgressMonitoring()
-            self.env['runtime']['outputManager'].presentText(
+            self.stop_progress_monitoring()
+            self.env['runtime']['OutputManager'].present_text(
                 _("Progress monitoring disabled"), interrupt=True)
         else:
-            self.startProgressMonitoring()
-            self.env['runtime']['outputManager'].presentText(
+            self.start_progress_monitoring()
+            self.env['runtime']['OutputManager'].present_text(
                 _("Progress monitoring enabled"), interrupt=True)
 
-    def startProgressMonitoring(self):
+    def start_progress_monitoring(self):
         self.env['commandBuffer']['progressMonitoring'] = True
         self.env['commandBuffer']['lastProgressTime'] = time.time()
         self.env['commandBuffer']['lastProgressValue'] = -1
         # Don't control speech - let user decide with silence_until_prompt
 
-    def stopProgressMonitoring(self):
+    def stop_progress_monitoring(self):
         self.env['commandBuffer']['progressMonitoring'] = False
         # Don't control speech - progress monitor is beep-only
 
-    def detectProgress(self, text):
+    def detect_progress(self, text):
         if not self.env['commandBuffer']['progressMonitoring']:
             return
 
         # Skip progress detection if current screen looks like a prompt
-        if self.isCurrentLinePrompt():
+        if self.is_current_line_prompt():
             return
 
-        currentTime = time.time()
+        current_time = time.time()
 
         # Pattern 1: Percentage (50%, 25.5%, etc.)
-        percentMatch = re.search(r'(\d+(?:\.\d+)?)\s*%', text)
-        if percentMatch:
-            percentage = float(percentMatch.group(1))
+        percent_match = re.search(r'(\d+(?:\.\d+)?)\s*%', text)
+        if percent_match:
+            percentage = float(percent_match.group(1))
             if percentage != self.env['commandBuffer']['lastProgressValue']:
-                self.playProgressTone(percentage)
+                self.play_progress_tone(percentage)
                 self.env['commandBuffer']['lastProgressValue'] = percentage
-                self.env['commandBuffer']['lastProgressTime'] = currentTime
+                self.env['commandBuffer']['lastProgressTime'] = current_time
             return
 
         # Pattern 2: Fraction (15/100, 3 of 10, etc.)
-        fractionMatch = re.search(r'(\d+)\s*(?:of|/)\s*(\d+)', text)
-        if fractionMatch:
-            current = int(fractionMatch.group(1))
-            total = int(fractionMatch.group(2))
+        fraction_match = re.search(r'(\d+)\s*(?:of|/)\s*(\d+)', text)
+        if fraction_match:
+            current = int(fraction_match.group(1))
+            total = int(fraction_match.group(2))
             if total > 0:
                 percentage = (current / total) * 100
                 if percentage != self.env['commandBuffer']['lastProgressValue']:
-                    self.playProgressTone(percentage)
+                    self.play_progress_tone(percentage)
                     self.env['commandBuffer']['lastProgressValue'] = percentage
-                    self.env['commandBuffer']['lastProgressTime'] = currentTime
+                    self.env['commandBuffer']['lastProgressTime'] = current_time
                 return
 
         # Pattern 3: Progress bars ([####    ], [====>   ], etc.)
         # Improved pattern to avoid matching IRC channels like [#channel]
-        barMatch = re.search(r'\[([#=\-\*]+)([\s\.]*)\]', text)
-        if barMatch:
-            filled = len(barMatch.group(1))
-            unfilled = len(barMatch.group(2))
+        bar_match = re.search(r'\[([#=\-\*]+)([\s\.]*)\]', text)
+        if bar_match:
+            filled = len(bar_match.group(1))
+            unfilled = len(bar_match.group(2))
             total = filled + unfilled
             # Require at least 2 progress chars total and unfilled portion must
             # be spaces/dots
             if total >= 2 and (
-                not barMatch.group(2) or re.match(
+                not bar_match.group(2) or re.match(
                     r'^[\s\.]*$',
-                    barMatch.group(2))):
+                    bar_match.group(2))):
                 percentage = (filled / total) * 100
                 if percentage != self.env['commandBuffer']['lastProgressValue']:
-                    self.playProgressTone(percentage)
+                    self.play_progress_tone(percentage)
                     self.env['commandBuffer']['lastProgressValue'] = percentage
-                    self.env['commandBuffer']['lastProgressTime'] = currentTime
+                    self.env['commandBuffer']['lastProgressTime'] = current_time
                 return
 
         # Pattern 4: Generic activity indicators (Loading..., Working..., etc.)
-        activityPattern = re.search(
+        activity_pattern = re.search(
             r'(loading|processing|working|installing|downloading|compiling|building).*\.{2,}',
             text,
             re.IGNORECASE)
-        if activityPattern:
+        if activity_pattern:
             # Play a steady beep every 2 seconds for ongoing activity
-            if currentTime - \
+            if current_time - \
                     self.env['commandBuffer']['lastProgressTime'] >= 2.0:
-                self.playActivityBeep()
-                self.env['commandBuffer']['lastProgressTime'] = currentTime
+                self.play_activity_beep()
+                self.env['commandBuffer']['lastProgressTime'] = current_time
 
-    def playProgressTone(self, percentage):
+    def play_progress_tone(self, percentage):
         # Map 0-100% to 400-1200Hz frequency range
         frequency = 400 + (percentage * 8)
         frequency = max(400, min(1200, frequency))  # Clamp to safe range
-        self.env['runtime']['outputManager'].playFrequence(
+        self.env['runtime']['OutputManager'].play_frequence(
             frequency, 0.15, interrupt=False)
 
-    def playActivityBeep(self):
+    def play_activity_beep(self):
         # Single tone for generic activity
-        self.env['runtime']['outputManager'].playFrequence(
+        self.env['runtime']['OutputManager'].play_frequence(
             800, 0.1, interrupt=False)
 
-    def isCurrentLinePrompt(self):
+    def is_current_line_prompt(self):
         """Check if the current line looks like a standalone prompt (not command with progress)"""
         import re
 
         try:
             # Get the current screen content
-            if not self.env['screen']['newContentText']:
+            if not self.env['screen']['new_content_text']:
                 return False
 
-            lines = self.env['screen']['newContentText'].split('\n')
+            lines = self.env['screen']['new_content_text'].split('\n')
             if not lines:
                 return False
 
             # Check the last line (most common) and current cursor line for
             # prompt patterns
-            linesToCheck = []
+            lines_to_check = []
 
             # Add last line (most common for prompts)
             if lines:
-                linesToCheck.append(lines[-1])
+                lines_to_check.append(lines[-1])
 
             # Add current cursor line if different from last line
-            if (self.env['screen']['newCursor']['y'] < len(lines) and
-                    self.env['screen']['newCursor']['y'] != len(lines) - 1):
-                linesToCheck.append(
-                    lines[self.env['screen']['newCursor']['y']])
+            if (self.env['screen']['new_cursor']['y'] < len(lines) and
+                    self.env['screen']['new_cursor']['y'] != len(lines) - 1):
+                lines_to_check.append(
+                    lines[self.env['screen']['new_cursor']['y']])
 
             # Standalone prompt patterns (no commands mixed in)
-            standalonePromptPatterns = [
+            standalone_prompt_patterns = [
                 r'^\s*\$\s*$',  # Just $ (with whitespace)
                 r'^\s*#\s*$',   # Just # (with whitespace)
                 r'^\s*>\s*$',   # Just > (with whitespace)
@@ -192,33 +192,33 @@ class command():
                 r'^[Aa]re\s+you\s+sure\?\s*.*$',  # Are you sure?
             ]
 
-            for line in linesToCheck:
+            for line in lines_to_check:
                 line = line.strip()
                 if not line:
                     continue
 
                 # Check if this line contains both a prompt AND other content (like commands)
                 # If so, don't treat it as a standalone prompt
-                hasPromptMarker = bool(
+                has_prompt_marker = bool(
                     re.search(
                         r'.*@.*[\\\$#>]',
                         line) or re.search(
                         r'^\[.*\]\s*[\\\$#>]',
                         line))
-                if hasPromptMarker:
+                if has_prompt_marker:
                     # If line has prompt marker but also has significant content after it,
                     # it's a command line, not a standalone prompt
-                    promptEnd = max(
+                    prompt_end = max(
                         line.rfind('$'),
                         line.rfind('#'),
                         line.rfind('>'),
                         line.rfind('\\')
                     )
-                    if promptEnd >= 0 and promptEnd < len(
+                    if prompt_end >= 0 and prompt_end < len(
                             line) - 5:  # More than just whitespace after prompt
                         continue  # This is a command line, not a standalone prompt
 
-                for pattern in standalonePromptPatterns:
+                for pattern in standalone_prompt_patterns:
                     try:
                         if re.search(pattern, line):
                             return True
@@ -231,5 +231,5 @@ class command():
             # If anything fails, assume it's not a prompt to be safe
             return False
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

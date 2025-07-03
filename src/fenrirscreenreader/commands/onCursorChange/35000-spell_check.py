@@ -25,84 +25,84 @@ class command():
 
     def initialize(self, environment):
         self.env = environment
-        self.updateSpellLanguage()
+        self.update_spell_language()
 
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No Description found'
 
-    def updateSpellLanguage(self):
+    def update_spell_language(self):
         if not initialized:
             return
         self.spellChecker = enchant.Dict(
-            self.env['runtime']['settingsManager'].getSetting(
+            self.env['runtime']['SettingsManager'].get_setting(
                 'general', 'spellCheckLanguage'))
-        self.language = self.env['runtime']['settingsManager'].getSetting(
+        self.language = self.env['runtime']['SettingsManager'].get_setting(
             'general', 'spellCheckLanguage')
 
     def run(self):
         if not initialized:
             return
-        if not self.env['runtime']['settingsManager'].getSettingAsBool(
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'general', 'autoSpellCheck'):
             return
-        if self.env['runtime']['settingsManager'].getSetting(
+        if self.env['runtime']['SettingsManager'].get_setting(
                 'general', 'spellCheckLanguage') != self.language:
             try:
-                self.updateSpellLanguage()
+                self.update_spell_language()
             except Exception as e:
                 return
 
         # just when horizontal cursor move worddetection is needed
-        if not self.env['runtime']['cursorManager'].isCursorHorizontalMove():
+        if not self.env['runtime']['CursorManager'].is_cursor_horizontal_move():
             return
 
         # for now no new line
-        if self.env['runtime']['cursorManager'].isCursorVerticalMove():
+        if self.env['runtime']['CursorManager'].is_cursor_vertical_move():
             return
         # more than a keyecho?
-        if len(self.env['screen']['newDelta']) > 1:
+        if len(self.env['screen']['new_delta']) > 1:
             return
         # deletion
-        if self.env['runtime']['screenManager'].isNegativeDelta():
+        if self.env['runtime']['ScreenManager'].is_negative_delta():
             return
         # first place could not be the end of a word
-        if self.env['screen']['newCursor']['x'] == 0:
+        if self.env['screen']['new_cursor']['x'] == 0:
             return
 
         # get the word (just for speedup only look at current line
-        newContent = self.env['screen']['newContentText'].split(
-            '\n')[self.env['screen']['newCursor']['y']]
-        x, y, currWord, endOfScreen, lineBreak = word_utils.getCurrentWord(
-            self.env['screen']['newCursor']['x'], 0, newContent)
+        new_content = self.env['screen']['new_content_text'].split(
+            '\n')[self.env['screen']['new_cursor']['y']]
+        x, y, curr_word, end_of_screen, line_break = word_utils.get_current_word(
+            self.env['screen']['new_cursor']['x'], 0, new_content)
         # was this a typed word?
-        if self.env['runtime']['screenManager'].isDelta():
-            if not (newContent[self.env['screen']['oldCursor']['x']] in string.whitespace +
-                    '!"#$%&()*+,-./:;<=>?@[\\]^_{|}~' and x != self.env['screen']['oldCursor']['x']):
+        if self.env['runtime']['ScreenManager'].is_delta():
+            if not (new_content[self.env['screen']['old_cursor']['x']] in string.whitespace +
+                    '!"#$%&()*+,-./:;<=>?@[\\]^_{|}~' and x != self.env['screen']['old_cursor']['x']):
                 return
             else:
-                currWord = currWord.strip(
+                curr_word = curr_word.strip(
                     string.whitespace + '!"#$%&()*+,-./:;<=>?@[\\]^_{|}~')
         else:
             # or just arrow arround?
-            if not newContent[self.env['screen']['newCursor']['x']].isspace():
+            if not new_content[self.env['screen']['new_cursor']['x']].isspace():
                 return
             if (x +
-                len(currWord) != self.env['screen']['newCursor']['x']) and (x +
-                                                                            len(currWord) != self.env['screen']['newCursor']['x'] -
+                len(curr_word) != self.env['screen']['new_cursor']['x']) and (x +
+                                                                            len(curr_word) != self.env['screen']['new_cursor']['x'] -
                                                                             1):
                 return
 
         # just on end of word
-        if self.env['screen']['newCursor']['x'] > 0:
-            if not newContent[self.env['screen']['oldCursor']
+        if self.env['screen']['new_cursor']['x'] > 0:
+            if not new_content[self.env['screen']['old_cursor']
                               ['x'] - 1].lower() in string.ascii_lowercase:
                 return
 
         # ignore bash buildins
-        if currWord in [
+        if curr_word in [
             'cd',
             'fg',
             'bg',
@@ -130,46 +130,46 @@ class command():
                 'unalias']:
             return
         # ignore the application name
-        if currWord.upper() == 'FENRIR':
+        if curr_word.upper() == 'FENRIR':
             return
-        if currWord[0] == '-':
+        if curr_word[0] == '-':
             return
-        if currWord[0] == '/':
+        if curr_word[0] == '/':
             return
-        if currWord[0] == '#':
+        if curr_word[0] == '#':
             return
-        if currWord.startswith('./'):
+        if curr_word.startswith('./'):
             return
-        if '@' in currWord and '.' in currWord:
+        if '@' in curr_word and '.' in curr_word:
             return
-        if currWord[0] == '@':
+        if curr_word[0] == '@':
             return
-        if currWord.isnumeric():
+        if curr_word.isnumeric():
             return
-        if currWord.isdecimal():
+        if curr_word.isdecimal():
             return
-        if currWord.isspace():
+        if curr_word.isspace():
             return
 
         try:
-            if os.path.exists("/bin/" + currWord):
+            if os.path.exists("/bin/" + curr_word):
                 return
         except Exception as e:
             pass
         try:
-            if os.path.exists("/usr/bin/" + currWord):
+            if os.path.exists("/usr/bin/" + curr_word):
                 return
         except Exception as e:
             pass
         try:
-            if os.path.exists("/sbin/" + currWord):
+            if os.path.exists("/sbin/" + curr_word):
                 return
         except Exception as e:
             pass
 
-        if not self.spellChecker.check(currWord):
-            self.env['runtime']['outputManager'].presentText(
-                _('misspelled'), soundIcon='mispell', interrupt=False, flush=False)
+        if not self.spellChecker.check(curr_word):
+            self.env['runtime']['OutputManager'].present_text(
+                _('misspelled'), sound_icon ='mispell', interrupt=False, flush=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

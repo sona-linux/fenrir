@@ -19,17 +19,17 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('copies last presented text to the clipboard')
 
     def run(self):
-        lastEcho = self.env['runtime']['outputManager'].getLastEcho()
-        if lastEcho.rstrip() != "":
-            lastEcho = lastEcho.rstrip()
-        self.env['runtime']['memoryManager'].addValueToFirstIndex(
-            'clipboardHistory', lastEcho)
-        self.env['runtime']['outputManager'].presentText(
-            lastEcho, soundIcon='CopyToClipboard', interrupt=True)
+        last_echo = self.env['runtime']['OutputManager'].get_last_echo()
+        if last_echo.rstrip() != "":
+            last_echo = last_echo.rstrip()
+        self.env['runtime']['MemoryManager'].add_value_to_first_index(
+            'clipboardHistory', last_echo)
+        self.env['runtime']['OutputManager'].present_text(
+            last_echo, sound_icon ='CopyToClipboard', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

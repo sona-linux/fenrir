@@ -5,4 +5,4 @@
 # By Chrys, Storm Dragon, and contributers.
 
 version = "2025.07.01"
-codeName = "testing"
+code_name = "testing"

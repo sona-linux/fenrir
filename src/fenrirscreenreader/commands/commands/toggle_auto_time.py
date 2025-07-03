@@ -17,20 +17,20 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _(
             'Enables or disables automatic reading of time after specified intervals')
 
     def run(self):
-        self.env['runtime']['settingsManager'].setSetting('time', 'enabled', str(
-            not self.env['runtime']['settingsManager'].getSettingAsBool('time', 'enabled')))
-        if self.env['runtime']['settingsManager'].getSettingAsBool(
+        self.env['runtime']['SettingsManager'].set_setting('time', 'enabled', str(
+            not self.env['runtime']['SettingsManager'].get_setting_as_bool('time', 'enabled')))
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'time', 'enabled'):
-            self.env['runtime']['outputManager'].presentText(
-                _("Automatic time announcement enabled"), soundIcon='', interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                _("Automatic time announcement enabled"), sound_icon ='', interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(
-                _("Automatic time announcement disabled"), soundIcon='', interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                _("Automatic time announcement disabled"), sound_icon ='', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

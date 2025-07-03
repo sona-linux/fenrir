@@ -18,18 +18,18 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No Description found'
 
     def run(self):
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             _("screen {0}").format(
                 self.env['screen']['newTTY']),
-            soundIcon='ChangeTTY',
+            sound_icon ='ChangeTTY',
             interrupt=True,
             flush=False)
-        self.env['runtime']['outputManager'].presentText(
-            self.env['screen']['newContentText'], interrupt=False, flush=False)
+        self.env['runtime']['OutputManager'].present_text(
+            self.env['screen']['new_content_text'], interrupt=False, flush=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

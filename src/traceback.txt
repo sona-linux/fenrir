@@ -1,0 +1,32 @@
+Traceback (most recent call last):
+  File "/home/storm/git/fenrir/src/./fenrir", line 127, in <module>
+    main()
+    ~~~~^^
+  File "/home/storm/git/fenrir/src/./fenrir", line 114, in main
+    run_fenrir()
+    ~~~~~~~~~~^^
+  File "/home/storm/git/fenrir/src/./fenrir", line 97, in run_fenrir
+    fenrirApp = fenrirManager.FenrirManager(cliArgs)
+  File "/home/storm/git/fenrir/src/fenrirscreenreader/core/fenrirManager.py", line 22, in __init__
+    self.environment = settingsManager.SettingsManager().init_fenrir_config(cliArgs, self)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/storm/git/fenrir/src/fenrirscreenreader/core/settingsManager.py", line 503, in init_fenrir_config
+    environment['runtime']['SettingsManager'].load_sound_icons(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.get_setting('sound', 'theme'), environment)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/storm/git/fenrir/src/fenrirscreenreader/core/settingsManager.py", line 89, in load_sound_icons
+    env['runtime']['DebugManager'].write_debug_out(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        "SoundIcon: " + sound_icon + '.' + sound_icon_file,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        debug.DebugLevel.INFO,
+        ^^^^^^^^^^^^^^^^^^^^^^
+        on_any_level=True)
+        ^^^^^^^^^^^^^^^^^^
+  File "/home/storm/git/fenrir/src/fenrirscreenreader/core/debugManager.py", line 63, in write_debug_out
+    self.env['runtime']['SettingsManager'].get_setting_as_int(
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        'general', 'debug_level') < int(level)) and not (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: '<' not supported between instances of 'DebugLevel' and 'int'

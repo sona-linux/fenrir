@@ -18,30 +18,30 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return ''
 
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool(
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'keyboard', 'interruptOnKeyPress'):
             return
-        if self.env['runtime']['inputManager'].noKeyPressed():
+        if self.env['runtime']['InputManager'].no_key_pressed():
             return
-        if self.env['runtime']['screenManager'].isScreenChange():
+        if self.env['runtime']['ScreenManager'].is_screen_change():
             return
         if len(
                 self.env['input']['currInput']) <= len(
                 self.env['input']['prevInput']):
             return
         # if the filter is set
-        if self.env['runtime']['settingsManager'].getSetting(
+        if self.env['runtime']['SettingsManager'].get_setting(
                 'keyboard', 'interruptOnKeyPressFilter').strip() != '':
-            filterList = self.env['runtime']['settingsManager'].getSetting(
+            filter_list = self.env['runtime']['SettingsManager'].get_setting(
                 'keyboard', 'interruptOnKeyPressFilter').split(',')
             for currInput in self.env['input']['currInput']:
-                if currInput not in filterList:
+                if currInput not in filter_list:
                     return
-        self.env['runtime']['outputManager'].interruptOutput()
+        self.env['runtime']['OutputManager'].interrupt_output()
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

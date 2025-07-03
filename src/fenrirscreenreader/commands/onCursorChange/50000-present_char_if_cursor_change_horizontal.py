@@ -20,56 +20,56 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return ''
 
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool(
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'focus', 'cursor'):
             return
-        if self.env['runtime']['screenManager'].isScreenChange():
+        if self.env['runtime']['ScreenManager'].is_screen_change():
             return
         # detect an change on the screen, we just want to cursor arround, so no
         # change should appear
-        if self.env['runtime']['screenManager'].isDelta():
+        if self.env['runtime']['ScreenManager'].is_delta():
             return
-        if self.env['runtime']['screenManager'].isNegativeDelta():
+        if self.env['runtime']['ScreenManager'].is_negative_delta():
             return
         # is a vertical change?
-        if self.env['runtime']['cursorManager'].isCursorVerticalMove():
+        if self.env['runtime']['CursorManager'].is_cursor_vertical_move():
             return
         # is it a horizontal change?
-        if not self.env['runtime']['cursorManager'].isCursorHorizontalMove():
+        if not self.env['runtime']['CursorManager'].is_cursor_horizontal_move():
             return
 
         # echo word insteed of char
-        if self.env['runtime']['settingsManager'].getSettingAsBool(
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'keyboard', 'wordEcho'):
-            if abs(self.env['screen']['oldCursor']['x'] -
-                   self.env['screen']['newCursor']['x']) != 1:
+            if abs(self.env['screen']['old_cursor']['x'] -
+                   self.env['screen']['new_cursor']['x']) != 1:
                 # get the word
-                newContent = self.env['screen']['newContentText'].split(
-                    '\n')[self.env['screen']['newCursor']['y']]
-                x, y, currWord, endOfScreen, lineBreak = word_utils.getCurrentWord(
-                    self.env['screen']['newCursor']['x'], 0, newContent)
-                if self.env['screen']['newCursor']['x'] == x:
+                new_content = self.env['screen']['new_content_text'].split(
+                    '\n')[self.env['screen']['new_cursor']['y']]
+                x, y, curr_word, end_of_screen, line_break = word_utils.get_current_word(
+                    self.env['screen']['new_cursor']['x'], 0, new_content)
+                if self.env['screen']['new_cursor']['x'] == x:
                     return
-        x, y, currChar = char_utils.getCurrentChar(
-            self.env['screen']['newCursor']['x'], self.env['screen']['newCursor']['y'], self.env['screen']['newContentText'])
-        if currChar.isspace():
+        x, y, curr_char = char_utils.get_current_char(
+            self.env['screen']['new_cursor']['x'], self.env['screen']['new_cursor']['y'], self.env['screen']['new_content_text'])
+        if curr_char.isspace():
             # Only announce spaces during pure navigation (arrow keys)
             # Check if this is really navigation by looking at input history
-            if (self.env['runtime']['inputManager'].getShortcutType() in ['KEY'] and self.env['runtime'][
-                    'inputManager'].getLastDeepestInput()[0] in ['KEY_LEFT', 'KEY_RIGHT', 'KEY_UP', 'KEY_DOWN']):
-                char_utils.presentCharForReview(
-                    self.env, currChar, interrupt=True, announceCapital=True, flush=False)
+            if (self.env['runtime']['InputManager'].get_shortcut_type() in ['KEY'] and self.env['runtime'][
+                    'InputManager'].get_last_deepest_input()[0] in ['KEY_LEFT', 'KEY_RIGHT', 'KEY_UP', 'KEY_DOWN']):
+                char_utils.present_char_for_review(
+                    self.env, curr_char, interrupt=True, announce_capital=True, flush=False)
         else:
-            self.env['runtime']['outputManager'].presentText(
-                currChar,
+            self.env['runtime']['OutputManager'].present_text(
+                curr_char,
                 interrupt=True,
-                ignorePunctuation=True,
-                announceCapital=True,
+                ignore_punctuation=True,
+                announce_capital=True,
                 flush=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

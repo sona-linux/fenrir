@@ -10,30 +10,30 @@ _base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
-ConfigCommand = _module.ConfigCommand
+config_command = _module.config_command
 
 
-class command(ConfigCommand):
+class command(config_command):
     def __init__(self):
         super().__init__()
 
-    def getDescription(self):
+    def get_description(self):
         return "Save current configuration to file"
 
     def run(self):
-        self.presentText("Saving current configuration...")
+        self.present_text("Saving current configuration...")
 
         try:
             # Force reload and save of current configuration
-            self.reloadConfig()
+            self.reload_config()
 
             # Write the configuration file
-            with open(self.settingsFile, 'w') as configfile:
+            with open(self.settings_file, 'w') as configfile:
                 self.config.write(configfile)
 
-            self.presentText("Configuration saved successfully")
-            self.playSound('Accept')
+            self.present_text("Configuration saved successfully")
+            self.play_sound('Accept')
 
         except Exception as e:
-            self.presentText(f"Failed to save configuration: {str(e)}")
-            self.playSound('Error')
+            self.present_text(f"Failed to save configuration: {str(e)}")
+            self.play_sound('Error')

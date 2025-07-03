@@ -18,11 +18,11 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('exits Fenrir')
 
     def run(self):
-        self.env['runtime']['eventManager'].stopMainEventLoop()
+        self.env['runtime']['EventManager'].stop_main_event_loop()
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

@@ -18,16 +18,16 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('Line number for cursor')
 
     def run(self):
-        cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
-        self.env['runtime']['outputManager'].presentText(
-            str(cursorPos['y'] + 1), interrupt=True)
-        self.env['runtime']['outputManager'].announceActiveCursor()
-        self.env['runtime']['outputManager'].presentText(
+        cursor_pos = self.env['runtime']['CursorManager'].get_review_or_text_cursor()
+        self.env['runtime']['OutputManager'].present_text(
+            str(cursor_pos['y'] + 1), interrupt=True)
+        self.env['runtime']['OutputManager'].announce_active_cursor()
+        self.env['runtime']['OutputManager'].present_text(
             ' line number', interrupt=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

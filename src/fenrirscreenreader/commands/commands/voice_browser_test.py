@@ -13,12 +13,12 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return "Voice browser: test current voice"
 
     def run(self):
         if 'voiceBrowserInstance' in self.env['runtime']:
-            self.env['runtime']['voiceBrowserInstance'].testVoice()
+            self.env['runtime']['voiceBrowserInstance'].test_voice()
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

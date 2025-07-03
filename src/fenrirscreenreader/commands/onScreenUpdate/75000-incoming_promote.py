@@ -19,34 +19,34 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No Description found'
 
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool(
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'promote', 'enabled'):
             return
-        if self.env['runtime']['settingsManager'].getSetting(
+        if self.env['runtime']['SettingsManager'].get_setting(
                 'promote', 'list').strip(" \t\n") == '':
             return
         if int(
                 time.time() -
-                self.env['input']['lastInputTime']) < self.env['runtime']['settingsManager'].getSettingAsInt(
+                self.env['input']['lastInputTime']) < self.env['runtime']['SettingsManager'].get_setting_as_int(
                 'promote',
                 'inactiveTimeoutSec'):
             return
         if len(
-            self.env['runtime']['settingsManager'].getSetting(
+            self.env['runtime']['SettingsManager'].get_setting(
                 'promote',
                 'list')) == 0:
             return
-        for promote in self.env['runtime']['settingsManager'].getSetting(
+        for promote in self.env['runtime']['SettingsManager'].get_setting(
                 'promote', 'list').split(','):
-            if promote in self.env['screen']['newDelta']:
-                self.env['runtime']['outputManager'].playSoundIcon(
+            if promote in self.env['screen']['new_delta']:
+                self.env['runtime']['OutputManager'].play_sound_icon(
                     'PromotedText')
                 self.env['input']['lastInputTime'] = time.time()
                 return
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

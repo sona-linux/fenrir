@@ -19,14 +19,14 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('Saves your current Fenrir settings so they are the default.')
 
     def run(self):
-        settingsFile = self.env['runtime']['settingsManager'].getSettingsFile()
-        self.env['runtime']['settingsManager'].saveSettings(settingsFile)
-        self.env['runtime']['outputManager'].presentText(
+        settings_file = self.env['runtime']['SettingsManager'].get_settings_file()
+        self.env['runtime']['SettingsManager'].save_settings(settings_file)
+        self.env['runtime']['OutputManager'].present_text(
             _("Settings saved."), interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

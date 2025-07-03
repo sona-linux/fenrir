@@ -13,12 +13,12 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return "Voice browser: next module"
 
     def run(self):
         if 'voiceBrowserInstance' in self.env['runtime']:
-            self.env['runtime']['voiceBrowserInstance'].nextModule()
+            self.env['runtime']['voiceBrowserInstance'].next_module()
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

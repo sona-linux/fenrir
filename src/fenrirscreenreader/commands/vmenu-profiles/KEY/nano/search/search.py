@@ -18,12 +18,12 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No description found'
 
     def run(self):
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             'ok i run search macro', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

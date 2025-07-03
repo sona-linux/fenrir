@@ -18,18 +18,18 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('exits review mode')
 
     def run(self):
-        if not self.env['runtime']['cursorManager'].isReviewMode():
-            self.env['runtime']['outputManager'].presentText(
+        if not self.env['runtime']['CursorManager'].is_review_mode():
+            self.env['runtime']['OutputManager'].present_text(
                 _("Not in Review Mode"), interrupt=True)
             return
 
-        self.env['runtime']['cursorManager'].clearReviewCursor()
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['CursorManager'].clear_review_cursor()
+        self.env['runtime']['OutputManager'].present_text(
             _("Exiting Review Mode"), interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

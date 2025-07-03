@@ -10,41 +10,41 @@ _base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
-ConfigCommand = _module.ConfigCommand
+config_command = _module.config_command
 
 
-class command(ConfigCommand):
+class command(config_command):
     def __init__(self):
         super().__init__()
 
-    def getDescription(self):
+    def get_description(self):
         return "Toggle debug mode"
 
     def run(self):
-        currentLevel = self.getSetting('general', 'debugLevel', '0')
+        current_level = self.get_setting('general', 'debug_level', '0')
 
         # Present current debug level
-        if currentLevel == '0':
-            self.presentText("Current debug mode: disabled")
-            newLevel = '1'
-            stateText = "enabled"
+        if current_level == '0':
+            self.present_text("Current debug mode: disabled")
+            new_level = '1'
+            state_text = "enabled"
         else:
-            self.presentText(f"Current debug level: {currentLevel}")
-            newLevel = '0'
-            stateText = "disabled"
+            self.present_text(f"Current debug level: {current_level}")
+            new_level = '0'
+            state_text = "disabled"
 
-        success = self.setSetting('general', 'debugLevel', newLevel)
+        success = self.set_setting('general', 'debug_level', new_level)
 
         if success:
-            self.presentText(f"Debug mode {stateText}")
-            if newLevel != '0':
-                debugMode = self.getSetting('general', 'debugMode', 'File')
-                if debugMode == 'File':
-                    self.presentText(
+            self.present_text(f"Debug mode {state_text}")
+            if new_level != '0':
+                debug_mode = self.get_setting('general', 'debug_mode', 'File')
+                if debug_mode == 'File':
+                    self.present_text(
                         "Debug output will be written to log file")
                 else:
-                    self.presentText("Debug output will be printed to console")
-            self.playSound('Accept')
+                    self.present_text("Debug output will be printed to console")
+            self.play_sound('Accept')
         else:
-            self.presentText("Failed to change debug mode")
-            self.playSound('Error')
+            self.present_text("Failed to change debug mode")
+            self.play_sound('Error')

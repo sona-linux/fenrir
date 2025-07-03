@@ -5,9 +5,9 @@
 # By Chrys, Storm Dragon, and contributers.
 
 from fenrirscreenreader.core import debug
-from fenrirscreenreader.core.soundDriver import soundDriver
+from fenrirscreenreader.core.soundDriver import sound_driver
 
 
-class driver(soundDriver):
+class driver(sound_driver):
     def __init__(self):
-        soundDriver.__init__(self)
+        sound_driver.__init__(self)

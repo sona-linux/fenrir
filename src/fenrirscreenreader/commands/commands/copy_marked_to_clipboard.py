@@ -17,64 +17,64 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('copies marked text to the currently selected clipboard')
 
-    def getTextFromScreen(self, startMark, endMark):
-        screenContent = self.env['screen']['newContentText']
-        screenLines = screenContent.split('\n')
+    def get_text_from_screen(self, start_mark, end_mark):
+        screen_content = self.env['screen']['new_content_text']
+        screen_lines = screen_content.split('\n')
 
-        startY = min(startMark['y'], len(screenLines) - 1)
-        endY = min(endMark['y'], len(screenLines) - 1)
+        start_y = min(start_mark['y'], len(screen_lines) - 1)
+        end_y = min(end_mark['y'], len(screen_lines) - 1)
 
         # If marks are on the same line
-        if startY == endY:
-            line = screenLines[startY]
-            startX = min(startMark['x'], len(line))
-            endX = min(endMark['x'], len(line)) + 1
-            return line[startX:endX]
+        if start_y == end_y:
+            line = screen_lines[start_y]
+            start_x = min(start_mark['x'], len(line))
+            end_x = min(end_mark['x'], len(line)) + 1
+            return line[start_x:end_x]
 
         # Handle multi-line selection
         result = []
 
         # First line (from start mark to end of line)
-        firstLine = screenLines[startY]
-        startX = min(startMark['x'], len(firstLine))
-        result.append(firstLine[startX:].rstrip())
+        first_line = screen_lines[start_y]
+        start_x = min(start_mark['x'], len(first_line))
+        result.append(first_line[start_x:].rstrip())
 
         # Middle lines (complete lines)
-        for lineNum in range(startY + 1, endY):
-            result.append(screenLines[lineNum].rstrip())
+        for lineNum in range(start_y + 1, end_y):
+            result.append(screen_lines[lineNum].rstrip())
 
         # Last line (from start to end mark)
-        if endY > startY:
-            lastLine = screenLines[endY]
-            endX = min(endMark['x'], len(lastLine)) + 1
-            result.append(lastLine[:endX].rstrip())
+        if end_y > start_y:
+            last_line = screen_lines[end_y]
+            end_x = min(end_mark['x'], len(last_line)) + 1
+            result.append(last_line[:end_x].rstrip())
 
         return '\n'.join(result)
 
     def run(self):
         if not self.env['commandBuffer']['Marks']['1']:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _("One or two marks are needed"), interrupt=True)
             return
         if not self.env['commandBuffer']['Marks']['2']:
-            self.env['runtime']['cursorManager'].setMark()
+            self.env['runtime']['CursorManager'].set_mark()
 
         # use the last first and the last setted mark as range
-        startMark = self.env['commandBuffer']['Marks']['1'].copy()
-        endMark = self.env['commandBuffer']['Marks']['2'].copy()
+        start_mark = self.env['commandBuffer']['Marks']['1'].copy()
+        end_mark = self.env['commandBuffer']['Marks']['2'].copy()
 
-        # Replace mark_utils.getTextBetweenMarks with our new method
-        marked = self.getTextFromScreen(startMark, endMark)
+        # Replace mark_utils.get_text_between_marks with our new method
+        marked = self.get_text_from_screen(start_mark, end_mark)
 
-        self.env['runtime']['memoryManager'].addValueToFirstIndex(
+        self.env['runtime']['MemoryManager'].add_value_to_first_index(
             'clipboardHistory', marked)
         # reset marks
-        self.env['runtime']['cursorManager'].clearMarks()
-        self.env['runtime']['outputManager'].presentText(
-            marked, soundIcon='CopyToClipboard', interrupt=True)
+        self.env['runtime']['CursorManager'].clear_marks()
+        self.env['runtime']['OutputManager'].present_text(
+            marked, sound_icon ='CopyToClipboard', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

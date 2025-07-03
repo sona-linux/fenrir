@@ -10,25 +10,25 @@ _base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
-ConfigCommand = _module.ConfigCommand
+config_command = _module.config_command
 
 
-class command(ConfigCommand):
+class command(config_command):
     def __init__(self):
         super().__init__()
 
-    def getDescription(self):
+    def get_description(self):
         return "Create backup of current configuration"
 
     def run(self):
-        self.presentText("Creating configuration backup...")
+        self.present_text("Creating configuration backup...")
 
-        success, message = self.backupConfig(announce=False)
+        success, message = self.backup_config(announce=False)
 
         if success:
             # Force the message to be queued and spoken
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 "Configuration backup created successfully", interrupt=False, flush=False)
         else:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 "Failed to create configuration backup", interrupt=False, flush=False)

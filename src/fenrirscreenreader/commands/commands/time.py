@@ -19,21 +19,21 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('presents the time')
 
     def run(self):
-        timeFormat = self.env['runtime']['settingsManager'].getSetting(
-            'general', 'timeFormat')
+        time_format = self.env['runtime']['SettingsManager'].get_setting(
+            'general', 'time_format')
 
         # get the time formatted
-        timeString = datetime.datetime.strftime(
-            datetime.datetime.now(), timeFormat)
+        time_string = datetime.datetime.strftime(
+            datetime.datetime.now(), time_format)
 
         # present the time via speak and braile, there is no soundicon,
         # interrupt the current speech
-        self.env['runtime']['outputManager'].presentText(
-            timeString, soundIcon='', interrupt=True)
+        self.env['runtime']['OutputManager'].present_text(
+            time_string, sound_icon ='', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

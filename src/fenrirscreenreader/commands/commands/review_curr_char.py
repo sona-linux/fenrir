@@ -19,31 +19,31 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('presents the current character.')
 
     def run(self):
-        self.env['runtime']['cursorManager'].enterReviewModeCurrTextCursor()
+        self.env['runtime']['CursorManager'].enter_review_mode_curr_text_cursor()
 
-        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], currChar = char_utils.getCurrentChar(
-            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])
+        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], curr_char = char_utils.get_current_char(
+            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['new_content_text'])
 
-        char_utils.presentCharForReview(
+        char_utils.present_char_for_review(
             self.env,
-            currChar,
+            curr_char,
             interrupt=True,
-            announceCapital=True,
+            announce_capital=True,
             flush=False)
         # is has attribute it enabled?
-        if self.env['runtime']['settingsManager'].getSettingAsBool(
-                'general', 'hasAttributes'):
-            cursorPos = self.env['screen']['newCursorReview']
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'general', 'hasattributes'):
+            cursor_pos = self.env['screen']['newCursorReview']
 
-            if not self.env['runtime']['attributeManager'].hasAttributes(
-                    cursorPos):
+            if not self.env['runtime']['AttributeManager'].has_attributes(
+                    cursor_pos):
                 return
-            self.env['runtime']['outputManager'].presentText(
-                'has attribute', soundIcon='HasAttributes', interrupt=False)
+            self.env['runtime']['OutputManager'].present_text(
+                'has attribute', sound_icon ='HasAttributes', interrupt=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

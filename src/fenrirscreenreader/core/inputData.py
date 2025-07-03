@@ -7,11 +7,11 @@
 from fenrirscreenreader.core import debug
 import time
 
-inputData = {
+input_data = {
     'currInput': [],
     'prevDeepestInput': [],
     'eventBuffer': [],
-    'shortcutRepeat': 0,
+    'shortcut_repeat': 0,
     'fenrirKey': [],
     'scriptKey': [],
     'keyForeward': 0,
@@ -24,7 +24,7 @@ inputData = {
     'newCapsLock': False
 }
 
-inputEvent = {
+input_event = {
     'EventName': '',
     'EventValue': '',
     'EventSec': 0,
@@ -32,7 +32,7 @@ inputEvent = {
     'EventState': 0,
 }
 
-keyNames = [
+key_names = [
     'KEY_RESERVED',
     'KEY_ESC',
     'KEY_1',

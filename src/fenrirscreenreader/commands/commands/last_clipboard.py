@@ -18,20 +18,20 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('selects the last clipboard')
 
     def run(self):
-        if self.env['runtime']['memoryManager'].isIndexListEmpty(
+        if self.env['runtime']['MemoryManager'].is_index_list_empty(
                 'clipboardHistory'):
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _('clipboard empty'), interrupt=True)
             return
-        self.env['runtime']['memoryManager'].setLastIndex('clipboardHistory')
-        clipboard = self.env['runtime']['memoryManager'].getIndexListElement(
+        self.env['runtime']['MemoryManager'].set_last_index('clipboardHistory')
+        clipboard = self.env['runtime']['MemoryManager'].get_index_list_element(
             'clipboardHistory')
-        self.env['runtime']['outputManager'].presentText(
+        self.env['runtime']['OutputManager'].present_text(
             clipboard, interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

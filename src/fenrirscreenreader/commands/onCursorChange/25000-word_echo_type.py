@@ -20,49 +20,49 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No Description found'
 
     def run(self):
         # is it enabled?
-        if not self.env['runtime']['settingsManager'].getSettingAsBool(
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'keyboard', 'wordEcho'):
             return
         # is naviation?
-        if self.env['screen']['newCursor']['x'] - \
-                self.env['screen']['oldCursor']['x'] != 1:
+        if self.env['screen']['new_cursor']['x'] - \
+                self.env['screen']['old_cursor']['x'] != 1:
             return
         # just when cursor move worddetection is needed
-        if not self.env['runtime']['cursorManager'].isCursorHorizontalMove():
+        if not self.env['runtime']['CursorManager'].is_cursor_horizontal_move():
             return
         # for now no new line
-        if self.env['runtime']['cursorManager'].isCursorVerticalMove():
+        if self.env['runtime']['CursorManager'].is_cursor_vertical_move():
             return
         # currently writing
-        if self.env['runtime']['screenManager'].isDelta():
+        if self.env['runtime']['ScreenManager'].is_delta():
             return
 
         # get the word
-        newContent = self.env['screen']['newContentText'].split(
-            '\n')[self.env['screen']['newCursor']['y']]
-        x, y, currWord, endOfScreen, lineBreak = word_utils.getCurrentWord(
-            self.env['screen']['newCursor']['x'], 0, newContent)
+        new_content = self.env['screen']['new_content_text'].split(
+            '\n')[self.env['screen']['new_cursor']['y']]
+        x, y, curr_word, end_of_screen, line_break = word_utils.get_current_word(
+            self.env['screen']['new_cursor']['x'], 0, new_content)
 
         # is there a word?
-        if currWord == '':
+        if curr_word == '':
             return
         # at the end of a word
-        if not newContent[self.env['screen']['newCursor']['x']].isspace():
+        if not new_content[self.env['screen']['new_cursor']['x']].isspace():
             return
         # at the end of a word
         if (x +
-                len(currWord) != self.env['screen']['newCursor']['x']) and (x +
-                                                                            len(currWord) != self.env['screen']['newCursor']['x'] -
+                len(curr_word) != self.env['screen']['new_cursor']['x']) and (x +
+                                                                            len(curr_word) != self.env['screen']['new_cursor']['x'] -
                                                                             1):
             return
 
-        self.env['runtime']['outputManager'].presentText(
-            currWord, interrupt=True, flush=False)
+        self.env['runtime']['OutputManager'].present_text(
+            curr_word, interrupt=True, flush=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

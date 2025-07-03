@@ -8,7 +8,7 @@ from fenrirscreenreader.core import debug
 import string
 from collections import OrderedDict
 
-punctuationData = {
+punctuation_data = {
     'LEVELDICT': {
         'none': '',
         'some': '#-$~+*-/\\@',

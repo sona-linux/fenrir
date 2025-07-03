@@ -18,17 +18,17 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('get current quick menu entry')
 
     def run(self):
         menu = ''
         value = ''
-        menu = self.env['runtime']['quickMenuManager'].getCurrentEntry()
+        menu = self.env['runtime']['QuickMenuManager'].get_current_entry()
         if menu != '':
-            value = self.env['runtime']['quickMenuManager'].getCurrentValue()
-            self.env['runtime']['outputManager'].presentText(
+            value = self.env['runtime']['QuickMenuManager'].get_current_value()
+            self.env['runtime']['OutputManager'].present_text(
                 menu + ' ' + value, interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

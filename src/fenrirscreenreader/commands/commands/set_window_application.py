@@ -18,19 +18,19 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('set Window Mode, needs 2 marks ')
 
     def run(self):
-        if self.env['runtime']['cursorManager'].setWindowForApplication():
-            currApp = self.env['runtime']['applicationManager'].getCurrentApplication(
+        if self.env['runtime']['CursorManager'].set_window_for_application():
+            curr_app = self.env['runtime']['ApplicationManager'].get_current_application(
             )
-            self.env['runtime']['outputManager'].presentText(
-                _('Window Mode on for application {0}').format(currApp), interrupt=True)
-            self.env['runtime']['cursorManager'].clearMarks()
+            self.env['runtime']['OutputManager'].present_text(
+                _('Window Mode on for application {0}').format(curr_app), interrupt=True)
+            self.env['runtime']['CursorManager'].clear_marks()
         else:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _("Set window begin and end marks"), interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

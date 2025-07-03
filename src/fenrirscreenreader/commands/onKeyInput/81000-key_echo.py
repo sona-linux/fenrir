@@ -18,12 +18,12 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No description found'
 
     def run(self):
-        if self.env['runtime']['helpManager'].isTutorialMode():
-            self.env['runtime']['inputManager'].keyEcho()
+        if self.env['runtime']['HelpManager'].is_tutorial_mode():
+            self.env['runtime']['InputManager'].key_echo()
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

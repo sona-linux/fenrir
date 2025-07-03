@@ -10,7 +10,7 @@ else:  # Python 3.5+, no support for python < 3.3.
     import importlib.util
 
 
-def importModule(moduleName, moduleLocation):
+def import_module(moduleName, moduleLocation):
     if version in ["3.3", "3.4"]:
         return SourceFileLoader(moduleName, moduleLocation).load_module()
     else:

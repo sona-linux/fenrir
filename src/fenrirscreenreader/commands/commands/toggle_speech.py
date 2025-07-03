@@ -18,23 +18,23 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('enables or disables speech')
 
     def run(self):
-        if self.env['runtime']['settingsManager'].getSettingAsBool(
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'speech', 'enabled'):
-            self.env['runtime']['outputManager'].interruptOutput()
-            self.env['runtime']['outputManager'].presentText(
-                _('speech disabled'), soundIcon='SpeechOff', interrupt=True)
-        self.env['runtime']['settingsManager'].setSetting(
+            self.env['runtime']['OutputManager'].interrupt_output()
+            self.env['runtime']['OutputManager'].present_text(
+                _('speech disabled'), sound_icon ='SpeechOff', interrupt=True)
+        self.env['runtime']['SettingsManager'].set_setting(
             'speech', 'enabled', str(
-                not self.env['runtime']['settingsManager'].getSettingAsBool(
+                not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                     'speech', 'enabled')))
-        if self.env['runtime']['settingsManager'].getSettingAsBool(
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'speech', 'enabled'):
-            self.env['runtime']['outputManager'].presentText(
-                _('speech enabled'), soundIcon='SpeechOn', interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                _('speech enabled'), sound_icon ='SpeechOn', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

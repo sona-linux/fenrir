@@ -18,19 +18,19 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('Turn off window mode for application')
 
     def run(self):
-        if self.env['runtime']['cursorManager'].clearWindowForApplication():
-            currApp = self.env['runtime']['applicationManager'].getCurrentApplication(
+        if self.env['runtime']['CursorManager'].clear_window_for_application():
+            curr_app = self.env['runtime']['ApplicationManager'].get_current_application(
             )
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _('Window Mode off for application {0}').format(
-                    currApp,), interrupt=True)
+                    curr_app,), interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 _("Not in window Mode"), interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

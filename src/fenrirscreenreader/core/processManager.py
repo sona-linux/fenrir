@@ -5,30 +5,30 @@
 # By Chrys, Storm Dragon, and contributers.
 
 from fenrirscreenreader.core import debug
-from fenrirscreenreader.core.eventData import fenrirEventType
+from fenrirscreenreader.core.eventData import FenrirEventType
 import time
 import signal
 from threading import Thread
 from multiprocessing import Process
 
 
-class processManager():
+class ProcessManager():
     def __init__(self):
         self._Processes = []
         self._Threads = []
 
     def initialize(self, environment):
         self.env = environment
-        self.running = self.env['runtime']['eventManager'].getRunning()
-        self.addSimpleEventThread(
-            fenrirEventType.HeartBeat,
-            self.heartBeatTimer,
+        self.running = self.env['runtime']['EventManager'].get_running()
+        self.add_simple_event_thread(
+            FenrirEventType.heart_beat,
+            self.heart_beat_timer,
             multiprocess=True)
 
     def shutdown(self):
-        self.terminateAllProcesses()
+        self.terminate_all_processes()
 
-    def terminateAllProcesses(self):
+    def terminate_all_processes(self):
         for proc in self._Processes:
             # try:
             #    proc.terminate()
@@ -40,111 +40,111 @@ class processManager():
         for t in self._Threads:
             t.join(timeout=5.0)  # Timeout to prevent hanging shutdown
 
-    def heartBeatTimer(self, active):
+    def heart_beat_timer(self, active):
         try:
             time.sleep(0.5)
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut(
-                'processManager heartBeatTimer: Error during sleep: ' + str(e),
-                debug.debugLevel.ERROR)
+            self.env['runtime']['DebugManager'].write_debug_out(
+                'ProcessManager heart_beat_timer: Error during sleep: ' + str(e),
+                debug.DebugLevel.ERROR)
         return time.time()
 
-    def addCustomEventThread(
+    def add_custom_event_thread(
             self,
             function,
             pargs=None,
             multiprocess=False,
-            runOnce=False):
-        eventQueue = self.env['runtime']['eventManager'].getEventQueue()
+            run_once=False):
+        event_queue = self.env['runtime']['EventManager'].get_event_queue()
         original_sigint_handler = signal.signal(signal.SIGINT, signal.SIG_IGN)
         if multiprocess:
             t = Process(
-                target=self.customEventWorkerThread, args=(
-                    eventQueue, function, pargs, runOnce))
+                target=self.custom_event_worker_thread, args=(
+                    event_queue, function, pargs, run_once))
             self._Processes.append(t)
         else:  # thread not implemented yet
             t = Thread(
-                target=self.customEventWorkerThread,
+                target=self.custom_event_worker_thread,
                 args=(
-                    eventQueue,
+                    event_queue,
                     function,
                     pargs,
-                    runOnce))
+                    run_once))
             self._Threads.append(t)
         t.start()
         signal.signal(signal.SIGINT, original_sigint_handler)
 
-    def addSimpleEventThread(
+    def add_simple_event_thread(
             self,
             event,
             function,
             pargs=None,
             multiprocess=False,
-            runOnce=False):
+            run_once=False):
         original_sigint_handler = signal.signal(signal.SIGINT, signal.SIG_IGN)
         if multiprocess:
             t = Process(
-                target=self.simpleEventWorkerThread, args=(
-                    event, function, pargs, runOnce))
+                target=self.simple_event_worker_thread, args=(
+                    event, function, pargs, run_once))
             self._Processes.append(t)
         else:
             t = Thread(
-                target=self.simpleEventWorkerThread, args=(
-                    event, function, pargs, runOnce))
+                target=self.simple_event_worker_thread, args=(
+                    event, function, pargs, run_once))
             self._Threads.append(t)
         t.start()
         signal.signal(signal.SIGINT, original_sigint_handler)
 
-    def customEventWorkerThread(
+    def custom_event_worker_thread(
             self,
-            eventQueue,
+            event_queue,
             function,
             pargs=None,
-            runOnce=False):
-        # if not isinstance(eventQueue, Queue):
+            run_once=False):
+        # if not isinstance(event_queue, Queue):
         #    return
         if not callable(function):
             return
         while self.running.value:
             try:
                 if pargs:
-                    function(self.running, eventQueue, pargs)
+                    function(self.running, event_queue, pargs)
                 else:
-                    function(self.running, eventQueue)
+                    function(self.running, event_queue)
             except Exception as e:
-                self.env['runtime']['debug'].writeDebugOut(
-                    'processManager:customEventWorkerThread:function(' +
+                self.env['runtime']['DebugManager'].write_debug_out(
+                    'ProcessManager:custom_event_worker_thread:function(' +
                     str(function) +
                     '):' +
                     str(e),
-                    debug.debugLevel.ERROR)
-            if runOnce:
+                    debug.DebugLevel.ERROR)
+            if run_once:
                 break
 
-    def simpleEventWorkerThread(
+    def simple_event_worker_thread(
             self,
             event,
             function,
             pargs=None,
-            runOnce=False):
-        if not isinstance(event, fenrirEventType):
+            run_once=False):
+        if not isinstance(event, FenrirEventType):
             return
         if not callable(function):
             return
         while self.running.value:
-            Data = None
+            data = None
             try:
                 if pargs:
-                    Data = function(self.running, pargs)
+                    data = function(self.running, pargs)
                 else:
-                    Data = function(self.running)
+                    data = function(self.running)
             except Exception as e:
-                self.env['runtime']['debug'].writeDebugOut(
-                    'processManager:simpleEventWorkerThread:function(' +
+                self.env['runtime']['DebugManager'].write_debug_out(
+                    'ProcessManager:simple_event_worker_thread:function(' +
                     str(function) +
                     '):' +
                     str(e),
-                    debug.debugLevel.ERROR)
-            self.env['runtime']['eventManager'].putToEventQueue(event, Data)
-            if runOnce:
+                    debug.DebugLevel.ERROR)
+            self.env['runtime']['EventManager'].put_to_event_queue(event, data)
+            if run_once:
                 break

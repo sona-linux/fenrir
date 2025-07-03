@@ -18,11 +18,11 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('disables speech until next keypress')
 
     def run(self):
-        self.env['runtime']['outputManager'].tempDisableSpeech()
+        self.env['runtime']['OutputManager'].temp_disable_speech()
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

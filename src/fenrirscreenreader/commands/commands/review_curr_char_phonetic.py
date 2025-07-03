@@ -19,22 +19,22 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return _('set review and phonetically presents the current character')
 
     def run(self):
-        self.env['runtime']['cursorManager'].enterReviewModeCurrTextCursor()
+        self.env['runtime']['CursorManager'].enter_review_mode_curr_text_cursor()
 
-        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], currChar = char_utils.getCurrentChar(
-            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])
+        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], curr_char = char_utils.get_current_char(
+            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['new_content_text'])
 
-        if currChar.isspace():
-            self.env['runtime']['outputManager'].presentText(
+        if curr_char.isspace():
+            self.env['runtime']['OutputManager'].present_text(
                 _("blank"), interrupt=True, flush=False)
         else:
-            currChar = char_utils.getPhonetic(currChar)
-            self.env['runtime']['outputManager'].presentText(
-                currChar, interrupt=True, announceCapital=True, flush=False)
+            curr_char = char_utils.get_phonetic(curr_char)
+            self.env['runtime']['OutputManager'].present_text(
+                curr_char, interrupt=True, announce_capital=True, flush=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

@@ -13,7 +13,7 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return "Apply the last tested voice from safe voice browser"
 
     def run(self):
@@ -22,61 +22,61 @@ class command():
             if ('commandBuffer' not in self.env or
                 'lastTestedModule' not in self.env['commandBuffer'] or
                     'lastTestedVoice' not in self.env['commandBuffer']):
-                self.env['runtime']['outputManager'].presentText(
+                self.env['runtime']['OutputManager'].present_text(
                     "No voice has been tested yet", interrupt=True)
-                self.env['runtime']['outputManager'].presentText(
+                self.env['runtime']['OutputManager'].present_text(
                     "Use voice browser first", interrupt=True)
                 return
 
             module = self.env['commandBuffer']['lastTestedModule']
             voice = self.env['commandBuffer']['lastTestedVoice']
 
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 f"Applying {voice} from {module}", interrupt=True)
 
             # Apply to runtime settings only (temporary until saved)
-            settingsManager = self.env['runtime']['settingsManager']
+            SettingsManager = self.env['runtime']['SettingsManager']
 
             # Store old values for safety
-            oldDriver = settingsManager.getSetting('speech', 'driver')
-            oldModule = settingsManager.getSetting('speech', 'module')
-            oldVoice = settingsManager.getSetting('speech', 'voice')
+            old_driver = SettingsManager.get_setting('speech', 'driver')
+            old_module = SettingsManager.get_setting('speech', 'module')
+            old_voice = SettingsManager.get_setting('speech', 'voice')
 
             try:
-                # Apply new settings to runtime only (use setSetting to update
+                # Apply new settings to runtime only (use set_setting to update
                 # settingArgDict)
-                settingsManager.setSetting('speech', 'driver', 'speechdDriver')
-                settingsManager.setSetting('speech', 'module', module)
-                settingsManager.setSetting('speech', 'voice', voice)
+                SettingsManager.set_setting('speech', 'driver', 'speechdDriver')
+                SettingsManager.set_setting('speech', 'module', module)
+                SettingsManager.set_setting('speech', 'voice', voice)
 
                 # Apply to speech driver instance directly
-                if 'speechDriver' in self.env['runtime']:
-                    speechDriver = self.env['runtime']['speechDriver']
+                if 'SpeechDriver' in self.env['runtime']:
+                    SpeechDriver = self.env['runtime']['SpeechDriver']
 
                     # Set the module and voice on the driver instance
-                    speechDriver.setModule(module)
-                    speechDriver.setVoice(voice)
+                    SpeechDriver.set_module(module)
+                    SpeechDriver.set_voice(voice)
 
-                    self.env['runtime']['outputManager'].presentText(
+                    self.env['runtime']['OutputManager'].present_text(
                         "Voice applied successfully!", interrupt=True)
-                    self.env['runtime']['outputManager'].presentText(
+                    self.env['runtime']['OutputManager'].present_text(
                         "Use save settings to make permanent", interrupt=True)
-                    self.env['runtime']['outputManager'].playSound('Accept')
+                    self.env['runtime']['OutputManager'].play_sound('Accept')
 
             except Exception as e:
                 # Revert on failure
-                settingsManager.setSetting('speech', 'driver', oldDriver)
-                settingsManager.setSetting('speech', 'module', oldModule)
-                settingsManager.setSetting('speech', 'voice', oldVoice)
+                SettingsManager.set_setting('speech', 'driver', old_driver)
+                SettingsManager.set_setting('speech', 'module', old_module)
+                SettingsManager.set_setting('speech', 'voice', old_voice)
 
-                self.env['runtime']['outputManager'].presentText(
+                self.env['runtime']['OutputManager'].present_text(
                     f"Failed to apply voice, reverted: {str(e)}", interrupt=True)
-                self.env['runtime']['outputManager'].playSound('Error')
+                self.env['runtime']['OutputManager'].play_sound('Error')
 
         except Exception as e:
-            self.env['runtime']['outputManager'].presentText(
+            self.env['runtime']['OutputManager'].present_text(
                 f"Apply voice error: {str(e)}", interrupt=True)
-            self.env['runtime']['outputManager'].playSound('Error')
+            self.env['runtime']['OutputManager'].play_sound('Error')
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

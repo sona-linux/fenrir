@@ -18,14 +18,14 @@ class command():
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No Description found'
 
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool(
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
                 'review', 'leaveReviewOnScreenChange'):
             return
-        self.env['runtime']['cursorManager'].clearReviewCursor()
+        self.env['runtime']['CursorManager'].clear_review_cursor()
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass
