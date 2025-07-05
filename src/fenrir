@@ -95,8 +95,17 @@ def validate_arguments(cliArgs):
 def run_fenrir():
     """Main function that runs Fenrir"""
     fenrirApp = fenrirManager.FenrirManager(cliArgs)
-    fenrirApp.proceed()
-    del fenrirApp
+    try:
+        fenrirApp.proceed()
+    finally:
+        del fenrirApp
+        # Clean up PID file if it exists
+        pidFile = "/run/fenrir.pid"
+        if os.path.exists(pidFile):
+            try:
+                os.remove(pidFile)
+            except Exception:
+                pass
 
 def main():
     global cliArgs
