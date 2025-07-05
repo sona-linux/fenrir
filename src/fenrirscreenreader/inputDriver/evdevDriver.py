@@ -230,7 +230,7 @@ class driver(inputDriver):
 
         i_devices_files = []
         for device in self.iDevices:
-            i_devices_files.append(self.iDevices[device].fn)
+            i_devices_files.append(self.iDevices[device].path)
 
         event_type = evdev.events
         for deviceFile in device_file_list:
