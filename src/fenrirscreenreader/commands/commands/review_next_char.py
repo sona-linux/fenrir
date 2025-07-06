@@ -4,36 +4,55 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
 from fenrirscreenreader.utils import char_utils
+
 
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
-    def shutdown(self):
-        pass 
-    def getDescription(self):
-        return _('Moves review to the next character ')        
-    
-    def run(self):
-        self.env['runtime']['cursorManager'].enterReviewModeCurrTextCursor()
-        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], nextChar, endOfScreen, lineBreak = \
-          char_utils.getNextChar(self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])
 
-        char_utils.presentCharForReview(self.env, nextChar, interrupt=True, announceCapital=True, flush=False)
-        if endOfScreen:
-            if self.env['runtime']['settingsManager'].getSettingAsBool('review', 'endOfScreen'):        
-                self.env['runtime']['outputManager'].presentText(_('end of screen'), interrupt=True, soundIcon='EndOfScreen')                 
-        if lineBreak:
-            if self.env['runtime']['settingsManager'].getSettingAsBool('review', 'lineBreak'):        
-                self.env['runtime']['outputManager'].presentText(_('line break'), interrupt=False, soundIcon='EndOfLine')      
-        # is has attribute it enabled?    
-        if self.env['runtime']['settingsManager'].getSettingAsBool('general', 'hasAttributes'):
-            cursorPos = self.env['screen']['newCursorReview']
-            
-            if not self.env['runtime']['attributeManager'].hasAttributes(cursorPos):
+    def shutdown(self):
+        pass
+
+    def get_description(self):
+        return _('Moves review to the next character ')
+
+    def run(self):
+        self.env['runtime']['CursorManager'].enter_review_mode_curr_text_cursor()
+        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], next_char, end_of_screen, line_break = char_utils.get_next_char(
+            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['new_content_text'])
+
+        char_utils.present_char_for_review(
+            self.env,
+            next_char,
+            interrupt=True,
+            announce_capital=True,
+            flush=False)
+        if end_of_screen:
+            if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                    'review', 'end_of_screen'):
+                self.env['runtime']['OutputManager'].present_text(
+                    _('end of screen'), interrupt=True, sound_icon ='EndOfScreen')
+        if line_break:
+            if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                    'review', 'line_break'):
+                self.env['runtime']['OutputManager'].present_text(
+                    _('line break'), interrupt=False, sound_icon ='EndOfLine')
+        # is has attribute it enabled?
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'general', 'hasattributes'):
+            cursor_pos = self.env['screen']['newCursorReview']
+
+            if not self.env['runtime']['AttributeManager'].has_attributes(
+                    cursor_pos):
                 return
-            self.env['runtime']['outputManager'].presentText('has attribute', soundIcon='HasAttributes', interrupt=False)                     
-    def setCallback(self, callback):
+            self.env['runtime']['OutputManager'].present_text(
+                'has attribute', sound_icon ='HasAttributes', interrupt=False)
+
+    def set_callback(self, callback):
         pass

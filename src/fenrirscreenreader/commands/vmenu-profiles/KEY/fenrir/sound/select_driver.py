@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from fenrirscreenreader.core.i18n import _
+
 import os
 import importlib.util
 
@@ -8,35 +10,38 @@ _base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
-ConfigCommand = _module.ConfigCommand
+config_command = _module.config_command
 
-class command(ConfigCommand):
+
+class command(config_command):
     def __init__(self):
         super().__init__()
-    
-    def getDescription(self):
+
+    def get_description(self):
         return "Select sound driver (genericDriver or gstreamerDriver)"
-    
+
     def run(self):
-        currentDriver = self.getSetting('sound', 'driver', 'genericDriver')
-        
+        current_driver = self.get_setting('sound', 'driver', 'genericDriver')
+
         # Present current driver
-        self.presentText(f"Current sound driver: {currentDriver}")
-        
+        self.present_text(f"Current sound driver: {current_driver}")
+
         # Toggle between the two available drivers
-        if currentDriver == 'genericDriver':
-            newDriver = 'gstreamerDriver'
-            driverDescription = "GStreamer Driver - advanced multimedia framework"
+        if current_driver == 'genericDriver':
+            new_driver = 'gstreamerDriver'
+            driver_description = "GStreamer Driver - advanced multimedia framework"
         else:
-            newDriver = 'genericDriver'
-            driverDescription = "Generic Driver - uses SOX for audio playback"
-        
-        success = self.setSetting('sound', 'driver', newDriver)
-        
+            new_driver = 'genericDriver'
+            driver_description = "Generic Driver - uses SOX for audio playback"
+
+        success = self.set_setting('sound', 'driver', new_driver)
+
         if success:
-            self.presentText(f"Sound driver changed to {newDriver}. {driverDescription}")
-            self.presentText("Please restart Fenrir for this change to take effect.")
-            self.playSound('Accept')
+            self.present_text(
+                f"Sound driver changed to {new_driver}. {driver_description}")
+            self.present_text(
+                "Please restart Fenrir for this change to take effect.")
+            self.play_sound('Accept')
         else:
-            self.presentText("Failed to change sound driver")
-            self.playSound('Error')
+            self.present_text("Failed to change sound driver")
+            self.play_sound('Error')

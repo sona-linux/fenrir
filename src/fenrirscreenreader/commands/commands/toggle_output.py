@@ -5,26 +5,41 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
-    def shutdown(self):
-        pass 
-    def getDescription(self):
-        return _('toggles all output settings')        
-    
-    def run(self):
-        if self.env['runtime']['settingsManager'].getSettingAsBool('speech', 'enabled') or \
-          self.env['runtime']['settingsManager'].getSettingAsBool('sound', 'enabled'):
-            self.env['runtime']['outputManager'].presentText(_('Fenrir muted'), soundIcon='Accept', interrupt=True)          
-            self.env['runtime']['settingsManager'].setSetting('speech', 'enabled','False')
-            self.env['runtime']['settingsManager'].setSetting('sound', 'enabled','False')
-        else:     
-            self.env['runtime']['settingsManager'].setSetting('speech', 'enabled','True')
-            self.env['runtime']['settingsManager'].setSetting('sound', 'enabled','True')
-            self.env['runtime']['outputManager'].presentText(_('Fenrir unmuted'), soundIcon='Cancel', interrupt=True)                  
 
-    def setCallback(self, callback):
+    def shutdown(self):
+        pass
+
+    def get_description(self):
+        return _('toggles all output settings')
+
+    def run(self):
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'speech',
+                'enabled') or self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'sound',
+                'enabled'):
+            self.env['runtime']['OutputManager'].present_text(
+                _('Fenrir muted'), sound_icon ='Accept', interrupt=True)
+            self.env['runtime']['SettingsManager'].set_setting(
+                'speech', 'enabled', 'False')
+            self.env['runtime']['SettingsManager'].set_setting(
+                'sound', 'enabled', 'False')
+        else:
+            self.env['runtime']['SettingsManager'].set_setting(
+                'speech', 'enabled', 'True')
+            self.env['runtime']['SettingsManager'].set_setting(
+                'sound', 'enabled', 'True')
+            self.env['runtime']['OutputManager'].present_text(
+                _('Fenrir unmuted'), sound_icon ='Cancel', interrupt=True)
+
+    def set_callback(self, callback):
         pass

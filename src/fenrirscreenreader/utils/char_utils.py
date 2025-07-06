@@ -6,129 +6,147 @@
 
 from fenrirscreenreader.core import debug
 
-def getPrevChar(currX,currY, currText):
-    lineBreak = False       
-    endOfScreen = False
-    if currText == '':
-        return -1, -1, '', endOfScreen, lineBreak
-    wrappedLines = currText.split('\n')         
-    x = currX
-    y = currY  
+
+def get_prev_char(curr_x, curr_y, curr_text):
+    line_break = False
+    end_of_screen = False
+    if curr_text == '':
+        return -1, -1, '', end_of_screen, line_break
+    wrapped_lines = curr_text.split('\n')
+    x = curr_x
+    y = curr_y
     if x - 1 < 0:
         if y - 1 >= 0:
             y -= 1
-            x = len(wrappedLines[y]) - 1
-            lineBreak = True
+            x = len(wrapped_lines[y]) - 1
+            line_break = True
         else:
-            lineBreak = False
-            endOfScreen = True
+            line_break = False
+            end_of_screen = True
     else:
         x -= 1
-    currChar = ''
-    if not endOfScreen:
-        currChar = wrappedLines[y][x]        
-    return x, y, currChar, endOfScreen, lineBreak
+    curr_char = ''
+    if not end_of_screen:
+        curr_char = wrapped_lines[y][x]
+    return x, y, curr_char, end_of_screen, line_break
 
-def getCurrentChar(currX,currY, currText):
-    if currText == '':
+
+def get_current_char(curr_x, curr_y, curr_text):
+    if curr_text == '':
         return -1, -1, ''
-    wrappedLines = currText.split('\n')         
-    currChar = wrappedLines[currY][currX]
-    return currX, currY, currChar
+    wrapped_lines = curr_text.split('\n')
+    curr_char = wrapped_lines[curr_y][curr_x]
+    return curr_x, curr_y, curr_char
 
-def getUpChar(currX,currY, currText):
-    endOfScreen = False
-    if currText == '':
-        return -1, -1, '', endOfScreen
-    wrappedLines = currText.split('\n')   
-    currY -= 1
-    if currY < 0:
-        currY = 0 
+
+def get_up_char(curr_x, curr_y, curr_text):
+    end_of_screen = False
+    if curr_text == '':
+        return -1, -1, '', end_of_screen
+    wrapped_lines = curr_text.split('\n')
+    curr_y -= 1
+    if curr_y < 0:
+        curr_y = 0
     else:
-        endOfScreen = True                
-    currChar = ''
-    if not endOfScreen:
-        currChar = wrappedLines[currY][currX]
-    return currX, currY, currChar, endOfScreen
+        end_of_screen = True
+    curr_char = ''
+    if not end_of_screen:
+        curr_char = wrapped_lines[curr_y][curr_x]
+    return curr_x, curr_y, curr_char, end_of_screen
 
-def getDownChar(currX,currY, currText):
-    endOfScreen = False
-    if currText == '':
-        return -1, -1, '', endOfScreen
-    wrappedLines = currText.split('\n')   
-    currY += 1
-    if currY >= len(wrappedLines):
-        currY = len(wrappedLines) -1
+
+def get_down_char(curr_x, curr_y, curr_text):
+    end_of_screen = False
+    if curr_text == '':
+        return -1, -1, '', end_of_screen
+    wrapped_lines = curr_text.split('\n')
+    curr_y += 1
+    if curr_y >= len(wrapped_lines):
+        curr_y = len(wrapped_lines) - 1
     else:
-        endOfScreen = True             
-    currChar = ''
-    if not endOfScreen:
-        currChar = wrappedLines[currY][currX]       
-    return currX, currY, currChar, endOfScreen
+        end_of_screen = True
+    curr_char = ''
+    if not end_of_screen:
+        curr_char = wrapped_lines[curr_y][curr_x]
+    return curr_x, curr_y, curr_char, end_of_screen
 
-def getLastCharInLine(currY, currText):
-    endOfScreen = False    
-    if currText == '':
+
+def get_last_char_in_line(curr_y, curr_text):
+    end_of_screen = False
+    if curr_text == '':
         return -1, -1, ''
-    wrappedLines = currText.split('\n')         
-    currX = len(wrappedLines[currY].rstrip())-1
-    if currX < 0:
-        currX = 0
-    currChar = wrappedLines[currY][currX]
-    return currX, currY, currChar
+    wrapped_lines = curr_text.split('\n')
+    curr_x = len(wrapped_lines[curr_y].rstrip()) - 1
+    if curr_x < 0:
+        curr_x = 0
+    curr_char = wrapped_lines[curr_y][curr_x]
+    return curr_x, curr_y, curr_char
 
-def getNextChar(currX,currY, currText):
-    lineBreak = False        
-    endOfScreen = False    
-    if currText == '':
-        return -1, -1, '', endOfScreen, lineBreak
-    wrappedLines = currText.split('\n')         
-    x = currX
-    y = currY
-    if x + 1 == len(wrappedLines[y]):
-        if y + 1 <= len(wrappedLines) - 1:
+
+def get_next_char(curr_x, curr_y, curr_text):
+    line_break = False
+    end_of_screen = False
+    if curr_text == '':
+        return -1, -1, '', end_of_screen, line_break
+    wrapped_lines = curr_text.split('\n')
+    x = curr_x
+    y = curr_y
+    if x + 1 == len(wrapped_lines[y]):
+        if y + 1 <= len(wrapped_lines) - 1:
             y += 1
             x = 0
-            lineBreak = True
+            line_break = True
         else:
-            lineBreak = False        
-            endOfScreen = True
+            line_break = False
+            end_of_screen = True
     else:
-        x += 1    
-    currChar = ''
-    if not endOfScreen:
-        currChar = wrappedLines[y][x]  
+        x += 1
+    curr_char = ''
+    if not end_of_screen:
+        curr_char = wrapped_lines[y][x]
 
-    return x, y, currChar, endOfScreen, lineBreak
+    return x, y, curr_char, end_of_screen, line_break
 
-def getPhonetic(currChar):
-    if len(currChar) != 1:
-        return currChar
-    phoneticsDict = {
-    "A":"alpha", "B":"bravo", "C":"charlie", "D":"delta", "E":"echo",
-    "F":"foxtrot", "G":"golf", "H":"hotel", "I":"india", "J":"juliet",
-    "K":"kilo", "L":"lima", "M":"mike", "N":"november", "O":"oscar",
-    "P":"papa", "Q":"quebec", "R":"romeo", "S":"sierra", "T":"tango",
-    "U":"uniform", "V":"victor", "W":"whisky", "X":"x ray",
-    "Y":"yankee", "Z":"zulu"
+
+def get_phonetic(curr_char):
+    if len(curr_char) != 1:
+        return curr_char
+    phonetics_dict = {
+        "A": "alpha", "B": "bravo", "C": "charlie", "D": "delta", "E": "echo",
+        "F": "foxtrot", "G": "golf", "H": "hotel", "I": "india", "J": "juliet",
+        "K": "kilo", "L": "lima", "M": "mike", "N": "november", "O": "oscar",
+        "P": "papa", "Q": "quebec", "R": "romeo", "S": "sierra", "T": "tango",
+        "U": "uniform", "V": "victor", "W": "whisky", "X": "x ray",
+        "Y": "yankee", "Z": "zulu"
     }
     try:
-        phonChar = phoneticsDict[currChar.upper()]
-        if currChar.isupper():
-            phonChar = phonChar[0].upper() + phonChar[1:]
-        return phonChar
+        phon_char = phonetics_dict[curr_char.upper()]
+        if curr_char.isupper():
+            phon_char = phon_char[0].upper() + phon_char[1:]
+        return phon_char
     except Exception as e:
         # Utility function, no env access - return fallback
-        return currChar
+        return curr_char
 
-def presentCharForReview(env, char, interrupt=True, announceCapital=True, flush=False):
+
+def present_char_for_review(
+        env,
+        char,
+        interrupt=True,
+        announce_capital=True,
+        flush=False):
     """Present a character for explicit review commands only"""
     if char == ' ':
         if ' ' in env['punctuation']['PUNCTDICT']:
-            announceChar = env['punctuation']['PUNCTDICT'][' ']
+            announce_char = env['punctuation']['PUNCTDICT'][' ']
         else:
-            announceChar = 'space'
-        env['runtime']['outputManager'].presentText(announceChar, interrupt=interrupt, flush=flush)
+            announce_char = 'space'
+        env['runtime']['OutputManager'].present_text(
+            announce_char, interrupt=interrupt, flush=flush)
     else:
-        env['runtime']['outputManager'].presentText(char, interrupt=interrupt, ignorePunctuation=True, announceCapital=announceCapital, flush=flush)
-        
+        env['runtime']['OutputManager'].present_text(
+            char,
+            interrupt=interrupt,
+            ignore_punctuation=True,
+            announce_capital=announce_capital,
+            flush=flush)

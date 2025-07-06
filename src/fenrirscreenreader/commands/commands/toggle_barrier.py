@@ -4,22 +4,34 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
-    def getDescription(self):
-        return _('enables or disables the barrier mode')        
-    
+        pass
+
+    def get_description(self):
+        return _('enables or disables the barrier mode')
+
     def run(self):
-        self.env['runtime']['settingsManager'].setSetting('barrier', 'enabled', str(not self.env['runtime']['settingsManager'].getSettingAsBool('barrier', 'enabled')))
-        if self.env['runtime']['settingsManager'].getSettingAsBool('barrier', 'enabled'): 
-            self.env['runtime']['outputManager'].presentText(_("barrier mode enabled"), soundIcon='', interrupt=True)
+        self.env['runtime']['SettingsManager'].set_setting(
+            'barrier', 'enabled', str(
+                not self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                    'barrier', 'enabled')))
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'barrier', 'enabled'):
+            self.env['runtime']['OutputManager'].present_text(
+                _("barrier mode enabled"), sound_icon ='', interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(_("barrier mode disabled"), soundIcon='', interrupt=True)
-    
-    def setCallback(self, callback):
+            self.env['runtime']['OutputManager'].present_text(
+                _("barrier mode disabled"), sound_icon ='', interrupt=True)
+
+    def set_callback(self, callback):
         pass

@@ -4,8 +4,11 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
 import time
 import datetime
+
 
 class command():
     def __init__(self):
@@ -13,72 +16,87 @@ class command():
 
     def initialize(self, environment):
         self.env = environment
-        self.lastTime = datetime.datetime.now()
+        self.last_time = datetime.datetime.now()
         self.lastDateString = ''
         self.lastTimeString = ''
 
     def shutdown(self):
         pass
 
-    def getDescription(self):
+    def get_description(self):
         return 'No Description found'
 
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool('time', 'enabled'):
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'time', 'enabled'):
             return
 
-        onMinutes = self.env['runtime']['settingsManager'].getSetting('time', 'onMinutes')
-        delaySec = self.env['runtime']['settingsManager'].getSettingAsInt('time', 'delaySec')
+        on_minutes = self.env['runtime']['SettingsManager'].get_setting(
+            'time', 'on_minutes')
+        delay_sec = self.env['runtime']['SettingsManager'].get_setting_as_int(
+            'time', 'delay_sec')
 
         # no need
-        if onMinutes == '' and delaySec <= 0:
+        if on_minutes == '' and delay_sec <= 0:
             return
 
-        onMinutes = onMinutes.split(',')
+        on_minutes = on_minutes.split(',')
         now = datetime.datetime.now()
 
-        # ignore onMinutes if there is a delaySec
-        if delaySec > 0:
-            if int((now - self.lastTime).total_seconds()) < delaySec:
+        # ignore on_minutes if there is a delay_sec
+        if delay_sec > 0:
+            if int((now - self.last_time).total_seconds()) < delay_sec:
                 return
         else:
             # should announce?
-            if not str(now.minute).zfill(2) in onMinutes:
+            if not str(now.minute).zfill(2) in on_minutes:
                 return
             # already announced?
-            if now.hour == self.lastTime.hour:
-                if now.minute == self.lastTime.minute:
+            if now.hour == self.last_time.hour:
+                if now.minute == self.last_time.minute:
                     return
 
-        dateFormat = self.env['runtime']['settingsManager'].getSetting('general', 'dateFormat')
-        dateString = datetime.datetime.strftime(now, dateFormat)
+        date_format = self.env['runtime']['SettingsManager'].get_setting(
+            'general', 'date_format')
+        date_string = datetime.datetime.strftime(now, date_format)
 
-        presentDate = self.env['runtime']['settingsManager'].getSettingAsBool('time', 'presentDate') and \
-            self.lastDateString != dateString
-        presentTime = self.env['runtime']['settingsManager'].getSettingAsBool('time', 'presentTime')
+        present_date = self.env['runtime']['SettingsManager'].get_setting_as_bool(
+            'time', 'present_date') and self.lastDateString != date_string
+        present_time = self.env['runtime']['SettingsManager'].get_setting_as_bool(
+            'time', 'present_time')
 
         # no changed value to announce
-        if not (presentDate or presentTime):
+        if not (present_date or present_time):
             return
 
-        timeFormat = self.env['runtime']['settingsManager'].getSetting('general', 'timeFormat')
-        timeString = datetime.datetime.strftime(now, timeFormat)
+        time_format = self.env['runtime']['SettingsManager'].get_setting(
+            'general', 'time_format')
+        time_string = datetime.datetime.strftime(now, time_format)
 
-        if self.env['runtime']['settingsManager'].getSettingAsBool('time', 'interrupt'):
-            self.env['runtime']['outputManager'].interruptOutput()
-        if self.env['runtime']['settingsManager'].getSettingAsBool('time', 'announce'):
-            self.env['runtime']['outputManager'].playSoundIcon('announce')
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'time', 'interrupt'):
+            self.env['runtime']['OutputManager'].interrupt_output()
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'time', 'announce'):
+            self.env['runtime']['OutputManager'].play_sound_icon('announce')
 
-        if presentTime:
+        if present_time:
             # present the time
-            self.env['runtime']['outputManager'].presentText(_("It's {0}").format(timeString.replace(':00', " O'clock ").lstrip('0')), soundIcon='', interrupt=False)
+            self.env['runtime']['OutputManager'].present_text(
+                _("It's {0}").format(
+                    time_string.replace(
+                        ':00',
+                        " O'clock ").lstrip('0')),
+                sound_icon ='',
+                interrupt=False)
             # Check if it's 12:00 AM
             if now.hour == 0 and now.minute == 0:
                 # present the date
-                self.env['runtime']['outputManager'].presentText(dateString, soundIcon='', interrupt=False)
+                self.env['runtime']['OutputManager'].present_text(
+                    date_string, sound_icon ='', interrupt=False)
 
-        self.lastTime = datetime.datetime.now()
-        self.lastTimeString = timeString
+        self.last_time = datetime.datetime.now()
+        self.lastTimeString = time_string
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

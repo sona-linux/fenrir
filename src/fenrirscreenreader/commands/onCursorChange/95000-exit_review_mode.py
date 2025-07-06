@@ -5,21 +5,28 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
-    def getDescription(self):
-        return _('exits review mode')        
-    
+        pass
+
+    def get_description(self):
+        return _('exits review mode')
+
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool('review', 'leaveReviewOnCursorChange'):
-            return        
-        if self.env['runtime']['cursorManager'].isReviewMode():
-            self.env['runtime']['cursorManager'].clearReviewCursor()
-   
-    def setCallback(self, callback):
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'review', 'leaveReviewOnCursorChange'):
+            return
+        if self.env['runtime']['CursorManager'].is_review_mode():
+            self.env['runtime']['CursorManager'].clear_review_cursor()
+
+    def set_callback(self, callback):
         pass

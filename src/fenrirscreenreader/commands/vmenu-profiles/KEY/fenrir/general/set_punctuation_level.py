@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from fenrirscreenreader.core.i18n import _
+
 import os
 import importlib.util
 
@@ -8,44 +10,45 @@ _base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
-ConfigCommand = _module.ConfigCommand
+config_command = _module.config_command
 
-class command(ConfigCommand):
+
+class command(config_command):
     def __init__(self):
         super().__init__()
-    
-    def getDescription(self):
+
+    def get_description(self):
         return "Set punctuation verbosity level"
-    
+
     def run(self):
-        currentLevel = self.getSetting('general', 'punctuationLevel', 'some')
-        
+        current_level = self.get_setting('general', 'punctuationLevel', 'some')
+
         # Present current level
-        levelDescriptions = {
+        level_descriptions = {
             'none': 'None - no punctuation spoken',
             'some': 'Some - basic punctuation only',
             'most': 'Most - detailed punctuation',
             'all': 'All - every punctuation mark'
         }
-        
-        currentDescription = levelDescriptions.get(currentLevel, 'Unknown')
-        self.presentText(f"Current punctuation level: {currentDescription}")
-        
+
+        current_description = level_descriptions.get(current_level, 'Unknown')
+        self.present_text(f"Current punctuation level: {current_description}")
+
         # Cycle through the four levels
         levels = ['none', 'some', 'most', 'all']
         try:
-            currentIndex = levels.index(currentLevel)
-            nextIndex = (currentIndex + 1) % len(levels)
-            newLevel = levels[nextIndex]
+            current_index = levels.index(current_level)
+            next_index = (current_index + 1) % len(levels)
+            new_level = levels[next_index]
         except ValueError:
-            newLevel = 'some'  # Default to some
-        
-        success = self.setSetting('general', 'punctuationLevel', newLevel)
-        
+            new_level = 'some'  # Default to some
+
+        success = self.set_setting('general', 'punctuationLevel', new_level)
+
         if success:
-            newDescription = levelDescriptions[newLevel]
-            self.presentText(f"Punctuation level set to: {newDescription}")
-            self.playSound('Accept')
+            new_description = level_descriptions[new_level]
+            self.present_text(f"Punctuation level set to: {new_description}")
+            self.play_sound('Accept')
         else:
-            self.presentText("Failed to change punctuation level")
-            self.playSound('Error')
+            self.present_text("Failed to change punctuation level")
+            self.play_sound('Error')

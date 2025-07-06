@@ -6,6 +6,11 @@
 
 import gettext
 import locale
+import builtins
 
-# the only function we really need to call here is gettext.install. Python3 has simplified this.
+# the only function we really need to call here is gettext.install.
+# Python3 has simplified this.
 gettext.install("fenrir")
+
+# Make _ available for import to satisfy static analysis tools
+_ = builtins._

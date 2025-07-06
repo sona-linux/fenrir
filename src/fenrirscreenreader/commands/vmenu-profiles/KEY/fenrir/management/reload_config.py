@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from fenrirscreenreader.core.i18n import _
+
 import os
 import importlib.util
 
@@ -8,23 +10,24 @@ _base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
-ConfigCommand = _module.ConfigCommand
+config_command = _module.config_command
 
-class command(ConfigCommand):
+
+class command(config_command):
     def __init__(self):
         super().__init__()
-    
-    def getDescription(self):
+
+    def get_description(self):
         return "Reload configuration from file"
-    
+
     def run(self):
-        self.presentText("Reloading configuration from file...")
-        
-        success = self.reloadConfig()
-        
+        self.present_text("Reloading configuration from file...")
+
+        success = self.reload_config()
+
         if success:
-            self.presentText("Configuration reloaded successfully")
-            self.playSound('Accept')
+            self.present_text("Configuration reloaded successfully")
+            self.play_sound('Accept')
         else:
-            self.presentText("Failed to reload configuration")
-            self.playSound('Error')
+            self.present_text("Failed to reload configuration")
+            self.play_sound('Error')

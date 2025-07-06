@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from fenrirscreenreader.core.i18n import _
+
 import os
 import importlib.util
 import shutil
@@ -9,67 +11,91 @@ _base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
-ConfigCommand = _module.ConfigCommand
+config_command = _module.config_command
 
-class command(ConfigCommand):
+
+class command(config_command):
     def __init__(self):
         super().__init__()
-    
-    def getDescription(self):
+
+    def get_description(self):
         return "Reset configuration to default settings"
-    
+
     def run(self):
-        self.presentText("WARNING: This will reset all settings to defaults")
-        self.presentText("Creating backup before reset...")
-        
+        self.present_text("WARNING: This will reset all settings to defaults")
+        self.present_text("Creating backup before reset...")
+
         # Create backup first
-        backupSuccess, backupMessage = self.backupConfig(announce=False)
+        backupSuccess, backupMessage = self.backup_config(announce=False)
         if not backupSuccess:
-            self.presentText("Failed to create backup. Reset cancelled for safety.", interrupt=False)
-            self.playSound('Error')
+            self.present_text(
+                "Failed to create backup. Reset cancelled for safety.",
+                interrupt=False)
+            self.play_sound('Error')
             return
-        
+
         # Find default configuration file
-        defaultConfigPath = self.findDefaultConfig()
-        
-        if defaultConfigPath and os.path.isfile(defaultConfigPath):
+        default_config_path = self.find_default_config()
+
+        if default_config_path and os.path.isfile(default_config_path):
             try:
                 # Copy default configuration over current
-                shutil.copy2(defaultConfigPath, self.settingsFile)
-                
+                shutil.copy2(default_config_path, self.settings_file)
+
                 # Reload the configuration
-                self.reloadConfig()
-                
-                self.presentText("Configuration reset to defaults successfully", interrupt=False, flush=False)
-                self.presentText("Please restart Fenrir for all changes to take effect", interrupt=False, flush=False)
-                
+                self.reload_config()
+
+                self.present_text(
+                    "Configuration reset to defaults successfully",
+                    interrupt=False,
+                    flush=False)
+                self.present_text(
+                    "Please restart Fenrir for all changes to take effect",
+                    interrupt=False,
+                    flush=False)
+
             except Exception as e:
-                self.presentText(f"Failed to reset configuration: {str(e)}", interrupt=False, flush=False)
+                self.present_text(
+                    f"Failed to reset configuration: {
+                        str(e)}", interrupt=False, flush=False)
         else:
             # Manually create basic default configuration
-            self.createBasicDefaults()
-    
-    def findDefaultConfig(self):
+            self.create_basic_defaults()
+
+    def find_default_config(self):
         """Find the default configuration file"""
-        possiblePaths = [
+        possible_paths = [
             '/usr/share/fenrirscreenreader/config/settings/settings.conf',
             '/etc/fenrirscreenreader/settings/settings.conf.default',
-            os.path.join(os.path.dirname(self.settingsFile), 'settings.conf.default'),
+            os.path.join(
+                os.path.dirname(
+                    self.settings_file),
+                'settings.conf.default'),
             # Development path
-            os.path.join(os.path.dirname(__file__), '..', '..', '..', '..', '..', '..', 'config', 'settings', 'settings.conf')
+            os.path.join(
+                os.path.dirname(__file__),
+                '..',
+                '..',
+                '..',
+                '..',
+                '..',
+                '..',
+                'config',
+                'settings',
+                'settings.conf')
         ]
-        
-        for path in possiblePaths:
+
+        for path in possible_paths:
             if os.path.isfile(path):
                 return path
-        
+
         return None
-    
-    def createBasicDefaults(self):
+
+    def create_basic_defaults(self):
         """Create basic default configuration manually"""
         try:
             self.config.clear()
-            
+
             # Basic speech defaults
             self.config['speech'] = {
                 'enabled': 'True',
@@ -79,7 +105,7 @@ class command(ConfigCommand):
                 'volume': '1.0',
                 'autoReadIncoming': 'True'
             }
-            
+
             # Basic sound defaults
             self.config['sound'] = {
                 'enabled': 'True',
@@ -87,7 +113,7 @@ class command(ConfigCommand):
                 'theme': 'default',
                 'volume': '0.7'
             }
-            
+
             # Basic keyboard defaults
             self.config['keyboard'] = {
                 'driver': 'evdevDriver',
@@ -97,26 +123,34 @@ class command(ConfigCommand):
                 'wordEcho': 'False',
                 'charDeleteEcho': 'True'
             }
-            
+
             # Basic screen defaults
             self.config['screen'] = {
                 'driver': 'vcsaDriver',
                 'encoding': 'auto'
             }
-            
+
             # Basic general defaults
             self.config['general'] = {
                 'punctuationLevel': 'some',
-                'debugLevel': '0',
+                'debug_level': '0',
                 'numberOfClipboards': '50'
             }
-            
+
             # Write the configuration
-            with open(self.settingsFile, 'w') as configfile:
+            with open(self.settings_file, 'w') as configfile:
                 self.config.write(configfile)
-            
-            self.presentText("Basic default configuration created", interrupt=False, flush=False)
-            self.presentText("Please restart Fenrir for changes to take effect", interrupt=False, flush=False)
-            
+
+            self.present_text(
+                "Basic default configuration created",
+                interrupt=False,
+                flush=False)
+            self.present_text(
+                "Please restart Fenrir for changes to take effect",
+                interrupt=False,
+                flush=False)
+
         except Exception as e:
-            self.presentText(f"Failed to create default configuration: {str(e)}", interrupt=False, flush=False)
+            self.present_text(
+                f"Failed to create default configuration: {
+                    str(e)}", interrupt=False, flush=False)

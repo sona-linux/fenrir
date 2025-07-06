@@ -4,30 +4,40 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
 import time
+
 
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
-        self.lastTime = time.time()
+        self.last_time = time.time()
+
     def shutdown(self):
         pass
-    def getDescription(self):
+
+    def get_description(self):
         return 'No description found'
+
     def run(self):
-        playSound = False
-        deviceList = self.env['runtime']['inputManager'].getLastDetectedDevices()
+        play_sound = False
+        device_list = self.env['runtime']['InputManager'].get_last_detected_devices(
+        )
         try:
-            for deviceEntry in deviceList:
-            # dont play sounds for virtual devices
-                playSound = playSound or not deviceEntry['virtual']
+            for deviceEntry in device_list:
+                # dont play sounds for virtual devices
+                play_sound = play_sound or not deviceEntry['virtual']
         except Exception as e:
-            playSound = True
-        if playSound:
-            if time.time() - self.lastTime > 5:
-                self.env['runtime']['outputManager'].playSoundIcon(soundIcon = 'accept', interrupt=True)
-                lastTime = time.time()
-    def setCallback(self, callback):
+            play_sound = True
+        if play_sound:
+            if time.time() - self.last_time > 5:
+                self.env['runtime']['OutputManager'].play_sound_icon(
+                    sound_icon ='accept', interrupt=True)
+                last_time = time.time()
+
+    def set_callback(self, callback):
         pass

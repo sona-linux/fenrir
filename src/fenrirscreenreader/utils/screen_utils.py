@@ -5,50 +5,63 @@
 # By Chrys, Storm Dragon, and contributers.
 
 from fenrirscreenreader.core import debug
-import getpass, time, string, os
+import getpass
+import time
+import string
+import os
 from select import select
 
-def removeNonprintable(text):
-    # Get the difference of all ASCII characters from the set of printable characters
-    nonprintable = set([chr(i) for i in range(128)]).difference(string.printable)
+
+def remove_nonprintable(text):
+    # Get the difference of all ASCII characters from the set of printable
+    # characters
+    nonprintable = set([chr(i) for i in range(128)]
+                       ).difference(string.printable)
     # Use translate to remove all non-printable characters
-    return text.translate({ord(character):None for character in nonprintable})
+    return text.translate({ord(character): None for character in nonprintable})
 
-def insertNewlines(string, every=64):
-    return '\n'.join(string[i:i+every] for i in range(0, len(string), every))
 
-def splitEvery(toSplit, every=64):
-    return list(toSplit[i:i+every] for i in range(0, len(toSplit), every))
-def createScreenEventData(content):
-    eventData = {
+def insert_newlines(string, every=64):
+    return '\n'.join(string[i:i + every] for i in range(0, len(string), every))
+
+
+def split_every(toSplit, every=64):
+    return list(toSplit[i:i + every] for i in range(0, len(toSplit), every))
+
+
+def create_screen_event_data(content):
+    event_data = {
         'bytes': content,
         'lines': content['lines'],
         'columns': content['columns'],
-        'textCursor': 
+        'textCursor':
             {
-                'x': int( content['cursor'][0]),
-                'y': int( content['cursor'][1])
-            },
+                'x': int(content['cursor'][0]),
+                'y': int(content['cursor'][1])
+        },
         'screen': content['screen'],
         'text': content['text'],
         'attributes': content['attributes'],
         'screenUpdateTime': time.time(),
     }
-    return eventData.copy() 
+    return event_data.copy()
 
-def hasMore(fd, timetout=0.05):
+
+def has_more(fd, timetout=0.05):
     r, _, _ = select([fd], [], [], timetout)
     return (fd in r)
 
-def hasMoreWhat(fdList, timetout=0.05):
-    if not isinstance(fdList, list):
-        return []  
-    elif fdList == []:
+
+def has_more_what(fd_list, timetout=0.05):
+    if not isinstance(fd_list, list):
         return []
-    r, _, _ = select(fdList, [], [], timetout)
+    elif fd_list == []:
+        return []
+    r, _, _ = select(fd_list, [], [], timetout)
     return r
 
-def isValidShell(shell = ''):
+
+def is_valid_shell(shell=''):
     if not isinstance(shell, str):
         return False
     if shell == '':
@@ -56,25 +69,26 @@ def isValidShell(shell = ''):
     try:
         if not os.path.isfile(shell):
             return False
-        if not os.access(shell,os.X_OK):
+        if not os.access(shell, os.X_OK):
             return False
     except Exception as e:
         # Utility function, no env access - use fallback logging
-        print(f'screen_utils isValidShell: Error checking shell {shell}: {e}')
+        print(f'screen_utils is_valid_shell: Error checking shell {shell}: {e}')
         return False
     return True
 
-def getShell():
+
+def get_shell():
     try:
         shell = os.environ["FENRIRSHELL"]
-        if isValidShell(shell):
+        if is_valid_shell(shell):
             return shell
     except Exception as e:
         # Utility function, no env access - continue silently
-        pass        
+        pass
     try:
         shell = os.environ["SHELL"]
-        if isValidShell(shell):
+        if is_valid_shell(shell):
             return shell
     except Exception as e:
         # Utility function, no env access - continue silently
@@ -84,14 +98,15 @@ def getShell():
             with open('/etc/passwd') as f:
                 users = f.readlines()
                 for user in users:
-                    (username, encrypwd, uid, gid, gecos, homedir, shell) = user.split(':')
-                    shell = shell.replace('\n','')
+                    (username, encrypwd, uid, gid, gecos,
+                     homedir, shell) = user.split(':')
+                    shell = shell.replace('\n', '')
                     if username == getpass.getuser():
-                        if isValidShell(shell):
+                        if is_valid_shell(shell):
                             return shell
     except Exception as e:
         # Utility function, no env access - continue silently
         pass
-    if isValidShell('/bin/bash'):
+    if is_valid_shell('/bin/bash'):
         return '/bin/bash'
     return '/bin/sh'

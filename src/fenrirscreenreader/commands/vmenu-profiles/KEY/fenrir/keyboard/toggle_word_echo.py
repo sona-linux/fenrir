@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from fenrirscreenreader.core.i18n import _
+
 import os
 import importlib.util
 
@@ -8,27 +10,29 @@ _base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
-ConfigCommand = _module.ConfigCommand
+config_command = _module.config_command
 
-class command(ConfigCommand):
+
+class command(config_command):
     def __init__(self):
         super().__init__()
-    
-    def getDescription(self):
+
+    def get_description(self):
         return "Toggle word echo when pressing space"
-    
+
     def run(self):
-        currentState = self.getBooleanSetting('keyboard', 'wordEcho', False)
-        newState = self.toggleBooleanSetting('keyboard', 'wordEcho')
-        
-        if newState != currentState:
-            stateText = "enabled" if newState else "disabled"
-            self.presentText(f"Word echo {stateText}")
-            if newState:
-                self.presentText("Words will be spoken when you press space")
+        current_state = self.getBooleanSetting('keyboard', 'wordEcho', False)
+        new_state = self.toggleBooleanSetting('keyboard', 'wordEcho')
+
+        if new_state != current_state:
+            state_text = "enabled" if new_state else "disabled"
+            self.present_text(f"Word echo {state_text}")
+            if new_state:
+                self.present_text("Words will be spoken when you press space")
             else:
-                self.presentText("Words will not be spoken when you press space")
-            self.playSound('Accept')
+                self.present_text(
+                    "Words will not be spoken when you press space")
+            self.play_sound('Accept')
         else:
-            self.presentText("Failed to change word echo setting")
-            self.playSound('Error')
+            self.present_text("Failed to change word echo setting")
+            self.play_sound('Error')

@@ -5,7 +5,8 @@
 # By Chrys, Storm Dragon, and contributers.
 
 from fenrirscreenreader.core import debug
-from fenrirscreenreader.core.screenDriver import screenDriver
+from fenrirscreenreader.core.screenDriver import ScreenDriver as screenDriver
+
 
 class driver(screenDriver):
     def __init__(self):

@@ -4,26 +4,33 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
-class VMenuSearchCommand():
+from fenrirscreenreader.core.i18n import _
+
+
+class vmenu_search_command():
     """Base class for VMenu search commands"""
+
     def __init__(self, search_char):
         self.search_char = search_char.lower()
-        
+
     def initialize(self, environment):
         self.env = environment
-        
+
     def shutdown(self):
         pass
-        
-    def getDescription(self):
+
+    def get_description(self):
         return _('search for an menu entry')
-    
+
     def run(self):
-        text = self.env['runtime']['vmenuManager'].searchEntry(self.search_char)
+        text = self.env['runtime']['VmenuManager'].search_entry(
+            self.search_char)
         if text != '':
-            self.env['runtime']['outputManager'].presentText(text, interrupt=True)
+            self.env['runtime']['OutputManager'].present_text(
+                text, interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(_('not found'), soundIcon='ErrorScreen', interrupt=True)
-        
-    def setCallback(self, callback):
+            self.env['runtime']['OutputManager'].present_text(
+                _('not found'), sound_icon ='ErrorScreen', interrupt=True)
+
+    def set_callback(self, callback):
         pass

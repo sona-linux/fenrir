@@ -5,96 +5,127 @@
 # By Chrys, Storm Dragon, and contributers.
 
 from fenrirscreenreader.core import debug
+from fenrirscreenreader.core.i18n import _
 from fenrirscreenreader.core import inputData
-import os, inspect, time, traceback
-currentdir = os.path.dirname(os.path.realpath(os.path.abspath(inspect.getfile(inspect.currentframe()))))
-fenrirPath = os.path.dirname(currentdir)
+import os
+import inspect
+import time
+import traceback
+currentdir = os.path.dirname(
+    os.path.realpath(
+        os.path.abspath(
+            inspect.getfile(
+                inspect.currentframe()))))
+fenrir_path = os.path.dirname(currentdir)
 
-class inputManager():
+
+class InputManager():
     def __init__(self):
         self.shortcutType = 'KEY'
         self.executeDeviceGrab = False
         self.lastDetectedDevices = None
-    def setShortcutType(self, shortcutType = 'KEY'):
+
+    def set_shortcut_type(self, shortcutType='KEY'):
         if shortcutType in ['KEY', 'BYTE']:
             self.shortcutType = shortcutType
-    def getShortcutType(self):
+
+    def get_shortcut_type(self):
         return self.shortcutType
+
     def initialize(self, environment):
         self.env = environment
-        self.env['runtime']['settingsManager'].loadDriver(\
-          self.env['runtime']['settingsManager'].getSetting('keyboard', 'driver'), 'inputDriver')
-        self.updateInputDevices()
+        self.env['runtime']['SettingsManager'].load_driver(
+            self.env['runtime']['SettingsManager'].get_setting(
+                'keyboard', 'driver'), 'InputDriver')
+        self.update_input_devices()
 
         # init LEDs with current state
-        self.env['input']['newNumLock'] = self.env['runtime']['inputDriver'].getLedState()
+        self.env['input']['newNumLock'] = self.env['runtime']['InputDriver'].get_led_state()
         self.env['input']['oldNumLock'] = self.env['input']['newNumLock']
-        self.env['input']['newCapsLock'] = self.env['runtime']['inputDriver'].getLedState(1)
+        self.env['input']['newCapsLock'] = self.env['runtime']['InputDriver'].get_led_state(
+            1)
         self.env['input']['oldCapsLock'] = self.env['input']['newCapsLock']
-        self.env['input']['newScrollLock'] = self.env['runtime']['inputDriver'].getLedState(2)
+        self.env['input']['newScrollLock'] = self.env['runtime']['InputDriver'].get_led_state(
+            2)
         self.env['input']['oldScrollLock'] = self.env['input']['newScrollLock']
         self.lastDeepestInput = []
         self.lastEvent = None
-        self.env['input']['shortcutRepeat'] = 1
+        self.env['input']['shortcut_repeat'] = 1
         self.lastInputTime = time.time()
+
     def shutdown(self):
-        self.removeAllDevices()
-        self.env['runtime']['settingsManager'].shutdownDriver('inputDriver')
-    def  getInputEvent(self):
-        event =  None
+        self.remove_all_devices()
+        self.env['runtime']['SettingsManager'].shutdown_driver('InputDriver')
+
+    def get_input_event(self):
+        event = None
         try:
-            event = self.env['runtime']['inputDriver'].getInputEvent()
+            event = self.env['runtime']['InputDriver'].get_input_event()
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('inputManager getInputEvent: Error getting input event: ' + str(e), debug.debugLevel.ERROR)
+            self.env['runtime']['DebugManager'].write_debug_out(
+                'InputManager get_input_event: Error getting input event: ' + str(e),
+                debug.DebugLevel.ERROR)
         return event
-    def setExecuteDeviceGrab(self, newExecuteDeviceGrab = True):
+
+    def set_execute_device_grab(self, newExecuteDeviceGrab=True):
         self.executeDeviceGrab = newExecuteDeviceGrab
 
-    def handleDeviceGrab(self, force = False):
+    def handle_device_grab(self, force=False):
         if force:
-            self.setExecuteDeviceGrab()
+            self.set_execute_device_grab()
         if not self.executeDeviceGrab:
             return
         if self.env['input']['eventBuffer'] != []:
             return
-        if not self.noKeyPressed():
+        if not self.no_key_pressed():
             return
-        if not self.env['runtime']['settingsManager'].getSettingAsBool('keyboard', 'grabDevices'):
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'keyboard', 'grabDevices'):
             self.executeDeviceGrab = False
             return
 
         # Add maximum retries to prevent infinite loops
-        maxRetries = 5
-        retryCount = 0
-        grabTimeout = 3  # Timeout in seconds
-        startTime = time.time()
+        max_retries = 5
+        retry_count = 0
+        grab_timeout = 3  # Timeout in seconds
+        start_time = time.time()
 
-        if self.env['runtime']['screenManager'].getCurrScreenIgnored():
-            while not self.ungrabAllDevices():
-                retryCount += 1
-                if retryCount >= maxRetries or (time.time() - startTime) > grabTimeout:
-                    self.env['runtime']['debug'].writeDebugOut("Failed to ungrab devices after multiple attempts", debug.debugLevel.ERROR)
-                    # Force a release of devices if possible through alternative means
+        if self.env['runtime']['ScreenManager'].get_curr_screen_ignored():
+            while not self.ungrab_all_devices():
+                retry_count += 1
+                if retry_count >= max_retries or (
+                        time.time() - start_time) > grab_timeout:
+                    self.env['runtime']['DebugManager'].write_debug_out(
+                        "Failed to ungrab devices after multiple attempts", debug.DebugLevel.ERROR)
+                    # Force a release of devices if possible through
+                    # alternative means
                     try:
-                        self.env['runtime']['inputDriver'].forceUngrab()
+                        self.env['runtime']['InputDriver'].force_ungrab()
                     except Exception as e:
-                        self.env['runtime']['debug'].writeDebugOut('inputManager handleDeviceGrab: Error forcing ungrab: ' + str(e), debug.debugLevel.ERROR)
+                        self.env['runtime']['DebugManager'].write_debug_out(
+                            'InputManager handle_device_grab: Error forcing ungrab: ' + str(e),
+                            debug.DebugLevel.ERROR)
                     break
                 time.sleep(0.25)
-                self.env['runtime']['debug'].writeDebugOut(f"retry ungrabAllDevices {retryCount}/{maxRetries}", debug.debugLevel.WARNING)
+                self.env['runtime']['DebugManager'].write_debug_out(
+                    f"retry ungrab_all_devices {retry_count}/{max_retries}", debug.DebugLevel.WARNING)
         else:
-            while not self.grabAllDevices():
-                retryCount += 1
-                if retryCount >= maxRetries or (time.time() - startTime) > grabTimeout:
-                    self.env['runtime']['debug'].writeDebugOut("Failed to grab devices after multiple attempts", debug.debugLevel.ERROR)
-                    # Continue without grabbing input - limited functionality but not locked
+            while not self.grab_all_devices():
+                retry_count += 1
+                if retry_count >= max_retries or (
+                        time.time() - start_time) > grab_timeout:
+                    self.env['runtime']['DebugManager'].write_debug_out(
+                        "Failed to grab devices after multiple attempts", debug.DebugLevel.ERROR)
+                    # Continue without grabbing input - limited functionality
+                    # but not locked
                     break
                 time.sleep(0.25)
-                self.env['runtime']['debug'].writeDebugOut(f"retry grabAllDevices {retryCount}/{maxRetries}", debug.debugLevel.WARNING)
+                self.env['runtime']['DebugManager'].write_debug_out(
+                    f"retry grab_all_devices {retry_count}/{max_retries}", debug.DebugLevel.WARNING)
 
         self.executeDeviceGrab = False
 
-    def sendKeys(self, keyMacro):
+    def send_keys(self, keyMacro):
         for e in keyMacro:
             key = ''
             value = 0
@@ -111,313 +142,398 @@ class inputManager():
             if key.upper() == 'SLEEP':
                 time.sleep(value)
             else:
-                self.env['runtime']['inputDriver'].sendKey(key, value)
-    def getLastEvent(self):
+                self.env['runtime']['InputDriver'].send_key(key, value)
+
+    def get_last_event(self):
         return self.lastEvent
-    def handleInputEvent(self, eventData):
-        if not eventData:
+
+    def handle_input_event(self, event_data):
+        if not event_data:
             return
-        self.lastEvent = eventData
+        self.lastEvent = event_data
         # a hang apears.. try to fix
         if self.env['input']['eventBuffer'] == []:
             if self.env['input']['currInput'] != []:
                 self.env['input']['currInput'] = []
-                self.env['input']['shortcutRepeat'] = 1
+                self.env['input']['shortcut_repeat'] = 1
 
         self.env['input']['prevInput'] = self.env['input']['currInput'].copy()
-        if eventData['EventState'] == 0:
-            if eventData['EventName'] in self.env['input']['currInput']:
-                self.env['input']['currInput'].remove(eventData['EventName'])
+        if event_data['EventState'] == 0:
+            if event_data['EventName'] in self.env['input']['currInput']:
+                self.env['input']['currInput'].remove(event_data['EventName'])
                 if len(self.env['input']['currInput']) > 1:
-                    self.env['input']['currInput'] = sorted(self.env['input']['currInput'])
+                    self.env['input']['currInput'] = sorted(
+                        self.env['input']['currInput'])
                 elif len(self.env['input']['currInput']) == 0:
-                    self.env['input']['shortcutRepeat'] = 1 
+                    self.env['input']['shortcut_repeat'] = 1
                 self.lastInputTime = time.time()
-        elif eventData['EventState'] == 1:
-            if not eventData['EventName'] in self.env['input']['currInput']:
-                self.env['input']['currInput'].append(eventData['EventName'])
+        elif event_data['EventState'] == 1:
+            if not event_data['EventName'] in self.env['input']['currInput']:
+                self.env['input']['currInput'].append(event_data['EventName'])
                 if len(self.env['input']['currInput']) > 1:
-                    self.env['input']['currInput'] = sorted(self.env['input']['currInput'])
-                if len(self.lastDeepestInput) < len(self.env['input']['currInput']):
-                    self.setLastDeepestInput( self.env['input']['currInput'].copy())
+                    self.env['input']['currInput'] = sorted(
+                        self.env['input']['currInput'])
+                if len(
+                        self.lastDeepestInput) < len(
+                        self.env['input']['currInput']):
+                    self.set_last_deepest_input(
+                        self.env['input']['currInput'].copy())
                 elif self.lastDeepestInput == self.env['input']['currInput']:
-                    if time.time() - self.lastInputTime <= self.env['runtime']['settingsManager'].getSettingAsFloat('keyboard','doubleTapTimeout'):
-                        self.env['input']['shortcutRepeat'] += 1
+                    if time.time() - self.lastInputTime <= self.env['runtime']['SettingsManager'].get_setting_as_float(
+                            'keyboard', 'doubleTapTimeout'):
+                        self.env['input']['shortcut_repeat'] += 1
                     else:
-                        self.env['input']['shortcutRepeat'] = 1
-                self.handleLedStates(eventData)
+                        self.env['input']['shortcut_repeat'] = 1
+                self.handle_led_states(event_data)
                 self.lastInputTime = time.time()
-        elif eventData['EventState'] == 2:
-            self.lastInputTime  = time.time()
+        elif event_data['EventState'] == 2:
+            self.lastInputTime = time.time()
 
         self.env['input']['oldNumLock'] = self.env['input']['newNumLock']
-        self.env['input']['newNumLock'] = self.env['runtime']['inputDriver'].getLedState()
-        self.env['input']['oldCapsLock'] = self.env['input']['newCapsLock'] 
-        self.env['input']['newCapsLock'] = self.env['runtime']['inputDriver'].getLedState(1)
-        self.env['input']['oldScrollLock'] = self.env['input']['newScrollLock'] 
-        self.env['input']['newScrollLock'] = self.env['runtime']['inputDriver'].getLedState(2)
-        self.env['runtime']['debug'].writeDebugOut("currInput " + str(self.env['input']['currInput'] ) ,debug.debugLevel.INFO)
-        if self.noKeyPressed():
+        self.env['input']['newNumLock'] = self.env['runtime']['InputDriver'].get_led_state()
+        self.env['input']['oldCapsLock'] = self.env['input']['newCapsLock']
+        self.env['input']['newCapsLock'] = self.env['runtime']['InputDriver'].get_led_state(
+            1)
+        self.env['input']['oldScrollLock'] = self.env['input']['newScrollLock']
+        self.env['input']['newScrollLock'] = self.env['runtime']['InputDriver'].get_led_state(
+            2)
+        self.env['runtime']['DebugManager'].write_debug_out(
+            "currInput " + str(self.env['input']['currInput']), debug.DebugLevel.INFO)
+        if self.no_key_pressed():
             self.env['input']['prevInput'] = []
 
-    def handleLedStates(self, mEvent):
-        if self.currKeyIsModifier():
+    def handle_led_states(self, m_event):
+        if self.curr_key_is_modifier():
             return
         try:
-            if mEvent['EventName'] == 'KEY_NUMLOCK':
-                self.env['runtime']['inputDriver'].toggleLedState()
-            elif mEvent['EventName'] == 'KEY_CAPSLOCK':
-                self.env['runtime']['inputDriver'].toggleLedState(1)
-            elif mEvent['EventName'] == 'KEY_SCROLLLOCK':
-                self.env['runtime']['inputDriver'].toggleLedState(2)
+            if m_event['EventName'] == 'KEY_NUMLOCK':
+                self.env['runtime']['InputDriver'].toggle_led_state()
+            elif m_event['EventName'] == 'KEY_CAPSLOCK':
+                self.env['runtime']['InputDriver'].toggle_led_state(1)
+            elif m_event['EventName'] == 'KEY_SCROLLLOCK':
+                self.env['runtime']['InputDriver'].toggle_led_state(2)
         except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('inputManager handleLedStates: Error toggling LED state: ' + str(e), debug.debugLevel.ERROR)
-    def grabAllDevices(self):
-        if self.env['runtime']['settingsManager'].getSettingAsBool('keyboard', 'grabDevices'):
+            self.env['runtime']['DebugManager'].write_debug_out(
+                'InputManager handle_led_states: Error toggling LED state: ' + str(e),
+                debug.DebugLevel.ERROR)
+
+    def grab_all_devices(self):
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'keyboard', 'grabDevices'):
             try:
-                return self.env['runtime']['inputDriver'].grabAllDevices()
+                return self.env['runtime']['InputDriver'].grab_all_devices()
             except Exception as e:
                 return False
         return True
-    def ungrabAllDevices(self):
-        if self.env['runtime']['settingsManager'].getSettingAsBool('keyboard', 'grabDevices'):
+
+    def ungrab_all_devices(self):
+        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'keyboard', 'grabDevices'):
             try:
-                return self.env['runtime']['inputDriver'].ungrabAllDevices()
+                return self.env['runtime']['InputDriver'].ungrab_all_devices()
             except Exception as e:
                 return False
         return True
-    def handlePlugInputDevice(self, eventData):
-        for deviceEntry in eventData:
-            self.updateInputDevices(deviceEntry['device'])
-    def updateInputDevices(self, newDevice = None):
-        try:
-            self.env['runtime']['inputDriver'].updateInputDevices(newDevice)
-        except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('inputManager updateInputDevices: Error updating input devices: ' + str(e), debug.debugLevel.ERROR)
-        try:
-            if self.env['runtime']['screenManager']:
-                self.handleDeviceGrab(force = True)
-        except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('inputManager updateInputDevices: Error handling device grab: ' + str(e), debug.debugLevel.ERROR)
-    def removeAllDevices(self):
-        try:
-            self.env['runtime']['inputDriver'].removeAllDevices()
-        except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut('inputManager removeAllDevices: Error removing devices: ' + str(e), debug.debugLevel.ERROR)
 
-    def convertEventName(self, eventName):
-        if not eventName:
-            return ''
-        if eventName == '':
-            return ''
-        eventName = eventName.upper()
-        if eventName == 'KEY_LEFTCTRL':
-            eventName = 'KEY_CTRL'
-        elif eventName == 'KEY_RIGHTCTRL':
-            eventName = 'KEY_CTRL'
-        elif eventName == 'KEY_LEFTSHIFT':
-            eventName = 'KEY_SHIFT'
-        elif eventName == 'KEY_RIGHTSHIFT':
-            eventName = 'KEY_SHIFT'
-        elif eventName == 'KEY_LEFTALT':
-            eventName = 'KEY_ALT'
-        elif eventName == 'KEY_RIGHTALT':
-            eventName = 'KEY_ALT'
-        elif eventName == 'KEY_LEFTMETA':
-            eventName = 'KEY_META'
-        elif eventName == 'KEY_RIGHTMETA':
-            eventName = 'KEY_META'
-        if self.isFenrirKey(eventName):
-            eventName = 'KEY_FENRIR'
-        if self.isScriptKey(eventName):
-            eventName = 'KEY_SCRIPT'
-        return eventName
+    def handle_plug_input_device(self, event_data):
+        for deviceEntry in event_data:
+            self.update_input_devices(deviceEntry['device'])
 
-    def clearEventBuffer(self):
+    def update_input_devices(self, newDevice=None):
         try:
-            self.env['runtime']['inputDriver'].clearEventBuffer()
+            self.env['runtime']['InputDriver'].update_input_devices(newDevice)
+        except Exception as e:
+            self.env['runtime']['DebugManager'].write_debug_out(
+                'InputManager update_input_devices: Error updating input devices: ' + str(e),
+                debug.DebugLevel.ERROR)
+        try:
+            if self.env['runtime']['ScreenManager']:
+                self.handle_device_grab(force=True)
+        except Exception as e:
+            self.env['runtime']['DebugManager'].write_debug_out(
+                'InputManager update_input_devices: Error handling device grab: ' + str(e),
+                debug.DebugLevel.ERROR)
+
+    def remove_all_devices(self):
+        try:
+            self.env['runtime']['InputDriver'].remove_all_devices()
+        except Exception as e:
+            self.env['runtime']['DebugManager'].write_debug_out(
+                'InputManager remove_all_devices: Error removing devices: ' + str(e),
+                debug.DebugLevel.ERROR)
+
+    def convert_event_name(self, event_name):
+        if not event_name:
+            return ''
+        if event_name == '':
+            return ''
+        event_name = event_name.upper()
+        if event_name == 'KEY_LEFTCTRL':
+            event_name = 'KEY_CTRL'
+        elif event_name == 'KEY_RIGHTCTRL':
+            event_name = 'KEY_CTRL'
+        elif event_name == 'KEY_LEFTSHIFT':
+            event_name = 'KEY_SHIFT'
+        elif event_name == 'KEY_RIGHTSHIFT':
+            event_name = 'KEY_SHIFT'
+        elif event_name == 'KEY_LEFTALT':
+            event_name = 'KEY_ALT'
+        elif event_name == 'KEY_RIGHTALT':
+            event_name = 'KEY_ALT'
+        elif event_name == 'KEY_LEFTMETA':
+            event_name = 'KEY_META'
+        elif event_name == 'KEY_RIGHTMETA':
+            event_name = 'KEY_META'
+        if self.is_fenrir_key(event_name):
+            event_name = 'KEY_FENRIR'
+        if self.is_script_key(event_name):
+            event_name = 'KEY_SCRIPT'
+        return event_name
+
+    def clear_event_buffer(self):
+        try:
+            self.env['runtime']['InputDriver'].clear_event_buffer()
         except Exception as e:
             pass
-    def setLastDeepestInput(self, currentDeepestInput):
-        self.lastDeepestInput = currentDeepestInput
-    def clearLastDeepInput(self):
-        self.lastDeepestInput = []
-    def getLastInputTime(self):
-        return self.lastInputTime
-    def getLastDeepestInput(self):
-        return self.lastDeepestInput 
-    def writeEventBuffer(self):
-        try:
-            if self.env['runtime']['settingsManager'].getSettingAsBool('keyboard', 'grabDevices'):
-                self.env['runtime']['inputDriver'].writeEventBuffer()
-            self.clearEventBuffer()
-        except Exception as e:
-            self.env['runtime']['debug'].writeDebugOut("Error while writeUInput",debug.debugLevel.ERROR)
-            self.env['runtime']['debug'].writeDebugOut(str(e),debug.debugLevel.ERROR)
 
-    def noKeyPressed(self):
+    def set_last_deepest_input(self, currentDeepestInput):
+        self.lastDeepestInput = currentDeepestInput
+
+    def clear_last_deep_input(self):
+        self.lastDeepestInput = []
+
+    def get_last_input_time(self):
+        return self.lastInputTime
+
+    def get_last_deepest_input(self):
+        return self.lastDeepestInput
+
+    def write_event_buffer(self):
+        try:
+            if self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                    'keyboard', 'grabDevices'):
+                self.env['runtime']['InputDriver'].write_event_buffer()
+            self.clear_event_buffer()
+        except Exception as e:
+            self.env['runtime']['DebugManager'].write_debug_out(
+                "Error while write_u_input", debug.DebugLevel.ERROR)
+            self.env['runtime']['DebugManager'].write_debug_out(
+                str(e), debug.DebugLevel.ERROR)
+
+    def no_key_pressed(self):
         return self.env['input']['currInput'] == []
-    def isKeyPress(self):
-        return (self.env['input']['prevInput'] == []) and (self.env['input']['currInput'] != [])
-    def getPrevDeepestShortcut(self):
+
+    def is_key_press(self):
+        return (
+            self.env['input']['prevInput'] == []) and (
+            self.env['input']['currInput'] != [])
+
+    def get_prev_deepest_shortcut(self):
         shortcut = []
-        shortcut.append(self.env['input']['shortcutRepeat'])
-        shortcut.append(self.getLastDeepestInput())
+        shortcut.append(self.env['input']['shortcut_repeat'])
+        shortcut.append(self.get_last_deepest_input())
         return str(shortcut)
 
-    def getPrevShortcut(self):
+    def get_prev_shortcut(self):
         shortcut = []
-        shortcut.append(self.env['input']['shortcutRepeat'])
+        shortcut.append(self.env['input']['shortcut_repeat'])
         shortcut.append(self.env['input']['prevInput'])
         return str(shortcut)
 
-    def getCurrShortcut(self, inputSequence = None):
+    def get_curr_shortcut(self, inputSequence=None):
         shortcut = []
-        shortcut.append(self.env['input']['shortcutRepeat'])
+        shortcut.append(self.env['input']['shortcut_repeat'])
 
-        numpadKeys = ['KEY_KP0', 'KEY_KP1', 'KEY_KP2', 'KEY_KP3', 'KEY_KP4', 
-            'KEY_KP5', 'KEY_KP6', 'KEY_KP7', 'KEY_KP8', 'KEY_KP9',
-            'KEY_KPDOT', 'KEY_KPPLUS', 'KEY_KPMINUS', 'KEY_KPASTERISK',
-            'KEY_KPSLASH', 'KEY_KPENTER', 'KEY_KPEQUAL']
+        numpad_keys = [
+            'KEY_KP0',
+            'KEY_KP1',
+            'KEY_KP2',
+            'KEY_KP3',
+            'KEY_KP4',
+            'KEY_KP5',
+            'KEY_KP6',
+            'KEY_KP7',
+            'KEY_KP8',
+            'KEY_KP9',
+            'KEY_KPDOT',
+            'KEY_KPPLUS',
+            'KEY_KPMINUS',
+            'KEY_KPASTERISK',
+            'KEY_KPSLASH',
+            'KEY_KPENTER',
+            'KEY_KPEQUAL']
         if inputSequence:
             # Check if any key in the sequence is a numpad key and numlock is ON
-            # If numlock is ON and any key in the sequence is a numpad key, return an empty shortcut
-            if not self.env['runtime']['cursorManager'].shouldProcessNumpadCommands():
+            # If numlock is ON and any key in the sequence is a numpad key,
+            # return an empty shortcut
+            if not self.env['runtime']['CursorManager'].should_process_numpad_commands(
+            ):
                 for key in inputSequence:
-                    if key in numpadKeys:
-                        # Return an empty/invalid shortcut that won't match any command
+                    if key in numpad_keys:
+                        # Return an empty/invalid shortcut that won't match any
+                        # command
                         return "[]"
 
             shortcut.append(inputSequence)
         else:
             # Same check for current input
 
-            if not self.env['runtime']['cursorManager'].shouldProcessNumpadCommands():
+            if not self.env['runtime']['CursorManager'].should_process_numpad_commands(
+            ):
                 for key in self.env['input']['currInput']:
-                    if key in numpadKeys:
-                        # Return an empty/invalid shortcut that won't match any command
+                    if key in numpad_keys:
+                        # Return an empty/invalid shortcut that won't match any
+                        # command
                         return "[]"
 
             shortcut.append(self.env['input']['currInput'])
 
-        if len(self.env['input']['prevInput']) < len(self.env['input']['currInput']):
-            if self.env['input']['shortcutRepeat'] > 1 and not self.shortcutExists(str(shortcut)):
+        if len(
+                self.env['input']['prevInput']) < len(
+                self.env['input']['currInput']):
+            if self.env['input']['shortcut_repeat'] > 1 and not self.shortcut_exists(
+                    str(shortcut)):
                 shortcut = []
-                self.env['input']['shortcutRepeat'] = 1
-                shortcut.append(self.env['input']['shortcutRepeat'])
+                self.env['input']['shortcut_repeat'] = 1
+                shortcut.append(self.env['input']['shortcut_repeat'])
                 shortcut.append(self.env['input']['currInput'])
-        self.env['runtime']['debug'].writeDebugOut("currShortcut " + str(shortcut), debug.debugLevel.INFO)
+        self.env['runtime']['DebugManager'].write_debug_out(
+            "curr_shortcut " + str(shortcut), debug.DebugLevel.INFO)
         return str(shortcut)
 
-    def currKeyIsModifier(self):
-        if len(self.getLastDeepestInput()) != 1:
+    def curr_key_is_modifier(self):
+        if len(self.get_last_deepest_input()) != 1:
             return False
-        return (self.env['input']['currInput'][0] =='KEY_FENRIR') or (self.env['input']['currInput'][0] == 'KEY_SCRIPT')
+        return (self.env['input']['currInput'][0] == 'KEY_FENRIR') or (
+            self.env['input']['currInput'][0] == 'KEY_SCRIPT')
 
-    def isFenrirKey(self, eventName):
-        return eventName in self.env['input']['fenrirKey']
+    def is_fenrir_key(self, event_name):
+        return event_name in self.env['input']['fenrirKey']
 
-    def isScriptKey(self, eventName):
-        return eventName in self.env['input']['scriptKey']
+    def is_script_key(self, event_name):
+        return event_name in self.env['input']['scriptKey']
 
-    def getCommandForShortcut(self, shortcut):
-        if not self.shortcutExists(shortcut):
-            return '' 
+    def get_command_for_shortcut(self, shortcut):
+        if not self.shortcut_exists(shortcut):
+            return ''
         return self.env['bindings'][shortcut]
-    def keyEcho(self, eventData = None):
-        if not eventData:
-            eventData = self.getLastEvent()
-            if not eventData:
-                return
-        keyName = ''
-        if eventData['EventState'] == 1:
-            keyName = eventData['EventName'].lower()
-            if keyName.startswith('key_'):
-                keyName = keyName[4:]
-                self.env['runtime']['outputManager'].presentText(_(keyName), interrupt=True)
 
-    def shortcutExists(self, shortcut):
-        return(shortcut in self.env['bindings'])
-    def loadShortcuts(self, kbConfigPath=fenrirPath + '/../../config/keyboard/desktop.conf'):
-        kbConfig = open(kbConfigPath,"r")
-        while(True):
+    def key_echo(self, event_data=None):
+        if not event_data:
+            event_data = self.get_last_event()
+            if not event_data:
+                return
+        key_name = ''
+        if event_data['EventState'] == 1:
+            key_name = event_data['EventName'].lower()
+            if key_name.startswith('key_'):
+                key_name = key_name[4:]
+                self.env['runtime']['OutputManager'].present_text(
+                    _(key_name), interrupt=True)
+
+    def shortcut_exists(self, shortcut):
+        return (shortcut in self.env['bindings'])
+
+    def load_shortcuts(self, kb_config_path=fenrir_path +
+                      '/../../config/keyboard/desktop.conf'):
+        kb_config = open(kb_config_path, "r")
+        while (True):
             invalid = False
-            line = kbConfig.readline()
+            line = kb_config.readline()
             if not line:
                 break
-            line = line.replace('\n','')
-            if line.replace(" ","") == '':
+            line = line.replace('\n', '')
+            if line.replace(" ", "") == '':
                 continue
-            if line.replace(" ","").startswith("#"):
+            if line.replace(" ", "").startswith("#"):
                 continue
             if line.count("=") != 1:
                 continue
-            sepLine = line.split('=')
-            commandName = sepLine[1].upper()
-            sepLine[0] = sepLine[0].replace(" ","")
-            sepLine[0] = sepLine[0].replace("'","")
-            sepLine[0] = sepLine[0].replace('"',"")
-            keys = sepLine[0].split(',')
-            shortcutKeys = []
-            shortcutRepeat = 1
+            sep_line = line.split('=')
+            command_name = sep_line[1].upper()
+            sep_line[0] = sep_line[0].replace(" ", "")
+            sep_line[0] = sep_line[0].replace("'", "")
+            sep_line[0] = sep_line[0].replace('"', "")
+            keys = sep_line[0].split(',')
+            shortcut_keys = []
+            shortcut_repeat = 1
             shortcut = []
             for key in keys:
                 try:
-                    shortcutRepeat = int(key)
+                    shortcut_repeat = int(key)
                 except Exception as e:
-                    if not self.isValidKey(key.upper()):
-                        self.env['runtime']['debug'].writeDebugOut("invalid key : "+ key.upper() + ' command:' +commandName ,debug.debugLevel.WARNING)
+                    if not self.is_valid_key(key.upper()):
+                        self.env['runtime']['DebugManager'].write_debug_out(
+                            "invalid key : " + key.upper() + ' command:' + command_name,
+                            debug.DebugLevel.WARNING)
                         invalid = True
                         break
-                    shortcutKeys.append(key.upper()) 
+                    shortcut_keys.append(key.upper())
             if invalid:
                 continue
-            shortcut.append(shortcutRepeat)
-            shortcut.append(sorted(shortcutKeys))
-            if len(shortcutKeys) != 1 and not 'KEY_FENRIR' in shortcutKeys:
-                self.env['runtime']['debug'].writeDebugOut("invalid shortcut (missing KEY_FENRIR): "+ str(shortcut) + ' command:' +commandName ,debug.debugLevel.ERROR)
+            shortcut.append(shortcut_repeat)
+            shortcut.append(sorted(shortcut_keys))
+            if len(shortcut_keys) != 1 and 'KEY_FENRIR' not in shortcut_keys:
+                self.env['runtime']['DebugManager'].write_debug_out(
+                    "invalid shortcut (missing KEY_FENRIR): " +
+                    str(shortcut) +
+                    ' command:' +
+                    command_name,
+                    debug.DebugLevel.ERROR)
                 continue
-            self.env['runtime']['debug'].writeDebugOut("Shortcut: "+ str(shortcut) + ' command:' +commandName ,debug.debugLevel.INFO, onAnyLevel=True)    
-            self.env['bindings'][str(shortcut)] = commandName
+            self.env['runtime']['DebugManager'].write_debug_out(
+                "Shortcut: " +
+                str(shortcut) +
+                ' command:' +
+                command_name,
+                debug.DebugLevel.INFO,
+                on_any_level=True)
+            self.env['bindings'][str(shortcut)] = command_name
             self.env['rawBindings'][str(shortcut)] = shortcut
-        kbConfig.close()
-        # fix bindings 
-        self.env['bindings'][str([1, ['KEY_F1', 'KEY_FENRIR']])] = 'TOGGLE_TUTORIAL_MODE'
-    def isValidKey(self, key):
-        return key in inputData.keyNames
-    def setLastDetectedDevices(self, devices):
-        self.lastDetectedDevices =devices
-    def getLastDetectedDevices(self):
+        kb_config.close()
+        # fix bindings
+        self.env['bindings'][str(
+            [1, ['KEY_F1', 'KEY_FENRIR']])] = 'TOGGLE_TUTORIAL_MODE'
+
+    def is_valid_key(self, key):
+        return key in inputData.key_names
+
+    def set_last_detected_devices(self, devices):
+        self.lastDetectedDevices = devices
+
+    def get_last_detected_devices(self):
         return self.lastDetectedDevices
-    def reloadShortcuts(self):
+
+    def reload_shortcuts(self):
         """Reload keyboard shortcuts from current layout setting"""
         # Clear existing bindings
         self.env['bindings'].clear()
         self.env['rawBindings'].clear()
-        
+
         # Get current layout path
-        layout_setting = self.env['runtime']['settingsManager'].getSetting('keyboard', 'keyboardLayout')
-        
+        layout_setting = self.env['runtime']['SettingsManager'].get_setting(
+            'keyboard', 'keyboardLayout')
+
         # Resolve full path if needed
         if not os.path.exists(layout_setting):
-            settingsRoot = '/etc/fenrirscreenreader/'
-            if not os.path.exists(settingsRoot):
+            settings_root = '/etc/fenrirscreenreader/'
+            if not os.path.exists(settings_root):
                 import fenrirscreenreader
-                fenrirPath = os.path.dirname(fenrirscreenreader.__file__)
-                settingsRoot = fenrirPath + '/../../config/'
-            
-            layout_path = settingsRoot + 'keyboard/' + layout_setting + '.conf'
+                fenrir_path = os.path.dirname(fenrirscreenreader.__file__)
+                settings_root = fenrir_path + '/../../config/'
+
+            layout_path = settings_root + 'keyboard/' + layout_setting + '.conf'
             if not os.path.exists(layout_path):
                 # Fallback to default if layout not found
-                layout_path = settingsRoot + 'keyboard/desktop.conf'
+                layout_path = settings_root + 'keyboard/desktop.conf'
         else:
             layout_path = layout_setting
-        
+
         # Reload shortcuts
-        self.loadShortcuts(layout_path)
-        
-        self.env['runtime']['debug'].writeDebugOut(
-            "Reloaded shortcuts from: " + layout_path, 
-            debug.debugLevel.INFO, 
-            onAnyLevel=True
+        self.load_shortcuts(layout_path)
+
+        self.env['runtime']['DebugManager'].write_debug_out(
+            "Reloaded shortcuts from: " + layout_path,
+            debug.DebugLevel.INFO,
+            on_any_level=True
         )

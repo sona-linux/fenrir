@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+
+from fenrirscreenreader.core.i18n import _
+
 import time
 # -*- coding: utf-8 -*-
 
@@ -9,26 +12,41 @@ import time
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
         pass
-    def getDescription(self):
+
+    def get_description(self):
         return 'No Description found'
+
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool('promote', 'enabled'):
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'promote', 'enabled'):
             return
-        if self.env['runtime']['settingsManager'].getSetting('promote', 'list').strip(" \t\n") == '':
+        if self.env['runtime']['SettingsManager'].get_setting(
+                'promote', 'list').strip(" \t\n") == '':
             return
-        if int(time.time() - self.env['input']['lastInputTime']) < self.env['runtime']['settingsManager'].getSettingAsInt('promote', 'inactiveTimeoutSec'):
+        if int(
+                time.time() -
+                self.env['input']['lastInputTime']) < self.env['runtime']['SettingsManager'].get_setting_as_int(
+                'promote',
+                'inactiveTimeoutSec'):
             return
-        if len(self.env['runtime']['settingsManager'].getSetting('promote', 'list')) == 0:
+        if len(
+            self.env['runtime']['SettingsManager'].get_setting(
+                'promote',
+                'list')) == 0:
             return
-        for promote in self.env['runtime']['settingsManager'].getSetting('promote', 'list').split(','):
-            if promote in self.env['screen']['newDelta']:    
-                self.env['runtime']['outputManager'].playSoundIcon('PromotedText')
+        for promote in self.env['runtime']['SettingsManager'].get_setting(
+                'promote', 'list').split(','):
+            if promote in self.env['screen']['new_delta']:
+                self.env['runtime']['OutputManager'].play_sound_icon(
+                    'PromotedText')
                 self.env['input']['lastInputTime'] = time.time()
                 return
-    def setCallback(self, callback):
-        pass
 
+    def set_callback(self, callback):
+        pass

@@ -5,7 +5,8 @@
 # By Chrys, Storm Dragon, and contributers.
 
 from fenrirscreenreader.core import debug
-from fenrirscreenreader.core.remoteDriver import remoteDriver
+from fenrirscreenreader.core.remoteDriver import RemoteDriver as remoteDriver
+
 
 class driver(remoteDriver):
     def __init__(self):

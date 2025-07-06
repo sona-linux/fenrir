@@ -4,32 +4,46 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
 from fenrirscreenreader.utils import line_utils
 from fenrirscreenreader.utils import char_utils
+
 
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
-    def getDescription(self):
+        pass
+
+    def get_description(self):
         return _('Move Review to the first character on the line')
 
     def run(self):
-        cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
-        x, y, currLine = \
-          line_utils.getCurrentLine(cursorPos['x'], cursorPos['y'], self.env['screen']['newContentText'])
-        if currLine.isspace():
-            self.env['runtime']['outputManager'].presentText(_("line is empty"), interrupt=True)
-            return          
-        self.env['runtime']['cursorManager'].setReviewCursorPosition((len(currLine) - len(currLine.lstrip())), cursorPos['y'])
-        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], currChar = \
-          char_utils.getCurrentChar(self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['newContentText'])       
+        cursor_pos = self.env['runtime']['CursorManager'].get_review_or_text_cursor()
+        x, y, curr_line = line_utils.get_current_line(
+            cursor_pos['x'], cursor_pos['y'], self.env['screen']['new_content_text'])
+        if curr_line.isspace():
+            self.env['runtime']['OutputManager'].present_text(
+                _("line is empty"), interrupt=True)
+            return
+        self.env['runtime']['CursorManager'].set_review_cursor_position(
+            (len(curr_line) - len(curr_line.lstrip())), cursor_pos['y'])
+        self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], curr_char = char_utils.get_current_char(
+            self.env['screen']['newCursorReview']['x'], self.env['screen']['newCursorReview']['y'], self.env['screen']['new_content_text'])
 
-        char_utils.presentCharForReview(self.env, currChar, interrupt=True, announceCapital=True, flush=False)        
-        self.env['runtime']['outputManager'].presentText(_("first character in line indent {0}").format(str(len(currLine) - len(currLine.lstrip()))), interrupt=False)
-   
-    def setCallback(self, callback):
+        char_utils.present_char_for_review(
+            self.env,
+            curr_char,
+            interrupt=True,
+            announce_capital=True,
+            flush=False)
+        self.env['runtime']['OutputManager'].present_text(_("first character in line indent {0}").format(
+            str(len(curr_line) - len(curr_line.lstrip()))), interrupt=False)
+
+    def set_callback(self, callback):
         pass

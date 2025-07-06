@@ -6,69 +6,71 @@
 # generic driver
 
 from fenrirscreenreader.core import debug
-from fenrirscreenreader.core.speechDriver import speechDriver
+from fenrirscreenreader.core.speechDriver import speech_driver
 
-class driver(speechDriver):
+
+class driver(speech_driver):
     def __init__(self):
-        speechDriver.__init__(self)
+        speech_driver.__init__(self)
+
     def initialize(self, environment):
-        self._isInitialized = True
+        self._is_initialized = True
         self.env = environment
         print('Speech Debug Driver: Iitialized')
-        
+
     def shutdown(self):
-        if self._isInitialized:
+        if self._is_initialized:
             self.cancel()
-        self._isInitialized = False
+        self._is_initialized = False
         print('Speech Debug Driver: Shutdown')
 
-    def speak(self,text, queueable=True, ignorePunctuation=False):
-        if not self._isInitialized:
+    def speak(self, text, queueable=True, ignore_punctuation=False):
+        if not self._is_initialized:
             return
-        if not queueable: 
+        if not queueable:
             self.cancel()
-        print('Speech Debug Driver: Speak:'+text)
+        print('Speech Debug Driver: Speak:' + text)
         print('Speech Debug Driver: -----------------------------------')
 
     def cancel(self):
-        if not self._isInitialized:
+        if not self._is_initialized:
             return
         print('Speech Debug Driver: Cancel')
 
-    def setCallback(self, callback):
-        print('Speech Debug Driver: setCallback')
+    def set_callback(self, callback):
+        print('Speech Debug Driver: set_callback')
 
     def clear_buffer(self):
-        if not self._isInitialized:
+        if not self._is_initialized:
             return
         print('Speech Debug Driver: clear_buffer')
 
-    def setVoice(self, voice):
-        if not self._isInitialized:
+    def set_voice(self, voice):
+        if not self._is_initialized:
             return
-        print('Speech Debug Driver: setVoice:' +  str(voice))
+        print('Speech Debug Driver: set_voice:' + str(voice))
 
-    def setPitch(self, pitch):
-        if not self._isInitialized:
+    def set_pitch(self, pitch):
+        if not self._is_initialized:
             return
-        print('Speech Debug Driver: setPitch:' + str(pitch))
+        print('Speech Debug Driver: set_pitch:' + str(pitch))
 
-    def setRate(self, rate):
-        if not self._isInitialized:
+    def set_rate(self, rate):
+        if not self._is_initialized:
             return
-        print('Speech Debug Driver: setRate:' + str(rate))
+        print('Speech Debug Driver: set_rate:' + str(rate))
 
-    def setModule(self, module):
-        if not self._isInitialized:
+    def set_module(self, module):
+        if not self._is_initialized:
             return
-        print('Speech Debug Driver: setModule:' + str(module))
+        print('Speech Debug Driver: set_module:' + str(module))
 
-    def setLanguage(self, language):
-        if not self._isInitialized:
+    def set_language(self, language):
+        if not self._is_initialized:
             return
-        print('Speech Debug Driver: setLanguage:' + str(language))
+        print('Speech Debug Driver: set_language:' + str(language))
 
-    def setVolume(self, volume):
-        if not self._isInitialized:
+    def set_volume(self, volume):
+        if not self._is_initialized:
             return
-        print('Speech Debug Driver: setVolume:' + str(volume))
+        print('Speech Debug Driver: set_volume:' + str(volume))

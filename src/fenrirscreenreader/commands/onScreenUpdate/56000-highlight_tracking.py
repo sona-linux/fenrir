@@ -4,19 +4,30 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
-    def getDescription(self):
+        pass
+
+    def get_description(self):
         return _('enables or disables tracking of highlighted')
+
     def run(self):
-        if not self.env['runtime']['settingsManager'].getSettingAsBool('focus', 'highlight'):
+        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
+                'focus', 'highlight'):
             return
-        attributeDelta = self.env['runtime']['attributeManager'].getAttributeDelta()
-        self.env['runtime']['outputManager'].presentText(attributeDelta, soundIcon='', interrupt=True, flush=False)
-    def setCallback(self, callback):
+        attribute_delta = self.env['runtime']['AttributeManager'].get_attribute_delta(
+        )
+        self.env['runtime']['OutputManager'].present_text(
+            attribute_delta, sound_icon ='', interrupt=True, flush=False)
+
+    def set_callback(self, callback):
         pass

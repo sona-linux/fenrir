@@ -5,20 +5,29 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
         pass
-    def getDescription(self):
-        return _('Column number for cursor')       
+
+    def get_description(self):
+        return _('Column number for cursor')
+
     def run(self):
-        cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
-        self.env['runtime']['outputManager'].presentText(str(cursorPos['x'] + 1) , interrupt=True)
-        self.env['runtime']['outputManager'].announceActiveCursor()
-        self.env['runtime']['outputManager'].presentText(' column number' , interrupt=False)
-        
-    def setCallback(self, callback):
+        cursor_pos = self.env['runtime']['CursorManager'].get_review_or_text_cursor()
+        self.env['runtime']['OutputManager'].present_text(
+            str(cursor_pos['x'] + 1), interrupt=True)
+        self.env['runtime']['OutputManager'].announce_active_cursor()
+        self.env['runtime']['OutputManager'].present_text(
+            ' column number', interrupt=False)
+
+    def set_callback(self, callback):
         pass

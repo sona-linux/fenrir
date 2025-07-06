@@ -4,77 +4,93 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+import time
 from fenrirscreenreader.core import debug
 
-class inputDriver():
+
+class InputDriver():
     def __init__(self):
         self._initialized = False
+
     def initialize(self, environment):
         self.env = environment
-        self.env['runtime']['inputManager'].setShortcutType('KEY')
-        self._isInitialized = True
+        self.env['runtime']['InputManager'].set_shortcut_type('KEY')
+        self._is_initialized = True
+
     def shutdown(self):
         if self._initialized:
-            self.removeAllDevices()
-        self._isInitialized = False
-    def getInputEvent(self):
+            self.remove_all_devices()
+        self._is_initialized = False
+
+    def get_input_event(self):
         time.sleep(0.1)
         return None
-    def clearEventBuffer(self):
+
+    def clear_event_buffer(self):
         if not self._initialized:
             return
         del self.env['input']['eventBuffer'][:]
-    def updateInputDevices(self, newDevices = None, init = False):
+
+    def update_input_devices(self, new_devices=None, init=False):
         if not self._initialized:
             return
-    def getLedState(self, led = 0):
+
+    def get_led_state(self, led=0):
         if not self._initialized:
             return False
         return False
-    def toggleLedState(self, led = 0):
+
+    def toggle_led_state(self, led=0):
         if not self._initialized:
             return
-    def grabAllDevices(self):
-        if not self._initialized:
-            return True
-        return True
-    def ungrabAllDevices(self):
+
+    def grab_all_devices(self):
         if not self._initialized:
             return True
         return True
 
-    def forceUngrab(self):
+    def ungrab_all_devices(self):
+        if not self._initialized:
+            return True
+        return True
+
+    def force_ungrab(self):
         """Emergency method to release grabbed devices in case of failure"""
         if not self._initialized:
             return True
         try:
             # Try standard ungrab first
-            return self.ungrabAllDevices()
+            return self.ungrab_all_devices()
         except Exception as e:
             # Just log the failure and inform the user
-            if hasattr(self, 'env') and 'runtime' in self.env and 'debug' in self.env['runtime']:
-                self.env['runtime']['debug'].writeDebugOut(
-                    f"Emergency device release failed: {str(e)}", 
-                    debug.debugLevel.ERROR
+            if hasattr(
+                    self,
+                    'env') and 'runtime' in self.env and 'DebugManager' in self.env['runtime']:
+                self.env['runtime']['DebugManager'].write_debug_out(
+                    f"Emergency device release failed: {str(e)}",
+                    debug.DebugLevel.ERROR
                 )
             else:
                 print(f"Emergency device release failed: {str(e)}")
         return False
 
-    def hasIDevices(self):
+    def has_i_devices(self):
         if not self._initialized:
             return False
         return True
-    def removeAllDevices(self):
+
+    def remove_all_devices(self):
         if not self._initialized:
             return
-    def sendKey(self):
+
+    def send_key(self):
         if not self._initialized:
             return
+
     def __del__(self):
         if not self._initialized:
             return
         try:
-            self.removeAllDevices()
+            self.remove_all_devices()
         except Exception as e:
-            print(f'inputDriver __del__: Error removing devices: {str(e)}')
+            print(f'InputDriver __del__: Error removing devices: {str(e)}')

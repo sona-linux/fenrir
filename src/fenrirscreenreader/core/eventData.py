@@ -7,18 +7,21 @@
 from fenrirscreenreader.core import debug
 from enum import Enum
 
-class fenrirEventType(Enum):
-    Ignore = 0
-    StopMainLoop = 1
-    ScreenUpdate = 2
-    KeyboardInput = 3
-    PlugInputDevice = 4
-    ScreenChanged = 5
-    HeartBeat = 6
-    ExecuteCommand = 7
-    ByteInput = 8
-    RemoteIncomming = 9
+
+class FenrirEventType(Enum):
+    ignore = 0
+    stop_main_loop = 1
+    screen_update = 2
+    keyboard_input = 3
+    plug_input_device = 4
+    screen_changed = 5
+    heart_beat = 6
+    execute_command = 7
+    byte_input = 8
+    remote_incomming = 9
+
     def __int__(self):
         return self.value
+
     def __str__(self):
         return self.name

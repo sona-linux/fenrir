@@ -8,15 +8,15 @@ from fenrirscreenreader.core import debug
 import string
 from collections import OrderedDict
 
-punctuationData = {
-'LEVELDICT':{
-  'none': '',
-  'some': '#-$~+*-/\\@',
-  'most': '.,:-$~ +*-/\\@!#%^&*()[]}{<>;',
-  'all': string.punctuation + ' §',
-  },
-'PUNCTDICT':{
-  },
-'CUSTOMDICT':OrderedDict(), 
-'EMOTICONDICT':OrderedDict(),
+punctuation_data = {
+    'LEVELDICT': {
+        'none': '',
+        'some': '#-$~+*-/\\@',
+        'most': '.,:-$~ +*-/\\@!#%^&*()[]}{<>;',
+        'all': string.punctuation + ' §',
+    },
+    'PUNCTDICT': {
+    },
+    'CUSTOMDICT': OrderedDict(),
+    'EMOTICONDICT': OrderedDict(),
 }

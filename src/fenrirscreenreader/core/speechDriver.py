@@ -6,11 +6,13 @@
 
 from fenrirscreenreader.core import debug
 
-class speechDriver():
+
+class speech_driver():
     def __init__(self):
         pass
+
     def initialize(self, environment):
-        self._isInitialized = False
+        self._is_initialized = False
         self.language = None
         self.voice = None
         self.module = None
@@ -18,41 +20,42 @@ class speechDriver():
         self.rate = None
         self.volume = None
         self.env = environment
-        self._isInitialized = True
-    def shutdown(self):
-        if self._isInitialized:
-            self.cancel()
-        self._isInitialized = False
+        self._is_initialized = True
 
-    def speak(self,text, queueable=True, ignorePunctuation=False):
-        if not self._isInitialized:
+    def shutdown(self):
+        if self._is_initialized:
+            self.cancel()
+        self._is_initialized = False
+
+    def speak(self, text, queueable=True, ignore_punctuation=False):
+        if not self._is_initialized:
             return
-        if not queueable: 
+        if not queueable:
             self.cancel()
 
     def cancel(self):
-        if not self._isInitialized:
+        if not self._is_initialized:
             return
 
-    def setCallback(self, callback):
-        if not self._isInitialized:
+    def set_callback(self, callback):
+        if not self._is_initialized:
             return
         if not callback:
             return
 
     def clear_buffer(self):
-        if not self._isInitialized:
+        if not self._is_initialized:
             return
 
-    def setVoice(self, voice):
-        if not self._isInitialized:
+    def set_voice(self, voice):
+        if not self._is_initialized:
             return
         if voice == '':
             return
-        self.voice = voice 
+        self.voice = voice
 
-    def setPitch(self, pitch):
-        if not self._isInitialized:
+    def set_pitch(self, pitch):
+        if not self._is_initialized:
             return
         if not isinstance(pitch, float):
             return
@@ -61,8 +64,9 @@ class speechDriver():
         if pitch > 1.0:
             return
         self.pitch = pitch
-    def setRate(self, rate):
-        if not self._isInitialized:
+
+    def set_rate(self, rate):
+        if not self._is_initialized:
             return
         if not isinstance(rate, float):
             return
@@ -71,29 +75,33 @@ class speechDriver():
         if rate > 1.0:
             return
         self.rate = rate
-    def setModule(self, module):
-        if not self._isInitialized:
+
+    def set_module(self, module):
+        if not self._is_initialized:
             return
         if not isinstance(module, str):
             return
         if module == '':
             return
         self.module = module
+
     def reset(self):
         self.shutdown()
         self.initialize(self.env)
-    def setLanguage(self, language):
-        if not self._isInitialized:
+
+    def set_language(self, language):
+        if not self._is_initialized:
             return
         if not isinstance(language, str):
             return
         if language == '':
             return
-        self.language = language 
-    def setVolume(self, volume):
-        if not self._isInitialized:
-            return     
-        if not isinstance(volume,float):
+        self.language = language
+
+    def set_volume(self, volume):
+        if not self._is_initialized:
+            return
+        if not isinstance(volume, float):
             return
         if volume < 0.0:
             return

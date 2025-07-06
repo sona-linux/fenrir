@@ -5,44 +5,55 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
         pass
-    def getDescription(self):
+
+    def get_description(self):
         return 'No Description found'
+
     def run(self):
         # try to detect the tab completion by cursor change
-        xMove = self.env['screen']['newCursor']['x'] - self.env['screen']['oldCursor']['x']
-        if xMove <= 0:
+        x_move = self.env['screen']['new_cursor']['x'] - \
+            self.env['screen']['old_cursor']['x']
+        if x_move <= 0:
             return
-        if self.env['runtime']['inputManager'].getShortcutType() in ['KEY']:
-            if not (self.env['runtime']['inputManager'].getLastDeepestInput() in [['KEY_TAB']]):
-                if xMove < 5:
-                    return 
-        elif self.env['runtime']['inputManager'].getShortcutType() in ['BYTE']:
+        if self.env['runtime']['InputManager'].get_shortcut_type() in ['KEY']:
+            if not (
+                self.env['runtime']['InputManager'].get_last_deepest_input() in [
+                    ['KEY_TAB']]):
+                if x_move < 5:
+                    return
+        elif self.env['runtime']['InputManager'].get_shortcut_type() in ['BYTE']:
             found = False
-            for currByte in self.env['runtime']['byteManager'].getLastByteKey():
+            for currByte in self.env['runtime']['ByteManager'].get_last_byte_key(
+            ):
                 if currByte == 9:
                     found = True
             if not found:
-                if xMove < 5:
-                    return 
+                if x_move < 5:
+                    return
         # is there any change?
-        if not self.env['runtime']['screenManager'].isDelta():
+        if not self.env['runtime']['ScreenManager'].is_delta():
             return
-        if not xMove == len(self.env['screen']['newDelta']):
+        if not x_move == len(self.env['screen']['new_delta']):
             return
         # filter unneded space on word begin
-        currDelta = self.env['screen']['newDelta']
-        if len(currDelta.strip()) != len(currDelta) and \
-          currDelta.strip() != '':
-            currDelta = currDelta.strip()
-        self.env['runtime']['outputManager'].presentText(currDelta, interrupt=True, announceCapital=True, flush=False)
+        curr_delta = self.env['screen']['new_delta']
+        if len(curr_delta.strip()) != len(curr_delta) and \
+                curr_delta.strip() != '':
+            curr_delta = curr_delta.strip()
+        self.env['runtime']['OutputManager'].present_text(
+            curr_delta, interrupt=True, announce_capital=True, flush=False)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass
-

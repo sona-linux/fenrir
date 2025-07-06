@@ -4,6 +4,8 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
 from fenrirscreenreader.utils import word_utils
 import string
 initialized = False
@@ -12,42 +14,59 @@ try:
     initialized = True
 except Exception as e:
     pass
-    
+
+
 class command():
     def __init__(self):
         self.language = ''
         self.spellChecker = None
+
     def initialize(self, environment):
         self.env = environment
-        self.updateSpellLanguage()
+        self.update_spell_language()
+
     def shutdown(self):
-        pass 
-    def getDescription(self):
-        return _('adds the current word to the exceptions dictionary')        
-    def updateSpellLanguage(self):  
-        self.spellChecker = enchant.Dict(self.env['runtime']['settingsManager'].getSetting('general', 'spellCheckLanguage'))
-        self.language = self.env['runtime']['settingsManager'].getSetting('general', 'spellCheckLanguage')      
-    
+        pass
+
+    def get_description(self):
+        return _('adds the current word to the exceptions dictionary')
+
+    def update_spell_language(self):
+        self.spellChecker = enchant.Dict(
+            self.env['runtime']['SettingsManager'].get_setting(
+                'general', 'spellCheckLanguage'))
+        self.language = self.env['runtime']['SettingsManager'].get_setting(
+            'general', 'spellCheckLanguage')
+
     def run(self):
         if not initialized:
-           return
-        if self.env['runtime']['settingsManager'].getSetting('general', 'spellCheckLanguage') != self.language:
+            return
+        if self.env['runtime']['SettingsManager'].get_setting(
+                'general', 'spellCheckLanguage') != self.language:
             try:
-                self.updateSpellLanguage()
+                self.update_spell_language()
             except Exception as e:
-                return    
-        cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
+                return
+        cursor_pos = self.env['runtime']['CursorManager'].get_review_or_text_cursor()
         # get the word
-        newContent = self.env['screen']['newContentText'].split('\n')[cursorPos['y']]
-        x, y, currWord, endOfScreen, lineBreak =  word_utils.getCurrentWord(cursorPos['x'], 0, newContent)
-        currWord = currWord.strip(string.whitespace + r'!"#$%&\()*+,-./:;<=Â?@[\\]^_{|}~')
+        new_content = self.env['screen']['new_content_text'].split('\n')[
+            cursor_pos['y']]
+        x, y, curr_word, end_of_screen, line_break = word_utils.get_current_word(
+            cursor_pos['x'], 0, new_content)
+        curr_word = curr_word.strip(
+            string.whitespace +
+            r'!"#$%&\()*+,-./:;<=Â?@[\\]^_{|}~')
 
-        if currWord != '':
-            if self.spellChecker.is_added(currWord):
-                self.env['runtime']['outputManager'].presentText(_('{0} is already in dictionary').format(currWord,), soundIcon='Cancel', interrupt=True)                
+        if curr_word != '':
+            if self.spellChecker.is_added(curr_word):
+                self.env['runtime']['OutputManager'].present_text(
+                    _('{0} is already in dictionary').format(
+                        curr_word,), sound_icon ='Cancel', interrupt=True)
             else:
-                self.spellChecker.add(currWord)             
-                self.env['runtime']['outputManager'].presentText(_('{0} added to dictionary').format(currWord,), soundIcon='Accept', interrupt=True)               
+                self.spellChecker.add(curr_word)
+                self.env['runtime']['OutputManager'].present_text(
+                    _('{0} added to dictionary').format(
+                        curr_word,), sound_icon ='Accept', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

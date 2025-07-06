@@ -10,14 +10,13 @@ from xdg import BaseDirectory
 
 # Get configuration directory
 if len(sys.argv) > 1:
-    configPath = sys.argv[1]
+    config_path = sys.argv[1]
 elif os.geteuid() == 0:
     # Save settings system wide
-    configPath = "/etc/fenrir.conf"
+    config_path = "/etc/fenrir.conf"
 else:
     # Use local settings
-    configPath = BaseDirectory.xdg_data_home + "/fenrir"
-    if not os.path.exists(configPath): os.makedirs(configPath)
-    configPath = configPath + "/fenrir.conf"
-
-
+    config_path = BaseDirectory.xdg_data_home + "/fenrir"
+    if not os.path.exists(config_path):
+        os.makedirs(config_path)
+    config_path = config_path + "/fenrir.conf"

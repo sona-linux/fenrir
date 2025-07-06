@@ -6,13 +6,46 @@
 
 from fenrirscreenreader.core import debug
 
-generalData = {
-'args': None,
-'tutorialMode': False,
-'currUser':'',
-'prevUser':'',
-'managerList':[ 'attributeManager','punctuationManager', 'byteManager', 'cursorManager', 'applicationManager', 'commandManager'
-  , 'screenManager', 'inputManager','outputManager', 'helpManager', 'memoryManager', 'eventManager','processManager', 'debug'],
-'commandFolderList':['commands','onKeyInput', 'onByteInput', 'onCursorChange', 'onScreenUpdate','onScreenChanged','onHeartBeat', 'onPlugInputDevice'
-  ,'onApplicationChange','onSwitchApplicationProfile','help','vmenu-navigation',],
+general_data = {
+    'args': None,
+    'tutorialMode': False,
+    'curr_user': '',
+    'prev_user': '',
+    'managerList': [
+        'AttributeManager',
+        'PunctuationManager',
+        'ByteManager',
+        'CursorManager',
+        'ApplicationManager',
+        'CommandManager',
+        'ScreenManager',
+        'InputManager',
+        'OutputManager',
+        'HelpManager',
+        'MemoryManager',
+        'EventManager',
+        'ProcessManager',
+        'VmenuManager',
+        'QuickMenuManager',
+        'RemoteManager',
+        'SettingsManager',
+        'SayAllManager',
+        'TableManager',
+        'TextManager',
+        'BarrierManager',
+        'DebugManager'],
+    'commandFolderList': [
+        'commands',
+        'onKeyInput',
+        'onByteInput',
+        'onCursorChange',
+        'onScreenUpdate',
+        'onScreenChanged',
+        'onHeartBeat',
+        'onPlugInputDevice',
+        'onApplicationChange',
+        'onSwitchApplicationProfile',
+        'help',
+        'vmenu-navigation',
+    ],
 }

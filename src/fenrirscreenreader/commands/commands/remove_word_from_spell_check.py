@@ -4,6 +4,8 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
 from fenrirscreenreader.utils import word_utils
 import string
 initialized = False
@@ -12,43 +14,61 @@ try:
     initialized = True
 except Exception as e:
     pass
-    
+
+
 class command():
     def __init__(self):
         self.language = ''
         self.spellChecker = None
+
     def initialize(self, environment):
         self.env = environment
-        self.updateSpellLanguage()
+        self.update_spell_language()
+
     def shutdown(self):
         pass
-    def getDescription(self):
-        return _('removes the current word from the exceptions dictionary')        
-    def updateSpellLanguage(self):  
-        self.spellChecker = enchant.Dict(self.env['runtime']['settingsManager'].getSetting('general', 'spellCheckLanguage'))
-        self.language = self.env['runtime']['settingsManager'].getSetting('general', 'spellCheckLanguage')      
-       
+
+    def get_description(self):
+        return _('removes the current word from the exceptions dictionary')
+
+    def update_spell_language(self):
+        self.spellChecker = enchant.Dict(
+            self.env['runtime']['SettingsManager'].get_setting(
+                'general', 'spellCheckLanguage'))
+        self.language = self.env['runtime']['SettingsManager'].get_setting(
+            'general', 'spellCheckLanguage')
+
     def run(self):
         if not initialized:
-           self.env['runtime']['outputManager'].presentText(_('pyenchant is not installed'), interrupt=True) 
-           return
-        if self.env['runtime']['settingsManager'].getSetting('general', 'spellCheckLanguage') != self.language:
+            self.env['runtime']['OutputManager'].present_text(
+                _('pyenchant is not installed'), interrupt=True)
+            return
+        if self.env['runtime']['SettingsManager'].get_setting(
+                'general', 'spellCheckLanguage') != self.language:
             try:
-                self.updateSpellLanguage()
+                self.update_spell_language()
             except Exception as e:
-                return    
+                return
 
-        cursorPos = self.env['runtime']['cursorManager'].getReviewOrTextCursor()
-            
+        cursor_pos = self.env['runtime']['CursorManager'].get_review_or_text_cursor()
+
         # get the word
-        newContent = self.env['screen']['newContentText'].split('\n')[cursorPos['y']]
-        x, y, currWord, endOfScreen, lineBreak =  word_utils.getCurrentWord(cursorPos['x'], 0, newContent)                  
-        currWord = currWord.strip(string.whitespace + r'!"#$%&()*+,-./:;<=Â?@[\\]^_{|}~')
-        if not currWord.isspace():
-            if self.spellChecker.is_removed(currWord):
-                self.env['runtime']['outputManager'].presentText(_('{0} is not in the dictionary').format(currWord,), soundIcon='Cancel', interrupt=True)                
+        new_content = self.env['screen']['new_content_text'].split('\n')[
+            cursor_pos['y']]
+        x, y, curr_word, end_of_screen, line_break = word_utils.get_current_word(
+            cursor_pos['x'], 0, new_content)
+        curr_word = curr_word.strip(
+            string.whitespace +
+            r'!"#$%&()*+,-./:;<=Â?@[\\]^_{|}~')
+        if not curr_word.isspace():
+            if self.spellChecker.is_removed(curr_word):
+                self.env['runtime']['OutputManager'].present_text(
+                    _('{0} is not in the dictionary').format(
+                        curr_word,), sound_icon ='Cancel', interrupt=True)
             else:
-                self.spellChecker.remove(currWord)             
-                self.env['runtime']['outputManager'].presentText(_('{0} removed').format(currWord,), soundIcon='Accept', interrupt=True)                    
-    def setCallback(self, callback):
+                self.spellChecker.remove(curr_word)
+                self.env['runtime']['OutputManager'].present_text(
+                    _('{0} removed').format(curr_word,), sound_icon ='Accept', interrupt=True)
+
+    def set_callback(self, callback):
         pass

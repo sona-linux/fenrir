@@ -5,21 +5,29 @@
 # By Chrys, Storm Dragon, and contributers.
 
 
+from fenrirscreenreader.core.i18n import _
+
+
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
-    def getDescription(self):
-        return _('reads the contents of the current screen')        
+        pass
+
+    def get_description(self):
+        return _('reads the contents of the current screen')
 
     def run(self):
-        if self.env['screen']['newContentText'].isspace():
-            self.env['runtime']['outputManager'].presentText(_("screen is empty"), soundIcon='EmptyLine', interrupt=True)
-        else:    
-           self.env['runtime']['outputManager'].presentText(self.env['screen']['newContentText'],interrupt=True)
- 
-    def setCallback(self, callback):
+        if self.env['screen']['new_content_text'].isspace():
+            self.env['runtime']['OutputManager'].present_text(
+                _("screen is empty"), sound_icon ='EmptyLine', interrupt=True)
+        else:
+            self.env['runtime']['OutputManager'].present_text(
+                self.env['screen']['new_content_text'], interrupt=True)
+
+    def set_callback(self, callback):
         pass

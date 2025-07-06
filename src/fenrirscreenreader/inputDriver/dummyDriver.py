@@ -6,7 +6,8 @@
 
 import time
 from fenrirscreenreader.core import debug
-from fenrirscreenreader.core.inputDriver import inputDriver
+from fenrirscreenreader.core.inputDriver import InputDriver as inputDriver
+
 
 class driver(inputDriver):
     def __init__(self):

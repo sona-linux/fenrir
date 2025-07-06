@@ -4,26 +4,36 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
 import datetime
+
 
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
-    def getDescription(self):
-        return _('presents the time')        
+        pass
+
+    def get_description(self):
+        return _('presents the time')
 
     def run(self):
-        timeFormat = self.env['runtime']['settingsManager'].getSetting('general', 'timeFormat')
+        time_format = self.env['runtime']['SettingsManager'].get_setting(
+            'general', 'time_format')
 
         # get the time formatted
-        timeString = datetime.datetime.strftime(datetime.datetime.now(), timeFormat)
+        time_string = datetime.datetime.strftime(
+            datetime.datetime.now(), time_format)
 
-        # present the time via speak and braile, there is no soundicon, interrupt the current speech
-        self.env['runtime']['outputManager'].presentText(timeString , soundIcon='', interrupt=True)
+        # present the time via speak and braile, there is no soundicon,
+        # interrupt the current speech
+        self.env['runtime']['OutputManager'].present_text(
+            time_string, sound_icon ='', interrupt=True)
 
-    def setCallback(self, callback):
+    def set_callback(self, callback):
         pass

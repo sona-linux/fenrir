@@ -4,32 +4,40 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributers.
 
+from fenrirscreenreader.core.i18n import _
+
 from fenrirscreenreader.utils import mark_utils
+
 
 class command():
     def __init__(self):
         pass
+
     def initialize(self, environment):
         self.env = environment
+
     def shutdown(self):
-        pass 
-    def getDescription(self):
-        return _('Reads from the top of the screen to the cursor position')        
+        pass
+
+    def get_description(self):
+        return _('Reads from the top of the screen to the cursor position')
 
     def run(self):
         # Prefer review cursor over text cursor
         if self.env['screen']['newCursorReview']:
-            cursorPos = self.env['screen']['newCursorReview'].copy()
+            cursor_pos = self.env['screen']['newCursorReview'].copy()
         else:
-            cursorPos = self.env['screen']['newCursor'].copy()
+            cursor_pos = self.env['screen']['new_cursor'].copy()
 
-        textBeforeCursor = mark_utils.getTextBeforeMark(cursorPos, self.env['screen']['newContentText'])
+        text_before_cursor = mark_utils.get_text_before_mark(
+            cursor_pos, self.env['screen']['new_content_text'])
 
-        if textBeforeCursor.isspace():
-            self.env['runtime']['outputManager'].presentText(_("blank"), soundIcon='EmptyLine', interrupt=True)
+        if text_before_cursor.isspace():
+            self.env['runtime']['OutputManager'].present_text(
+                _("blank"), sound_icon ='EmptyLine', interrupt=True)
         else:
-            self.env['runtime']['outputManager'].presentText(textBeforeCursor, interrupt=True)
-   
-    def setCallback(self, callback):
+            self.env['runtime']['OutputManager'].present_text(
+                text_before_cursor, interrupt=True)
+
+    def set_callback(self, callback):
         pass
-
