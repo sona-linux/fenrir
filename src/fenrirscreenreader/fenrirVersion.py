@@ -5,4 +5,4 @@
 # By Chrys, Storm Dragon, and contributers.
 
 version = "2025.07.06"
-codeName = "master"
+code_name = "master"
