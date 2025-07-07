@@ -2,21 +2,21 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
-from fenrirscreenreader.core import debug
 import string
 from collections import OrderedDict
 
+from fenrirscreenreader.core import debug
+
 punctuation_data = {
-    'LEVELDICT': {
-        'none': '',
-        'some': '#-$~+*-/\\@',
-        'most': '.,:-$~ +*-/\\@!#%^&*()[]}{<>;',
-        'all': string.punctuation + ' §',
+    "LEVELDICT": {
+        "none": "",
+        "some": "#-$~+*-/\\@",
+        "most": ".,:-$~ +*-/\\@!#%^&*()[]}{<>;",
+        "all": string.punctuation + " §",
     },
-    'PUNCTDICT': {
-    },
-    'CUSTOMDICT': OrderedDict(),
-    'EMOTICONDICT': OrderedDict(),
+    "PUNCTDICT": {},
+    "CUSTOMDICT": OrderedDict(),
+    "EMOTICONDICT": OrderedDict(),
 }

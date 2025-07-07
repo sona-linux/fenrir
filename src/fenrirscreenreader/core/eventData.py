@@ -2,10 +2,11 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
+
+from enum import Enum
 
 from fenrirscreenreader.core import debug
-from enum import Enum
 
 
 class FenrirEventType(Enum):

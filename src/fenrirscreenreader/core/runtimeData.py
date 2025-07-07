@@ -2,23 +2,23 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 from fenrirscreenreader.core import debug
 
 runtime_data = {
-    'SpeechDriver': None,
-    'ScreenDriver': None,
-    'SoundDriver': None,
-    'InputDriver': None,
-    'RemoteDriver': None,
-    'InputManager': None,
-    'CommandManager': None,
-    'ScreenManager': None,
-    'OutputManager': None,
-    'DebugManager': None,
-    'SettingsManager': None,
-    'FenrirManager': None,
-    'EventManager': None,
-    'ProcessManager': None,
+    "SpeechDriver": None,
+    "ScreenDriver": None,
+    "SoundDriver": None,
+    "InputDriver": None,
+    "RemoteDriver": None,
+    "InputManager": None,
+    "CommandManager": None,
+    "ScreenManager": None,
+    "OutputManager": None,
+    "DebugManager": None,
+    "SettingsManager": None,
+    "FenrirManager": None,
+    "EventManager": None,
+    "ProcessManager": None,
 }

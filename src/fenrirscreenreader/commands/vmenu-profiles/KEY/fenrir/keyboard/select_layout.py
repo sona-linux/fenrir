@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 
+import importlib.util
+import os
+
 from fenrirscreenreader.core.i18n import _
 
-import os
-import importlib.util
-
 # Load base configuration class
-_base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
+_base_path = os.path.join(os.path.dirname(__file__), "..", "config_base.py")
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
@@ -22,20 +22,19 @@ class command(config_command):
 
     def run(self):
         current_layout = self.get_setting(
-            'keyboard', 'keyboardLayout', 'desktop')
+            "keyboard", "keyboardLayout", "desktop"
+        )
 
         # Present current layout
         self.present_text(f"Current keyboard layout: {current_layout}")
 
         # Find available keyboard layouts
-        keyboard_path = '/etc/fenrirscreenreader/keyboard'
+        keyboard_path = "/etc/fenrirscreenreader/keyboard"
         if not os.path.isdir(keyboard_path):
             # Development path
             keyboard_path = os.path.join(
-                os.path.dirname(
-                    self.settings_file),
-                '..',
-                'keyboard')
+                os.path.dirname(self.settings_file), "..", "keyboard"
+            )
 
         available_layouts = self.get_available_layouts(keyboard_path)
 
@@ -49,19 +48,22 @@ class command(config_command):
                 # Current layout not found, use first available
                 new_layout = available_layouts[0]
 
-            success = self.set_setting('keyboard', 'keyboardLayout', new_layout)
+            success = self.set_setting(
+                "keyboard", "keyboardLayout", new_layout
+            )
 
             if success:
                 self.present_text(f"Keyboard layout changed to: {new_layout}")
                 self.present_text(
-                    "Please restart Fenrir for this change to take effect.")
-                self.play_sound('Accept')
+                    "Please restart Fenrir for this change to take effect."
+                )
+                self.play_sound("Accept")
             else:
                 self.present_text("Failed to change keyboard layout")
-                self.play_sound('Error')
+                self.play_sound("Error")
         else:
             self.present_text("Only default keyboard layout is available")
-            self.play_sound('Cancel')
+            self.play_sound("Cancel")
 
     def get_available_layouts(self, keyboard_path):
         """Find available keyboard layout files"""
@@ -70,7 +72,7 @@ class command(config_command):
         if os.path.isdir(keyboard_path):
             try:
                 for file in os.listdir(keyboard_path):
-                    if file.endswith('.conf') and not file.startswith('.'):
+                    if file.endswith(".conf") and not file.startswith("."):
                         layout_name = file[:-5]  # Remove .conf extension
                         layouts.append(layout_name)
             except Exception:
@@ -78,6 +80,6 @@ class command(config_command):
 
         # Ensure we have at least the default layouts
         if not layouts:
-            layouts = ['desktop', 'laptop']
+            layouts = ["desktop", "laptop"]
 
         return sorted(layouts)

@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 from fenrirscreenreader.core import debug
 
 
-class speech_driver():
+class speech_driver:
     def __init__(self):
         pass
 
@@ -50,7 +50,7 @@ class speech_driver():
     def set_voice(self, voice):
         if not self._is_initialized:
             return
-        if voice == '':
+        if voice == "":
             return
         self.voice = voice
 
@@ -81,7 +81,7 @@ class speech_driver():
             return
         if not isinstance(module, str):
             return
-        if module == '':
+        if module == "":
             return
         self.module = module
 
@@ -94,7 +94,7 @@ class speech_driver():
             return
         if not isinstance(language, str):
             return
-        if language == '':
+        if language == "":
             return
         self.language = language
 

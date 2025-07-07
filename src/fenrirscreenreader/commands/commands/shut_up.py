@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 
 from fenrirscreenreader.core.i18n import _
 
 
-class command():
+class command:
     def __init__(self):
         pass
 
@@ -19,14 +19,14 @@ class command():
         pass
 
     def get_description(self):
-        return _('Interrupts the current presentation')
+        return _("Interrupts the current presentation")
 
     def run(self):
-        if len(
-                self.env['input']['prevDeepestInput']) > len(
-                self.env['input']['currInput']):
+        if len(self.env["input"]["prevDeepestInput"]) > len(
+            self.env["input"]["currInput"]
+        ):
             return
-        self.env['runtime']['OutputManager'].interrupt_output()
+        self.env["runtime"]["OutputManager"].interrupt_output()
 
     def set_callback(self, callback):
         pass

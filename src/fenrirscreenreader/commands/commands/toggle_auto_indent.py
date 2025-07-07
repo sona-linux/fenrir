@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 from fenrirscreenreader.core.i18n import _
 
 
-class command():
+class command:
     def __init__(self):
         pass
 
@@ -18,20 +18,30 @@ class command():
         pass
 
     def get_description(self):
-        return _('enables or disables automatic reading of indentation level changes')
+        return _(
+            "enables or disables automatic reading of indentation level changes"
+        )
 
     def run(self):
-        self.env['runtime']['SettingsManager'].set_setting(
-            'general', 'autoPresentIndent', str(
-                not self.env['runtime']['SettingsManager'].get_setting_as_bool(
-                    'general', 'autoPresentIndent')))
-        if self.env['runtime']['SettingsManager'].get_setting_as_bool(
-                'general', 'autoPresentIndent'):
-            self.env['runtime']['OutputManager'].present_text(
-                _("autoindent enabled"), sound_icon ='', interrupt=True)
+        self.env["runtime"]["SettingsManager"].set_setting(
+            "general",
+            "autoPresentIndent",
+            str(
+                not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
+                    "general", "autoPresentIndent"
+                )
+            ),
+        )
+        if self.env["runtime"]["SettingsManager"].get_setting_as_bool(
+            "general", "autoPresentIndent"
+        ):
+            self.env["runtime"]["OutputManager"].present_text(
+                _("autoindent enabled"), sound_icon="", interrupt=True
+            )
         else:
-            self.env['runtime']['OutputManager'].present_text(
-                _("autoindent disabled"), sound_icon ='', interrupt=True)
+            self.env["runtime"]["OutputManager"].present_text(
+                _("autoindent disabled"), sound_icon="", interrupt=True
+            )
 
     def set_callback(self, callback):
         pass

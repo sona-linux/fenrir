@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 
 # this command is just to initialize stuff.
@@ -12,22 +12,25 @@
 from fenrirscreenreader.core.i18n import _
 
 
-class command():
+class command:
     def __init__(self):
         pass
 
     def initialize(self, environment):
         self.env = environment
         # clipboard
-        self.env['runtime']['MemoryManager'].add_index_list(
-            'clipboardHistory', self.env['runtime']['SettingsManager'].get_setting_as_int(
-                'general', 'numberOfClipboards'))
+        self.env["runtime"]["MemoryManager"].add_index_list(
+            "clipboardHistory",
+            self.env["runtime"]["SettingsManager"].get_setting_as_int(
+                "general", "numberOfClipboards"
+            ),
+        )
 
     def shutdown(self):
         pass
 
     def get_description(self):
-        return 'No description found'
+        return "No description found"
 
     def run(self):
         pass

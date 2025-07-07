@@ -2,19 +2,20 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 import time
+
 from fenrirscreenreader.core import debug
 
 
-class InputDriver():
+class InputDriver:
     def __init__(self):
         self._initialized = False
 
     def initialize(self, environment):
         self.env = environment
-        self.env['runtime']['InputManager'].set_shortcut_type('KEY')
+        self.env["runtime"]["InputManager"].set_shortcut_type("KEY")
         self._is_initialized = True
 
     def shutdown(self):
@@ -29,7 +30,7 @@ class InputDriver():
     def clear_event_buffer(self):
         if not self._initialized:
             return
-        del self.env['input']['eventBuffer'][:]
+        del self.env["input"]["eventBuffer"][:]
 
     def update_input_devices(self, new_devices=None, init=False):
         if not self._initialized:
@@ -63,12 +64,14 @@ class InputDriver():
             return self.ungrab_all_devices()
         except Exception as e:
             # Just log the failure and inform the user
-            if hasattr(
-                    self,
-                    'env') and 'runtime' in self.env and 'DebugManager' in self.env['runtime']:
-                self.env['runtime']['DebugManager'].write_debug_out(
+            if (
+                hasattr(self, "env")
+                and "runtime" in self.env
+                and "DebugManager" in self.env["runtime"]
+            ):
+                self.env["runtime"]["DebugManager"].write_debug_out(
                     f"Emergency device release failed: {str(e)}",
-                    debug.DebugLevel.ERROR
+                    debug.DebugLevel.ERROR,
                 )
             else:
                 print(f"Emergency device release failed: {str(e)}")
@@ -93,4 +96,4 @@ class InputDriver():
         try:
             self.remove_all_devices()
         except Exception as e:
-            print(f'InputDriver __del__: Error removing devices: {str(e)}')
+            print(f"InputDriver __del__: Error removing devices: {str(e)}")

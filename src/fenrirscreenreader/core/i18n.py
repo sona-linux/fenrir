@@ -2,11 +2,11 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
+import builtins
 import gettext
 import locale
-import builtins
 
 # the only function we really need to call here is gettext.install.
 # Python3 has simplified this.

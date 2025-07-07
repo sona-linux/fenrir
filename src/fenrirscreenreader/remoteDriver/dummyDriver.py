@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 from fenrirscreenreader.core import debug
 from fenrirscreenreader.core.remoteDriver import RemoteDriver as remoteDriver

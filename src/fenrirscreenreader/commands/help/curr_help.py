@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 from fenrirscreenreader.core.i18n import _
 
 
-class command():
+class command:
     def __init__(self):
         pass
 
@@ -18,11 +18,11 @@ class command():
         pass
 
     def get_description(self):
-        return _('get current help message')
+        return _("get current help message")
 
     def run(self):
-        text = self.env['runtime']['HelpManager'].get_help_for_current_index()
-        self.env['runtime']['OutputManager'].present_text(text, interrupt=True)
+        text = self.env["runtime"]["HelpManager"].get_help_for_current_index()
+        self.env["runtime"]["OutputManager"].present_text(text, interrupt=True)
 
     def set_callback(self, callback):
         pass

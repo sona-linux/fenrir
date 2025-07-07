@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 
 from fenrirscreenreader.core.i18n import _
 
 
-class command():
+class command:
     def __init__(self):
         pass
 
@@ -19,10 +19,10 @@ class command():
         pass
 
     def get_description(self):
-        return _('exits Fenrir')
+        return _("exits Fenrir")
 
     def run(self):
-        self.env['runtime']['EventManager'].stop_main_event_loop()
+        self.env["runtime"]["EventManager"].stop_main_event_loop()
 
     def set_callback(self, callback):
         pass

@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
 # Debugger module for the Fenrir screen reader.
 
-from fenrirscreenreader.core import debug
-from datetime import datetime
-import pathlib
 import os
+import pathlib
+from datetime import datetime
+
+from fenrirscreenreader.core import debug
 
 
-class DebugManager():
-    def __init__(self, file_name=''):
+class DebugManager:
+    def __init__(self, file_name=""):
         self._file = None
         self._fileOpened = False
-        self._fileName = '/tmp/fenrir_' + \
-            str(os.getpid()) + '_' + str(datetime.utcnow().strftime('%Y-%m-%d_%H-%M-%S')) + '.log'
-        if file_name != '':
+        self._fileName = (
+            "/tmp/fenrir_"
+            + str(os.getpid())
+            + "_"
+            + str(datetime.utcnow().strftime("%Y-%m-%d_%H-%M-%S"))
+            + ".log"
+        )
+        if file_name != "":
             self._fileName = file_name
 
     def initialize(self, environment):
@@ -27,18 +33,18 @@ class DebugManager():
             self.shutdown()
         except Exception as e:
             # Cannot use debug manager to log its own shutdown errors
-            print(f'DebugManager shutdown: Error during shutdown: {e}')
+            print(f"DebugManager shutdown: Error during shutdown: {e}")
 
-    def open_debug_file(self, file_name=''):
+    def open_debug_file(self, file_name=""):
         self._fileOpened = False
-        if file_name != '':
+        if file_name != "":
             self._fileName = file_name
-        if self._fileName != '':
+        if self._fileName != "":
             directory = os.path.dirname(self._fileName)
             if not os.path.exists(directory):
                 pathlib.Path(directory).mkdir(parents=True, exist_ok=True)
             try:
-                self._file = open(self._fileName, 'a')
+                self._file = open(self._fileName, "a")
                 # Set readable permissions for all users (644)
                 os.chmod(self._fileName, 0o644)
                 self._fileOpened = True
@@ -46,44 +52,54 @@ class DebugManager():
                 print(e)
 
     def write_debug_out(
-            self,
-            text,
-            level=debug.DebugLevel.DEACTIVE,
-            on_any_level=False):
+        self, text, level=debug.DebugLevel.DEACTIVE, on_any_level=False
+    ):
 
-        mode = self.env['runtime']['SettingsManager'].get_setting(
-            'general', 'debug_mode')
-        if mode == '':
-            mode = 'FILE'
-        mode = mode.upper().split(',')
-        file_mode = 'FILE' in mode
-        print_mode = 'PRINT' in mode
+        mode = self.env["runtime"]["SettingsManager"].get_setting(
+            "general", "debug_mode"
+        )
+        if mode == "":
+            mode = "FILE"
+        mode = mode.upper().split(",")
+        file_mode = "FILE" in mode
+        print_mode = "PRINT" in mode
 
         if (
-            int(self.env['runtime']['SettingsManager'].get_setting_as_int(
-                'general', 'debug_level')) < int(level)) and not (
-            on_any_level and int(self.env['runtime']['SettingsManager'].get_setting_as_int(
-                'general', 'debug_level')) > int(debug.DebugLevel.DEACTIVE)):
+            int(
+                self.env["runtime"]["SettingsManager"].get_setting_as_int(
+                    "general", "debug_level"
+                )
+            )
+            < int(level)
+        ) and not (
+            on_any_level
+            and int(
+                self.env["runtime"]["SettingsManager"].get_setting_as_int(
+                    "general", "debug_level"
+                )
+            )
+            > int(debug.DebugLevel.DEACTIVE)
+        ):
             if self._fileOpened:
                 self.close_debug_file()
             return
         else:
             if not self._fileOpened and file_mode:
                 self.open_debug_file()
-            timestamp = str(datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S.%f'))
+            timestamp = str(datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S.%f"))
             if on_any_level:
-                level_info = 'INFO ANY'
+                level_info = "INFO ANY"
             else:
                 level_info = str(level)
 
             # Changed order: text comes first, then level and timestamp
-            msg = text + ' - ' + level_info + ' ' + timestamp
+            msg = text + " - " + level_info + " " + timestamp
 
             if print_mode:
                 print(msg)
             if file_mode:
                 try:
-                    self._file.write(msg + '\n')
+                    self._file.write(msg + "\n")
                 except Exception as e:
                     print(e)
 

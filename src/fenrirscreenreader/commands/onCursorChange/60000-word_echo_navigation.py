@@ -2,15 +2,15 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
-from fenrirscreenreader.core.i18n import _
-
-from fenrirscreenreader.utils import word_utils
 import string
 
+from fenrirscreenreader.core.i18n import _
+from fenrirscreenreader.utils import word_utils
 
-class command():
+
+class command:
     def __init__(self):
         pass
 
@@ -21,41 +21,54 @@ class command():
         pass
 
     def get_description(self):
-        return 'No Description found'
+        return "No Description found"
 
     def run(self):
         # is navigation?
-        if not abs(self.env['screen']['old_cursor']['x'] -
-                   self.env['screen']['new_cursor']['x']) > 1:
+        if (
+            not abs(
+                self.env["screen"]["old_cursor"]["x"]
+                - self.env["screen"]["new_cursor"]["x"]
+            )
+            > 1
+        ):
             return
 
         # just when cursor move worddetection is needed
-        if not self.env['runtime']['CursorManager'].is_cursor_horizontal_move():
+        if not self.env["runtime"][
+            "CursorManager"
+        ].is_cursor_horizontal_move():
             return
         # for now no new line
-        if self.env['runtime']['CursorManager'].is_cursor_vertical_move():
+        if self.env["runtime"]["CursorManager"].is_cursor_vertical_move():
             return
         # currently writing
-        if self.env['runtime']['ScreenManager'].is_delta():
+        if self.env["runtime"]["ScreenManager"].is_delta():
             return
 
         # get the word
-        new_content = self.env['screen']['new_content_text'].split(
-            '\n')[self.env['screen']['new_cursor']['y']]
-        x, y, curr_word, end_of_screen, line_break = word_utils.get_current_word(
-            self.env['screen']['new_cursor']['x'], 0, new_content)
+        new_content = self.env["screen"]["new_content_text"].split("\n")[
+            self.env["screen"]["new_cursor"]["y"]
+        ]
+        x, y, curr_word, end_of_screen, line_break = (
+            word_utils.get_current_word(
+                self.env["screen"]["new_cursor"]["x"], 0, new_content
+            )
+        )
 
         # is there a word?
-        if curr_word == '':
+        if curr_word == "":
             return
 
         # at the start of a word
-        if (x + len(curr_word) != self.env['screen']['new_cursor']['x']) and \
-                (self.env['screen']['new_cursor']['x'] != x):
+        if (x + len(curr_word) != self.env["screen"]["new_cursor"]["x"]) and (
+            self.env["screen"]["new_cursor"]["x"] != x
+        ):
             return
 
-        self.env['runtime']['OutputManager'].present_text(
-            curr_word, interrupt=True, flush=False)
+        self.env["runtime"]["OutputManager"].present_text(
+            curr_word, interrupt=True, flush=False
+        )
 
     def set_callback(self, callback):
         pass

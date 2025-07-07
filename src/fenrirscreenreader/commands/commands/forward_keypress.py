@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 
 from fenrirscreenreader.core.i18n import _
 
 
-class command():
+class command:
     def __init__(self):
         pass
 
@@ -19,12 +19,13 @@ class command():
         pass
 
     def get_description(self):
-        return _('sends the following keypress to the terminal or application')
+        return _("sends the following keypress to the terminal or application")
 
     def run(self):
-        self.env['input']['keyForeward'] = 3
-        self.env['runtime']['OutputManager'].present_text(
-            _('Forward next keypress'), interrupt=True)
+        self.env["input"]["keyForeward"] = 3
+        self.env["runtime"]["OutputManager"].present_text(
+            _("Forward next keypress"), interrupt=True
+        )
 
     def set_callback(self, callback):
         pass

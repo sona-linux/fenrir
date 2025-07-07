@@ -2,18 +2,19 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
+
+import time
+from ctypes import c_bool
+from multiprocessing import Queue
+from multiprocessing.sharedctypes import Value
+from queue import Empty
 
 from fenrirscreenreader.core import debug
 from fenrirscreenreader.core.eventData import FenrirEventType
-from queue import Empty
-import time
-from multiprocessing import Queue
-from multiprocessing.sharedctypes import Value
-from ctypes import c_bool
 
 
-class EventManager():
+class EventManager:
     def __init__(self):
         self.running = Value(c_bool, True)
         # Bounded queue to prevent memory exhaustion
@@ -33,40 +34,45 @@ class EventManager():
         # print('NET loop ' + str(time.time() - st))
 
     def event_dispatcher(self, event):
-        self.env['runtime']['DebugManager'].write_debug_out(
-            'EventManager:event_dispatcher:start: event: ' + str(event['Type']), debug.DebugLevel.INFO)
+        self.env["runtime"]["DebugManager"].write_debug_out(
+            "EventManager:event_dispatcher:start: event: "
+            + str(event["Type"]),
+            debug.DebugLevel.INFO,
+        )
 
         if not event:
             return
-        if not event['Type']:
+        if not event["Type"]:
             return
-        if event['Type'] == FenrirEventType.ignore:
+        if event["Type"] == FenrirEventType.ignore:
             return
-        elif event['Type'] == FenrirEventType.stop_main_loop:
+        elif event["Type"] == FenrirEventType.stop_main_loop:
             self.handle_stop_main_loop(event)
-        elif event['Type'] == FenrirEventType.screen_update:
-            self.env['runtime']['FenrirManager'].handle_screen_update(event)
-        elif event['Type'] == FenrirEventType.keyboard_input:
-            self.env['runtime']['FenrirManager'].handle_input(event)
-        elif event['Type'] == FenrirEventType.plug_input_device:
-            self.env['runtime']['FenrirManager'].handle_plug_input_device(event)
-        elif event['Type'] == FenrirEventType.screen_changed:
-            self.env['runtime']['FenrirManager'].handle_screen_change(event)
-        elif event['Type'] == FenrirEventType.heart_beat:
-            self.env['runtime']['FenrirManager'].handle_heart_beat(event)
-        elif event['Type'] == FenrirEventType.execute_command:
-            self.env['runtime']['FenrirManager'].handle_execute_command(event)
-        elif event['Type'] == FenrirEventType.byte_input:
-            self.env['runtime']['FenrirManager'].handle_byte_input(event)
-        elif event['Type'] == FenrirEventType.remote_incomming:
-            self.env['runtime']['FenrirManager'].handle_remote_incomming(event)
+        elif event["Type"] == FenrirEventType.screen_update:
+            self.env["runtime"]["FenrirManager"].handle_screen_update(event)
+        elif event["Type"] == FenrirEventType.keyboard_input:
+            self.env["runtime"]["FenrirManager"].handle_input(event)
+        elif event["Type"] == FenrirEventType.plug_input_device:
+            self.env["runtime"]["FenrirManager"].handle_plug_input_device(
+                event
+            )
+        elif event["Type"] == FenrirEventType.screen_changed:
+            self.env["runtime"]["FenrirManager"].handle_screen_change(event)
+        elif event["Type"] == FenrirEventType.heart_beat:
+            self.env["runtime"]["FenrirManager"].handle_heart_beat(event)
+        elif event["Type"] == FenrirEventType.execute_command:
+            self.env["runtime"]["FenrirManager"].handle_execute_command(event)
+        elif event["Type"] == FenrirEventType.byte_input:
+            self.env["runtime"]["FenrirManager"].handle_byte_input(event)
+        elif event["Type"] == FenrirEventType.remote_incomming:
+            self.env["runtime"]["FenrirManager"].handle_remote_incomming(event)
 
     def is_main_event_loop_running(self):
         return self.running.value == 1
 
     def start_main_event_loop(self):
         self.running.value = 1
-        while (self.is_main_event_loop_running()):
+        while self.is_main_event_loop_running():
             self.proceed_event_loop()
 
     def handle_stop_main_loop(self, event):
@@ -75,7 +81,8 @@ class EventManager():
 
     def stop_main_event_loop(self):
         self._eventQueue.put(
-            {"Type": FenrirEventType.stop_main_loop, "data": None})
+            {"Type": FenrirEventType.stop_main_loop, "data": None}
+        )
 
     def clean_event_queue(self):
         if self._eventQueue.empty():
@@ -108,12 +115,14 @@ class EventManager():
             # Queue full - drop oldest event and add new one for critical
             # events
             if event in [
-                    FenrirEventType.screen_update,
-                    FenrirEventType.keyboard_input]:
+                FenrirEventType.screen_update,
+                FenrirEventType.keyboard_input,
+            ]:
                 try:
                     self._eventQueue.get_nowait()  # Remove oldest
                     self._eventQueue.put(
-                        {"Type": event, "data": data}, timeout=0.1)
+                        {"Type": event, "data": data}, timeout=0.1
+                    )
                 except BaseException:
                     pass  # If still can't add, drop the event
             # For non-critical events, just drop them if queue is full
