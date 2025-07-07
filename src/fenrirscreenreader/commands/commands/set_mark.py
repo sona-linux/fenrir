@@ -28,6 +28,20 @@ class command:
             )
             return
 
+        # If in table mode, set header row instead of regular mark
+        if self.env["runtime"]["TableManager"].is_table_mode():
+            success = self.env["runtime"]["TableManager"].set_header_row_from_cursor()
+            if success:
+                self.env["runtime"]["OutputManager"].present_text(
+                    _("header row set"), sound_icon="PlaceStartMark", interrupt=True
+                )
+            else:
+                self.env["runtime"]["OutputManager"].present_text(
+                    _("could not set header row"), interrupt=True
+                )
+            return
+
+        # Regular mark functionality
         curr_mark = self.env["runtime"]["CursorManager"].set_mark()
         if curr_mark == 1:
             self.env["runtime"]["OutputManager"].present_text(
