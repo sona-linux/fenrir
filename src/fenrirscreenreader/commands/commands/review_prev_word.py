@@ -39,6 +39,10 @@ class command:
                     self.env["runtime"]["OutputManager"].present_text(
                         output_text, interrupt=True, flush=False
                     )
+                    # Play start of line sound
+                    self.env["runtime"]["OutputManager"].present_text(
+                        _("start of line"), interrupt=False, sound_icon="StartOfLine"
+                    )
             elif table_info:
                 # Normal column navigation - announce cell content with column info
                 output_text = f"{table_info['cell_content']} {table_info['column_header']}"

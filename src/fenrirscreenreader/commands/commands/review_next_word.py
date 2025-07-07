@@ -57,13 +57,9 @@ class command:
             return  # ALWAYS return in table mode to prevent regular word navigation
 
         # Regular word navigation (only when NOT in table mode)
-        self.env["screen"]["oldCursorReview"] = self.env["screen"][
-            "newCursorReview"
-        ]
-        if self.env["screen"]["newCursorReview"] is None:
-            self.env["screen"]["newCursorReview"] = self.env["screen"][
-                "new_cursor"
-            ].copy()
+        self.env["runtime"][
+            "CursorManager"
+        ].enter_review_mode_curr_text_cursor()
 
         (
             self.env["screen"]["newCursorReview"]["x"],
