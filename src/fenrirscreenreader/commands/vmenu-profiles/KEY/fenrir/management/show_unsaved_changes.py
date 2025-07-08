@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 
-from fenrirscreenreader.core.i18n import _
-
 import configparser
 
+from fenrirscreenreader.core.i18n import _
 
-class command():
+
+class command:
     def __init__(self):
         pass
 
@@ -19,27 +19,31 @@ class command():
         return "Show temporary changes not yet saved to file"
 
     def run(self):
-        self.env['runtime']['OutputManager'].present_text(
-            "Checking for unsaved changes...", interrupt=True)
+        self.env["runtime"]["OutputManager"].present_text(
+            "Checking for unsaved changes...", interrupt=True
+        )
 
         try:
             # Read the current config file
-            settings_file = self.env['runtime']['SettingsManager'].settings_file
+            settings_file = self.env["runtime"][
+                "SettingsManager"
+            ].settings_file
             file_config = configparser.ConfigParser(interpolation=None)
             file_config.read(settings_file)
 
             # Compare with runtime settings
-            runtime_settings = self.env['runtime']['SettingsManager'].settings
+            runtime_settings = self.env["runtime"]["SettingsManager"].settings
 
             changes = []
 
             # Check speech settings specifically
             speech_sections = [
-                'speech',
-                'sound',
-                'keyboard',
-                'screen',
-                'general']
+                "speech",
+                "sound",
+                "keyboard",
+                "screen",
+                "general",
+            ]
 
             for section in speech_sections:
                 if section in runtime_settings and section in file_config:
@@ -52,31 +56,40 @@ class command():
 
                         if runtime_value != file_value:
                             changes.append(
-                                f"{section}.{option}: {file_value} → {runtime_value}")
+                                f"{section}.{option}: {file_value} → {runtime_value}"
+                            )
 
             if changes:
-                self.env['runtime']['OutputManager'].present_text(
-                    f"found {len(changes)} unsaved changes:", interrupt=True)
+                self.env["runtime"]["OutputManager"].present_text(
+                    f"found {len(changes)} unsaved changes:", interrupt=True
+                )
                 for change in changes[:5]:  # Limit to first 5 changes
-                    self.env['runtime']['OutputManager'].present_text(
-                        change, interrupt=True)
+                    self.env["runtime"]["OutputManager"].present_text(
+                        change, interrupt=True
+                    )
 
                 if len(changes) > 5:
-                    self.env['runtime']['OutputManager'].present_text(
-                        f"... and {len(changes) - 5} more changes", interrupt=True)
+                    self.env["runtime"]["OutputManager"].present_text(
+                        f"... and {len(changes) - 5} more changes",
+                        interrupt=True,
+                    )
 
-                self.env['runtime']['OutputManager'].present_text(
-                    "Use save command to make these changes permanent", interrupt=True)
-                self.env['runtime']['OutputManager'].play_sound('Accept')
+                self.env["runtime"]["OutputManager"].present_text(
+                    "Use save command to make these changes permanent",
+                    interrupt=True,
+                )
+                self.env["runtime"]["OutputManager"].play_sound("Accept")
             else:
-                self.env['runtime']['OutputManager'].present_text(
-                    "No unsaved changes found", interrupt=True)
-                self.env['runtime']['OutputManager'].play_sound('Cancel')
+                self.env["runtime"]["OutputManager"].present_text(
+                    "No unsaved changes found", interrupt=True
+                )
+                self.env["runtime"]["OutputManager"].play_sound("Cancel")
 
         except Exception as e:
-            self.env['runtime']['OutputManager'].present_text(
-                f"Error checking for changes: {str(e)}", interrupt=True)
-            self.env['runtime']['OutputManager'].play_sound('Error')
+            self.env["runtime"]["OutputManager"].present_text(
+                f"Error checking for changes: {str(e)}", interrupt=True
+            )
+            self.env["runtime"]["OutputManager"].play_sound("Error")
 
     def set_callback(self, callback):
         pass

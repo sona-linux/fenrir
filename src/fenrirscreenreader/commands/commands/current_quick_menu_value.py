@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 
 from fenrirscreenreader.core.i18n import _
 
 
-class command():
+class command:
     def __init__(self):
         pass
 
@@ -19,11 +19,13 @@ class command():
         pass
 
     def get_description(self):
-        return _('get current quick menu value')
+        return _("get current quick menu value")
 
     def run(self):
-        value = self.env['runtime']['QuickMenuManager'].get_current_value()
-        self.env['runtime']['OutputManager'].present_text(value, interrupt=True)
+        value = self.env["runtime"]["QuickMenuManager"].get_current_value()
+        self.env["runtime"]["OutputManager"].present_text(
+            value, interrupt=True
+        )
 
     def set_callback(self, callback):
         pass

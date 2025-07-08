@@ -2,16 +2,16 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
-from fenrirscreenreader.core import debug
-from fenrirscreenreader.core.remoteDriver import RemoteDriver as remoteDriver
-from fenrirscreenreader.core.eventData import FenrirEventType
-
-import select
-import socket
 import os
 import os.path
+import select
+import socket
+
+from fenrirscreenreader.core import debug
+from fenrirscreenreader.core.eventData import FenrirEventType
+from fenrirscreenreader.core.remoteDriver import RemoteDriver as remoteDriver
 
 
 class driver(remoteDriver):
@@ -20,16 +20,18 @@ class driver(remoteDriver):
 
     def initialize(self, environment):
         self.env = environment
-        self.env['runtime']['ProcessManager'].add_custom_event_thread(
-            self.watch_dog, multiprocess=True)
+        self.env["runtime"]["ProcessManager"].add_custom_event_thread(
+            self.watch_dog, multiprocess=True
+        )
 
     def watch_dog(self, active, event_queue):
         # echo "command say this is a test" | nc localhost 22447
         self.fenrirSock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.fenrirSock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self.host = '127.0.0.1'
-        self.port = self.env['runtime']['SettingsManager'].get_setting_as_int(
-            'remote', 'port')
+        self.host = "127.0.0.1"
+        self.port = self.env["runtime"]["SettingsManager"].get_setting_as_int(
+            "remote", "port"
+        )
         self.fenrirSock.bind((self.host, self.port))
         self.fenrirSock.listen(1)
         while active.value:
@@ -44,24 +46,30 @@ class driver(remoteDriver):
             try:
                 rawdata = client_sock.recv(8129)
             except Exception as e:
-                self.env['runtime']['DebugManager'].write_debug_out(
-                    'tcpDriver watch_dog: Error receiving data from client: ' + str(e),
-                    debug.DebugLevel.ERROR)
+                self.env["runtime"]["DebugManager"].write_debug_out(
+                    "tcpDriver watch_dog: Error receiving data from client: "
+                    + str(e),
+                    debug.DebugLevel.ERROR,
+                )
             try:
                 data = rawdata.decode("utf-8").rstrip().lstrip()
-                event_queue.put({"Type": FenrirEventType.remote_incomming,
-                                "data": data
-                                })
+                event_queue.put(
+                    {"Type": FenrirEventType.remote_incomming, "data": data}
+                )
             except Exception as e:
-                self.env['runtime']['DebugManager'].write_debug_out(
-                    'tcpDriver watch_dog: Error decoding/queuing data: ' + str(e),
-                    debug.DebugLevel.ERROR)
+                self.env["runtime"]["DebugManager"].write_debug_out(
+                    "tcpDriver watch_dog: Error decoding/queuing data: "
+                    + str(e),
+                    debug.DebugLevel.ERROR,
+                )
             try:
                 client_sock.close()
             except Exception as e:
-                self.env['runtime']['DebugManager'].write_debug_out(
-                    'tcpDriver watch_dog: Error closing client socket: ' + str(e),
-                    debug.DebugLevel.ERROR)
+                self.env["runtime"]["DebugManager"].write_debug_out(
+                    "tcpDriver watch_dog: Error closing client socket: "
+                    + str(e),
+                    debug.DebugLevel.ERROR,
+                )
         if self.fenrirSock:
             self.fenrirSock.close()
             self.fenrirSock = None

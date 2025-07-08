@@ -2,21 +2,22 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
+
+import _thread
+import importlib
+import os
+
+import pyperclip
 
 from fenrirscreenreader.core.i18n import _
 
-import importlib
-import _thread
-import pyperclip
-import os
 
-
-class command():
+class command:
     def __init__(self):
         pass
 
-    def initialize(self, environment, script_path=''):
+    def initialize(self, environment, script_path=""):
         self.env = environment
         self.script_path = script_path
 
@@ -32,7 +33,7 @@ class command():
     def _thread_run(self):
         try:
             # Remember original display environment variable if it exists
-            original_display = os.environ.get('DISPLAY', '')
+            original_display = os.environ.get("DISPLAY", "")
             clipboard_content = None
 
             # Try different display options
@@ -40,7 +41,7 @@ class command():
                 display = f":{i}"
                 try:
                     # Set display environment variable
-                    os.environ['DISPLAY'] = display
+                    os.environ["DISPLAY"] = display
                     # Attempt to get clipboard content
                     # Weird workaround for some distros
                     importlib.reload(pyperclip)
@@ -55,24 +56,32 @@ class command():
 
             # Restore original display setting
             if original_display:
-                os.environ['DISPLAY'] = original_display
+                os.environ["DISPLAY"] = original_display
             else:
-                os.environ.pop('DISPLAY', None)
+                os.environ.pop("DISPLAY", None)
 
             # Process the clipboard content if we found any
             if clipboard_content and isinstance(clipboard_content, str):
-                self.env['runtime']['MemoryManager'].add_value_to_first_index(
-                    'clipboardHistory', clipboard_content)
-                self.env['runtime']['OutputManager'].present_text(
-                    'Import to Clipboard', sound_icon ='CopyToClipboard', interrupt=True)
-                self.env['runtime']['OutputManager'].present_text(
-                    clipboard_content, sound_icon ='', interrupt=False)
+                self.env["runtime"]["MemoryManager"].add_value_to_first_index(
+                    "clipboardHistory", clipboard_content
+                )
+                self.env["runtime"]["OutputManager"].present_text(
+                    "Import to Clipboard",
+                    sound_icon="CopyToClipboard",
+                    interrupt=True,
+                )
+                self.env["runtime"]["OutputManager"].present_text(
+                    clipboard_content, sound_icon="", interrupt=False
+                )
             else:
-                self.env['runtime']['OutputManager'].present_text(
-                    'No text found in clipboard or no accessible display', interrupt=True)
+                self.env["runtime"]["OutputManager"].present_text(
+                    "No text found in clipboard or no accessible display",
+                    interrupt=True,
+                )
         except Exception as e:
-            self.env['runtime']['OutputManager'].present_text(
-                str(e), sound_icon ='', interrupt=False)
+            self.env["runtime"]["OutputManager"].present_text(
+                str(e), sound_icon="", interrupt=False
+            )
 
     def set_callback(self, callback):
         pass

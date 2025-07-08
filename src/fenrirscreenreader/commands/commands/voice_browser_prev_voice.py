@@ -3,7 +3,7 @@
 from fenrirscreenreader.core.i18n import _
 
 
-class command():
+class command:
     def __init__(self):
         pass
 
@@ -17,8 +17,8 @@ class command():
         return "Voice browser: previous voice"
 
     def run(self):
-        if 'voiceBrowserInstance' in self.env['runtime']:
-            self.env['runtime']['voiceBrowserInstance'].prev_voice()
+        if "voiceBrowserInstance" in self.env["runtime"]:
+            self.env["runtime"]["voiceBrowserInstance"].prev_voice()
 
     def set_callback(self, callback):
         pass

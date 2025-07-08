@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 
 from fenrirscreenreader.core.i18n import _
 
 
-class command():
+class command:
     def __init__(self):
         pass
 
@@ -19,16 +19,23 @@ class command():
         pass
 
     def get_description(self):
-        return ''
+        return ""
 
     def run(self):
-        if self.env['runtime']['PunctuationManager'].cycle_punctuation():
-            self.env['runtime']['OutputManager'].present_text(
-                self.env['runtime']['SettingsManager'].get_setting(
-                    'general', 'punctuationLevel'), interrupt=True, ignore_punctuation=True)
+        if self.env["runtime"]["PunctuationManager"].cycle_punctuation():
+            self.env["runtime"]["OutputManager"].present_text(
+                self.env["runtime"]["SettingsManager"].get_setting(
+                    "general", "punctuationLevel"
+                ),
+                interrupt=True,
+                ignore_punctuation=True,
+            )
         else:
-            self.env['runtime']['OutputManager'].present_text(
-                _('No punctuation found.'), interrupt=True, ignore_punctuation=True)
+            self.env["runtime"]["OutputManager"].present_text(
+                _("No punctuation found."),
+                interrupt=True,
+                ignore_punctuation=True,
+            )
 
     def set_callback(self, callback):
         pass

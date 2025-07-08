@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 
-from fenrirscreenreader.core.i18n import _
-
-import os
 import importlib.util
+import os
 import shutil
 
+from fenrirscreenreader.core.i18n import _
+
 # Load base configuration class
-_base_path = os.path.join(os.path.dirname(__file__), '..', 'config_base.py')
+_base_path = os.path.join(os.path.dirname(__file__), "..", "config_base.py")
 _spec = importlib.util.spec_from_file_location("config_base", _base_path)
 _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
@@ -30,8 +30,9 @@ class command(config_command):
         if not backupSuccess:
             self.present_text(
                 "Failed to create backup. Reset cancelled for safety.",
-                interrupt=False)
-            self.play_sound('Error')
+                interrupt=False,
+            )
+            self.play_sound("Error")
             return
 
         # Find default configuration file
@@ -48,16 +49,21 @@ class command(config_command):
                 self.present_text(
                     "Configuration reset to defaults successfully",
                     interrupt=False,
-                    flush=False)
+                    flush=False,
+                )
                 self.present_text(
                     "Please restart Fenrir for all changes to take effect",
                     interrupt=False,
-                    flush=False)
+                    flush=False,
+                )
 
             except Exception as e:
                 self.present_text(
                     f"Failed to reset configuration: {
-                        str(e)}", interrupt=False, flush=False)
+                        str(e)}",
+                    interrupt=False,
+                    flush=False,
+                )
         else:
             # Manually create basic default configuration
             self.create_basic_defaults()
@@ -65,24 +71,24 @@ class command(config_command):
     def find_default_config(self):
         """Find the default configuration file"""
         possible_paths = [
-            '/usr/share/fenrirscreenreader/config/settings/settings.conf',
-            '/etc/fenrirscreenreader/settings/settings.conf.default',
+            "/usr/share/fenrirscreenreader/config/settings/settings.conf",
+            "/etc/fenrirscreenreader/settings/settings.conf.default",
             os.path.join(
-                os.path.dirname(
-                    self.settings_file),
-                'settings.conf.default'),
+                os.path.dirname(self.settings_file), "settings.conf.default"
+            ),
             # Development path
             os.path.join(
                 os.path.dirname(__file__),
-                '..',
-                '..',
-                '..',
-                '..',
-                '..',
-                '..',
-                'config',
-                'settings',
-                'settings.conf')
+                "..",
+                "..",
+                "..",
+                "..",
+                "..",
+                "..",
+                "config",
+                "settings",
+                "settings.conf",
+            ),
         ]
 
         for path in possible_paths:
@@ -97,60 +103,65 @@ class command(config_command):
             self.config.clear()
 
             # Basic speech defaults
-            self.config['speech'] = {
-                'enabled': 'True',
-                'driver': 'speechdDriver',
-                'rate': '0.5',
-                'pitch': '0.5',
-                'volume': '1.0',
-                'autoReadIncoming': 'True'
+            self.config["speech"] = {
+                "enabled": "True",
+                "driver": "speechdDriver",
+                "rate": "0.5",
+                "pitch": "0.5",
+                "volume": "1.0",
+                "autoReadIncoming": "True",
             }
 
             # Basic sound defaults
-            self.config['sound'] = {
-                'enabled': 'True',
-                'driver': 'genericDriver',
-                'theme': 'default',
-                'volume': '0.7'
+            self.config["sound"] = {
+                "enabled": "True",
+                "driver": "genericDriver",
+                "theme": "default",
+                "volume": "0.7",
             }
 
             # Basic keyboard defaults
-            self.config['keyboard'] = {
-                'driver': 'evdevDriver',
-                'device': 'ALL',
-                'keyboardLayout': 'desktop',
-                'charEchoMode': '1',
-                'wordEcho': 'False',
-                'charDeleteEcho': 'True'
+            self.config["keyboard"] = {
+                "driver": "evdevDriver",
+                "device": "ALL",
+                "keyboardLayout": "desktop",
+                "charEchoMode": "1",
+                "wordEcho": "False",
+                "charDeleteEcho": "True",
             }
 
             # Basic screen defaults
-            self.config['screen'] = {
-                'driver': 'vcsaDriver',
-                'encoding': 'auto'
+            self.config["screen"] = {
+                "driver": "vcsaDriver",
+                "encoding": "auto",
             }
 
             # Basic general defaults
-            self.config['general'] = {
-                'punctuationLevel': 'some',
-                'debug_level': '0',
-                'numberOfClipboards': '50'
+            self.config["general"] = {
+                "punctuationLevel": "some",
+                "debug_level": "0",
+                "numberOfClipboards": "50",
             }
 
             # Write the configuration
-            with open(self.settings_file, 'w') as configfile:
+            with open(self.settings_file, "w") as configfile:
                 self.config.write(configfile)
 
             self.present_text(
                 "Basic default configuration created",
                 interrupt=False,
-                flush=False)
+                flush=False,
+            )
             self.present_text(
                 "Please restart Fenrir for changes to take effect",
                 interrupt=False,
-                flush=False)
+                flush=False,
+            )
 
         except Exception as e:
             self.present_text(
                 f"Failed to create default configuration: {
-                    str(e)}", interrupt=False, flush=False)
+                    str(e)}",
+                interrupt=False,
+                flush=False,
+            )

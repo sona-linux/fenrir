@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 from fenrirscreenreader.core import debug
 
 
-class sound_driver():
+class sound_driver:
     def __init__(self):
         self.volume = None
         self._initialized = False
@@ -23,11 +23,8 @@ class sound_driver():
         self._is_initialized = False
 
     def play_frequence(
-            self,
-            frequence,
-            duration,
-            adjust_volume=0.0,
-            interrupt=True):
+        self, frequence, duration, adjust_volume=0.0, interrupt=True
+    ):
         if not self._initialized:
             return
         if interrupt:

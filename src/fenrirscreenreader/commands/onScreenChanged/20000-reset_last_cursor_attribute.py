@@ -1,14 +1,13 @@
-
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 from fenrirscreenreader.core.i18n import _
 
 
-class command():
+class command:
     def __init__(self):
         pass
 
@@ -19,10 +18,10 @@ class command():
         pass
 
     def get_description(self):
-        return 'No Description found'
+        return "No Description found"
 
     def run(self):
-        self.env['runtime']['AttributeManager'].reset_last_cursor_attribute()
+        self.env["runtime"]["AttributeManager"].reset_last_cursor_attribute()
 
     def set_callback(self, callback):
         pass

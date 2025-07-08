@@ -3,9 +3,11 @@
 import configparser
 import os
 import sys
-from os import listdir
-from os.path import isfile, join
 from inspect import isfunction
+from os import listdir
+from os.path import isfile
+from os.path import join
+
 from xdg import BaseDirectory
 
 # Get configuration directory

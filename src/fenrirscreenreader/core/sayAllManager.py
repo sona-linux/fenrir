@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 from fenrirscreenreader.core import debug
 
 
-class SayAllManager():
+class SayAllManager:
     def __init__(self):
         self.isActive = False
         self.isActiveLock = None

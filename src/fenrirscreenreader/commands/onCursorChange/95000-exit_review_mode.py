@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
 
 from fenrirscreenreader.core.i18n import _
 
 
-class command():
+class command:
     def __init__(self):
         pass
 
@@ -19,14 +19,15 @@ class command():
         pass
 
     def get_description(self):
-        return _('exits review mode')
+        return _("exits review mode")
 
     def run(self):
-        if not self.env['runtime']['SettingsManager'].get_setting_as_bool(
-                'review', 'leaveReviewOnCursorChange'):
+        if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
+            "review", "leaveReviewOnCursorChange"
+        ):
             return
-        if self.env['runtime']['CursorManager'].is_review_mode():
-            self.env['runtime']['CursorManager'].clear_review_cursor()
+        if self.env["runtime"]["CursorManager"].is_review_mode():
+            self.env["runtime"]["CursorManager"].clear_review_cursor()
 
     def set_callback(self, callback):
         pass

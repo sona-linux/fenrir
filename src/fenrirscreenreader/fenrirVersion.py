@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 # Fenrir TTY screen reader
-# By Chrys, Storm Dragon, and contributers.
+# By Chrys, Storm Dragon, and contributors.
 
-version = "2025.07.06"
+version = "2025.07.08"
 code_name = "master"
