@@ -26,6 +26,21 @@ class command:
             "CursorManager"
         ].enter_review_mode_curr_text_cursor()
 
+        # In table mode, sync to cell start if cursor is outside current cell
+        if self.env["runtime"]["TableManager"].is_table_mode():
+            table_info = self.env["runtime"]["TableManager"].get_current_table_cell_info()
+            if table_info:
+                cursor_pos = self.env["screen"]["newCursorReview"]
+                line_text = self.env["runtime"]["ScreenManager"].get_line_text(cursor_pos["y"])
+                if line_text:
+                    column_start = self.env["runtime"]["TableManager"].get_column_start_position(line_text, table_info["column_index"])
+                    cell_content = table_info["cell_content"]
+                    cell_end = column_start + len(cell_content)
+                    
+                    # If cursor is outside the current cell, move to cell start
+                    if cursor_pos["x"] < column_start or cursor_pos["x"] >= cell_end:
+                        self.env["screen"]["newCursorReview"]["x"] = column_start
+
         (
             self.env["screen"]["newCursorReview"]["x"],
             self.env["screen"]["newCursorReview"]["y"],
