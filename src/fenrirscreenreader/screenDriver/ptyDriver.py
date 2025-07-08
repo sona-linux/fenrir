@@ -66,7 +66,8 @@ class Terminal:
                 # Terminal class doesn't have access to env, use fallback
                 # logging
                 print(
-                    f"ptyDriver Terminal update_attributes: Error accessing attributes: {e}"
+                    f"ptyDriver Terminal update_attributes: Error accessing "
+                    f"attributes: {e}"
                 )
                 self.attributes.append([])
 

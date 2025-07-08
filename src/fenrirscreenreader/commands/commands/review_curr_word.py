@@ -47,10 +47,14 @@ class command:
         )
         if is_table_mode:
             # Get current cell info using internal column tracking
-            table_info = self.env["runtime"]["TableManager"].get_current_table_cell_info()
+            table_info = (
+                self.env["runtime"]["TableManager"].get_current_table_cell_info()
+            )
             if table_info:
                 # Announce with table context - cell content first, then header
-                output_text = f"{table_info['cell_content']} {table_info['column_header']}"
+                output_text = (
+                    f"{table_info['cell_content']} {table_info['column_header']}"
+                )
                 self.env["runtime"]["OutputManager"].present_text(
                     output_text, interrupt=True, flush=False
                 )

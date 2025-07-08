@@ -131,7 +131,10 @@ class command:
 
         # Pattern 4: Generic activity indicators (Loading..., Working..., etc.)
         activity_pattern = re.search(
-            r"(loading|processing|working|installing|downloading|compiling|building).*\.{2,}",
+            (
+                r"(loading|processing|working|installing|downloading|"
+                r"compiling|building).*\.{2,}"
+            ),
             text,
             re.IGNORECASE,
         )

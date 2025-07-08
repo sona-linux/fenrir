@@ -82,7 +82,8 @@ class command:
             else:
                 self.env["runtime"]["OutputManager"].present_text(
                     _(
-                        "failed to export to X clipboard. No available display found."
+                        "failed to export to X clipboard. No available display "
+                        "found."
                     ),
                     interrupt=True,
                 )

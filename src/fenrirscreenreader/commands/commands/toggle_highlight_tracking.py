@@ -31,7 +31,8 @@ class command:
         table_mode = self.env["runtime"]["TableManager"].is_table_mode()
         
         self.env["runtime"]["DebugManager"].write_debug_out(
-            f"toggle_highlight_tracking: highlight={highlight_mode}, cursor={cursor_mode}, table={table_mode}",
+            f"toggle_highlight_tracking: highlight={highlight_mode}, "
+            f"cursor={cursor_mode}, table={table_mode}",
             debug.DebugLevel.INFO
         )
 

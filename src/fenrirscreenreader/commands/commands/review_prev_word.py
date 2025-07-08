@@ -30,22 +30,30 @@ class command:
             debug.DebugLevel.INFO
         )
         if is_table_mode:
-            table_info = self.env["runtime"]["TableManager"].move_to_prev_column()
+            table_info = (
+                self.env["runtime"]["TableManager"].move_to_prev_column()
+            )
             if table_info and table_info.get("at_start"):
                 # Stay on current cell at beginning of line
                 current_info = table_info["current_info"]
                 if current_info:
-                    output_text = f"{current_info['cell_content']} {current_info['column_header']}"
+                    output_text = (
+                        f"{current_info['cell_content']} {current_info['column_header']}"
+                    )
                     self.env["runtime"]["OutputManager"].present_text(
                         output_text, interrupt=True, flush=False
                     )
                     # Play start of line sound
                     self.env["runtime"]["OutputManager"].present_text(
-                        _("start of line"), interrupt=False, sound_icon="StartOfLine"
+                        _("start of line"), 
+                        interrupt=False, 
+                        sound_icon="StartOfLine"
                     )
             elif table_info:
                 # Normal column navigation - announce cell content with column info
-                output_text = f"{table_info['cell_content']} {table_info['column_header']}"
+                output_text = (
+                    f"{table_info['cell_content']} {table_info['column_header']}"
+                )
                 self.env["runtime"]["OutputManager"].present_text(
                     output_text, interrupt=True, flush=False
                 )

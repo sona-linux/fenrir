@@ -20,7 +20,8 @@ class command:
 
     def get_description(self):
         return _(
-            "Presents the currently selected text that will be copied to the clipboard"
+            "Presents the currently selected text that will be copied to the "
+            "clipboard"
         )
 
     def run(self):

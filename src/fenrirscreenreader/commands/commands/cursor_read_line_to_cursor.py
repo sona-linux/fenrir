@@ -20,7 +20,8 @@ class command:
 
     def get_description(self):
         return _(
-            "read line to cursor pos, use review cursor if you are in review mode, otherwhise use text cursor"
+            "read line to cursor pos, use review cursor if you are in review mode, "
+            "otherwhise use text cursor"
         )
 
     def run(self):

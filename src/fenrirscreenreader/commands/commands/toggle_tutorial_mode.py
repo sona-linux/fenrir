@@ -29,7 +29,9 @@ class command:
         if self.env["runtime"]["HelpManager"].is_tutorial_mode():
             self.env["runtime"]["OutputManager"].present_text(
                 _(
-                    "Entering tutorial mode. In this mode commands are described but not executed. You can move through the list of commands with the up and down arrow keys. To Exit tutorial mode press Fenrir+f1."
+                    "Entering tutorial mode. In this mode commands are described but not "
+                    "executed. You can move through the list of commands with the up and "
+                    "down arrow keys. To Exit tutorial mode press Fenrir+f1."
                 ),
                 interrupt=True,
             )

@@ -73,7 +73,8 @@ class driver(remoteDriver):
                         rawdata = client_sock.recv(8129)
                     except Exception as e:
                         self.env["runtime"]["DebugManager"].write_debug_out(
-                            "unixDriver watch_dog: Error receiving data from client: "
+                            "unixDriver watch_dog: Error receiving data from "
+                            "client: "
                             + str(e),
                             debug.DebugLevel.ERROR,
                         )
