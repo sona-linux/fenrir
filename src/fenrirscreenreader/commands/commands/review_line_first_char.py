@@ -23,6 +23,29 @@ class command:
         return _("Move Review to the first character on the line")
 
     def run(self):
+        # Check if we're in table mode first
+        is_table_mode = self.env["runtime"]["TableManager"].is_table_mode()
+        if is_table_mode:
+            table_info = self.env["runtime"]["TableManager"].move_to_first_char_in_cell()
+            if table_info:
+                char_utils.present_char_for_review(
+                    self.env,
+                    table_info['character'],
+                    interrupt=True,
+                    announce_capital=True,
+                    flush=False,
+                )
+                self.env["runtime"]["OutputManager"].present_text(
+                    _("first character in cell {0}").format(table_info['column_header']),
+                    interrupt=False,
+                )
+            else:
+                self.env["runtime"]["OutputManager"].present_text(
+                    _("no table data"), interrupt=True, flush=False
+                )
+            return
+        
+        # Regular line first character navigation (when not in table mode)
         cursor_pos = self.env["runtime"][
             "CursorManager"
         ].get_review_or_text_cursor()

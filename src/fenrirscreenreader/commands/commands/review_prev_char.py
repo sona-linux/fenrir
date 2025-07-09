@@ -35,22 +35,31 @@ class command:
             table_info = self.env["runtime"]["TableManager"].get_current_table_cell_info()
             if table_info:
                 cursor_pos = self.env["screen"]["newCursorReview"]
-                line_text = self.env["runtime"]["ScreenManager"].get_line_text(cursor_pos["y"])
+                line_text = self.env["runtime"]["ScreenManager"].get_line_text(
+                    cursor_pos["y"]
+                )
                 if line_text:
-                    column_start = self.env["runtime"]["TableManager"].get_column_start_position(line_text, table_info["column_index"])
+                    column_start = self.env["runtime"]["TableManager"].get_column_start_position(
+                        line_text, table_info["column_index"]
+                    )
                     
                     # Check if we're already at the start of the cell
                     if cursor_pos["x"] <= column_start:
                         # At cell boundary - announce start and don't move
                         char_utils.present_char_for_review(
                             self.env,
-                            table_info["cell_content"][0] if table_info["cell_content"] else "",
+                            (
+                                table_info["cell_content"][0] 
+                                if table_info["cell_content"] else ""
+                            ),
                             interrupt=True,
                             announce_capital=True,
                             flush=False,
                         )
                         self.env["runtime"]["OutputManager"].present_text(
-                            _("start of cell"), interrupt=False, sound_icon="StartOfLine"
+                            _("start of cell"), 
+                            interrupt=False, 
+                            sound_icon="StartOfLine"
                         )
                         return
                     
@@ -59,7 +68,9 @@ class command:
                     relative_pos = cursor_pos["x"] - column_start
                     if relative_pos > 0:
                         new_relative_pos = relative_pos - 1
-                        self.env["screen"]["newCursorReview"]["x"] = column_start + new_relative_pos
+                        self.env["screen"]["newCursorReview"]["x"] = (
+                            column_start + new_relative_pos
+                        )
                         
                         # Get character at new position
                         if new_relative_pos < len(cell_content):

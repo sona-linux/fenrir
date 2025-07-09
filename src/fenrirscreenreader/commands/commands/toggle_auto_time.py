@@ -19,7 +19,8 @@ class command:
 
     def get_description(self):
         return _(
-            "Enables or disables automatic reading of time after specified intervals"
+            "Enables or disables automatic reading of time after specified "
+            "intervals"
         )
 
     def run(self):
