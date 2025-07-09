@@ -494,11 +494,14 @@ class SettingsManager:
             self.set_setting("general", "debug_level", 3)
             self.set_setting("general", "debug_mode", "PRINT")
         if cliArgs.emulated_pty:
-            self.set_setting("screen", "driver", "ptyDriver")
-            self.set_setting("keyboard", "driver", "ptyDriver")
-            # TODO needs cleanup use dict
-            # self.set_option_arg_dict('keyboard', 'keyboardLayout', 'pty')
-            self.set_setting("keyboard", "keyboardLayout", "pty")
+            # Set PTY driver settings
+            pty_settings = {
+                "screen": {"driver": "ptyDriver"},
+                "keyboard": {"driver": "ptyDriver", "keyboardLayout": "pty"}
+            }
+            for section, settings in pty_settings.items():
+                for key, value in settings.items():
+                    self.set_setting(section, key, value)
         if cliArgs.emulated_evdev:
             self.set_setting("screen", "driver", "ptyDriver")
             self.set_setting("keyboard", "driver", "evdevDriver")

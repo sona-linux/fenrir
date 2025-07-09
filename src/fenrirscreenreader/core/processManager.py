@@ -64,7 +64,7 @@ class ProcessManager:
                 args=(event_queue, function, pargs, run_once),
             )
             self._Processes.append(t)
-        else:  # thread not implemented yet
+        else:  # use thread instead of process
             t = Thread(
                 target=self.custom_event_worker_thread,
                 args=(event_queue, function, pargs, run_once),
