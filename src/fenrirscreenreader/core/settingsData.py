@@ -50,6 +50,7 @@ settings_data = {
         "punctuationProfile": "default",
         "punctuationLevel": "some",
         "respectPunctuationPause": True,
+        "replaceUndefinedPunctuationWithSpace": True,
         "newLinePause": True,
         "numberOfClipboards": 10,
         "emoticons": True,
