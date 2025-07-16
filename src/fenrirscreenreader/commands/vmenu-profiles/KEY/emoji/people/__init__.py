@@ -1,0 +1,1 @@
+# People emoji subcategory
