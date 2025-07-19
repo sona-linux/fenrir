@@ -235,6 +235,30 @@ class command:
             ):
                 self.play_activity_beep()
                 self.env["commandBuffer"]["lastProgressTime"] = current_time
+            return
+
+        # Pattern 5: Braille progress indicators
+        braille_match = re.search(r'[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏⡿⣟⣯⣷⣾⣽⣻⢿]', text)
+        if braille_match:
+            if current_time - self.env["commandBuffer"]["lastProgressTime"] >= 1.0:
+                self.play_activity_beep()
+                self.env["commandBuffer"]["lastProgressTime"] = current_time
+            return
+
+        # Pattern 6: Moon phase progress indicators
+        moon_match = re.search(r'[🌑🌒🌓🌔🌕🌖🌗🌘]', text)
+        if moon_match:
+            moon_phases = {
+                '🌑': 0,   '🌒': 12.5, '🌓': 25,   '🌔': 37.5,
+                '🌕': 50,  '🌖': 62.5, '🌗': 75,   '🌘': 87.5
+            }
+            moon_char = moon_match.group(0)
+            if moon_char in moon_phases:
+                percentage = moon_phases[moon_char]
+                if percentage != self.env["commandBuffer"]["lastProgressValue"]:
+                    self.play_progress_tone(percentage)
+                    self.env["commandBuffer"]["lastProgressValue"] = percentage
+            return
 
     def play_progress_tone(self, percentage):
         # Map 0-100% to 400-1200Hz frequency range
