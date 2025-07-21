@@ -393,12 +393,10 @@ class command:
         """Check if text contains URLs that might cause false progress detection"""
         import re
         
-        # Common URL patterns that might contain progress-like patterns
+        # Specific URL patterns - only match actual URLs, not filenames
         url_patterns = [
-            r"https?://[^\s]+",           # http:// or https:// URLs
-            r"ftp://[^\s]+",              # ftp:// URLs
-            r"www\.[^\s]+",               # www. domains
-            r"[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}[/\w.-]*",  # domain.com/path patterns
+            r"\S+://\S+\.\S{2,}",         # Any protocol:// with domain.ext
+            r"www\.[^\s]+\.[a-zA-Z]{2,}",  # www.domain.ext patterns
         ]
         
         for pattern in url_patterns:
