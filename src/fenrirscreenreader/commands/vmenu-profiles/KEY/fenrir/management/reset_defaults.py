@@ -59,8 +59,7 @@ class command(config_command):
 
             except Exception as e:
                 self.present_text(
-                    f"Failed to reset configuration: {
-                        str(e)}",
+                    f"Failed to reset configuration: {str(e)}",
                     interrupt=False,
                     flush=False,
                 )

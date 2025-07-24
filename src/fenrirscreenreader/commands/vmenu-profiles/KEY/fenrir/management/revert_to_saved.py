@@ -34,8 +34,7 @@ class command:
                     SpeechDriver.initialize(self.env)
                 except Exception as e:
                     print(
-                        f"revert_to_saved SpeechDriver: Error reinitializing speech driver: {
-                            str(e)}"
+                        f"revert_to_saved SpeechDriver: Error reinitializing speech driver: {str(e)}"
                     )
 
             # Reinitialize sound system with restored settings

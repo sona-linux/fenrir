@@ -561,6 +561,15 @@ class driver(inputDriver):
         # 0 = Numlock
         # 1 = Capslock
         # 2 = Rollen
+        
+        # Use the first device with LED capability as authoritative source
+        # to avoid inconsistent readings from multiple devices during initialization
+        for fd, dev in self.iDevices.items():
+            # Check if device has LED capability (capability 17)
+            if 17 in dev.capabilities():
+                return led in dev.leds()
+        
+        # Fallback to old behavior if no device has LED capability
         for fd, dev in self.iDevices.items():
             if led in dev.leds():
                 return True
