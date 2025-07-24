@@ -45,8 +45,7 @@ class command:
                 self.env["runtime"]["SpeechDriver"].set_rate(new_rate)
             except Exception as e:
                 print(
-                    f"adjust_speech_rate set_rate: Error setting speech rate: {
-                        str(e)}"
+                    f"adjust_speech_rate set_rate: Error setting speech rate: {str(e)}"
                 )
 
         new_percent = int(new_rate * 100)
