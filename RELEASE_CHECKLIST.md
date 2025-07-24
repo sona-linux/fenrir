@@ -15,6 +15,7 @@ This checklist ensures thorough validation before releasing Fenrir packages.
 
 ### Validation Scripts
 - `tools/validate_syntax.py` - Python syntax validation
+- `tools/validate_pep8.py` - PEP8 compliance checking with safe auto-fix
 - `tools/validate_release.py` - Comprehensive release validation  
 - `tools/cleanup_cache.py` - Remove Python cache files and directories
 - `tools/pre-commit-hook` - Git pre-commit validation
