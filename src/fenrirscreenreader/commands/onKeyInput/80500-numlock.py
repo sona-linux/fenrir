@@ -24,14 +24,19 @@ class command:
     def run(self):
         if self.env["input"]["oldNumLock"] == self.env["input"]["newNumLock"]:
             return
-        if self.env["input"]["newNumLock"]:
-            self.env["runtime"]["OutputManager"].present_text(
-                _("Numlock on"), interrupt=True
-            )
-        else:
-            self.env["runtime"]["OutputManager"].present_text(
-                _("Numlock off"), interrupt=True
-            )
+        
+        # Only announce numlock changes if an actual numlock key was pressed
+        # This prevents spurious announcements from external numpad automatic state changes
+        current_input = self.env["input"]["currInput"]
+        if current_input and "KEY_NUMLOCK" in current_input:
+            if self.env["input"]["newNumLock"]:
+                self.env["runtime"]["OutputManager"].present_text(
+                    _("Numlock on"), interrupt=True
+                )
+            else:
+                self.env["runtime"]["OutputManager"].present_text(
+                    _("Numlock off"), interrupt=True
+                )
 
     def set_callback(self, callback):
         pass
