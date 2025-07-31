@@ -10,13 +10,13 @@ class command():
         pass
     
     def getDescription(self):
-        return "Magic cauldron emoji"
+        return "Mage emoji"
     
     def run(self):
         self.env["runtime"]["MemoryManager"].add_value_to_first_index(
             "clipboardHistory", self.emoji
         )
         self.env["runtime"]["OutputManager"].present_text(
-            "Added magic cauldron to clipboard", 
+            "Added mage to clipboard", 
             interrupt=False, flush=False
         )
