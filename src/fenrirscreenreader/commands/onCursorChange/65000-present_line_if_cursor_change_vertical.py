@@ -60,9 +60,10 @@ class command:
                 if self.env["runtime"]["SettingsManager"].get_setting_as_int(
                     "general", "autoPresentIndentMode"
                 ) in [0, 1]:
-                    self.env["runtime"]["OutputManager"].play_frequence(
-                        curr_ident * 50, 0.1, interrupt=do_interrupt
-                    )
+                    if self.lastIdent != curr_ident:
+                        self.env["runtime"]["OutputManager"].play_frequence(
+                            curr_ident * 50, 0.1, interrupt=do_interrupt
+                        )
                 if self.env["runtime"]["SettingsManager"].get_setting_as_int(
                     "general", "autoPresentIndentMode"
                 ) in [0, 2]:
