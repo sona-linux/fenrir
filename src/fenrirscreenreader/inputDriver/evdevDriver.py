@@ -924,12 +924,12 @@ class driver(inputDriver):
         try:
             self.UInputinject.write(e.EV_KEY, e.ecodes[key], state)
             self.UInputinject.syn()
-        except Exception as e:
+        except Exception as ex:
             self.env["runtime"]["DebugManager"].write_debug_out(
                 "evdevDriver send_key: Error sending key "
                 + str(key)
                 + ": "
-                + str(e),
+                + str(ex),
                 debug.DebugLevel.ERROR,
             )
 

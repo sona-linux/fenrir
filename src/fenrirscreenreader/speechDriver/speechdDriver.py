@@ -142,7 +142,23 @@ class driver(speech_driver):
             )
 
         try:
-            self._sd.speak(text)
+            # Check if read-all is active and add callback if needed
+            if ("ReadAllManager" in self.env["runtime"] and 
+                self.env["runtime"]["ReadAllManager"] and 
+                self.env["runtime"]["ReadAllManager"].is_active()):
+                
+                import speechd
+                
+                def read_all_callback(msg_id, client_id, event_type, *args):
+                    if (event_type == speechd.CallbackType.END and 
+                        self.env["runtime"]["ReadAllManager"] and
+                        self.env["runtime"]["ReadAllManager"].is_active()):
+                        self.env["runtime"]["ReadAllManager"].speech_completed()
+                
+                self._sd.speak(text, callback=read_all_callback, 
+                             event_types=(speechd.CallbackType.END,))
+            else:
+                self._sd.speak(text)
         except Exception as e:
             self.env["runtime"]["DebugManager"].write_debug_out(
                 "SpeechDriver speak:" + str(e), debug.DebugLevel.ERROR
@@ -210,3 +226,4 @@ class driver(speech_driver):
             self.env["runtime"]["DebugManager"].write_debug_out(
                 "SpeechDriver set_volume:" + str(e), debug.DebugLevel.ERROR
             )
+

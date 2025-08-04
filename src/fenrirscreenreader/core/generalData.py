@@ -27,6 +27,7 @@ general_data = {
         "ProcessManager",
         "VmenuManager",
         "QuickMenuManager",
+        "ReadAllManager",
         "RemoteManager",
         "SettingsManager",
         "SayAllManager",

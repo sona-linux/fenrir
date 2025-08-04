@@ -25,6 +25,7 @@ from fenrirscreenreader.core import outputManager
 from fenrirscreenreader.core import processManager
 from fenrirscreenreader.core import punctuationManager
 from fenrirscreenreader.core import quickMenuManager
+from fenrirscreenreader.core import readAllManager
 from fenrirscreenreader.core import remoteManager
 from fenrirscreenreader.core import sayAllManager
 from fenrirscreenreader.core import screenManager
@@ -747,6 +748,11 @@ class SettingsManager:
             "QuickMenuManager"
         ] = quickMenuManager.QuickMenuManager()
         environment["runtime"]["QuickMenuManager"].initialize(environment)
+        
+        environment["runtime"][
+            "ReadAllManager"
+        ] = readAllManager.ReadAllManager()
+        environment["runtime"]["ReadAllManager"].initialize(environment)
 
         # only possible after having input and screen managers with clean
         # buffer

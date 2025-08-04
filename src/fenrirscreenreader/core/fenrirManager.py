@@ -143,6 +143,9 @@ class FenrirManager:
             return
         current_command = event["data"]
 
+        # Check for active read-all and interrupt it on any other key press
+        self._interrupt_read_all_if_active(current_command)
+
         # special modes
         if self.environment["runtime"]["HelpManager"].is_tutorial_mode():
             if self.environment["runtime"]["CommandManager"].command_exists(
@@ -165,6 +168,28 @@ class FenrirManager:
         self.environment["runtime"]["CommandManager"].execute_command(
             current_command, "commands"
         )
+
+    def _interrupt_read_all_if_active(self, current_command):
+        """Check for active read-all and interrupt it on any other key press."""
+        try:
+            # Skip interruption for read-all commands themselves (they toggle)
+            if current_command in ["read_all_by_line", "read_all_by_page"]:
+                return
+                
+            # Stop read-all if any other command is executed
+            if ("ReadAllManager" in self.environment["runtime"] and 
+                self.environment["runtime"]["ReadAllManager"] and
+                self.environment["runtime"]["ReadAllManager"].is_active()):
+                
+                self.environment["runtime"]["ReadAllManager"].stop_read_all()
+                    
+        except Exception as e:
+            # Ignore errors in interrupt logic to prevent cascading issues
+            self.environment["runtime"]["DebugManager"].write_debug_out(
+                f"_interrupt_read_all_if_active: {e}",
+                debug.DebugLevel.ERROR
+            )
+
 
     def handle_remote_incomming(self, event):
         if not event["data"]:
