@@ -4,6 +4,6 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributors.
 
-version = "2025.08.20"
+version = "2025.08.21"
 codeName = "testing"
 code_name = "testing"
