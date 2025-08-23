@@ -4,5 +4,5 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributors.
 
-version = "2025.08.22"
-codeName = "master"
+version = "2025.08.23"
+code_name = "testing"
