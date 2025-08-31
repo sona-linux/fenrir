@@ -76,19 +76,19 @@ else
             sed -i "s/version = [\"']\{0,1\}[0-9.]\+[\"']\{0,1\}/version = \"$newVersion\"/" "$versionFile"
         fi
 
-        # Check if codeName exists and isn't "stable"
-        if grep -q "codeName.*=.*\"stable\"" "$versionFile"; then
-            # Don't modify stable codeName
+        # Check if code_name exists and isn't "stable"
+        if grep -q "code_name.*=.*\"stable\"" "$versionFile"; then
+            # Don't modify stable code_name
             :
-        elif grep -q "codeName.*=.*\"$branchName\"" "$versionFile"; then
-            # CodeName already matches branch name, no need to update
+        elif grep -q "code_name.*=.*\"$branchName\"" "$versionFile"; then
+            # code_name already matches branch name, no need to update
             :
-        elif grep -q "codeName" "$versionFile"; then
-            # Update existing codeName
-            sed -i "s/codeName = [\"']\{0,1\}[^\"']*[\"']\{0,1\}/codeName = \"$branchName\"/" "$versionFile"
+        elif grep -q "code_name" "$versionFile"; then
+            # Update existing code_name
+            sed -i "s/code_name = [\"']\{0,1\}[^\"']*[\"']\{0,1\}/code_name = \"$branchName\"/" "$versionFile"
         else
-            # Add codeName after the version line
-            sed -i "/version = / a\codeName = \"$branchName\"" "$versionFile"
+            # Add code_name after the version line
+            sed -i "/version = / a\code_name = \"$branchName\"" "$versionFile"
         fi
 
         # Check if the file was actually modified
