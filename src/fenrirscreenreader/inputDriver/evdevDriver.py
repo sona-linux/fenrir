@@ -438,11 +438,25 @@ class driver(inputDriver):
                                 debug.DebugLevel.INFO,
                             )
                             continue
-                        if len(cap[event_type.EV_KEY]) < 60:
+                        # Check if device has numpad keys - use lower threshold for dedicated numpads
+                        numpad_keys = [
+                            evdev.ecodes.KEY_KP0, evdev.ecodes.KEY_KP1, evdev.ecodes.KEY_KP2,
+                            evdev.ecodes.KEY_KP3, evdev.ecodes.KEY_KP4, evdev.ecodes.KEY_KP5,
+                            evdev.ecodes.KEY_KP6, evdev.ecodes.KEY_KP7, evdev.ecodes.KEY_KP8,
+                            evdev.ecodes.KEY_KP9, evdev.ecodes.KEY_KPPLUS, evdev.ecodes.KEY_KPMINUS,
+                            evdev.ecodes.KEY_KPASTERISK, evdev.ecodes.KEY_KPSLASH, evdev.ecodes.KEY_KPENTER,
+                            evdev.ecodes.KEY_KPDOT
+                        ]
+                        
+                        has_numpad_keys = any(key in cap[event_type.EV_KEY] for key in numpad_keys)
+                        min_key_threshold = 10 if has_numpad_keys else 60
+                        
+                        if len(cap[event_type.EV_KEY]) < min_key_threshold:
+                            threshold_type = "numpad" if has_numpad_keys else "keyboard"
                             self.env["runtime"][
                                 "DebugManager"
                             ].write_debug_out(
-                                "Device Skipped (< 60 keys):"
+                                f"Device Skipped (< {min_key_threshold} keys for {threshold_type}):"
                                 + curr_device.name,
                                 debug.DebugLevel.INFO,
                             )

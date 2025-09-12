@@ -147,3 +147,18 @@ class config_command:
         except Exception as e:
             self.present_text(f"Failed to create basic defaults: {str(e)}")
             return False
+
+    def get_setting(self, section, setting, default=None):
+        """Get setting value from settings manager"""
+        try:
+            return self.env["runtime"]["SettingsManager"].get_setting(section, setting)
+        except Exception:
+            return default
+
+    def set_setting(self, section, setting, value):
+        """Set setting value via settings manager"""
+        try:
+            self.env["runtime"]["SettingsManager"].set_setting(section, setting, value)
+            return True
+        except Exception:
+            return False
