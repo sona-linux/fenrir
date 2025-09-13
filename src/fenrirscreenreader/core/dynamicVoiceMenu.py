@@ -189,9 +189,7 @@ class DynamicApplyVoiceCommand:
 
                     # Debug: verify what was actually set
                     self.env["runtime"]["OutputManager"].present_text(
-                        f"Speech driver now has module: {
-                            SpeechDriver.module}, voice: {
-                            SpeechDriver.voice}",
+                        f"Speech driver now has module: {SpeechDriver.module}, voice: {SpeechDriver.voice}",
                         interrupt=True,
                     )
 
@@ -233,8 +231,7 @@ class DynamicApplyVoiceCommand:
                         )
 
                 self.env["runtime"]["OutputManager"].present_text(
-                    f"Failed to apply voice, reverted: {
-                        str(e)}",
+                    f"Failed to apply voice, reverted: {str(e)}",
                     interrupt=False,
                     flush=False,
                 )

@@ -45,8 +45,7 @@ class command:
                     sound_driver.initialize(self.env)
                 except Exception as e:
                     print(
-                        f"revert_to_saved sound_driver: Error reinitializing sound driver: {
-                            str(e)}"
+                        f"revert_to_saved sound_driver: Error reinitializing sound driver: {str(e)}"
                     )
 
             self.env["runtime"]["OutputManager"].present_text(

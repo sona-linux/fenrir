@@ -24,11 +24,22 @@ class command:
     def run(self):
         if self.env["input"]["oldNumLock"] == self.env["input"]["newNumLock"]:
             return
-        
+
         # Only announce numlock changes if an actual numlock key was pressed
-        # This prevents spurious announcements from external numpad automatic state changes
+        # AND the LED state actually changed (some numpads send spurious NUMLOCK events)
         current_input = self.env["input"]["currInput"]
-        if current_input and "KEY_NUMLOCK" in current_input:
+
+        # Check if this is a genuine numlock key press by verifying:
+        # 1. KEY_NUMLOCK is in the current input sequence
+        # 2. The LED state has actually changed
+        # 3. This isn't just a side effect from a KP_ key (which some buggy numpads do)
+        is_genuine_numlock = (
+            current_input and
+            "KEY_NUMLOCK" in current_input and
+            not any(key.startswith("KEY_KP") for key in current_input if isinstance(key, str))
+        )
+
+        if is_genuine_numlock:
             if self.env["input"]["newNumLock"]:
                 self.env["runtime"]["OutputManager"].present_text(
                     _("Numlock on"), interrupt=True

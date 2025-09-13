@@ -159,8 +159,7 @@ class command(config_command):
 
         except Exception as e:
             self.present_text(
-                f"Failed to create default configuration: {
-                    str(e)}",
+                f"Failed to create default configuration: {str(e)}",
                 interrupt=False,
                 flush=False,
             )
