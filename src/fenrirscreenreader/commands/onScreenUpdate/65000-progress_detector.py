@@ -279,7 +279,7 @@ class command:
             return
 
         # Pattern 6: Claude Code progress indicators
-        claude_progress_match = re.search(r'^[·✶✢✻*]\s+[^(]+[…\.]*\s*\(esc to interrupt[^)]*\)\s*$', text)
+        claude_progress_match = re.search(r'[·✶✢✻*]\s+[^(]+[…\.]*\s*\(esc to interrupt[^)]*\)', text)
         if claude_progress_match:
             if current_time - self.env["commandBuffer"]["lastProgressTime"] >= 1.0:
                 self.play_activity_beep()
@@ -299,6 +299,25 @@ class command:
                 if percentage != self.env["commandBuffer"]["lastProgressValue"]:
                     self.play_progress_tone(percentage)
                     self.env["commandBuffer"]["lastProgressValue"] = percentage
+            return
+
+        # Pattern 8: Thinking/processing with timing (🔄 Thinking... 23s)
+        thinking_match = re.search(r'🔄[^\w]*(?:thinking|processing|working|analyzing)[^\d]*(\d+)s?\b', text, re.IGNORECASE)
+        if thinking_match:
+            # Extract timing value for activity beep frequency adjustment
+            seconds = int(thinking_match.group(1))
+            # Use slightly longer interval for thinking patterns to avoid spam
+            thinking_interval = 1.5 if seconds < 10 else 2.0
+            if (
+                current_time - self.env["commandBuffer"]["lastProgressTime"]
+                >= thinking_interval
+            ):
+                self.env["runtime"]["DebugManager"].write_debug_out(
+                    f"Playing thinking activity beep (timing: {seconds}s)",
+                    debug.DebugLevel.INFO,
+                )
+                self.play_activity_beep()
+                self.env["commandBuffer"]["lastProgressTime"] = current_time
             return
 
     def play_progress_tone(self, percentage):
