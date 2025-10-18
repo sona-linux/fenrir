@@ -66,10 +66,16 @@ class command:
 
         # Check if delta is too large (screen change) vs small incremental
         # updates
-        delta_length = len(self.env["screen"]["new_delta"])
+        delta_text = self.env["screen"]["new_delta"]
+        delta_length = len(delta_text)
         if (
             delta_length > 200
         ):  # Allow longer progress lines like Claude Code's status
+            return False
+
+        # If delta contains newlines and is substantial, let incoming handler
+        # deal with it to avoid interfering with multi-line text output
+        if '\n' in delta_text and delta_length > 50:
             return False
 
         # Check if current line looks like a prompt - progress unlikely during
@@ -270,7 +276,7 @@ class command:
                 self.env["commandBuffer"]["lastProgressTime"] = current_time
             return
 
-        # Pattern 5: Braille progress indicators
+        # Pattern 5: Braille spinner indicators
         braille_match = re.search(r'[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏⡿⣟⣯⣷⣾⣽⣻⢿]', text)
         if braille_match:
             if current_time - self.env["commandBuffer"]["lastProgressTime"] >= 1.0:
@@ -286,19 +292,12 @@ class command:
                 self.env["commandBuffer"]["lastProgressTime"] = current_time
             return
 
-        # Pattern 7: Moon phase progress indicators
+        # Pattern 7: Moon phase spinner indicators
         moon_match = re.search(r'[🌑🌒🌓🌔🌕🌖🌗🌘]', text)
         if moon_match:
-            moon_phases = {
-                '🌑': 0,   '🌒': 12.5, '🌓': 25,   '🌔': 37.5,
-                '🌕': 50,  '🌖': 62.5, '🌗': 75,   '🌘': 87.5
-            }
-            moon_char = moon_match.group(0)
-            if moon_char in moon_phases:
-                percentage = moon_phases[moon_char]
-                if percentage != self.env["commandBuffer"]["lastProgressValue"]:
-                    self.play_progress_tone(percentage)
-                    self.env["commandBuffer"]["lastProgressValue"] = percentage
+            if current_time - self.env["commandBuffer"]["lastProgressTime"] >= 1.0:
+                self.play_activity_beep()
+                self.env["commandBuffer"]["lastProgressTime"] = current_time
             return
 
         # Pattern 8: Thinking/processing with timing (🔄 Thinking... 23s)
@@ -316,6 +315,14 @@ class command:
                     f"Playing thinking activity beep (timing: {seconds}s)",
                     debug.DebugLevel.INFO,
                 )
+                self.play_activity_beep()
+                self.env["commandBuffer"]["lastProgressTime"] = current_time
+            return
+
+        # Pattern 9: Half-circle/circle progress indicators (◐ ◓ ◒ ◑)
+        circle_match = re.search(r'[◐◓◒◑]', text)
+        if circle_match:
+            if current_time - self.env["commandBuffer"]["lastProgressTime"] >= 1.0:
                 self.play_activity_beep()
                 self.env["commandBuffer"]["lastProgressTime"] = current_time
             return

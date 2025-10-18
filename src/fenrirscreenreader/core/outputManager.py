@@ -71,7 +71,7 @@ class OutputManager:
                 to_announce_capital = False
         self.last_echo = text
         self.speak_text(
-            text, interrupt, ignore_punctuation, to_announce_capital
+            text, interrupt, ignore_punctuation, to_announce_capital, flush
         )
 
     def get_last_echo(self):
@@ -104,6 +104,7 @@ class OutputManager:
         interrupt=True,
         ignore_punctuation=False,
         announce_capital=False,
+        flush=True,
     ):
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
             "speech", "enabled"
@@ -119,7 +120,7 @@ class OutputManager:
                 debug.DebugLevel.ERROR,
             )
             return
-        if interrupt:
+        if interrupt or flush:
             self.interrupt_output()
         try:
             self.env["runtime"]["SpeechDriver"].set_language(
