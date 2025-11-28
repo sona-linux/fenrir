@@ -217,6 +217,16 @@ class VmenuManager:
         except Exception as e:
             print(f"Error adding dynamic voice menus: {e}")
 
+        # Add dynamic keyboard layout menus
+        try:
+            from fenrirscreenreader.core.dynamicKeyboardLayoutMenu import (
+                add_dynamic_keyboard_layout_menus,
+            )
+
+            add_dynamic_keyboard_layout_menus(self)
+        except Exception as e:
+            print(f"Error adding dynamic keyboard layout menus: {e}")
+
         # index still valid?
         if self.curr_index is not None:
             try:
