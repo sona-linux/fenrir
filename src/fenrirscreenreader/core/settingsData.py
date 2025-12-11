@@ -14,6 +14,7 @@ settings_data = {
         "volume": 1.0,
         "generic_play_file_command": "play -q -v fenrirVolume fenrirSoundFile",
         "generic_frequency_command": "play -q -v fenrirVolume -n -c1 synth fenrirDuration sine fenrirFrequence",
+        "progress_monitoring": True,
     },
     "speech": {
         "enabled": True,
@@ -53,6 +54,7 @@ settings_data = {
         "replace_undefined_punctuation_with_space": True,
         "new_line_pause": True,
         "number_of_clipboards": 10,
+        "clipboard_export_path": "/tmp/fenrirClipboard",
         "emoticons": True,
         "fenrir_keys": "KEY_KP0,KEY_META",
         "script_keys": "KEY_COMPOSE",
