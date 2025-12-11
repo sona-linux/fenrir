@@ -38,26 +38,26 @@ class driver(speech_driver):
         self.env = environment
         self.minVolume = self.env["runtime"][
             "SettingsManager"
-        ].get_setting_as_int("speech", "fenrirMinVolume")
+        ].get_setting_as_int("speech", "fenrir_min_volume")
         self.maxVolume = self.env["runtime"][
             "SettingsManager"
-        ].get_setting_as_int("speech", "fenrirMaxVolume")
+        ].get_setting_as_int("speech", "fenrir_max_volume")
         self.minPitch = self.env["runtime"][
             "SettingsManager"
-        ].get_setting_as_int("speech", "fenrirMinPitch")
+        ].get_setting_as_int("speech", "fenrir_min_pitch")
         self.maxPitch = self.env["runtime"][
             "SettingsManager"
-        ].get_setting_as_int("speech", "fenrirMaxPitch")
+        ].get_setting_as_int("speech", "fenrir_max_pitch")
         self.minRate = self.env["runtime"][
             "SettingsManager"
-        ].get_setting_as_int("speech", "fenrirMinRate")
+        ].get_setting_as_int("speech", "fenrir_min_rate")
         self.maxRate = self.env["runtime"][
             "SettingsManager"
-        ].get_setting_as_int("speech", "fenrirMaxRate")
+        ].get_setting_as_int("speech", "fenrir_max_rate")
 
         self.speechCommand = self.env["runtime"][
             "SettingsManager"
-        ].get_setting("speech", "genericSpeechCommand")
+        ].get_setting("speech", "generic_speech_command")
         if self.speechCommand == "":
             self.speechCommand = 'espeak -a fenrirVolume -s fenrirRate -p fenrirPitch -v fenrirVoice -- "fenrirText"'
         if False:  # for debugging overwrite here

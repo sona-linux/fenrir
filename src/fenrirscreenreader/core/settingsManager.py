@@ -498,7 +498,7 @@ class SettingsManager:
             # Set PTY driver settings
             pty_settings = {
                 "screen": {"driver": "ptyDriver"},
-                "keyboard": {"driver": "ptyDriver", "keyboardLayout": "pty"}
+                "keyboard": {"driver": "ptyDriver", "keyboard_layout": "pty"}
             }
             for section, settings in pty_settings.items():
                 for key, value in settings.items():
@@ -507,12 +507,12 @@ class SettingsManager:
             self.set_setting("screen", "driver", "ptyDriver")
             self.set_setting("keyboard", "driver", "evdevDriver")
 
-        self.set_fenrir_keys(self.get_setting("general", "fenrirKeys"))
-        self.set_script_keys(self.get_setting("general", "scriptKeys"))
+        self.set_fenrir_keys(self.get_setting("general", "fenrir_keys"))
+        self.set_script_keys(self.get_setting("general", "script_keys"))
 
         environment["runtime"]["DebugManager"] = debugManager.DebugManager(
             self.env["runtime"]["SettingsManager"].get_setting(
-                "general", "debugFile"
+                "general", "debug_file"
             )
         )
         environment["runtime"]["DebugManager"].initialize(environment)
@@ -521,7 +521,7 @@ class SettingsManager:
             environment["runtime"]["force_all_screens"] = True
 
         if cliArgs.ignore_screen:
-            current_ignore_screen = self.get_setting("screen", "ignoreScreen")
+            current_ignore_screen = self.get_setting("screen", "ignore_screen")
             if current_ignore_screen:
                 ignore_screens = (
                     current_ignore_screen.split(",") + cliArgs.ignore_screen
@@ -529,7 +529,7 @@ class SettingsManager:
             else:
                 ignore_screens = cliArgs.ignore_screen
             self.set_setting(
-                "screen", "ignoreScreen", ",".join(ignore_screens)
+                "screen", "ignore_screen", ",".join(ignore_screens)
             )
 
         if not os.path.exists(
@@ -561,43 +561,43 @@ class SettingsManager:
         environment["runtime"]["TextManager"].initialize(environment)
 
         if not os.path.exists(
-            self.get_setting("general", "punctuationProfile")
+            self.get_setting("general", "punctuation_profile")
         ):
             if os.path.exists(
                 settings_root
                 + "punctuation/"
-                + self.get_setting("general", "punctuationProfile")
+                + self.get_setting("general", "punctuation_profile")
             ):
                 self.set_setting(
                     "general",
-                    "punctuationProfile",
+                    "punctuation_profile",
                     settings_root
                     + "punctuation/"
-                    + self.get_setting("general", "punctuationProfile"),
+                    + self.get_setting("general", "punctuation_profile"),
                 )
                 environment["runtime"]["PunctuationManager"].load_dicts(
-                    self.get_setting("general", "punctuationProfile")
+                    self.get_setting("general", "punctuation_profile")
                 )
             if os.path.exists(
                 settings_root
                 + "punctuation/"
-                + self.get_setting("general", "punctuationProfile")
+                + self.get_setting("general", "punctuation_profile")
                 + ".conf"
             ):
                 self.set_setting(
                     "general",
-                    "punctuationProfile",
+                    "punctuation_profile",
                     settings_root
                     + "punctuation/"
-                    + self.get_setting("general", "punctuationProfile")
+                    + self.get_setting("general", "punctuation_profile")
                     + ".conf",
                 )
                 environment["runtime"]["PunctuationManager"].load_dicts(
-                    self.get_setting("general", "punctuationProfile")
+                    self.get_setting("general", "punctuation_profile")
                 )
         else:
             environment["runtime"]["PunctuationManager"].load_dicts(
-                self.get_setting("general", "punctuationProfile")
+                self.get_setting("general", "punctuation_profile")
             )
 
         if fenrir_manager:
@@ -644,86 +644,86 @@ class SettingsManager:
 
         if environment["runtime"]["InputManager"].get_shortcut_type() == "KEY":
             if not os.path.exists(
-                self.get_setting("keyboard", "keyboardLayout")
+                self.get_setting("keyboard", "keyboard_layout")
             ):
                 if os.path.exists(
                     settings_root
                     + "keyboard/"
-                    + self.get_setting("keyboard", "keyboardLayout")
+                    + self.get_setting("keyboard", "keyboard_layout")
                 ):
                     self.set_setting(
                         "keyboard",
-                        "keyboardLayout",
+                        "keyboard_layout",
                         settings_root
                         + "keyboard/"
-                        + self.get_setting("keyboard", "keyboardLayout"),
+                        + self.get_setting("keyboard", "keyboard_layout"),
                     )
                     environment["runtime"]["InputManager"].load_shortcuts(
-                        self.get_setting("keyboard", "keyboardLayout")
+                        self.get_setting("keyboard", "keyboard_layout")
                     )
                 if os.path.exists(
                     settings_root
                     + "keyboard/"
-                    + self.get_setting("keyboard", "keyboardLayout")
+                    + self.get_setting("keyboard", "keyboard_layout")
                     + ".conf"
                 ):
                     self.set_setting(
                         "keyboard",
-                        "keyboardLayout",
+                        "keyboard_layout",
                         settings_root
                         + "keyboard/"
-                        + self.get_setting("keyboard", "keyboardLayout")
+                        + self.get_setting("keyboard", "keyboard_layout")
                         + ".conf",
                     )
                     environment["runtime"]["InputManager"].load_shortcuts(
-                        self.get_setting("keyboard", "keyboardLayout")
+                        self.get_setting("keyboard", "keyboard_layout")
                     )
             else:
                 environment["runtime"]["InputManager"].load_shortcuts(
-                    self.get_setting("keyboard", "keyboardLayout")
+                    self.get_setting("keyboard", "keyboard_layout")
                 )
         elif (
             environment["runtime"]["InputManager"].get_shortcut_type()
             == "BYTE"
         ):
             if not os.path.exists(
-                self.get_setting("keyboard", "keyboardLayout")
+                self.get_setting("keyboard", "keyboard_layout")
             ):
                 if os.path.exists(
                     settings_root
                     + "keyboard/"
-                    + self.get_setting("keyboard", "keyboardLayout")
+                    + self.get_setting("keyboard", "keyboard_layout")
                 ):
                     self.set_setting(
                         "keyboard",
-                        "keyboardLayout",
+                        "keyboard_layout",
                         settings_root
                         + "keyboard/"
-                        + self.get_setting("keyboard", "keyboardLayout"),
+                        + self.get_setting("keyboard", "keyboard_layout"),
                     )
                     environment["runtime"]["ByteManager"].load_byte_shortcuts(
-                        self.get_setting("keyboard", "keyboardLayout")
+                        self.get_setting("keyboard", "keyboard_layout")
                     )
                 if os.path.exists(
                     settings_root
                     + "keyboard/"
-                    + self.get_setting("keyboard", "keyboardLayout")
+                    + self.get_setting("keyboard", "keyboard_layout")
                     + ".conf"
                 ):
                     self.set_setting(
                         "keyboard",
-                        "keyboardLayout",
+                        "keyboard_layout",
                         settings_root
                         + "keyboard/"
-                        + self.get_setting("keyboard", "keyboardLayout")
+                        + self.get_setting("keyboard", "keyboard_layout")
                         + ".conf",
                     )
                     environment["runtime"]["ByteManager"].load_byte_shortcuts(
-                        self.get_setting("keyboard", "keyboardLayout")
+                        self.get_setting("keyboard", "keyboard_layout")
                     )
             else:
                 environment["runtime"]["ByteManager"].load_byte_shortcuts(
-                    self.get_setting("keyboard", "keyboardLayout")
+                    self.get_setting("keyboard", "keyboard_layout")
                 )
 
         environment["runtime"]["CursorManager"] = cursorManager.CursorManager()

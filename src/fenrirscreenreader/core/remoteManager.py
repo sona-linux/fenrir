@@ -69,7 +69,7 @@ class RemoteManager:
 
     def handle_settings_change_with_response(self, settings_text):
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "remote", "enableSettingsRemote"
+            "remote", "enable_settings_remote"
         ):
             return {
                 "success": False,
@@ -115,7 +115,7 @@ class RemoteManager:
 
     def handle_settings_change(self, settings_text):
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "remote", "enableSettingsRemote"
+            "remote", "enable_settings_remote"
         ):
             return
 
@@ -137,7 +137,7 @@ class RemoteManager:
 
     def handle_command_execution_with_response(self, command_text):
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "remote", "enableCommandRemote"
+            "remote", "enable_command_remote"
         ):
             return {
                 "success": False,
@@ -218,7 +218,7 @@ class RemoteManager:
 
     def handle_command_execution(self, command_text):
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "remote", "enableCommandRemote"
+            "remote", "enable_command_remote"
         ):
             return
 

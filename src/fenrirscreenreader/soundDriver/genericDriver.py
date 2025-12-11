@@ -48,10 +48,10 @@ class driver(sound_driver):
         self.env = environment
         self.soundFileCommand = self.env["runtime"][
             "SettingsManager"
-        ].get_setting("sound", "genericPlayFileCommand")
+        ].get_setting("sound", "generic_play_file_command")
         self.frequenceCommand = self.env["runtime"][
             "SettingsManager"
-        ].get_setting("sound", "genericFrequencyCommand")
+        ].get_setting("sound", "generic_frequency_command")
         if self.soundFileCommand == "":
             self.soundFileCommand = "play -q -v fenrirVolume fenrirSoundFile"
         if self.frequenceCommand == "":

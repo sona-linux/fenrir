@@ -40,13 +40,13 @@ class VmenuManager:
         # if there is no user configuration
         if (
             self.env["runtime"]["SettingsManager"].get_setting(
-                "menu", "vmenuPath"
+                "menu", "vmenu_path"
             )
             != ""
         ):
             self.defaultVMenuPath = self.env["runtime"][
                 "SettingsManager"
-            ].get_setting("menu", "vmenuPath")
+            ].get_setting("menu", "vmenu_path")
             if not self.defaultVMenuPath.endswith("/"):
                 self.defaultVMenuPath += "/"
             self.defaultVMenuPath += self.env["runtime"][

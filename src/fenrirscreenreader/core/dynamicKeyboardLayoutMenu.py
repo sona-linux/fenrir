@@ -29,7 +29,7 @@ class DynamicKeyboardLayoutCommand:
         try:
             settingsManager = self.env["runtime"]["SettingsManager"]
             currentLayout = settingsManager.get_setting(
-                "keyboard", "keyboardLayout"
+                "keyboard", "keyboard_layout"
             )
 
             # Check if already set (compare both full path and base name)
@@ -44,7 +44,7 @@ class DynamicKeyboardLayoutCommand:
             try:
                 # Update the setting in memory
                 settingsManager.set_setting(
-                    "keyboard", "keyboardLayout", self.layoutPath
+                    "keyboard", "keyboard_layout", self.layoutPath
                 )
 
                 # Save to the actual config file
@@ -162,7 +162,7 @@ def get_keyboard_layouts(env):
         # Get current layout setting path
         try:
             currentLayoutSetting = env["runtime"]["SettingsManager"].get_setting(
-                "keyboard", "keyboardLayout"
+                "keyboard", "keyboard_layout"
             )
             if currentLayoutSetting and os.path.exists(currentLayoutSetting):
                 currentLayoutDir = os.path.dirname(currentLayoutSetting)

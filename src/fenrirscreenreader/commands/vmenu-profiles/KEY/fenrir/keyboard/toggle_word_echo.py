@@ -21,8 +21,8 @@ class command(config_command):
         return "Toggle word echo when pressing space"
 
     def run(self):
-        current_state = self.getBooleanSetting("keyboard", "wordEcho", False)
-        new_state = self.toggleBooleanSetting("keyboard", "wordEcho")
+        current_state = self.getBooleanSetting("keyboard", "word_echo", False)
+        new_state = self.toggleBooleanSetting("keyboard", "word_echo")
 
         if new_state != current_state:
             state_text = "enabled" if new_state else "disabled"
