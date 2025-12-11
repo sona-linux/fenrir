@@ -284,7 +284,8 @@ class driver(inputDriver):
                                     )
                                     event_fired = True
                         else:
-                            if event.type in [2, 3]:
+                            # Forward non-keyboard events: 2=EV_REL, 3=EV_ABS, 17=EV_LED
+                            if event.type in [2, 3, 17]:
                                 foreward = True
 
                         event = device.read_one()
@@ -622,7 +623,7 @@ class driver(inputDriver):
 
     def create_u_input_dev(self, fd):
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "keyboard", "grabDevices"
+            "keyboard", "grab_devices"
         ):
             self.uDevices[fd] = None
             return
@@ -729,7 +730,7 @@ class driver(inputDriver):
             Only effective if grabDevices setting is enabled.
         """
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "keyboard", "grabDevices"
+            "keyboard", "grab_devices"
         ):
             return True
 
@@ -791,7 +792,7 @@ class driver(inputDriver):
             bool: True if ungrab successful, False otherwise
         """
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "keyboard", "grabDevices"
+            "keyboard", "grab_devices"
         ):
             return True
 

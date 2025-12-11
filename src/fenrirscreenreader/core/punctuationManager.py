@@ -52,7 +52,7 @@ class PunctuationManager:
         
         # Check if we should replace undefined punctuation with spaces
         replace_with_space = self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "general", "replaceUndefinedPunctuationWithSpace"
+            "general", "replace_undefined_punctuation_with_space"
         )
         
         # If the setting is disabled, use the old behavior (remove completely)
@@ -128,7 +128,7 @@ class PunctuationManager:
                 ) and key not in " ":
                     if (
                         self.env["runtime"]["SettingsManager"].get_setting(
-                            "general", "respectPunctuationPause"
+                            "general", "respect_punctuation_pause"
                         )
                         and len(key) == 1
                         and key in "',.;:?!"
@@ -161,13 +161,13 @@ class PunctuationManager:
         curr_punct_level = ""
         if (
             self.env["runtime"]["SettingsManager"]
-            .get_setting("general", "punctuationLevel")
+            .get_setting("general", "punctuation_level")
             .lower()
             in self.env["punctuation"]["LEVELDICT"]
         ):
             curr_punct_level = self.env["punctuation"]["LEVELDICT"][
                 self.env["runtime"]["SettingsManager"]
-                .get_setting("general", "punctuationLevel")
+                .get_setting("general", "punctuation_level")
                 .lower()
             ]
         else:
@@ -183,7 +183,7 @@ class PunctuationManager:
         try:
             curr_index = punct_list.index(
                 self.env["runtime"]["SettingsManager"]
-                .get_setting("general", "punctuationLevel")
+                .get_setting("general", "punctuation_level")
                 .lower()
             )  # curr punctuation
         except Exception as e:
@@ -193,7 +193,7 @@ class PunctuationManager:
             curr_index = 0
         curr_level = punct_list[curr_index]
         self.env["runtime"]["SettingsManager"].set_setting(
-            "general", "punctuationLevel", curr_level.lower()
+            "general", "punctuation_level", curr_level.lower()
         )
         return True
 

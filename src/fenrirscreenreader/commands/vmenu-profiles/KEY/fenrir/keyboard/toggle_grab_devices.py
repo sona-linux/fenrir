@@ -21,8 +21,8 @@ class command(config_command):
         return "Toggle exclusive keyboard access"
 
     def run(self):
-        current_state = self.getBooleanSetting("keyboard", "grabDevices", True)
-        new_state = self.toggleBooleanSetting("keyboard", "grabDevices")
+        current_state = self.getBooleanSetting("keyboard", "grab_devices", True)
+        new_state = self.toggleBooleanSetting("keyboard", "grab_devices")
 
         if new_state != current_state:
             state_text = "enabled" if new_state else "disabled"

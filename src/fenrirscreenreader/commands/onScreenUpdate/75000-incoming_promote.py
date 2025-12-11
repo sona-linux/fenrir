@@ -38,7 +38,7 @@ class command:
         if int(time.time() - self.env["input"]["lastInputTime"]) < self.env[
             "runtime"
         ]["SettingsManager"].get_setting_as_int(
-            "promote", "inactiveTimeoutSec"
+            "promote", "inactive_timeout_sec"
         ):
             return
         if (

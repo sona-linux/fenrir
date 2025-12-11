@@ -89,7 +89,7 @@ class InputManager:
         if not self.no_key_pressed():
             return
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "keyboard", "grabDevices"
+            "keyboard", "grab_devices"
         ):
             self.executeDeviceGrab = False
             return
@@ -208,7 +208,7 @@ class InputManager:
                 elif self.lastDeepestInput == self.env["input"]["currInput"]:
                     if time.time() - self.lastInputTime <= self.env["runtime"][
                         "SettingsManager"
-                    ].get_setting_as_float("keyboard", "doubleTapTimeout"):
+                    ].get_setting_as_float("keyboard", "double_tap_timeout"):
                         self.env["input"]["shortcut_repeat"] += 1
                     else:
                         self.env["input"]["shortcut_repeat"] = 1
@@ -255,7 +255,7 @@ class InputManager:
 
     def grab_all_devices(self):
         if self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "keyboard", "grabDevices"
+            "keyboard", "grab_devices"
         ):
             try:
                 return self.env["runtime"]["InputDriver"].grab_all_devices()
@@ -265,7 +265,7 @@ class InputManager:
 
     def ungrab_all_devices(self):
         if self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "keyboard", "grabDevices"
+            "keyboard", "grab_devices"
         ):
             try:
                 return self.env["runtime"]["InputDriver"].ungrab_all_devices()
@@ -355,7 +355,7 @@ class InputManager:
     def write_event_buffer(self):
         try:
             if self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-                "keyboard", "grabDevices"
+                "keyboard", "grab_devices"
             ):
                 self.env["runtime"]["InputDriver"].write_event_buffer()
             self.clear_event_buffer()
@@ -572,7 +572,7 @@ class InputManager:
 
         # Get current layout path
         layout_setting = self.env["runtime"]["SettingsManager"].get_setting(
-            "keyboard", "keyboardLayout"
+            "keyboard", "keyboard_layout"
         )
 
         # Resolve full path if needed

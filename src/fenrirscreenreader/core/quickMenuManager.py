@@ -236,7 +236,7 @@ class QuickMenuManager(SpeechHelperMixin):
 
         # Load base menu from config
         menu_string = self.env["runtime"]["SettingsManager"].get_setting(
-            "menu", "quickMenu"
+            "menu", "quick_menu"
         )
 
         # Dynamically add speech-dispatcher specific items

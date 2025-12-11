@@ -49,7 +49,7 @@ class OutputManager:
             return
         if (
             self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-                "speech", "readNumbersAsDigits"
+                "speech", "read_numbers_as_digits"
             )
             and len(text.strip()) > 1
         ):
@@ -157,7 +157,7 @@ class OutputManager:
                 self.env["runtime"]["SpeechDriver"].set_pitch(
                     self.env["runtime"][
                         "SettingsManager"
-                    ].get_setting_as_float("speech", "capitalPitch")
+                    ].get_setting_as_float("speech", "capital_pitch")
                 )
             else:
                 self.env["runtime"]["SpeechDriver"].set_pitch(
@@ -221,7 +221,7 @@ class OutputManager:
 
         try:
             if self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-                "general", "newLinePause"
+                "general", "new_line_pause"
             ):
                 clean_text = text.replace("\n", " , ")
             else:

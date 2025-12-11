@@ -112,7 +112,7 @@ class ByteManager:
             if self.lastByteKey == converted_escape_sequence:
                 if time.time() - self.lastInputTime <= self.env["runtime"][
                     "SettingsManager"
-                ].get_setting_as_float("keyboard", "doubleTapTimeout"):
+                ].get_setting_as_float("keyboard", "double_tap_timeout"):
                     self.repeat += 1
             shortcut_data = b""
             for i in range(self.repeat):

@@ -429,11 +429,11 @@ class ScreenManager:
         ignore_screens = []
         fix_ignore_screens = self.env["runtime"][
             "SettingsManager"
-        ].get_setting("screen", "ignoreScreen")
+        ].get_setting("screen", "ignore_screen")
         if fix_ignore_screens != "":
             ignore_screens.extend(fix_ignore_screens.split(","))
         if self.env["runtime"]["SettingsManager"].get_setting_as_bool(
-            "screen", "autodetectIgnoreScreen"
+            "screen", "autodetect_ignore_screen"
         ):
             ignore_screens.extend(self.env["screen"]["autoIgnoreScreens"])
         self.env["runtime"]["DebugManager"].write_debug_out(
