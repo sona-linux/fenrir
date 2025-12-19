@@ -35,7 +35,7 @@ class command:
             == ""
         ):
             return
-        if int(time.time() - self.env["input"]["lastInputTime"]) < self.env[
+        if int(time.time() - self.env["input"]["last_input_time"]) < self.env[
             "runtime"
         ]["SettingsManager"].get_setting_as_int(
             "promote", "inactive_timeout_sec"
@@ -59,7 +59,7 @@ class command:
                 self.env["runtime"]["OutputManager"].play_sound_icon(
                     "PromotedText"
                 )
-                self.env["input"]["lastInputTime"] = time.time()
+                self.env["input"]["last_input_time"] = time.time()
                 return
 
     def set_callback(self, callback):
