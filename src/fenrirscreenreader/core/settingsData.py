@@ -97,11 +97,6 @@ settings_data = {
         "vmenu_path": "",
         "quick_menu": "speech#rate;speech#pitch;speech#volume",
     },
-    "promote": {
-        "enabled": True,
-        "inactive_timeout_sec": 120,
-        "list": "",
-    },
     "time": {
         "enabled": False,
         "present_time": True,
