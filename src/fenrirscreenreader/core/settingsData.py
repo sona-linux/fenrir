@@ -23,6 +23,7 @@ settings_data = {
         "rate": 0.75,
         "pitch": 0.5,
         "capital_pitch": 0.8,
+        "capital_indicator": "pitch",
         "volume": 1.0,
         "module": "",
         "voice": "en-us",
