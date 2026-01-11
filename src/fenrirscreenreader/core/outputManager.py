@@ -65,7 +65,7 @@ class OutputManager:
             return
         if (len(text) > 1) and (text.strip(string.whitespace) == ""):
             return
-        is_capital = announce_capital and text[0].isupper()
+        is_capital = self._should_announce_capital(text, announce_capital)
         use_pitch_for_capital = False
 
         if is_capital:
@@ -91,6 +91,17 @@ class OutputManager:
         self.speak_text(
             text, interrupt, ignore_punctuation, use_pitch_for_capital, flush
         )
+
+    def _should_announce_capital(self, text, announce_capital):
+        if not announce_capital or not text:
+            return False
+        if len(text) == 1:
+            return text.isupper()
+        if any(char.isspace() for char in text):
+            return False
+        if not any(char.isalpha() for char in text):
+            return False
+        return text.isupper()
 
     def get_last_echo(self):
         return self.last_echo
