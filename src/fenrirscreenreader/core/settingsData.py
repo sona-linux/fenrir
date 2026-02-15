@@ -75,6 +75,8 @@ settings_data = {
         "auto_present_indent_mode": 1,
         "has_attributes": True,
         "shell": "",
+        "diff_presentation": "both",
+        "diff_verbosity": "compact",
     },
     "focus": {
         "cursor": True,

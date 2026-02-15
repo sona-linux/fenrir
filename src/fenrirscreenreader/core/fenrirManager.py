@@ -96,6 +96,10 @@ class FenrirManager:
                 self.environment["runtime"][
                     "InputManager"
                 ].clear_event_buffer()
+            if self.environment["runtime"]["DiffReviewManager"].is_active():
+                self.environment["runtime"][
+                    "InputManager"
+                ].clear_event_buffer()
 
             self.detect_shortcut_command()
 
@@ -301,6 +305,14 @@ class FenrirManager:
             if self.environment["runtime"]["InputManager"].is_key_press():
                 if self.command != "":
                     self.singleKeyCommand = True
+            elif (
+                self.environment["runtime"]["DiffReviewManager"].is_active()
+                and self.command != ""
+            ):
+                # Diff mode uses non-Fenrir modified bindings (Shift/Ctrl).
+                # Promote resolved shortcuts to executable commands so
+                # combinations like Shift+H and Ctrl+Right are dispatched.
+                self.singleKeyCommand = True
 
         if not (self.singleKeyCommand or self.modifierInput):
             return
