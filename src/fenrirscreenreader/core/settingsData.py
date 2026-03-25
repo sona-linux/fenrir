@@ -81,6 +81,7 @@ settings_data = {
     "focus": {
         "cursor": True,
         "highlight": False,
+        "tui": False,
     },
     "remote": {
         "enabled": True,
