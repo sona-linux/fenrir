@@ -28,6 +28,7 @@ general_data = {
         "VmenuManager",
         "QuickMenuManager",
         "ReadAllManager",
+        "DiffReviewManager",
         "RemoteManager",
         "SettingsManager",
         "SayAllManager",

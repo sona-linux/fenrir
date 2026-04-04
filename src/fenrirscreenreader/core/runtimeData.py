@@ -21,4 +21,5 @@ runtime_data = {
     "FenrirManager": None,
     "EventManager": None,
     "ProcessManager": None,
+    "DiffReviewManager": None,
 }

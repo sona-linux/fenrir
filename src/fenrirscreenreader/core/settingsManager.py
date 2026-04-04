@@ -16,6 +16,7 @@ from fenrirscreenreader.core import commandManager
 from fenrirscreenreader.core import cursorManager
 from fenrirscreenreader.core import debug
 from fenrirscreenreader.core import debugManager
+from fenrirscreenreader.core import diffReviewManager
 from fenrirscreenreader.core import environment
 from fenrirscreenreader.core import eventManager
 from fenrirscreenreader.core import helpManager
@@ -641,6 +642,11 @@ class SettingsManager:
 
         environment["runtime"]["RemoteManager"] = remoteManager.RemoteManager()
         environment["runtime"]["RemoteManager"].initialize(environment)
+
+        environment["runtime"][
+            "DiffReviewManager"
+        ] = diffReviewManager.DiffReviewManager()
+        environment["runtime"]["DiffReviewManager"].initialize(environment)
 
         if environment["runtime"]["InputManager"].get_shortcut_type() == "KEY":
             if not os.path.exists(
