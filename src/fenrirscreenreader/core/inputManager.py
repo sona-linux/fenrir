@@ -340,6 +340,14 @@ class InputManager:
         except Exception as e:
             pass
 
+    def reset_input_state(self):
+        self.env["input"]["curr_input"] = []
+        self.env["input"]["prev_input"] = []
+        self.env["input"]["event_buffer"] = []
+        self.env["input"]["shortcut_repeat"] = 1
+        self.clear_last_deep_input()
+        self.clear_event_buffer()
+
     def set_last_deepest_input(self, currentDeepestInput):
         self.lastDeepestInput = currentDeepestInput
 

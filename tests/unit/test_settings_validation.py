@@ -137,6 +137,7 @@ class TestDriverValidation:
         # Valid drivers
         self.manager._validate_setting_value("keyboard", "driver", "evdevDriver")
         self.manager._validate_setting_value("keyboard", "driver", "ptyDriver")
+        self.manager._validate_setting_value("keyboard", "driver", "x11Driver")
         self.manager._validate_setting_value("keyboard", "driver", "atspiDriver")
         self.manager._validate_setting_value("keyboard", "driver", "dummyDriver")
 

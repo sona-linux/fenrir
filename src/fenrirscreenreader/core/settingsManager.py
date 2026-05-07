@@ -411,6 +411,7 @@ class SettingsManager:
                 valid_drivers = [
                     "evdevDriver",
                     "ptyDriver",
+                    "x11Driver",
                     "atspiDriver",
                     "dummyDriver",
                 ]
@@ -507,6 +508,13 @@ class SettingsManager:
         if cliArgs.emulated_evdev:
             self.set_setting("screen", "driver", "ptyDriver")
             self.set_setting("keyboard", "driver", "evdevDriver")
+        if cliArgs.x11:
+            self.set_setting("screen", "driver", "ptyDriver")
+            self.set_setting("keyboard", "driver", "x11Driver")
+        if cliArgs.x11_window_id:
+            self.set_setting(
+                "keyboard", "x11_window_id", cliArgs.x11_window_id
+            )
 
         self.set_fenrir_keys(self.get_setting("general", "fenrir_keys"))
         self.set_script_keys(self.get_setting("general", "script_keys"))

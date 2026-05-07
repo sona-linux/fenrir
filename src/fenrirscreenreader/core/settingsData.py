@@ -119,6 +119,7 @@ settings_data = {
         "driver": "evdev",
         "device": "all",
         "grab_devices": True,
+        "x11_window_id": "",
         "ignore_shortcuts": False,
         "keyboard_layout": "desktop",
         "char_echo_mode": 2,  # while capslock
