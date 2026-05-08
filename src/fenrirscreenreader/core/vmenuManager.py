@@ -33,9 +33,7 @@ class VmenuManager:
         self.env = environment
         # use default path
         self.defaultVMenuPath = (
-            fenrir_path
-            + "/commands/vmenu-profiles/"
-            + self.env["runtime"]["InputManager"].get_shortcut_type()
+            fenrir_path + "/commands/vmenu-profiles/KEY"
         )
         # if there is no user configuration
         if (
@@ -49,9 +47,7 @@ class VmenuManager:
             ].get_setting("menu", "vmenu_path")
             if not self.defaultVMenuPath.endswith("/"):
                 self.defaultVMenuPath += "/"
-            self.defaultVMenuPath += self.env["runtime"][
-                "InputManager"
-            ].get_shortcut_type()
+            self.defaultVMenuPath += "KEY"
 
         self.create_menu_tree()
         self.closeAfterAction = False

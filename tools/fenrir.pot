@@ -744,7 +744,6 @@ msgid "Script file is not executable"
 msgstr ""
 
 #: ../src/fenrirscreenreader\commands\commands\temp_disable_speech.py:17
-#: ../src/fenrirscreenreader\commands\onByteInput\15000-enable_temp_speech.py:17
 #: ../src/fenrirscreenreader\commands\onKeyInput\15000-enable_temp_speech.py:17
 msgid "disables speech until next keypress"
 msgstr ""
@@ -898,7 +897,6 @@ msgid "speech disabled"
 msgstr ""
 
 #: ../src/fenrirscreenreader\commands\commands\toggle_speech.py:25
-#: ../src/fenrirscreenreader\commands\onByteInput\15000-enable_temp_speech.py:24
 #: ../src/fenrirscreenreader\commands\onKeyInput\15000-enable_temp_speech.py:28
 msgid "speech enabled"
 msgstr ""
@@ -1089,15 +1087,6 @@ msgstr ""
 msgid "default"
 msgstr ""
 
-#: ../src/fenrirscreenreader\core\byteManager.py:103
-#: ../src/fenrirscreenreader\core\byteManager.py:105
-msgid "Sticky Mode On"
-msgstr ""
-
-#: ../src/fenrirscreenreader\core\byteManager.py:109
-msgid "bypass"
-msgstr ""
-
 #: ../src/fenrirscreenreader\core\fenrirManager.py:26
 msgid "Start Fenrir"
 msgstr ""
@@ -1216,4 +1205,3 @@ msgstr ""
 #: ../src/fenrirscreenreader\core\vmenuManager.py:234
 msgid "Action"
 msgstr ""
-

@@ -41,20 +41,11 @@ class command:
             == self.env["runtime"]["ScreenManager"].get_rows() - 1
         ):
             return
-        if self.env["runtime"]["InputManager"].get_shortcut_type() in ["KEY"]:
-            if not (
-                self.env["runtime"]["InputManager"].get_last_deepest_input()
-                in [["KEY_UP"], ["KEY_DOWN"]]
-            ):
-                return
-        elif self.env["runtime"]["InputManager"].get_shortcut_type() in [
-            "BYTE"
-        ]:
-            if not (
-                self.env["runtime"]["ByteManager"].get_last_byte_key()
-                in [b"^[[A", b"^[[B"]
-            ):
-                return
+        if not (
+            self.env["runtime"]["InputManager"].get_last_deepest_input()
+            in [["KEY_UP"], ["KEY_DOWN"]]
+        ):
+            return
 
         # Get the current cursor's line from both old and new content
         prev_line = self.env["screen"]["old_content_text"].split("\n")[

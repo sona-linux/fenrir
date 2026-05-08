@@ -26,12 +26,19 @@ command interrupt
 """
 
 
+import hashlib
 import os
+import tempfile
 import time
 
 from fenrirscreenreader.core import debug
+from fenrirscreenreader.core import remoteInstanceRegistry
 from fenrirscreenreader.core.eventData import FenrirEventType
 from fenrirscreenreader.core.i18n import _
+
+
+REMOTE_COMMAND_LOCK_TIMEOUT_SEC = 2.0
+REMOTE_COMMAND_LOCK_PREFIX = f"fenrirscreenreader-{os.getuid()}-remote-"
 
 
 class RemoteManager:
@@ -48,6 +55,8 @@ class RemoteManager:
         self.resetWindowConst = "RESETWINDOW"
         self.setClipboardConst = "CLIPBOARD "
         self.exportClipboardConst = "EXPORTCLIPBOARD"
+        self.listInstancesConst = "LS"
+        self.listInstancesLongConst = "LIST"
         # setting controll
         self.settingConst = "SETTING "
         self.setSettingConst = "SET "
@@ -208,6 +217,14 @@ class RemoteManager:
                     "success": True,
                     "message": "Clipboard exported to file",
                 }
+            elif upper_command_text in (
+                self.listInstancesConst,
+                self.listInstancesLongConst,
+            ):
+                return {
+                    "success": True,
+                    "message": self.list_instances(),
+                }
             else:
                 return {
                     "success": False,
@@ -257,6 +274,102 @@ class RemoteManager:
             self.set_clipboard(parameter_text)
         elif upper_command_text.startswith(self.exportClipboardConst):
             self.export_clipboard()
+        elif upper_command_text in (
+            self.listInstancesConst,
+            self.listInstancesLongConst,
+        ):
+            return
+
+    def _get_remote_command_lock_path(self, event_data):
+        event_hash = hashlib.sha256(event_data.encode("utf-8")).hexdigest()
+        return os.path.join(
+            tempfile.gettempdir(),
+            f"{REMOTE_COMMAND_LOCK_PREFIX}{event_hash}.lock",
+        )
+
+    def _cleanup_stale_remote_command_locks(self, now):
+        try:
+            lock_files = os.listdir(tempfile.gettempdir())
+        except OSError:
+            return
+
+        for lock_file in lock_files:
+            if not lock_file.startswith(REMOTE_COMMAND_LOCK_PREFIX):
+                continue
+            lock_path = os.path.join(tempfile.gettempdir(), lock_file)
+            try:
+                lock_age = now - os.stat(lock_path).st_mtime
+                if lock_age > REMOTE_COMMAND_LOCK_TIMEOUT_SEC:
+                    os.unlink(lock_path)
+            except OSError:
+                pass
+
+    def _try_create_remote_command_lock(self, lock_path, now):
+        try:
+            lock_fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            return False
+
+        with os.fdopen(lock_fd, "w", encoding="utf-8") as lock_file:
+            lock_file.write(f"{os.getpid()} {now}\n")
+        return True
+
+    def _claim_remote_command(self, event_data):
+        lock_path = self._get_remote_command_lock_path(event_data)
+        now = time.time()
+        self._cleanup_stale_remote_command_locks(now)
+        if self._try_create_remote_command_lock(lock_path, now):
+            return True
+
+        try:
+            with open(lock_path, "r", encoding="utf-8") as lock_file:
+                lock_parts = lock_file.readline().strip().split()
+            lock_pid = int(lock_parts[0]) if lock_parts else 0
+            lock_stat = os.stat(lock_path)
+        except FileNotFoundError:
+            return self._try_create_remote_command_lock(lock_path, now)
+        except (OSError, ValueError):
+            return False
+
+        if lock_pid == os.getpid():
+            return True
+
+        if now - lock_stat.st_mtime < REMOTE_COMMAND_LOCK_TIMEOUT_SEC:
+            return False
+
+        try:
+            os.unlink(lock_path)
+        except FileNotFoundError:
+            pass
+        except OSError:
+            return False
+
+        return self._try_create_remote_command_lock(lock_path, now)
+
+    def list_instances(self):
+        instances = remoteInstanceRegistry.list_instances()
+        if not instances:
+            return "No Fenrir instances registered"
+
+        lines = []
+        for instance in instances:
+            socket_files = ", ".join(instance.get("socket_files", []))
+            x11_window_id = instance.get("x11_window_id") or "none"
+            main_socket = "yes" if instance.get("main_socket") else "no"
+            lines.append(
+                "pid={pid} ppid={ppid} screen={screen} keyboard={keyboard} "
+                "main_socket={main_socket} x11_window_id={x11_window_id} "
+                "sockets={sockets}".format(
+                    pid=instance.get("pid", ""),
+                    ppid=instance.get("ppid", ""),
+                    screen=instance.get("screen_driver", ""),
+                    keyboard=instance.get("keyboard_driver", ""),
+                    main_socket=main_socket,
+                    x11_window_id=x11_window_id,
+                    sockets=socket_files,
+                )
+            )
+        return "\n".join(lines)
 
     def temp_disable_speech(self):
         self.env["runtime"]["OutputManager"].temp_disable_speech()
@@ -381,6 +494,14 @@ class RemoteManager:
         )
 
         try:
+            if upper_event_data in (
+                self.listInstancesConst,
+                self.listInstancesLongConst,
+            ):
+                return {
+                    "success": True,
+                    "message": self.list_instances(),
+                }
             if upper_event_data.startswith(self.settingConst):
                 settings_text = event_data[len(self.settingConst) :]
                 return self.handle_settings_change_with_response(settings_text)
@@ -405,6 +526,9 @@ class RemoteManager:
             "RemoteManager:handle_remote_incomming: event: " + str(event_data),
             debug.DebugLevel.INFO,
         )
+
+        if not self._claim_remote_command(event_data):
+            return
 
         if upper_event_data.startswith(self.settingConst):
             settings_text = event_data[len(self.settingConst) :]

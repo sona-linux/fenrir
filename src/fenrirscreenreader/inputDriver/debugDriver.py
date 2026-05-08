@@ -16,7 +16,6 @@ class driver(inputDriver):
 
     def initialize(self, environment):
         self.env = environment
-        self.env["runtime"]["InputManager"].set_shortcut_type("KEY")
         self._initialized = True
         print("Input Debug Driver: Initialized")
 

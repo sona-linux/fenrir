@@ -18,8 +18,7 @@ class FenrirEventType(Enum):
     screen_changed = 5
     heart_beat = 6
     execute_command = 7
-    byte_input = 8
-    remote_incomming = 9
+    remote_incomming = 8
 
     def __int__(self):
         return self.value

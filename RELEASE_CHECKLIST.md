@@ -88,11 +88,11 @@ ls -la config/punctuation/default.conf
 # Test basic functionality (ask user to run)
 sudo ./src/fenrir --help
 
-# Test in emulation mode (safer for desktop environments)  
-sudo ./src/fenrir -e --version
+# Test version output
+./src/fenrir --version
 
-# Quick functionality test (3-5 seconds)
-sudo timeout 5 ./src/fenrir -e -f || echo "Timeout reached (expected)"
+# Quick console functionality test (3-5 seconds, ask user to run on a TTY)
+sudo timeout 5 ./src/fenrir -f || echo "Timeout reached (expected)"
 ```
 
 **Expected Result**: No immediate crashes, basic help/version output works

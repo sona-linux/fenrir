@@ -5,9 +5,14 @@
 # By Chrys, Storm Dragon, and contributors.
 
 import datetime
+import os
+import tempfile
 import time
 
 from fenrirscreenreader.core.i18n import _
+
+
+ANNOUNCEMENT_LOCK_TIMEOUT_SEC = 5.0
 
 
 class command:
@@ -25,6 +30,59 @@ class command:
 
     def get_description(self):
         return "No Description found"
+
+    def _get_announcement_lock_path(self):
+        return os.path.join(
+            tempfile.gettempdir(),
+            f"fenrirscreenreader-{os.getuid()}-time-announcement.lock",
+        )
+
+    def _try_create_announcement_lock(self, announcement_slot, now):
+        lock_path = self._get_announcement_lock_path()
+        try:
+            lock_fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            return False
+
+        with os.fdopen(lock_fd, "w", encoding="utf-8") as lock_file:
+            lock_file.write(f"{os.getpid()} {announcement_slot} {now}\n")
+        return True
+
+    def _read_announcement_lock_slot(self, lock_path):
+        with open(lock_path, "r", encoding="utf-8") as lock_file:
+            lock_content = lock_file.readline().strip().split()
+        if len(lock_content) < 2:
+            return ""
+        return lock_content[1]
+
+    def _claim_announcement_lock(self, announcement_slot):
+        now = time.time()
+        if self._try_create_announcement_lock(announcement_slot, now):
+            return True
+
+        lock_path = self._get_announcement_lock_path()
+        try:
+            lock_slot = self._read_announcement_lock_slot(lock_path)
+            lock_stat = os.stat(lock_path)
+        except FileNotFoundError:
+            return self._try_create_announcement_lock(announcement_slot, now)
+        except OSError:
+            return False
+
+        if lock_slot == announcement_slot:
+            return False
+
+        if not lock_slot and now - lock_stat.st_mtime < ANNOUNCEMENT_LOCK_TIMEOUT_SEC:
+            return False
+
+        try:
+            os.unlink(lock_path)
+        except FileNotFoundError:
+            pass
+        except OSError:
+            return False
+
+        return self._try_create_announcement_lock(announcement_slot, now)
 
     def run(self):
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
@@ -50,6 +108,7 @@ class command:
         if delay_sec > 0:
             if int((now - self.last_time).total_seconds()) < delay_sec:
                 return
+            announcement_slot = f"delay:{int(now.timestamp()) // delay_sec}"
         else:
             # should announce?
             if not str(now.minute).zfill(2) in on_minutes:
@@ -58,6 +117,7 @@ class command:
             if now.hour == self.last_time.hour:
                 if now.minute == self.last_time.minute:
                     return
+            announcement_slot = f"minute:{datetime.datetime.strftime(now, '%Y%m%d%H%M')}"
 
         date_format = self.env["runtime"]["SettingsManager"].get_setting(
             "general", "date_format"
@@ -76,6 +136,10 @@ class command:
 
         # no changed value to announce
         if not (present_date or present_time):
+            return
+
+        if not self._claim_announcement_lock(announcement_slot):
+            self.last_time = now
             return
 
         time_format = self.env["runtime"]["SettingsManager"].get_setting(

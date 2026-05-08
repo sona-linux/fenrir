@@ -15,7 +15,6 @@ class InputDriver:
 
     def initialize(self, environment):
         self.env = environment
-        self.env["runtime"]["InputManager"].set_shortcut_type("KEY")
         self._is_initialized = True
 
     def shutdown(self):

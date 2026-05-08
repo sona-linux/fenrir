@@ -21,16 +21,8 @@ fenrir_path = os.path.dirname(currentdir)
 
 class InputManager:
     def __init__(self):
-        self.shortcutType = "KEY"
         self.executeDeviceGrab = False
         self.lastDetectedDevices = None
-
-    def set_shortcut_type(self, shortcutType="KEY"):
-        if shortcutType in ["KEY", "BYTE"]:
-            self.shortcutType = shortcutType
-
-    def get_shortcut_type(self):
-        return self.shortcutType
 
     def initialize(self, environment):
         self.env = environment

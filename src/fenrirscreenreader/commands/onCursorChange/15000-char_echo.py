@@ -42,19 +42,10 @@ class command:
         )
         if x_move > 3:
             return
-        if self.env["runtime"]["InputManager"].get_shortcut_type() in ["KEY"]:
-            if self.env["runtime"][
-                "InputManager"
-            ].get_last_deepest_input() in [["KEY_TAB"]]:
-                return
-        elif self.env["runtime"]["InputManager"].get_shortcut_type() in [
-            "BYTE"
-        ]:
-            if self.env["runtime"]["ByteManager"].get_last_byte_key() in [
-                b"	",
-                b"\t",
-            ]:
-                return
+        if self.env["runtime"][
+            "InputManager"
+        ].get_last_deepest_input() in [["KEY_TAB"]]:
+            return
         # detect deletion or chilling
         if (
             self.env["screen"]["new_cursor"]["x"]

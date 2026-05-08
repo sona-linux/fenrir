@@ -136,10 +136,13 @@ class TestDriverValidation:
         """Keyboard driver should only accept whitelisted values."""
         # Valid drivers
         self.manager._validate_setting_value("keyboard", "driver", "evdevDriver")
-        self.manager._validate_setting_value("keyboard", "driver", "ptyDriver")
         self.manager._validate_setting_value("keyboard", "driver", "x11Driver")
-        self.manager._validate_setting_value("keyboard", "driver", "atspiDriver")
         self.manager._validate_setting_value("keyboard", "driver", "dummyDriver")
+
+        with pytest.raises(ValueError, match="Invalid input driver"):
+            self.manager._validate_setting_value("keyboard", "driver", "ptyDriver")
+        with pytest.raises(ValueError, match="Invalid input driver"):
+            self.manager._validate_setting_value("keyboard", "driver", "atspiDriver")
 
         # Invalid driver
         with pytest.raises(ValueError, match="Invalid input driver"):

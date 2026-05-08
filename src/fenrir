@@ -61,16 +61,6 @@ def create_argument_parser():
         help='Print debug messages to screen'
     )
     argumentParser.add_argument(
-        '-e', '--emulated-pty',
-        action='store_true',
-        help='Use PTY emulation with escape sequences for input (enables desktop/X/Wayland usage)'
-    )
-    argumentParser.add_argument(
-        '-E', '--emulated-evdev',
-        action='store_true',
-        help='Use PTY emulation with evdev for input (single instance)'
-    )
-    argumentParser.add_argument(
         '-x', '--x11',
         action='store_true',
         help='Use PTY emulation with X11 keyboard input scoped to the terminal window'
@@ -102,13 +92,8 @@ def validate_arguments(cliArgs):
             if option and ('#' not in option or '=' not in option):
                 return False, f"Invalid option format: {option}\nExpected format: SECTION#SETTING=VALUE"
 
-    emulated_modes = [
-        cliArgs.emulated_pty,
-        cliArgs.emulated_evdev,
-        cliArgs.x11,
-    ]
-    if sum(bool(mode) for mode in emulated_modes) > 1:
-        return False, "Cannot combine --emulated-pty, --emulated-evdev, and --x11"
+    if cliArgs.x11_window_id and not cliArgs.x11:
+        return False, "--x11-window-id requires --x11"
 
     return True, None
 
@@ -141,7 +126,7 @@ def run_fenrir():
 
 
 def should_run_foreground(cliArgs):
-    return cliArgs.foreground or cliArgs.emulated_pty or cliArgs.x11
+    return cliArgs.foreground or cliArgs.x11
 
 
 def main():

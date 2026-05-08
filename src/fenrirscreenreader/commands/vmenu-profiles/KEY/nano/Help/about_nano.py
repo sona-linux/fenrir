@@ -29,12 +29,7 @@ class command:
         self.env["runtime"]["OutputManager"].present_text(
             "Okay, loading the information about Nano.", interrupt=True
         )
-        if self.env["runtime"]["InputManager"].get_shortcut_type() in ["KEY"]:
-            self.env["runtime"]["InputManager"].send_keys(self.key_macro)
-        elif self.env["runtime"]["InputManager"].get_shortcut_type() in [
-            "BYTE"
-        ]:
-            self.env["runtime"]["ByteManager"].send_bytes(self.byteMakro)
+        self.env["runtime"]["InputManager"].send_keys(self.key_macro)
 
     def set_callback(self, callback):
         pass

@@ -10,6 +10,7 @@ import sys
 import time
 
 from fenrirscreenreader.core import debug
+from fenrirscreenreader.core import remoteInstanceRegistry
 from fenrirscreenreader.core import settingsManager
 from fenrirscreenreader.core.eventData import FenrirEventType
 from fenrirscreenreader.core.i18n import _
@@ -130,16 +131,6 @@ class FenrirManager:
 
         self.environment["runtime"]["CommandManager"].execute_default_trigger(
             "onKeyInput"
-        )
-
-    def handle_byte_input(self, event):
-        if not event["data"] or event["data"] == b"":
-            return
-        self.environment["runtime"]["ByteManager"].handle_byte_input(
-            event["data"]
-        )
-        self.environment["runtime"]["CommandManager"].execute_default_trigger(
-            "onByteInput"
         )
 
     def handle_execute_command(self, event):
@@ -456,6 +447,7 @@ class FenrirManager:
                 # Clean up socket files that might not be removed by the driver
                 try:
                     socket_file = None
+                    screen_driver = None
                     if (
                         "runtime" in self.environment
                         and "SettingsManager" in self.environment["runtime"]
@@ -466,14 +458,19 @@ class FenrirManager:
                             ].get_setting("remote", "socket_file")
                         except Exception:
                             pass  # Use default socket file path
+                        try:
+                            screen_driver = self.environment["runtime"][
+                                "SettingsManager"
+                            ].get_setting("screen", "driver")
+                        except Exception:
+                            pass
 
                     if not socket_file:
-                        # Use default socket file paths
-                        socket_file = "/tmp/fenrirscreenreader-deamon.sock"
-                        if os.path.exists(socket_file):
-                            os.unlink(socket_file)
+                        if screen_driver == "vcsaDriver":
+                            socket_file = "/tmp/fenrirscreenreader-deamon.sock"
+                            if os.path.exists(socket_file):
+                                os.unlink(socket_file)
 
-                        # Also try PID-based socket file
                         pid_socket_file = (
                             "/tmp/fenrirscreenreader-"
                             + str(os.getpid())
@@ -483,6 +480,7 @@ class FenrirManager:
                             os.unlink(pid_socket_file)
                     elif os.path.exists(socket_file):
                         os.unlink(socket_file)
+                    remoteInstanceRegistry.remove_instance()
                 except Exception:
                     pass  # Ignore errors during socket cleanup
 

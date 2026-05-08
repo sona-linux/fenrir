@@ -33,19 +33,10 @@ class command:
         current_time = time.time()
         tab_detected = False
         
-        # Check KEY mode
-        if self.env["runtime"]["InputManager"].get_shortcut_type() in ["KEY"]:
-            if (self.env["runtime"]["InputManager"].get_last_deepest_input()
-                in [["KEY_TAB"]]):
-                tab_detected = True
-                self.env["commandBuffer"]["tabCompletion"]["lastTabTime"] = current_time
-        
-        # Check BYTE mode
-        elif self.env["runtime"]["InputManager"].get_shortcut_type() in ["BYTE"]:
-            for currByte in self.env["runtime"]["ByteManager"].get_last_byte_key():
-                if currByte == 9:  # Tab character
-                    tab_detected = True
-                    self.env["commandBuffer"]["tabCompletion"]["lastTabTime"] = current_time
+        if (self.env["runtime"]["InputManager"].get_last_deepest_input()
+            in [["KEY_TAB"]]):
+            tab_detected = True
+            self.env["commandBuffer"]["tabCompletion"]["lastTabTime"] = current_time
         
         # Check if tab was pressed recently (200ms window)
         if not tab_detected:

@@ -81,11 +81,10 @@ class command:
         if curr_char.isspace():
             # Only announce spaces during pure navigation (arrow keys)
             # Check if this is really navigation by looking at input history
-            if self.env["runtime"]["InputManager"].get_shortcut_type() in [
-                "KEY"
-            ] and self.env["runtime"]["InputManager"].get_last_deepest_input()[
-                0
-            ] in [
+            last_input = self.env["runtime"][
+                "InputManager"
+            ].get_last_deepest_input()
+            if last_input and last_input[0] in [
                 "KEY_LEFT",
                 "KEY_RIGHT",
                 "KEY_UP",

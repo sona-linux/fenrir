@@ -14,7 +14,6 @@ general_data = {
     "managerList": [
         "AttributeManager",
         "PunctuationManager",
-        "ByteManager",
         "CursorManager",
         "ApplicationManager",
         "CommandManager",
@@ -40,7 +39,6 @@ general_data = {
     "commandFolderList": [
         "commands",
         "onKeyInput",
-        "onByteInput",
         "onCursorChange",
         "onScreenUpdate",
         "onScreenChanged",

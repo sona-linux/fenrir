@@ -61,8 +61,6 @@ class EventManager:
             self.env["runtime"]["FenrirManager"].handle_heart_beat(event)
         elif event["Type"] == FenrirEventType.execute_command:
             self.env["runtime"]["FenrirManager"].handle_execute_command(event)
-        elif event["Type"] == FenrirEventType.byte_input:
-            self.env["runtime"]["FenrirManager"].handle_byte_input(event)
         elif event["Type"] == FenrirEventType.remote_incomming:
             self.env["runtime"]["FenrirManager"].handle_remote_incomming(event)
 

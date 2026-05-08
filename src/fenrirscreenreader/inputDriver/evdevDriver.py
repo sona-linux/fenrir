@@ -87,7 +87,6 @@ class driver(inputDriver):
             if libraries are not available.
         """
         self.env = environment
-        self.env["runtime"]["InputManager"].set_shortcut_type("KEY")
         global _evdevAvailable
         global _udevAvailable
         global _evdevAvailableError

@@ -37,7 +37,7 @@ class command(config_command):
         self.present_text(f"Current screen driver: {current_description}")
 
         # Cycle through the available drivers
-        drivers = ["vcsaDriver", "ptyDriver", "dummyDriver", "debugDriver"]
+        drivers = ["vcsaDriver", "ptyDriver", "dummyDriver"]
         try:
             current_index = drivers.index(current_driver)
             next_index = (current_index + 1) % len(drivers)
