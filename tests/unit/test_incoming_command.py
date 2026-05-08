@@ -61,6 +61,7 @@ def incoming_command():
         },
         "screen": {
             "new_delta": "",
+            "new_delta_is_typing": False,
             "old_content_text": "",
             "new_content_text": "",
             "old_cursor": {"x": 0, "y": 0},
@@ -138,3 +139,12 @@ class TestIncomingCommand:
         output_manager.present_text.assert_called_once_with(
             "Status new\nUsers new", interrupt=False, flush=False
         )
+
+    def test_skips_typing_delta(self, incoming_command):
+        command, env, output_manager = incoming_command
+        env["screen"]["new_delta"] = "x"
+        env["screen"]["new_delta_is_typing"] = True
+
+        command.run()
+
+        output_manager.present_text.assert_not_called()

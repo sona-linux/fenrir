@@ -185,6 +185,8 @@ class command:
         # is there something to read?
         if not self.env["runtime"]["ScreenManager"].is_delta(ignoreSpace=True):
             return
+        if self.env["screen"].get("new_delta_is_typing", False):
+            return
 
         delta_text = self.env["screen"]["new_delta"]
 

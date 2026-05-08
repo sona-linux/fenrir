@@ -194,6 +194,7 @@ class ScreenManager:
         # initialize current deltas
         self.env["screen"]["newNegativeDelta"] = ""
         self.env["screen"]["new_delta"] = ""
+        self.env["screen"]["new_delta_is_typing"] = False
         self.env["runtime"]["AttributeManager"].reset_attribute_delta()
 
         # Diff generation - critical for screen reader functionality
@@ -397,6 +398,7 @@ class ScreenManager:
                     self.env["screen"]["new_delta"] = "".join(
                         x[2:] for x in diff_list if x[0] == "+"
                     )
+                self.env["screen"]["new_delta_is_typing"] = typing
 
                 # Negative delta (removed content) - used for backspace/delete
                 # detection

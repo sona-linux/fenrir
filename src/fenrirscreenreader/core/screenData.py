@@ -23,6 +23,7 @@ screen_data = {
     "oldApplication": "",
     "oldTTY": None,
     "new_delta": "",
+    "new_delta_is_typing": False,
     "newNegativeDelta": "",
     "newAttribDelta": "",
     "newCursorReview": None,

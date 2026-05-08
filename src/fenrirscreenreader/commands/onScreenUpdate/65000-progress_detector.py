@@ -36,6 +36,7 @@ class command:
                 # screen changes
                 elif (
                     self.env["screen"]["new_delta"]
+                    and not self.env["screen"].get("new_delta_is_typing", False)
                     and self.is_real_progress_update()
                 ):
                     self.detect_progress(self.env["screen"]["new_delta"])
