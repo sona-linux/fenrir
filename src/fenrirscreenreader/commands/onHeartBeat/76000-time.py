@@ -5,6 +5,7 @@
 # By Chrys, Storm Dragon, and contributors.
 
 import datetime
+import fcntl
 import os
 import tempfile
 import time
@@ -34,55 +35,45 @@ class command:
     def _get_announcement_lock_path(self):
         return os.path.join(
             tempfile.gettempdir(),
-            f"fenrirscreenreader-{os.getuid()}-time-announcement.lock",
+            "fenrirscreenreader-time-announcement.lock",
         )
 
-    def _try_create_announcement_lock(self, announcement_slot, now):
-        lock_path = self._get_announcement_lock_path()
-        try:
-            lock_fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        except FileExistsError:
-            return False
-
-        with os.fdopen(lock_fd, "w", encoding="utf-8") as lock_file:
-            lock_file.write(f"{os.getpid()} {announcement_slot} {now}\n")
-        return True
-
-    def _read_announcement_lock_slot(self, lock_path):
-        with open(lock_path, "r", encoding="utf-8") as lock_file:
-            lock_content = lock_file.readline().strip().split()
+    def _read_announcement_lock_slot(self, lock_file):
+        lock_file.seek(0)
+        lock_content = lock_file.readline().strip().split()
         if len(lock_content) < 2:
             return ""
         return lock_content[1]
 
     def _claim_announcement_lock(self, announcement_slot):
         now = time.time()
-        if self._try_create_announcement_lock(announcement_slot, now):
-            return True
-
         lock_path = self._get_announcement_lock_path()
         try:
-            lock_slot = self._read_announcement_lock_slot(lock_path)
-            lock_stat = os.stat(lock_path)
-        except FileNotFoundError:
-            return self._try_create_announcement_lock(announcement_slot, now)
+            lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o666)
         except OSError:
             return False
-
-        if lock_slot == announcement_slot:
-            return False
-
-        if not lock_slot and now - lock_stat.st_mtime < ANNOUNCEMENT_LOCK_TIMEOUT_SEC:
-            return False
-
         try:
-            os.unlink(lock_path)
-        except FileNotFoundError:
-            pass
+            os.chmod(lock_path, 0o666)
         except OSError:
-            return False
+            pass
 
-        return self._try_create_announcement_lock(announcement_slot, now)
+        with os.fdopen(lock_fd, "r+", encoding="utf-8") as lock_file:
+            try:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+                lock_slot = self._read_announcement_lock_slot(lock_file)
+                lock_stat = os.fstat(lock_file.fileno())
+
+                if lock_slot == announcement_slot:
+                    return False
+
+                lock_file.seek(0)
+                lock_file.truncate()
+                lock_file.write(f"{os.getpid()} {announcement_slot} {now}\n")
+                lock_file.flush()
+                os.fsync(lock_file.fileno())
+                return True
+            finally:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
     def run(self):
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(
