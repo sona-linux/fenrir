@@ -14,10 +14,7 @@ INSTANCE_TIMEOUT_SEC = 30.0
 
 
 def get_registry_dir():
-    return os.path.join(
-        tempfile.gettempdir(),
-        f"fenrirscreenreader-instances-{os.getuid()}",
-    )
+    return os.path.join(tempfile.gettempdir(), "fenrirscreenreader-instances")
 
 
 def get_instance_file(pid=None):
@@ -28,13 +25,14 @@ def get_instance_file(pid=None):
 
 def write_instance(instance_data):
     registry_dir = get_registry_dir()
-    os.makedirs(registry_dir, mode=0o700, exist_ok=True)
-    os.chmod(registry_dir, 0o700)
+    os.makedirs(registry_dir, mode=0o755, exist_ok=True)
+    os.chmod(registry_dir, 0o755)
     instance_data["updated_at"] = time.time()
     instance_path = get_instance_file(instance_data.get("pid"))
     with open(instance_path, "w", encoding="utf-8") as instance_file:
         json.dump(instance_data, instance_file, sort_keys=True)
         instance_file.write("\n")
+    os.chmod(instance_path, 0o644)
 
 
 def remove_instance(pid=None):
