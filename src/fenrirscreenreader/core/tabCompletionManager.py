@@ -39,6 +39,9 @@ class TabCompletionManager:
     def process_update(self):
         self._ensure_state()
         state = self.env["commandBuffer"]["tabCompletion"]
+        if self._was_recently_processed(state):
+            return ""
+
         pending = state.get("pending")
         if not pending:
             pending = self._build_pending_from_recent_tab_update()
@@ -61,6 +64,14 @@ class TabCompletionManager:
         state["lastProcessedDelta"] = self.env["screen"]["new_delta"]
         state["lastProcessedTime"] = time.time()
         return spoken_text
+
+    def _was_recently_processed(self, state):
+        if state.get("lastProcessedDelta") != self.env["screen"]["new_delta"]:
+            return False
+        last_time = state.get("lastProcessedTime")
+        if not last_time:
+            return False
+        return time.time() - last_time <= self.timeout
 
     def _build_pending_from_recent_tab_update(self):
         if not self._recent_tab_input():
