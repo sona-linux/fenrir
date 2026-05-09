@@ -41,7 +41,9 @@ class TabCompletionManager:
         state = self.env["commandBuffer"]["tabCompletion"]
         pending = state.get("pending")
         if not pending:
-            return ""
+            pending = self._build_pending_from_recent_tab_update()
+            if not pending:
+                return ""
 
         if time.time() - pending["timestamp"] > self.timeout:
             state["pending"] = None
@@ -59,6 +61,33 @@ class TabCompletionManager:
         state["lastProcessedDelta"] = self.env["screen"]["new_delta"]
         state["lastProcessedTime"] = time.time()
         return spoken_text
+
+    def _build_pending_from_recent_tab_update(self):
+        if not self._recent_tab_input():
+            return None
+        return {
+            "timestamp": time.time(),
+            "cursor": self.env["screen"]["old_cursor"].copy(),
+            "content": self.env["screen"]["old_content_text"],
+            "screen": self.env["screen"]["newTTY"],
+        }
+
+    def _recent_tab_input(self):
+        input_manager = self.env["runtime"]["InputManager"]
+        if input_manager.get_last_deepest_input() in [["KEY_TAB"]]:
+            return True
+
+        last_event = input_manager.get_last_event()
+        if not last_event or last_event.get("event_name") != "KEY_TAB":
+            return False
+
+        try:
+            return (
+                time.time() - input_manager.get_last_input_time()
+                <= self.timeout
+            )
+        except Exception:
+            return False
 
     def _last_event_is_tab_press(self):
         input_manager = self.env["runtime"]["InputManager"]
