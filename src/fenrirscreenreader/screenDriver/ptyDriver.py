@@ -52,6 +52,10 @@ class FenrirScreen(pyte.Screen):
         kwargs.pop("private", None)
         super(FenrirScreen, self).set_margins(*args, **kwargs)
 
+    def select_graphic_rendition(self, *args, **kwargs):
+        kwargs.pop("private", None)
+        super(FenrirScreen, self).select_graphic_rendition(*args, **kwargs)
+
 
 class Terminal:
     def __init__(self, columns, lines, p_in, env=None):
