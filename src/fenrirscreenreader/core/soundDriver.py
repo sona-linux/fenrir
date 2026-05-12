@@ -20,7 +20,7 @@ class sound_driver:
         if not self._initialized:
             return
         self.cancel()
-        self._is_initialized = False
+        self._initialized = False
 
     def play_frequence(
         self, frequence, duration, adjust_volume=0.0, interrupt=True

@@ -45,7 +45,7 @@ class OutputManager:
         announce_capital=False,
         flush=True,
     ):
-        if text == "":
+        if text == "" and sound_icon == "":
             return
         if (
             self.env["runtime"]["SettingsManager"].get_setting_as_bool(
@@ -62,6 +62,8 @@ class OutputManager:
             self.env["runtime"]["DebugManager"].write_debug_out(
                 "sound_icon found", debug.DebugLevel.INFO
             )
+            return
+        if text == "":
             return
         if (len(text) > 1) and (text.strip(string.whitespace) == ""):
             return
@@ -348,6 +350,14 @@ class OutputManager:
             return False
 
         return False
+
+    def play_sound(self, sound_icon="", interrupt=True):
+        aliases = {
+            "ERROR": "ERRORSCREEN",
+            "ERRORSOUND": "ERRORSCREEN",
+        }
+        normalized_icon = aliases.get(str(sound_icon).upper(), sound_icon)
+        return self.play_sound_icon(normalized_icon, interrupt)
 
     def play_frequence(self, frequence, duration, interrupt=True):
         if not self.env["runtime"]["SettingsManager"].get_setting_as_bool(

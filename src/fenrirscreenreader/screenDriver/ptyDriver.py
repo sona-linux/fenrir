@@ -202,6 +202,9 @@ class driver(screenDriver):
         self.terminal = None
         self.p_pid = -1
         self.terminal_lock = threading.Lock()  # Synchronize terminal operations
+        self.stdin_interrupt_lock = threading.Lock()
+        self.stdin_interrupt_running = False
+        self.stdin_interrupt_thread = None
         signal.signal(signal.SIGWINCH, self.handle_sigwinch)
         
         # Runtime configuration storage
@@ -301,7 +304,31 @@ class driver(screenDriver):
             "keyboard", "interrupt_on_key_press_filter"
         ).strip():
             return
-        self.env["runtime"]["OutputManager"].interrupt_output()
+        self.start_stdin_interrupt_thread()
+
+    def start_stdin_interrupt_thread(self):
+        with self.stdin_interrupt_lock:
+            if self.stdin_interrupt_running:
+                return
+            self.stdin_interrupt_running = True
+        self.stdin_interrupt_thread = threading.Thread(
+            target=self.run_stdin_interrupt,
+            daemon=True,
+        )
+        self.stdin_interrupt_thread.start()
+
+    def run_stdin_interrupt(self):
+        try:
+            self.env["runtime"]["OutputManager"].interrupt_output()
+        except Exception as e:
+            self.env["runtime"]["DebugManager"].write_debug_out(
+                "ptyDriver interrupt_output_on_stdin_input: "
+                + str(e),
+                debug.DebugLevel.ERROR,
+            )
+        finally:
+            with self.stdin_interrupt_lock:
+                self.stdin_interrupt_running = False
 
     def handle_stdin_input(self, msg_bytes, event_queue):
         if self.synthesize_backspace_shortcut(msg_bytes, event_queue):

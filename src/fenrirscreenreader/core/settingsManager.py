@@ -47,6 +47,11 @@ class SettingsManager:
     user_settings_file = (
         "~/.local/share/stormux/fenrirscreenreader/settings/settings.conf"
     )
+    user_resource_root = "~/.local/stormux/fenrir/"
+    system_sound_roots = [
+        "/usr/share/sounds/fenrir/",
+        "/usr/share/sounds/fenrirscreenreader/",
+    ]
 
     def __init__(self):
         self.settings = settings_data
@@ -134,6 +139,15 @@ class SettingsManager:
     def get_bundled_settings_root(self):
         return os.path.abspath(os.path.join(fenrir_path, "../../config/")) + "/"
 
+    def get_user_resource_root(self):
+        return os.path.expanduser(self.user_resource_root)
+
+    def get_user_script_path(self):
+        return self.get_user_resource_root()
+
+    def get_user_sound_root(self):
+        return os.path.join(self.get_user_resource_root(), "sounds/")
+
     def get_resource_settings_root(self):
         if os.path.exists(self.system_settings_root):
             return self.system_settings_root
@@ -141,6 +155,56 @@ class SettingsManager:
         if os.path.exists(bundled_settings_root):
             return bundled_settings_root
         return ""
+
+    def get_sound_theme_roots(self):
+        candidate_roots = [
+            self.get_user_sound_root(),
+            *self.system_sound_roots,
+            os.path.join(self.get_bundled_settings_root(), "sound/"),
+        ]
+        sound_roots = []
+        seen_roots = set()
+        for root in candidate_roots:
+            normalized_root = os.path.abspath(os.path.expanduser(root))
+            if normalized_root in seen_roots:
+                continue
+            sound_roots.append(normalized_root + "/")
+            seen_roots.add(normalized_root)
+        return sound_roots
+
+    def resolve_sound_theme_path(self, theme):
+        if not theme:
+            return ""
+        theme = os.path.expanduser(theme)
+        if os.path.exists(os.path.join(theme, "soundicons.conf")):
+            return theme
+        for sound_root in self.get_sound_theme_roots():
+            theme_path = os.path.join(sound_root, theme)
+            if os.path.exists(os.path.join(theme_path, "soundicons.conf")):
+                return theme_path
+        return ""
+
+    def load_keyboard_layout(self, environment):
+        settings_root = self.get_resource_settings_root()
+        keyboard_layout = self.get_setting("keyboard", "keyboard_layout")
+        if os.path.exists(keyboard_layout):
+            environment["runtime"]["InputManager"].load_shortcuts(
+                keyboard_layout
+            )
+            return
+
+        layout_path = os.path.join(settings_root, "keyboard", keyboard_layout)
+        if os.path.exists(layout_path):
+            self.set_setting("keyboard", "keyboard_layout", layout_path)
+            environment["runtime"]["InputManager"].load_shortcuts(layout_path)
+            return
+
+        layout_path = os.path.join(
+            settings_root, "keyboard", keyboard_layout + ".conf"
+        )
+        if os.path.exists(layout_path):
+            self.set_setting("keyboard", "keyboard_layout", layout_path)
+            environment["runtime"]["InputManager"].load_shortcuts(layout_path)
 
     def resolve_settings_file(self, requested_settings_file=None):
         if requested_settings_file and os.path.exists(requested_settings_file):
@@ -300,7 +364,7 @@ class SettingsManager:
 
         try:
             if self.env["runtime"][driverType] is not None:
-                self.env["runtime"][driverType].shutdown(self.env)
+                self.env["runtime"][driverType].shutdown()
         except Exception as e:
             self.env["runtime"]["DebugManager"].write_debug_out(
                 "settings_manager load_driver: Error shutting down driver: "
@@ -538,14 +602,6 @@ class SettingsManager:
         if not settings_root:
             return None
 
-        sound_root = "/usr/share/sounds/fenrirscreenreader/"
-        if not os.path.exists(sound_root):
-            bundled_sound_root = os.path.join(
-                self.get_bundled_settings_root(), "sound/"
-            )
-            if os.path.exists(bundled_sound_root):
-                sound_root = bundled_sound_root
-
         self.save_settings_path = self.get_default_save_settings_file()
         settings_file = self.resolve_settings_file(cliArgs.setting)
         if not settings_file:
@@ -599,22 +655,11 @@ class SettingsManager:
                 "screen", "ignore_screen", ",".join(ignore_screens)
             )
 
-        if not os.path.exists(
-            self.get_setting("sound", "theme") + "/soundicons.conf"
-        ):
-            if os.path.exists(sound_root + self.get_setting("sound", "theme")):
-                self.set_setting(
-                    "sound",
-                    "theme",
-                    sound_root + self.get_setting("sound", "theme"),
-                )
-                if os.path.exists(
-                    self.get_setting("sound", "theme") + "/soundicons.conf"
-                ):
-                    environment["runtime"]["SettingsManager"].load_sound_icons(
-                        self.get_setting("sound", "theme"), environment
-                    )
-        else:
+        sound_theme_path = self.resolve_sound_theme_path(
+            self.get_setting("sound", "theme")
+        )
+        if sound_theme_path:
+            self.set_setting("sound", "theme", sound_theme_path)
             environment["runtime"]["SettingsManager"].load_sound_icons(
                 self.get_setting("sound", "theme"), environment
             )
@@ -691,6 +736,7 @@ class SettingsManager:
 
         environment["runtime"]["InputManager"] = inputManager.InputManager()
         environment["runtime"]["InputManager"].initialize(environment)
+        self.load_keyboard_layout(environment)
 
         environment["runtime"]["ScreenManager"] = screenManager.ScreenManager()
         environment["runtime"]["ScreenManager"].initialize(environment)
@@ -710,46 +756,6 @@ class SettingsManager:
             "DiffReviewManager"
         ] = diffReviewManager.DiffReviewManager()
         environment["runtime"]["DiffReviewManager"].initialize(environment)
-
-        if not os.path.exists(
-            self.get_setting("keyboard", "keyboard_layout")
-        ):
-            if os.path.exists(
-                settings_root
-                + "keyboard/"
-                + self.get_setting("keyboard", "keyboard_layout")
-            ):
-                self.set_setting(
-                    "keyboard",
-                    "keyboard_layout",
-                    settings_root
-                    + "keyboard/"
-                    + self.get_setting("keyboard", "keyboard_layout"),
-                )
-                environment["runtime"]["InputManager"].load_shortcuts(
-                    self.get_setting("keyboard", "keyboard_layout")
-                )
-            if os.path.exists(
-                settings_root
-                + "keyboard/"
-                + self.get_setting("keyboard", "keyboard_layout")
-                + ".conf"
-            ):
-                self.set_setting(
-                    "keyboard",
-                    "keyboard_layout",
-                    settings_root
-                    + "keyboard/"
-                    + self.get_setting("keyboard", "keyboard_layout")
-                    + ".conf",
-                )
-                environment["runtime"]["InputManager"].load_shortcuts(
-                    self.get_setting("keyboard", "keyboard_layout")
-                )
-        else:
-            environment["runtime"]["InputManager"].load_shortcuts(
-                self.get_setting("keyboard", "keyboard_layout")
-            )
 
         environment["runtime"]["CursorManager"] = cursorManager.CursorManager()
         environment["runtime"]["CursorManager"].initialize(environment)

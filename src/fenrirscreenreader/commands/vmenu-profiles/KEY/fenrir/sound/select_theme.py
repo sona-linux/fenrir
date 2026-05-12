@@ -22,23 +22,24 @@ class command(config_command):
 
     def run(self):
         current_theme = self.get_setting("sound", "theme", "default")
+        current_theme_name = os.path.basename(
+            os.path.normpath(current_theme)
+        )
 
         # Present current theme
         self.present_text(f"Current sound theme: {current_theme}")
 
         # Look for available sound themes
-        sound_paths = [
-            "/usr/share/sounds",
-            "/usr/share/fenrirscreenreader/sounds",
-            os.path.expanduser("~/.local/share/fenrirscreenreader/sounds"),
-        ]
+        sound_paths = self.env[
+            "runtime"
+        ]["SettingsManager"].get_sound_theme_roots()
 
         available_themes = self.get_available_themes(sound_paths)
 
         if len(available_themes) > 1:
             # For this implementation, cycle through available themes
             try:
-                current_index = available_themes.index(current_theme)
+                current_index = available_themes.index(current_theme_name)
                 next_index = (current_index + 1) % len(available_themes)
                 new_theme = available_themes[next_index]
             except ValueError:

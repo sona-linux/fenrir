@@ -36,7 +36,7 @@ class driver(sound_driver):
         self._initialized = _gstreamerAvailable
         if not self._initialized:
             global _availableError
-            self.environment["runtime"]["DebugManager"].write_debug_out(
+            self.env["runtime"]["DebugManager"].write_debug_out(
                 "Gstreamer not available " + _availableError,
                 debug.DebugLevel.ERROR,
             )

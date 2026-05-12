@@ -174,90 +174,121 @@ class CommandManager:
                 )
                 continue
 
+    def get_script_paths(self, script_path=""):
+        if script_path:
+            candidate_paths = [script_path]
+        else:
+            settings_manager = self.env["runtime"]["SettingsManager"]
+            candidate_paths = [
+                settings_manager.get_user_script_path(),
+                settings_manager.get_setting("general", "script_path"),
+                os.path.join(fenrir_path, "../../config/scripts/"),
+            ]
+
+        script_paths = []
+        seen_paths = set()
+        for path in candidate_paths:
+            if not path:
+                continue
+            normalized_path = os.path.abspath(os.path.expanduser(path))
+            if normalized_path in seen_paths:
+                continue
+            script_paths.append(normalized_path)
+            seen_paths.add(normalized_path)
+        return script_paths
+
     def load_script_commands(self, section="commands", script_path=""):
-        if script_path == "":
-            script_path = self.env["runtime"]["SettingsManager"].get_setting(
-                "general", "script_path"
-            )
-        if not script_path.endswith("/"):
-            script_path += "/"
-        if not os.path.exists(script_path):
-            if os.path.exists(fenrir_path + "/../../config/scripts/"):
-                script_path = fenrir_path + "/../../config/scripts/"
-            else:
-                self.env["runtime"]["DebugManager"].write_debug_out(
-                    "scriptpath not exists:" + script_path,
-                    debug.DebugLevel.WARNING,
+        script_paths = self.get_script_paths(script_path)
+        loaded_any_path = False
+        loaded_script_names = set()
+        for path in script_paths:
+            loaded_any_path = (
+                self.load_script_commands_from_path(
+                    section, path, loaded_script_names
                 )
-                return
+                or loaded_any_path
+            )
+        if not loaded_any_path:
+            self.env["runtime"]["DebugManager"].write_debug_out(
+                "No script paths available:" + str(script_paths),
+                debug.DebugLevel.WARNING,
+            )
+
+    def load_script_commands_from_path(
+        self, section, script_path, loaded_script_names=None
+    ):
+        if loaded_script_names is None:
+            loaded_script_names = set()
+        if not os.path.exists(script_path):
+            return False
         if not os.path.isdir(script_path):
             self.env["runtime"]["DebugManager"].write_debug_out(
                 "scriptpath not a directory:" + script_path,
                 debug.DebugLevel.ERROR,
             )
-            return
+            return False
         if not os.access(script_path, os.R_OK):
             self.env["runtime"]["DebugManager"].write_debug_out(
                 "scriptpath not readable:" + script_path,
                 debug.DebugLevel.ERROR,
             )
-            return
-        command_list = glob.glob(script_path + "*")
+            return False
+        command_list = sorted(glob.glob(os.path.join(script_path, "*")))
         sub_command = fenrir_path + "/commands/commands/subprocess.py"
         for command in command_list:
-            invalid = False
             try:
+                if not os.path.isfile(command):
+                    continue
                 file_name, file_extension = os.path.splitext(command)
                 file_name = file_name.split("/")[-1]
                 if file_name.startswith("__"):
                     continue
-                if file_name.upper() in self.env["commands"][section]:
+                command_name = file_name.upper()
+                script_name = self.get_script_name(file_name)
+                if script_name in loaded_script_names:
+                    self.env["runtime"]["DebugManager"].write_debug_out(
+                        "Skip script with duplicate script name:"
+                        + command_name,
+                        debug.DebugLevel.INFO,
+                    )
+                    continue
+                if command_name in self.env["commands"][section]:
+                    self.env["runtime"]["DebugManager"].write_debug_out(
+                        "Skip script with duplicate command name:"
+                        + command_name,
+                        debug.DebugLevel.INFO,
+                    )
+                    continue
+                shortcut = self.get_script_shortcut(file_name)
+                if not shortcut:
+                    continue
+                shortcut_key = str(shortcut)
+                if shortcut_key in self.env["bindings"]:
+                    self.env["runtime"]["DebugManager"].write_debug_out(
+                        "Skip script with duplicate shortcut:"
+                        + command_name
+                        + " "
+                        + shortcut_key,
+                        debug.DebugLevel.INFO,
+                    )
                     continue
                 command_mod = module_utils.import_module(
                     file_name, sub_command
                 )
-                self.env["commands"][section][
-                    file_name.upper()
-                ] = command_mod.command()
-                self.env["commands"][section][file_name.upper()].initialize(
+                self.env["commands"][section][command_name] = (
+                    command_mod.command()
+                )
+                self.env["commands"][section][command_name].initialize(
                     self.env, command
                 )
+                self.env["bindings"][shortcut_key] = command_name
+                self.env["rawBindings"][shortcut_key] = shortcut
+                loaded_script_names.add(script_name)
                 self.env["runtime"]["DebugManager"].write_debug_out(
-                    "Load script:" + section + "." + file_name.upper(),
+                    "Load script:" + section + "." + command_name,
                     debug.DebugLevel.INFO,
                     on_any_level=True,
                 )
-                comm_settings = file_name.upper().split("__-__")
-                if len(comm_settings) == 1:
-                    keys = comm_settings[0]
-                elif len(comm_settings) == 2:
-                    keys = comm_settings[1]
-                elif len(comm_settings) > 2:
-                    continue
-                keys = keys.split("__+__")
-                shortcut_keys = []
-                shortcut = []
-                for key in keys:
-                    if not self.env["runtime"]["InputManager"].is_valid_key(
-                        key.upper()
-                    ):
-                        self.env["runtime"]["DebugManager"].write_debug_out(
-                            "invalid key : "
-                            + key.upper()
-                            + " script:"
-                            + file_name,
-                            debug.DebugLevel.WARNING,
-                        )
-                        invalid = True
-                        break
-                    shortcut_keys.append(key.upper())
-                if invalid:
-                    continue
-                if "KEY_SCRIPT" not in shortcut_keys:
-                    shortcut_keys.append("KEY_SCRIPT")
-                shortcut.append(1)
-                shortcut.append(sorted(shortcut_keys))
-                self.env["bindings"][str(shortcut)] = file_name.upper()
             except Exception as e:
                 self.env["runtime"]["DebugManager"].write_debug_out(
                     "Loading script:" + file_name, debug.DebugLevel.ERROR
@@ -266,6 +297,35 @@ class CommandManager:
                     str(e), debug.DebugLevel.ERROR
                 )
                 continue
+        return True
+
+    def get_script_name(self, file_name):
+        return file_name.upper().split("__-__", 1)[0]
+
+    def get_script_shortcut(self, file_name):
+        comm_settings = file_name.upper().split("__-__")
+        if len(comm_settings) == 1:
+            keys = comm_settings[0]
+        elif len(comm_settings) == 2:
+            keys = comm_settings[1]
+        else:
+            return None
+
+        shortcut_keys = []
+        for key in keys.split("__+__"):
+            key = key.upper()
+            if not key:
+                return None
+            if not self.env["runtime"]["InputManager"].is_valid_key(key):
+                self.env["runtime"]["DebugManager"].write_debug_out(
+                    "invalid key : " + key + " script:" + file_name,
+                    debug.DebugLevel.WARNING,
+                )
+                return None
+            shortcut_keys.append(key)
+        if "KEY_SCRIPT" not in shortcut_keys:
+            shortcut_keys.append("KEY_SCRIPT")
+        return [1, sorted(shortcut_keys)]
 
     def shutdown_commands(self, section):
         # Check if the section exists in the commands dictionary
