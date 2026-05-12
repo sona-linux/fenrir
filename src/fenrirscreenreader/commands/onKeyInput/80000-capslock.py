@@ -27,6 +27,11 @@ class command:
             == self.env["input"]["new_caps_lock"]
         ):
             return
+        current_input = self.env["input"]["curr_input"]
+        previous_input = self.env["input"]["prev_input"]
+        relevant_input = current_input or previous_input
+        if "KEY_CAPSLOCK" not in relevant_input:
+            return
         if self.env["input"]["new_caps_lock"]:
             self.env["runtime"]["OutputManager"].present_text(
                 _("Capslock on"), interrupt=True
