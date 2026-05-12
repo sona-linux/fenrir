@@ -288,6 +288,20 @@ class driver(screenDriver):
             msg_bytes = bytes(msg_bytes, "UTF-8")
         os.write(screen, msg_bytes)
 
+    def interrupt_output_on_stdin_input(self, msg_bytes):
+        if not msg_bytes:
+            return
+        settings_manager = self.env["runtime"]["SettingsManager"]
+        if not settings_manager.get_setting_as_bool(
+            "keyboard", "interrupt_on_key_press"
+        ):
+            return
+        if settings_manager.get_setting(
+            "keyboard", "interrupt_on_key_press_filter"
+        ).strip():
+            return
+        self.env["runtime"]["OutputManager"].interrupt_output()
+
     def get_session_information(self):
         self.env["screen"]["autoIgnoreScreens"] = []
         self.env["general"]["prev_user"] = getpass.getuser()
@@ -420,6 +434,7 @@ class driver(screenDriver):
                         )
                         break
                     try:
+                        self.interrupt_output_on_stdin_input(msg_bytes)
                         self.inject_text_to_screen(msg_bytes)
                     except Exception as e:
                         self.env["runtime"][

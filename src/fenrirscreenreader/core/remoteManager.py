@@ -464,12 +464,6 @@ class RemoteManager:
             )
 
     def save_settings(self, setting_config_path=None):
-        if not setting_config_path:
-            setting_config_path = self.env["runtime"][
-                "SettingsManager"
-            ].get_settings_file()
-        if setting_config_path == "":
-            return
         self.env["runtime"]["SettingsManager"].save_settings(
             setting_config_path
         )

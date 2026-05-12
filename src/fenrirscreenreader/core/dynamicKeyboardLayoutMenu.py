@@ -48,8 +48,7 @@ class DynamicKeyboardLayoutCommand:
                 )
 
                 # Save to the actual config file
-                configFilePath = settingsManager.get_settings_file()
-                settingsManager.save_settings(configFilePath)
+                settingsManager.save_settings()
 
                 self.env["runtime"]["OutputManager"].present_text(
                     f"Keyboard layout set to {self.layoutName}. Please restart Fenrir for this change to take effect."
