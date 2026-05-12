@@ -6,6 +6,7 @@
 
 import re
 import string
+import threading
 import time
 
 from fenrirscreenreader.core import debug
@@ -16,6 +17,11 @@ from fenrirscreenreader.utils import line_utils
 class OutputManager:
     def __init__(self):
         self.last_echo = ""
+        self.interrupt_lock = threading.Lock()
+        self.interrupt_running = False
+        self.interrupt_thread = None
+        self.interrupt_done = None
+        self.interrupt_wait_timeout = 0.1
 
     def initialize(self, environment):
         self.env = environment
@@ -280,7 +286,40 @@ class OutputManager:
                 str(e), debug.DebugLevel.ERROR
             )
 
-    def interrupt_output(self):
+    def interrupt_output(self, wait=True):
+        interrupt_done, started = self.start_interrupt_output()
+        if wait and started and interrupt_done:
+            interrupt_done.wait(timeout=self.interrupt_wait_timeout)
+
+    def interrupt_output_async(self):
+        self.start_interrupt_output()
+
+    def start_interrupt_output(self):
+        with self.interrupt_lock:
+            if self.interrupt_running:
+                return self.interrupt_done, False
+            self.interrupt_running = True
+            self.interrupt_done = threading.Event()
+            self.interrupt_thread = threading.Thread(
+                target=self.run_interrupt_output,
+                args=(self.interrupt_done,),
+                daemon=True,
+            )
+            interrupt_thread = self.interrupt_thread
+            interrupt_done = self.interrupt_done
+        interrupt_thread.start()
+        return interrupt_done, True
+
+    def run_interrupt_output(self, interrupt_done):
+        try:
+            self.cancel_speech()
+        finally:
+            interrupt_done.set()
+            with self.interrupt_lock:
+                if self.interrupt_done is interrupt_done:
+                    self.interrupt_running = False
+
+    def cancel_speech(self):
         try:
             self.env["runtime"]["SpeechDriver"].cancel()
             self.env["runtime"]["DebugManager"].write_debug_out(

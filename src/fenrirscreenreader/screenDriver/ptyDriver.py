@@ -333,8 +333,22 @@ class driver(screenDriver):
     def handle_stdin_input(self, msg_bytes, event_queue):
         if self.synthesize_backspace_shortcut(msg_bytes, event_queue):
             return
+        self.record_stdin_keypress(msg_bytes)
         self.interrupt_output_on_stdin_input(msg_bytes)
         self.inject_text_to_screen(msg_bytes)
+
+    def record_stdin_keypress(self, msg_bytes):
+        if msg_bytes != b"\t":
+            return
+        try:
+            self.env["runtime"]["InputManager"].record_unmanaged_keypress(
+                "KEY_TAB"
+            )
+        except Exception as e:
+            self.env["runtime"]["DebugManager"].write_debug_out(
+                "ptyDriver record_stdin_keypress: " + str(e),
+                debug.DebugLevel.ERROR,
+            )
 
     def synthesize_backspace_shortcut(self, msg_bytes, event_queue):
         if msg_bytes not in [b"\x7f", b"\x08"]:

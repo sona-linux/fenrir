@@ -48,7 +48,7 @@ class command:
             for curr_key in self.env["input"]["curr_input"]:
                 if curr_key not in filter_list:
                     return
-        self.env["runtime"]["OutputManager"].interrupt_output()
+        self.env["runtime"]["OutputManager"].interrupt_output_async()
 
     def set_callback(self, callback):
         pass

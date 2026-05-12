@@ -163,6 +163,14 @@ class InputManager:
     def get_last_event(self):
         return self.lastEvent
 
+    def record_unmanaged_keypress(self, event_name):
+        self.lastEvent = {
+            "event_name": event_name,
+            "event_state": 1,
+        }
+        self.set_last_deepest_input([event_name])
+        self.lastInputTime = time.time()
+
     def handle_input_event(self, event_data):
         if not event_data:
             return
