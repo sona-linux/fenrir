@@ -302,6 +302,35 @@ class driver(screenDriver):
             return
         self.env["runtime"]["OutputManager"].interrupt_output()
 
+    def handle_stdin_input(self, msg_bytes, event_queue):
+        if self.synthesize_backspace_shortcut(msg_bytes, event_queue):
+            return
+        self.interrupt_output_on_stdin_input(msg_bytes)
+        self.inject_text_to_screen(msg_bytes)
+
+    def synthesize_backspace_shortcut(self, msg_bytes, event_queue):
+        if msg_bytes not in [b"\x7f", b"\x08"]:
+            return False
+        if "KEY_FENRIR" not in self.env["input"]["curr_input"]:
+            return False
+
+        event_time = time.time()
+        for event_state in [1, 0]:
+            event_queue.put(
+                {
+                    "Type": FenrirEventType.keyboard_input,
+                    "data": {
+                        "event_name": "KEY_BACKSPACE",
+                        "event_value": 0,
+                        "event_sec": int(event_time),
+                        "event_usec": int((event_time % 1) * 1000000),
+                        "event_state": event_state,
+                        "event_type": 0,
+                    },
+                }
+            )
+        return True
+
     def get_session_information(self):
         self.env["screen"]["autoIgnoreScreens"] = []
         self.env["general"]["prev_user"] = getpass.getuser()
@@ -434,8 +463,7 @@ class driver(screenDriver):
                         )
                         break
                     try:
-                        self.interrupt_output_on_stdin_input(msg_bytes)
-                        self.inject_text_to_screen(msg_bytes)
+                        self.handle_stdin_input(msg_bytes, event_queue)
                     except Exception as e:
                         self.env["runtime"][
                             "DebugManager"
