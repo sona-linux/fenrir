@@ -157,6 +157,7 @@ class driver(inputDriver):
         self.interesting_keys = set()
         self.fenrir_keys = set()
         self.failed_grabs = 0
+        self.modifier_state = 0
 
     def initialize(self, environment):
         self.env = environment
@@ -188,6 +189,7 @@ class driver(inputDriver):
             )
         )
         self.num_lock_mask = self.find_num_lock_mask()
+        self.refresh_modifier_state()
         self.refresh_interesting_keys()
         self.refresh_grabs(force=True)
         self.env["runtime"]["ProcessManager"].add_custom_event_thread(
@@ -306,6 +308,7 @@ class driver(inputDriver):
         key_name = input_event["event_name"]
         if not self.should_emit_key(key_name):
             return
+        self.update_modifier_state_from_event(input_event)
         self.write_debug(
             "x11Driver key event "
             + key_name
@@ -360,7 +363,40 @@ class driver(inputDriver):
             "event_usec": int((event_time % 1) * 1000000),
             "event_state": 1 if event.type == X.KeyPress else 0,
             "event_type": event.type,
+            "event_raw_state": getattr(event, "state", 0),
         }
+
+    def refresh_modifier_state(self):
+        try:
+            pointer = self.root.query_pointer()
+            self.modifier_state = getattr(pointer, "mask", 0)
+        except Exception:
+            self.modifier_state = 0
+
+    def update_modifier_state_from_event(self, input_event):
+        key_name = input_event["event_name"]
+        event_state = input_event["event_state"]
+        raw_state = input_event.get("event_raw_state", self.modifier_state)
+        self.modifier_state = raw_state
+        if key_name == "KEY_NUMLOCK":
+            self.update_lock_modifier_state(self.num_lock_mask, event_state)
+        elif key_name == "KEY_CAPSLOCK":
+            self.update_lock_modifier_state(X.LockMask, event_state)
+        else:
+            modifier_mask = self.modifier_masks.get(key_name, 0)
+            if modifier_mask:
+                if event_state == 1:
+                    self.modifier_state |= modifier_mask
+                elif event_state == 0:
+                    self.modifier_state &= ~modifier_mask
+
+    def update_lock_modifier_state(self, modifier_mask, event_state):
+        if not modifier_mask or event_state != 1:
+            return
+        if self.modifier_state & modifier_mask:
+            self.modifier_state &= ~modifier_mask
+        else:
+            self.modifier_state |= modifier_mask
 
     def keycode_to_key_name(self, keycode, state=0):
         key_names = []
@@ -643,15 +679,13 @@ class driver(inputDriver):
         self.ungrab_all_devices()
 
     def get_led_state(self, led=0):
-        try:
-            pointer = self.root.query_pointer()
-            mask = getattr(pointer, "mask", 0)
-            if led == 0:
-                return bool(self.num_lock_mask and mask & self.num_lock_mask)
-            if led == 1:
-                return bool(mask & X.LockMask)
-        except Exception:
-            pass
+        if led == 0:
+            return bool(
+                self.num_lock_mask
+                and self.modifier_state & self.num_lock_mask
+            )
+        if led == 1:
+            return bool(self.modifier_state & X.LockMask)
         return False
 
     def set_led_state(self, led_dict):
