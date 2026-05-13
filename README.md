@@ -123,8 +123,18 @@ Requires root privileges
     sudo ./fenrir
 
 Settings are located in:
-- **After installation**: `/etc/fenrir/settings/settings.conf`
+- **System-wide installation**: `/etc/fenrirscreenreader/settings/settings.conf`
+- **User-local settings**: `~/.local/share/stormux/fenrirscreenreader/settings/settings.conf`
 - **Development**: `config/settings/settings.conf`
+
+When Fenrir runs as a regular user, including `fenrir -x`, it loads the
+user-local settings file if it exists. If it does not exist, Fenrir falls back
+to the system settings file, but saving settings writes to the user-local path.
+When Fenrir runs as root, settings save to the system-wide path by default.
+
+User sound themes are loaded before system themes from
+`~/.local/stormux/fenrir/sounds/`. User scripts are loaded before configured
+system scripts from `~/.local/stormux/fenrir/`.
 
 By default Fenrir uses:
 - **Sound driver**: genericDriver (via sox)
@@ -217,7 +227,8 @@ Fenrir supports two main keyboard layouts:
 - **Desktop Layout**: Uses numeric keypad for navigation (recommended for desktop users)
 - **Laptop Layout**: Alternative bindings for keyboards without numeric keypad
 
-Configure in `/etc/fenrir/settings/settings.conf`:
+Configure in `/etc/fenrirscreenreader/settings/settings.conf` or your
+user-local settings file:
 ```ini
 [keyboard]
 keyboard_layout=desktop  # or 'laptop'
@@ -246,7 +257,8 @@ Fenrir includes a powerful remote control system that allows external applicatio
 
 ### Configuration
 
-Enable remote control in `/etc/fenrir/settings/settings.conf`:
+Enable remote control in `/etc/fenrirscreenreader/settings/settings.conf` or
+your user-local settings file:
 
 ```ini
 [remote]
@@ -757,6 +769,12 @@ sudo fenrir -i 1 -i 2    # Ignore screens 1 and 2
 By default, Fenrir targets the X11 window from `WINDOWID`, falling back to the active X11 window. If a terminal does not set `WINDOWID`, pass the window explicitly with `--x11-window-id`.
 
 X11 terminal mode uses the normal keyboard layout files, including desktop and laptop bindings. It supports Fenrir keys such as numpad Insert/`KEY_KP0`, CapsLock/`KEY_CAPSLOCK`, Insert/`KEY_INSERT`, and Super/Windows/`KEY_META`. Script keys such as Compose use `KEY_COMPOSE`.
+
+In this mode Fenrir runs as a regular user. Settings are loaded from
+`~/.local/share/stormux/fenrirscreenreader/settings/settings.conf` when present,
+otherwise from `/etc/fenrirscreenreader/settings/settings.conf`; saving settings
+creates or updates the user-local file. User sound themes and scripts are read
+first from `~/.local/stormux/fenrir/sounds/` and `~/.local/stormux/fenrir/`.
 
 This mode requires `python-xlib`.
 

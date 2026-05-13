@@ -28,11 +28,13 @@ This directory contains keyboard layout files for Fenrir screen reader.
 
 ## Configuration
 
-To change keyboard layout, edit `/etc/fenrir/settings/settings.conf`:
+To change keyboard layout, edit `/etc/fenrirscreenreader/settings/settings.conf`
+or your user-local settings file at
+`~/.local/share/stormux/fenrirscreenreader/settings/settings.conf`:
 
 ```ini
 [keyboard]
-keyboardLayout=desktop  # or laptop
+keyboard_layout=desktop  # or laptop
 ```
 
 ## Available Key Constants
