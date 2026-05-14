@@ -79,6 +79,10 @@ def test_x11_key_name_mapping_for_keypad_and_capslock():
     assert x11.keysym_name_to_key_name("Prior") == "KEY_PAGEUP"
     assert x11.keysym_name_to_key_name("a") == "KEY_A"
     assert x11.keysym_name_to_key_name("F10") == "KEY_F10"
+    assert x11.keysym_name_to_key_name("plus") == "KEY_EQUAL"
+    assert x11.keysym_name_to_key_name("+") == "KEY_EQUAL"
+    assert x11.keysym_name_to_key_name("underscore") == "KEY_MINUS"
+    assert x11.keysym_name_to_key_name("_") == "KEY_MINUS"
 
 
 @pytest.mark.unit
@@ -150,6 +154,11 @@ def test_x11_key_name_to_keysym_names_includes_numlock_aliases():
     assert x11.key_name_to_keysym_names("KEY_COMPOSE") == ["Multi_key"]
     assert "Next" in x11.key_name_to_keysym_names("KEY_PAGEDOWN")
     assert "Prior" in x11.key_name_to_keysym_names("KEY_PAGEUP")
+    assert x11.key_name_to_keysym_names("KEY_EQUAL") == ["equal", "plus"]
+    assert x11.key_name_to_keysym_names("KEY_MINUS") == [
+        "minus",
+        "underscore",
+    ]
 
 
 @pytest.mark.unit
