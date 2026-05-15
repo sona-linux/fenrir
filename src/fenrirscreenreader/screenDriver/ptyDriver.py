@@ -351,7 +351,7 @@ class driver(screenDriver):
             )
 
     def synthesize_backspace_shortcut(self, msg_bytes, event_queue):
-        if msg_bytes not in [b"\x7f", b"\x08"]:
+        if not self.is_backspace_shortcut_sequence(msg_bytes):
             return False
         if "KEY_FENRIR" not in self.env["input"]["curr_input"]:
             return False
@@ -379,6 +379,27 @@ class driver(screenDriver):
                     debug.DebugLevel.WARNING,
                 )
         return True
+
+    def is_backspace_shortcut_sequence(self, msg_bytes):
+        if msg_bytes in [b"\x7f", b"\x08"]:
+            return True
+        try:
+            sequence = msg_bytes.decode("ascii")
+        except UnicodeDecodeError:
+            return False
+        if not sequence.startswith("\x1b["):
+            return False
+        if sequence.endswith("~"):
+            parts = sequence[2:-1].split(";")
+            if parts[0] == "3":
+                return True
+            if parts[0] == "27" and parts[-1] in ["8", "127"]:
+                return True
+        elif sequence.endswith("u"):
+            parts = sequence[2:-1].split(";")
+            if parts[0] in ["8", "127"]:
+                return True
+        return False
 
     def get_session_information(self):
         self.env["screen"]["autoIgnoreScreens"] = []

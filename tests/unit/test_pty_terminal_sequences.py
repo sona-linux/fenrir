@@ -218,6 +218,35 @@ def test_pty_backspace_with_fenrir_key_synthesizes_shortcut_events():
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    "sequence",
+    [
+        b"\x08",
+        b"\x1b[3~",
+        b"\x1b[3;5~",
+        b"\x1b[27;5;8~",
+        b"\x1b[27;5;127~",
+        b"\x1b[8;5u",
+        b"\x1b[127;5u",
+    ],
+)
+def test_pty_xterm_backspace_variants_with_fenrir_key_synthesize_shortcut_events(
+    sequence,
+):
+    pty_driver = PtyDriver()
+    event_queue = Mock()
+    pty_driver.env = {
+        "input": {"curr_input": ["KEY_FENRIR"]},
+    }
+
+    handled = pty_driver.synthesize_backspace_shortcut(sequence, event_queue)
+
+    assert handled is True
+    first_event = event_queue.put.call_args_list[0].args[0]
+    assert first_event["data"]["event_name"] == "KEY_BACKSPACE"
+
+
+@pytest.mark.unit
 def test_pty_plain_backspace_is_not_synthesized():
     pty_driver = PtyDriver()
     event_queue = Mock()
@@ -226,6 +255,20 @@ def test_pty_plain_backspace_is_not_synthesized():
     }
 
     handled = pty_driver.synthesize_backspace_shortcut(b"\x7f", event_queue)
+
+    assert handled is False
+    event_queue.put.assert_not_called()
+
+
+@pytest.mark.unit
+def test_pty_plain_delete_sequence_is_not_synthesized():
+    pty_driver = PtyDriver()
+    event_queue = Mock()
+    pty_driver.env = {
+        "input": {"curr_input": []},
+    }
+
+    handled = pty_driver.synthesize_backspace_shortcut(b"\x1b[3~", event_queue)
 
     assert handled is False
     event_queue.put.assert_not_called()

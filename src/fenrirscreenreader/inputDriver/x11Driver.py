@@ -426,10 +426,13 @@ class driver(inputDriver):
         return names
 
     def keysym_to_name(self, keysym):
-        keysym_name = XK.keysym_to_string(keysym)
-        if keysym_name:
+        keysym_name = KEYSYM_NAME_MAP.get(keysym)
+        if keysym_name and keysym >= 0xFF00:
             return keysym_name
-        return KEYSYM_NAME_MAP.get(keysym)
+        keysym_string = XK.keysym_to_string(keysym)
+        if keysym_string:
+            return keysym_string
+        return keysym_name
 
     def keysym_name_to_key_name(self, keysym_name):
         if not keysym_name:
