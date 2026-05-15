@@ -284,14 +284,62 @@ def test_x11_parse_window_id_accepts_decimal_and_hex():
 
 
 @pytest.mark.unit
-def test_x11_write_event_buffer_clears_buffer():
+def test_x11_write_event_buffer_replays_grabbed_key_press():
     x11 = X11Driver()
     x11._initialized = True
-    x11.env = {"input": {"event_buffer": ["KEY_KP0"]}}
+    x11.display = Mock()
+    x11.env = {
+        "input": {
+            "event_buffer": [
+                {
+                    "event_name": "KEY_LEFTMETA",
+                    "event_state": 1,
+                    "event_type": X.KeyPress,
+                    "event_x_time": 1234,
+                }
+            ]
+        }
+    }
 
     x11.write_event_buffer()
 
+    x11.display.allow_events.assert_called_once_with(X.ReplayKeyboard, 1234)
     assert x11.env["input"]["event_buffer"] == []
+
+
+@pytest.mark.unit
+def test_x11_write_event_buffer_does_not_replay_key_release():
+    x11 = X11Driver()
+    x11._initialized = True
+    x11.display = Mock()
+    x11.env = {
+        "input": {
+            "event_buffer": [
+                {
+                    "event_name": "KEY_LEFTMETA",
+                    "event_state": 0,
+                    "event_type": X.KeyRelease,
+                    "event_x_time": 1235,
+                }
+            ]
+        }
+    }
+
+    x11.write_event_buffer()
+
+    x11.display.allow_events.assert_not_called()
+    assert x11.env["input"]["event_buffer"] == []
+
+
+@pytest.mark.unit
+def test_x11_map_event_keeps_x_event_time_for_replay():
+    x11 = X11Driver()
+    x11.keycode_to_key_name = Mock(return_value="KEY_LEFTMETA")
+    event = Mock(type=X.KeyPress, detail=133, state=X.Mod4Mask, time=5678)
+
+    input_event = x11.map_event(event)
+
+    assert input_event["event_x_time"] == 5678
 
 
 @pytest.mark.unit
