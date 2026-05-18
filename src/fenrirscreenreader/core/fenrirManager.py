@@ -5,6 +5,7 @@
 # By Chrys, Storm Dragon, and contributors.
 
 import os
+import socket
 import signal
 import sys
 import time
@@ -40,6 +41,7 @@ class FenrirManager:
             # Set signal handlers after successful initialization
             signal.signal(signal.SIGINT, self.capture_signal)
             signal.signal(signal.SIGTERM, self.capture_signal)
+            signal.signal(signal.SIGHUP, self.capture_signal)
             self.signal_handlers_set = True
 
             self.is_initialized = True
@@ -381,9 +383,15 @@ class FenrirManager:
         time.sleep(0.6)
 
         for currentManager in self.environment["general"]["managerList"]:
-            if self.environment["runtime"][currentManager]:
-                self.environment["runtime"][currentManager].shutdown()
-                del self.environment["runtime"][currentManager]
+            try:
+                if (
+                    currentManager in self.environment["runtime"]
+                    and self.environment["runtime"][currentManager]
+                ):
+                    self.environment["runtime"][currentManager].shutdown()
+                    del self.environment["runtime"][currentManager]
+            except Exception:
+                pass  # Ignore errors during individual manager shutdown
 
         self.environment = None
 
@@ -394,6 +402,7 @@ class FenrirManager:
             if self.signal_handlers_set:
                 signal.signal(signal.SIGINT, signal.SIG_DFL)
                 signal.signal(signal.SIGTERM, signal.SIG_DFL)
+                signal.signal(signal.SIGHUP, signal.SIG_DFL)
                 self.signal_handlers_set = False
 
             # Clean up any initialized managers
@@ -454,7 +463,6 @@ class FenrirManager:
                 # Clean up socket files that might not be removed by the driver
                 try:
                     socket_file = None
-                    screen_driver = None
                     if (
                         "runtime" in self.environment
                         and "SettingsManager" in self.environment["runtime"]
@@ -465,19 +473,9 @@ class FenrirManager:
                             ].get_setting("remote", "socket_file")
                         except Exception:
                             pass  # Use default socket file path
-                        try:
-                            screen_driver = self.environment["runtime"][
-                                "SettingsManager"
-                            ].get_setting("screen", "driver")
-                        except Exception:
-                            pass
 
                     if not socket_file:
-                        if screen_driver == "vcsaDriver":
-                            socket_file = "/tmp/fenrirscreenreader-deamon.sock"
-                            if os.path.exists(socket_file):
-                                os.unlink(socket_file)
-
+                        # Always clean up PID-specific socket
                         pid_socket_file = (
                             "/tmp/fenrirscreenreader-"
                             + str(os.getpid())
@@ -485,6 +483,20 @@ class FenrirManager:
                         )
                         if os.path.exists(pid_socket_file):
                             os.unlink(pid_socket_file)
+
+                        # Clean up main socket only if it is stale (not active)
+                        main_socket_file = "/tmp/fenrirscreenreader-deamon.sock"
+                        if os.path.exists(main_socket_file):
+                            try:
+                                test_sock = socket.socket(
+                                    socket.AF_UNIX, socket.SOCK_STREAM
+                                )
+                                test_sock.settimeout(0.2)
+                                test_sock.connect(main_socket_file)
+                            except OSError:
+                                os.unlink(main_socket_file)
+                            finally:
+                                test_sock.close()
                     elif os.path.exists(socket_file):
                         os.unlink(socket_file)
                     remoteInstanceRegistry.remove_instance()
