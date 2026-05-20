@@ -127,6 +127,8 @@ class config_command:
             self.config.set("speech", "rate", "0.75")
             self.config.set("speech", "pitch", "0.5")
             self.config.set("speech", "volume", "1.0")
+            self.config.set("speech", "hardware_device", "auto")
+            self.config.set("speech", "hardware_baud_rate", "9600")
 
             self.config.add_section("sound")
             self.config.set("sound", "driver", "genericDriver")

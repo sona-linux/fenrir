@@ -28,6 +28,8 @@ settings_data = {
         "module": "",
         "voice": "en-us",
         "language": "",
+        "hardware_device": "auto",
+        "hardware_baud_rate": 9600,
         "auto_read_incoming": True,
         "read_numbers_as_digits": False,
         "rapid_update_threshold": 5,

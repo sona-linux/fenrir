@@ -508,6 +508,10 @@ class SettingsManager:
                 valid_drivers = [
                     "speechdDriver",
                     "genericDriver",
+                    "dectalkDriver",
+                    "doubletalkDriver",
+                    "litetalkDriver",
+                    "tripletalkDriver",
                     "dummyDriver",
                 ]
                 if value not in valid_drivers:
