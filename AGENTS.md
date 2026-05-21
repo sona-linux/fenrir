@@ -88,12 +88,12 @@ Application-specific menus in `vmenu-profiles/KEY/{app}/`:
 
 ## Remote Control
 
-Unix socket: `/tmp/fenrirscreenreader-deamon.sock`
+Unix socket: `/tmp/fenrirscreenreader-daemon.sock`
 TCP: localhost:22447
 
 ```bash
-echo "command say Hello" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-deamon.sock
-echo "ls" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-deamon.sock
+echo "command say Hello" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
+echo "ls" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "setting set speech#rate=0.8" | nc localhost 22447
 ```
 

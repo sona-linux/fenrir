@@ -485,7 +485,7 @@ class FenrirManager:
                             os.unlink(pid_socket_file)
 
                         # Clean up main socket only if it is stale (not active)
-                        main_socket_file = "/tmp/fenrirscreenreader-deamon.sock"
+                        main_socket_file = "/tmp/fenrirscreenreader-daemon.sock"
                         if os.path.exists(main_socket_file):
                             try:
                                 test_sock = socket.socket(

@@ -232,7 +232,7 @@ class TestRemoteDataFormat:
                     "x11_window_id": "0x123",
                     "socket_files": [
                         "/tmp/fenrirscreenreader-123.sock",
-                        "/tmp/fenrirscreenreader-deamon.sock",
+                        "/tmp/fenrirscreenreader-daemon.sock",
                     ],
                 }
             ],
