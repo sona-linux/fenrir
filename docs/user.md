@@ -38,6 +38,7 @@ Navigate the screen without moving the text cursor. Essential for examining cont
 ### Navigation (Desktop Layout)
 - `Ctrl` - Stop speech (shut up)
 - `Fenrir + H` - Tutorial mode
+- `Fenrir + Ctrl + H` - Speech history
 - `Fenrir + Q` - Quit Fenrir
 - `Fenrir + Keypad 5` - Read current screen
 - `Keypad 8` - Read current line  
@@ -102,6 +103,7 @@ pitch=0.5
 volume=1.0
 hardware_device=auto
 hardware_baud_rate=9600
+history_size=50
 
 [sound] 
 enabled=True

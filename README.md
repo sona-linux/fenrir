@@ -216,6 +216,7 @@ sudo /usr/share/fenrirscreenreader/tools/configure_pipewire.sh
 2. **Basic Navigation**:
    - **Fenrir Key**: By default `Insert`, `Keypad Insert`, or `Meta/Super` key
    - **Tutorial Mode**: `Fenrir + H` to learn all commands interactively
+   - **Speech History**: `Fenrir + Ctrl + H` to review recent speech
    - **Quit Fenrir**: `Fenrir + Q`
 
 3. **Essential Commands**:
@@ -461,6 +462,7 @@ setting <action> [parameters]
 - `speech#driver=driver_name` - Speech driver (speechdDriver/genericDriver/dectalkDriver/litetalkDriver/doubletalkDriver/tripletalkDriver)
 - `speech#hardware_device=auto` - Hardware synth serial device for dectalkDriver/litetalkDriver
 - `speech#hardware_baud_rate=9600` - Hardware synth serial baud rate
+- `speech#history_size=50` - Number of spoken items kept in runtime speech history
 
 USB hardware synths are supported only when Linux exposes them as a serial tty
 such as `/dev/ttyACM0` or `/dev/ttyUSB0`. A USB-only TripleTalk with no tty

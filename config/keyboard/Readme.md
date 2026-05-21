@@ -26,6 +26,12 @@ This directory contains keyboard layout files for Fenrir screen reader.
 - **Exit review**: `Fenrir + Keypad .`
 - **Screen reading**: `Fenrir + Keypad 5` (current screen)
 
+### Speech History
+- **Open speech history**: `Fenrir + Ctrl + H`
+- **Navigate history**: `Up` and `Down`
+- **Copy current item**: `Enter`
+- **Exit speech history**: `Escape`
+
 ## Configuration
 
 To change keyboard layout, edit `/etc/fenrirscreenreader/settings/settings.conf`
