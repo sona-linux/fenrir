@@ -16,6 +16,7 @@ runtime_data = {
     "CommandManager": None,
     "ScreenManager": None,
     "OutputManager": None,
+    "SpeechHistoryManager": None,
     "DebugManager": None,
     "SettingsManager": None,
     "FenrirManager": None,

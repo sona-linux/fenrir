@@ -75,6 +75,14 @@ class OutputManager:
             return
         if (len(text) > 1) and (text.strip(string.whitespace) == ""):
             return
+        if self.env["runtime"]["SettingsManager"].get_setting_as_bool(
+            "speech", "enabled"
+        ):
+            speech_history_manager = self.env["runtime"].get(
+                "SpeechHistoryManager"
+            )
+            if speech_history_manager:
+                speech_history_manager.add_text(text)
         is_capital = self._should_announce_capital(text, announce_capital)
         use_pitch_for_capital = False
 

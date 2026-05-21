@@ -103,6 +103,10 @@ class FenrirManager:
                 self.environment["runtime"][
                     "InputManager"
                 ].clear_event_buffer()
+            if self.environment["runtime"]["SpeechHistoryManager"].is_active():
+                self.environment["runtime"][
+                    "InputManager"
+                ].clear_event_buffer()
 
             self.detect_shortcut_command()
 
@@ -157,6 +161,14 @@ class FenrirManager:
             ):
                 self.environment["runtime"]["CommandManager"].execute_command(
                     current_command, "vmenu-navigation"
+                )
+                return
+        elif self.environment["runtime"]["SpeechHistoryManager"].is_active():
+            if self.environment["runtime"]["CommandManager"].command_exists(
+                current_command, "speech-history"
+            ):
+                self.environment["runtime"]["CommandManager"].execute_command(
+                    current_command, "speech-history"
                 )
                 return
 
@@ -298,12 +310,18 @@ class FenrirManager:
                 if self.command != "":
                     self.singleKeyCommand = True
             elif (
-                self.environment["runtime"]["DiffReviewManager"].is_active()
+                (
+                    self.environment["runtime"]["DiffReviewManager"].is_active()
+                    or self.environment["runtime"][
+                        "SpeechHistoryManager"
+                    ].is_active()
+                )
                 and self.command != ""
             ):
-                # Diff mode uses non-Fenrir modified bindings (Shift/Ctrl).
+                # Modal modes use non-Fenrir modified bindings.
                 # Promote resolved shortcuts to executable commands so
-                # combinations like Shift+H and Ctrl+Right are dispatched.
+                # combinations like Shift+H, Ctrl+Right, and plain arrows
+                # are dispatched.
                 self.singleKeyCommand = True
 
         if not (self.singleKeyCommand or self.modifierInput):

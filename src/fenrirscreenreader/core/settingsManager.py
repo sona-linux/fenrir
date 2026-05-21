@@ -29,6 +29,7 @@ from fenrirscreenreader.core import readAllManager
 from fenrirscreenreader.core import remoteManager
 from fenrirscreenreader.core import sayAllManager
 from fenrirscreenreader.core import screenManager
+from fenrirscreenreader.core import speechHistoryManager
 from fenrirscreenreader.core import tableManager
 from fenrirscreenreader.core import textManager
 from fenrirscreenreader.core import vmenuManager
@@ -737,6 +738,11 @@ class SettingsManager:
 
         environment["runtime"]["OutputManager"] = outputManager.OutputManager()
         environment["runtime"]["OutputManager"].initialize(environment)
+
+        environment["runtime"][
+            "SpeechHistoryManager"
+        ] = speechHistoryManager.SpeechHistoryManager()
+        environment["runtime"]["SpeechHistoryManager"].initialize(environment)
 
         environment["runtime"]["InputManager"] = inputManager.InputManager()
         environment["runtime"]["InputManager"].initialize(environment)

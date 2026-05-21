@@ -20,6 +20,7 @@ general_data = {
         "ScreenManager",
         "InputManager",
         "OutputManager",
+        "SpeechHistoryManager",
         "HelpManager",
         "MemoryManager",
         "EventManager",
@@ -48,5 +49,6 @@ general_data = {
         "onSwitchApplicationProfile",
         "help",
         "vmenu-navigation",
+        "speech-history",
     ],
 }

@@ -165,6 +165,43 @@ def test_speak_text_drops_speech_when_cancel_holds_driver_lock():
 
 
 @pytest.mark.unit
+def test_present_text_records_speech_history_when_enabled():
+    output_manager, _sound_driver, speech_driver = build_output_manager()
+    speech_history_manager = Mock(add_text=Mock())
+    output_manager.env["runtime"]["SpeechHistoryManager"] = (
+        speech_history_manager
+    )
+
+    output_manager.present_text("hello history", interrupt=False)
+
+    speech_history_manager.add_text.assert_called_once_with("hello history")
+    speech_driver.speak.assert_called_once()
+
+
+@pytest.mark.unit
+def test_present_text_does_not_record_when_speech_disabled():
+    output_manager, _sound_driver, speech_driver = build_output_manager()
+    speech_history_manager = Mock(add_text=Mock())
+    output_manager.env["runtime"]["SpeechHistoryManager"] = (
+        speech_history_manager
+    )
+
+    def _get_setting_as_bool(section, setting):
+        if (section, setting) == ("speech", "enabled"):
+            return False
+        return True
+
+    output_manager.env["runtime"][
+        "SettingsManager"
+    ].get_setting_as_bool.side_effect = _get_setting_as_bool
+
+    output_manager.present_text("hello history", interrupt=False)
+
+    speech_history_manager.add_text.assert_not_called()
+    speech_driver.speak.assert_not_called()
+
+
+@pytest.mark.unit
 def test_key_interrupt_command_uses_nonblocking_interrupt():
     module = load_key_interrupt_module()
     settings_manager = Mock()

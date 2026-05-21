@@ -32,6 +32,7 @@ settings_data = {
         "hardware_baud_rate": 9600,
         "auto_read_incoming": True,
         "read_numbers_as_digits": False,
+        "history_size": 50,
         "rapid_update_threshold": 5,
         "rapid_update_window": 0.3,
         "batch_flush_interval": 0.5,
