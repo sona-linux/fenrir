@@ -1684,15 +1684,12 @@ the pico module:
 language=de-DE
 ....
 
-Hardware speech drivers use a serial device. Set an explicit path for stable
-systems. `+auto+` is limited to devices that respond to a driver-specific
-probe and may fail on silent synths.
+Hardware speech drivers use a serial device. Set an explicit path.
 
 ....
 hardware_device=/dev/ttyACM0
 hardware_device=/dev/ttyUSB0
 hardware_device=/dev/ttyS0
-hardware_device=auto
 ....
 
 Hardware speech drivers use 9600 baud by default.

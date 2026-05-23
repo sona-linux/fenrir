@@ -344,8 +344,7 @@ Fenrir automatically detects and provides audio feedback for progress indicators
 For hardware speech, set `speech#hardware_device` to an explicit serial path.
 RPITalk gadget mode usually appears as `/dev/ttyACM0`; USB serial adapters
 usually appear as `/dev/ttyUSB0`; built-in serial ports may be `/dev/ttyS0`.
-The default baud rate is `9600`. `auto` is limited to devices that respond to a
-driver-specific probe and may fail on silent synths. `doubletalkDriver` targets
+The default baud rate is `9600`. `doubletalkDriver` targets
 DoubleTalk LT-style serial devices, not the internal DoubleTalk PC ISA card.
 USB TripleTalk devices work only if Linux exposes them as a serial tty such as
 `/dev/ttyACM0` or `/dev/ttyUSB0`; USB-only models with no tty device need a
