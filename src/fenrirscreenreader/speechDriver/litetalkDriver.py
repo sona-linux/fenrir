@@ -12,6 +12,7 @@ from fenrirscreenreader.speechDriver.hardwareSerialDriver import (
 class driver(hardware_serial_driver):
     cancel_command = b"\x18"
     hardware_probe_command = b"\x01I"
+    hardware_probe_timeout = 3.5
 
     def _speak_bytes(self, text):
         return self._clean_text(text).encode("ascii", errors="replace") + b"\r"
