@@ -343,7 +343,7 @@ class driver(screenDriver):
         if not self.is_vmenu_active():
             return False
         key_name = self.vmenu_stdin_key_name(msg_bytes)
-        if key_name:
+        if key_name and not self.vmenu_key_already_handled(key_name):
             self.queue_keypress(key_name, event_queue)
         return True
 
@@ -374,6 +374,12 @@ class driver(screenDriver):
         if "a" <= char <= "z" or "A" <= char <= "Z":
             return "KEY_" + char.upper()
         return None
+
+    def vmenu_key_already_handled(self, key_name):
+        try:
+            return key_name in self.env["input"]["curr_input"]
+        except Exception:
+            return False
 
     def queue_keypress(self, key_name, event_queue):
         event_time = time.time()
