@@ -5,12 +5,9 @@
 # By Chrys, Storm Dragon, and contributors.
 
 import _thread
-import importlib
-import os
-
-import pyperclip
 
 from fenrirscreenreader.core.i18n import _
+from fenrirscreenreader.utils import x_clipboard
 
 
 class command:
@@ -32,33 +29,12 @@ class command:
 
     def _thread_run(self):
         try:
-            # Remember original display environment variable if it exists
-            original_display = os.environ.get("DISPLAY", "")
-            clipboard_content = None
-
-            # Try different display options
-            for i in range(10):
-                display = f":{i}"
-                try:
-                    # Set display environment variable
-                    os.environ["DISPLAY"] = display
-                    # Attempt to get clipboard content
-                    # Weird workaround for some distros
-                    importlib.reload(pyperclip)
-                    clipboard_content = pyperclip.paste()
-                    # If we get here without exception, we found a working
-                    # display
-                    if clipboard_content:
-                        break
-                except Exception:
-                    # Failed for this display, try next one
-                    continue
-
-            # Restore original display setting
-            if original_display:
-                os.environ["DISPLAY"] = original_display
-            else:
-                os.environ.pop("DISPLAY", None)
+            try:
+                clipboard_content = x_clipboard.read_text(
+                    scan_displays=True
+                )
+            except Exception:
+                clipboard_content = None
 
             # Process the clipboard content if we found any
             if clipboard_content and isinstance(clipboard_content, str):

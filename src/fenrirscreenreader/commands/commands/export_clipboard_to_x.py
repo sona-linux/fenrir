@@ -5,12 +5,9 @@
 # By Chrys, Storm Dragon, and contributors.
 
 import _thread
-import importlib
-import os
-
-import pyperclip
 
 from fenrirscreenreader.core.i18n import _
+from fenrirscreenreader.utils import x_clipboard
 
 
 class command:
@@ -46,36 +43,20 @@ class command:
                 "MemoryManager"
             ].get_index_list_element("clipboardHistory")
 
-            # Remember original display environment variable if it exists
-            original_display = os.environ.get("DISPLAY", "")
-            success = False
-
-            # Try different display options
-            for i in range(10):
-                display = f":{i}"
-                try:
-                    # Set display environment variable
-                    os.environ["DISPLAY"] = display
-                    # Attempt to set clipboard content
-                    # Weird workaround for some distros
-                    importlib.reload(pyperclip)
-                    pyperclip.copy(clipboard)
-                    # If we get here without exception, we found a working
-                    # display
-                    success = True
-                    break
-                except Exception:
-                    # Failed for this display, try next one
-                    continue
-
-            # Restore original display setting
-            if original_display:
-                os.environ["DISPLAY"] = original_display
-            else:
-                os.environ.pop("DISPLAY", None)
+            try:
+                success = x_clipboard.write_text(
+                    clipboard, scan_displays=True
+                )
+            except Exception:
+                success = False
 
             # Notify the user of the result
             if success:
+                sync_manager = self.env["runtime"].get(
+                    "ClipboardSyncManager"
+                )
+                if sync_manager:
+                    sync_manager.mark_written_to_x(clipboard)
                 self.env["runtime"]["OutputManager"].present_text(
                     _("exported to the X session."), interrupt=True
                 )
