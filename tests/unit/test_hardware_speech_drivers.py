@@ -99,7 +99,7 @@ def test_litetalk_driver_writes_settings_and_cancel(serial_pair):
         speech_driver.set_pitch(0.0)
         speech_driver.set_volume(0.5)
         speech_driver.cancel()
-        assert read_available(master_fd, 9) == b"\x019S\x010P\x014V\x18"
+        assert read_available(master_fd, 10) == b"\x019S\x010P\x014V\x18"
     finally:
         speech_driver.shutdown()
 
