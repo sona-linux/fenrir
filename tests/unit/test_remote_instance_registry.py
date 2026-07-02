@@ -1,7 +1,22 @@
 import json
+import stat
 import time
 
 from fenrirscreenreader.core import remoteInstanceRegistry
+
+
+def test_write_instance_creates_shared_sticky_registry_directory(
+    tmp_path, monkeypatch
+):
+    registry_dir = tmp_path / "instances"
+    monkeypatch.setattr(
+        remoteInstanceRegistry, "get_registry_dir", lambda: str(registry_dir)
+    )
+
+    remoteInstanceRegistry.write_instance({"pid": 456})
+
+    mode = stat.S_IMODE(registry_dir.stat().st_mode)
+    assert mode == 0o1777
 
 
 def test_write_instance_prunes_stale_registry_files(tmp_path, monkeypatch):

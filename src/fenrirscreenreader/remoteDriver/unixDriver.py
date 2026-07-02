@@ -114,6 +114,17 @@ class driver(remoteDriver):
         }
         remoteInstanceRegistry.write_instance(instance_data)
 
+    def _try_register_instance(self):
+        try:
+            self._register_instance()
+            return True
+        except Exception as e:
+            self.env["runtime"]["DebugManager"].write_debug_out(
+                "unixDriver could not register instance: " + str(e),
+                debug.DebugLevel.ERROR,
+            )
+            return False
+
     def _socket_file_matches_socket(self, fenrir_sock, socket_file):
         try:
             if os.stat(socket_file).st_uid != os.getuid():
@@ -328,11 +339,11 @@ class driver(remoteDriver):
         if not self.fenrirSocks:
             return
 
-        self._register_instance()
+        self._try_register_instance()
         last_register = time.time()
         while active.value:
             if time.time() - last_register > 10.0:
-                self._register_instance()
+                self._try_register_instance()
                 last_register = time.time()
 
             # Check if the client is still connected and if data is available:

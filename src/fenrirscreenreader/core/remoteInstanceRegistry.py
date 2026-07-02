@@ -12,6 +12,7 @@ import time
 
 
 INSTANCE_TIMEOUT_SEC = 30.0
+REGISTRY_DIR_MODE = 0o1777
 
 
 def get_registry_dir():
@@ -26,8 +27,8 @@ def get_instance_file(pid=None):
 
 def write_instance(instance_data):
     registry_dir = get_registry_dir()
-    os.makedirs(registry_dir, mode=0o755, exist_ok=True)
-    os.chmod(registry_dir, 0o755)
+    os.makedirs(registry_dir, mode=REGISTRY_DIR_MODE, exist_ok=True)
+    os.chmod(registry_dir, REGISTRY_DIR_MODE)
     prune_stale_instances()
     instance_data["updated_at"] = time.time()
     instance_path = get_instance_file(instance_data.get("pid"))
