@@ -344,6 +344,7 @@ def test_large_insertion_echo_speaks_pasted_cursor_text():
             "old_cursor": {"x": 2, "y": 0},
             "new_cursor": {"x": 13, "y": 0},
             "new_delta": "hello world",
+            "new_delta_is_typing": True,
         },
     }
     command = large_insertion_module.command()
@@ -357,6 +358,41 @@ def test_large_insertion_echo_speaks_pasted_cursor_text():
         announce_capital=True,
         flush=False,
     )
+
+
+@pytest.mark.unit
+def test_large_insertion_echo_ignores_incoming_cursor_progress():
+    large_insertion_module = _load_large_insertion_module()
+    output_manager = Mock(present_text=Mock())
+    settings_manager = Mock()
+    settings_manager.get_setting_as_bool.return_value = False
+    input_manager = Mock()
+    input_manager.get_last_deepest_input.return_value = []
+    input_manager.get_last_event.return_value = None
+    screen_manager = Mock(
+        is_screen_change=Mock(return_value=False),
+        is_delta=Mock(return_value=True),
+    )
+    env = {
+        "runtime": {
+            "InputManager": input_manager,
+            "OutputManager": output_manager,
+            "ScreenManager": screen_manager,
+            "SettingsManager": settings_manager,
+        },
+        "screen": {
+            "old_cursor": {"x": 0, "y": 0},
+            "new_cursor": {"x": 12, "y": 0},
+            "new_delta": "upgrading 1/3",
+            "new_delta_is_typing": False,
+        },
+    }
+    command = large_insertion_module.command()
+    command.initialize(env)
+
+    command.run()
+
+    output_manager.present_text.assert_not_called()
 
 
 @pytest.mark.unit

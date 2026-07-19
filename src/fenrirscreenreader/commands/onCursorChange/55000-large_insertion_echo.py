@@ -27,6 +27,8 @@ class command:
             return
         if not self.env["runtime"]["ScreenManager"].is_delta():
             return
+        if not self.env["screen"].get("new_delta_is_typing", False):
+            return
 
         x_move = (
             self.env["screen"]["new_cursor"]["x"]
