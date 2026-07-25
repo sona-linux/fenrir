@@ -238,3 +238,55 @@ def test_progress_detector_ignores_generic_key_value_text():
 
     command.play_activity_beep.assert_not_called()
     command.play_progress_tone.assert_not_called()
+
+
+@pytest.mark.unit
+def test_progress_detector_beeps_for_pacman_total_in_multiline_delta():
+    progress_module = _load_progress_module()
+    command = progress_module.command()
+    total_line = (
+        "Total (  3/749)                                            "
+        "830.7 MiB  4.70 MiB/s 04:05 "
+        "[#################################################"
+        "-----------------------------------------------------------------------]  41%"
+    )
+    sample = (
+        "package-one  125.0 MiB  2.10 MiB/s 00:12 "
+        "[####################--------------------]  50%\n"
+        + total_line
+    )
+    command.env = {
+        "commandBuffer": {
+            "progress_monitoring": True,
+            "lastProgressValue": -1,
+            "lastProgressTime": 0,
+        },
+        "runtime": {
+            "DebugManager": Mock(write_debug_out=Mock()),
+            "ScreenManager": Mock(is_screen_change=Mock(return_value=False)),
+            "CursorManager": Mock(is_cursor_vertical_move=Mock(return_value=False)),
+        },
+        "screen": {
+            "new_delta": sample,
+            "new_delta_is_typing": False,
+            "new_content_text": sample,
+            "old_cursor": {"x": 0, "y": 0},
+            "new_cursor": {"x": 0, "y": 0},
+        },
+    }
+    command.play_progress_tone = Mock()
+
+    command.run()
+
+    command.play_progress_tone.assert_called_once_with(41.0)
+    assert command.env["commandBuffer"]["lastProgressValue"] == 41.0
+
+
+@pytest.mark.unit
+def test_explicit_progress_delta_ignores_percentage_in_bracketed_prose():
+    progress_module = _load_progress_module()
+    command = progress_module.command()
+
+    assert not command.is_explicit_progress_delta(
+        "Release notes [issue #749] are 41% complete"
+    )

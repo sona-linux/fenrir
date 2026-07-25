@@ -5,6 +5,7 @@ import threading
 import time
 
 from fenrirscreenreader.core.i18n import _
+from fenrirscreenreader.utils.speechd_utils import get_synthesis_voice_name
 
 
 class command:
@@ -179,12 +180,9 @@ class command:
                 for line in lines[1:]:
                     if not line.strip():
                         continue
-                    if module.lower() == "espeak-ng":
-                        voice = self.process_espeak_voice(line)
-                        if voice:
-                            voices.append(voice)
-                    else:
-                        voices.append(line.strip())
+                    voice = get_synthesis_voice_name(module, line)
+                    if voice:
+                        voices.append(voice)
 
                 # Limit voice count to prevent memory issues
                 if len(voices) > 1000:
@@ -204,22 +202,6 @@ class command:
                 f"Voice detection failed: {str(e)}", interrupt=True
             )
         return []
-
-    def process_espeak_voice(self, voiceLine):
-        """Process espeak voice format"""
-        try:
-            parts = [p for p in voiceLine.split() if p]
-            if len(parts) < 2:
-                return None
-            lang_code = parts[-2].lower()
-            variant = parts[-1].lower()
-            return (
-                f"{lang_code}+{variant}"
-                if variant and variant != "none"
-                else lang_code
-            )
-        except Exception:
-            return None
 
     def set_callback(self, callback):
         pass
