@@ -27,6 +27,7 @@ class SpeakQueue(Queue):
 class hardware_serial_driver(speech_driver):
     cancel_command = b""
     default_baud_rate = 9600
+    use_xon_xoff = False
 
     def __init__(self):
         speech_driver.__init__(self)
@@ -176,7 +177,11 @@ class hardware_serial_driver(speech_driver):
             attrs[5] = baud_rate
             attrs[6][termios.VMIN] = 0
             attrs[6][termios.VTIME] = 0
-            attrs[0] &= ~(termios.IXON | termios.IXOFF | termios.IXANY)
+            if self.use_xon_xoff:
+                attrs[0] |= termios.IXON
+                attrs[0] &= ~(termios.IXOFF | termios.IXANY)
+            else:
+                attrs[0] &= ~(termios.IXON | termios.IXOFF | termios.IXANY)
             termios.tcsetattr(port, termios.TCSANOW, attrs)
             return port
         except (OSError, termios.error) as error:
