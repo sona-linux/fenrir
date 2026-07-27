@@ -27,6 +27,7 @@ class driver(dectalkDriver.driver):
     def initialize(self, environment):
         self.env = environment
         self._is_initialized = False
+        self._reset_setting_cache()
         self.usb_device = None
         self.usb_core = None
         self.usb_util = None
@@ -187,7 +188,7 @@ class driver(dectalkDriver.driver):
     def _write_bytes(self, data, description="data", cancel_generation=None):
         if description == "speech" and cancel_generation is None:
             cancel_generation = self._get_speech_cancel_generation()
-        self._write_endpoint(
+        return self._write_endpoint(
             self.speech_endpoint,
             data,
             description,
@@ -203,12 +204,12 @@ class driver(dectalkDriver.driver):
         cancel_generation=None,
     ):
         if not data:
-            return
+            return False
         if write_lock is None:
             write_lock = self.lock
         with write_lock:
             if self.usb_device is None:
-                return
+                return False
             try:
                 total_written = 0
                 while total_written < len(data):
@@ -220,7 +221,7 @@ class driver(dectalkDriver.driver):
                             debug.DebugLevel.INFO,
                             on_any_level=True,
                         )
-                        return
+                        return False
                     chunk = data[
                         total_written : total_written + self.packet_size
                     ]
@@ -243,12 +244,14 @@ class driver(dectalkDriver.driver):
                     debug.DebugLevel.INFO,
                     on_any_level=True,
                 )
+                return True
             except (self.usb_core.USBError, OSError) as error:
                 self._debug(
                     f"DECtalk USB write failed: {error}",
                     debug.DebugLevel.ERROR,
                     on_any_level=True,
                 )
+                return False
 
     def _advance_speech_cancel_generation(self):
         with self._speech_cancel_lock:
