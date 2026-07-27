@@ -74,6 +74,9 @@ class TestSpeechSettingsValidation:
         self.manager._validate_setting_value("speech", "driver", "speechdDriver")
         self.manager._validate_setting_value("speech", "driver", "genericDriver")
         self.manager._validate_setting_value("speech", "driver", "dectalkDriver")
+        self.manager._validate_setting_value(
+            "speech", "driver", "dectalkUsbDriver"
+        )
         self.manager._validate_setting_value("speech", "driver", "doubletalkDriver")
         self.manager._validate_setting_value("speech", "driver", "litetalkDriver")
         self.manager._validate_setting_value("speech", "driver", "tripletalkDriver")
