@@ -79,10 +79,11 @@ class command:
         # updates
         delta_text = self.env["screen"]["new_delta"]
         delta_length = len(delta_text)
+        explicit_progress_lines = self.get_explicit_progress_lines(delta_text)
         if (
             delta_length > 200
         ):  # Allow longer progress lines such as terminal status output
-            if not self.is_explicit_progress_delta(delta_text):
+            if not explicit_progress_lines:
                 self.env["runtime"]["DebugManager"].write_debug_out(
                     f"Progress filter: delta too long ({delta_length})",
                     debug.DebugLevel.INFO,
@@ -91,7 +92,11 @@ class command:
 
         # If delta contains newlines and is substantial, let incoming handler
         # deal with it to avoid interfering with multi-line text output
-        if '\n' in delta_text and delta_length > 50:
+        if (
+            "\n" in delta_text
+            and delta_length > 50
+            and not explicit_progress_lines
+        ):
             self.env["runtime"]["DebugManager"].write_debug_out(
                 f"Progress filter: multiline delta ({delta_length} chars)",
                 debug.DebugLevel.INFO,
@@ -119,13 +124,35 @@ class command:
         if not has_percentage:
             return self.has_progress_status_fields(text)
 
-        return bool(
-            re.search(
-                r"[|\[\]#=*>█▉▊▋▌▍▎▏▒▓░]"
-                r"|\b\d+(?:\.\d+)?\s*[kKmMgGtT](?:i?B)?/s\b",
-                text,
-            )
+        bracketed_bar = re.search(
+            r"\[(?=[#=*>█▉▊▋▌▍▎▏▒▓░.\s-]{2,}\])"
+            r"(?=[^\]]*[#=*>█▉▊▋▌▍▎▏▒▓░])"
+            r"[#=*>█▉▊▋▌▍▎▏▒▓░.\s-]+\]",
+            text,
         )
+        pipe_bar = re.search(
+            r"\|(?=[#=*>█▉▊▋▌▍▎▏▒▓░.\s-]{2,}\|)"
+            r"(?=[^|]*[#=*>█▉▊▋▌▍▎▏▒▓░])"
+            r"[#=*>█▉▊▋▌▍▎▏▒▓░.\s-]+\|",
+            text,
+        )
+        transfer_rate = re.search(
+            r"\b\d+(?:\.\d+)?\s*[kKmMgGtT](?:i?B)?/s\b",
+            text,
+        )
+        return bool(
+            bracketed_bar
+            or pipe_bar
+            or transfer_rate
+        )
+
+    def get_explicit_progress_lines(self, text):
+        """Return structurally explicit progress rows from a screen delta."""
+        return [
+            line
+            for line in text.splitlines()
+            if self.is_explicit_progress_delta(line)
+        ]
 
     def reset_progress_state(self):
         """Reset progress state when a prompt is detected, allowing new progress operations to start fresh"""
@@ -139,6 +166,15 @@ class command:
     def detect_progress(self, text):
         import re
         import time
+
+        if "\n" in text:
+            explicit_progress_lines = self.get_explicit_progress_lines(text)
+            if not explicit_progress_lines:
+                return
+            # Parallel transfer tools commonly repaint several package rows,
+            # followed by an aggregate row. One tone per update is enough, and
+            # the final explicit row is normally that aggregate.
+            text = explicit_progress_lines[-1]
 
         current_time = time.time()
 

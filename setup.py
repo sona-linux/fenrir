@@ -106,6 +106,7 @@ setup(
         "pyte>=0.7.0",
     ],
     extras_require={
+        "dectalk_usb": ["pyusb>=1.2.1"],
         "x11": ["python-xlib>=0.33"],
     },
 )

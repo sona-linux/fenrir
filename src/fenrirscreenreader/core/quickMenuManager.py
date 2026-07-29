@@ -4,11 +4,16 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributors.
 
+import subprocess
+import time
+
 from fenrirscreenreader.core import debug
 from fenrirscreenreader.core.i18n import _
 from fenrirscreenreader.core.settingsData import settings_data
-import subprocess
-import time
+from fenrirscreenreader.utils.speechd_utils import (
+    get_synthesis_voice_name,
+    parse_synthesis_voice_line,
+)
 
 
 class SpeechHelperMixin:
@@ -89,20 +94,15 @@ class SpeechHelperMixin:
                 for line in lines[1:]:
                     if not line.strip():
                         continue
-                    if module.lower() == "espeak-ng":
-                        voice = self._process_espeak_voice(line)
-                        if voice:
-                            voices.append(voice)
-                    elif module.lower() == "voxin":
+                    if module.lower() == "voxin":
                         # For Voxin, store voice name with language
                         voice_data = self._process_voxin_voice(line)
                         if voice_data:
                             voices.append(voice_data)
                     else:
-                        # For other modules, extract first field (voice name)
-                        parts = line.strip().split()
-                        if parts:
-                            voices.append(parts[0])
+                        voice = get_synthesis_voice_name(module, line)
+                        if voice:
+                            voices.append(voice)
 
                 self._voices_cache[module] = voices
                 return voices
@@ -115,23 +115,6 @@ class SpeechHelperMixin:
 
         return []
 
-    def _process_espeak_voice(self, voice_line):
-        """Process espeak-ng voice format into usable voice name.
-
-        Args:
-            voice_line (str): Raw line from spd-say -L output
-
-        Returns:
-            str: Processed voice name (e.g., 'en-us' or 'en-us+f3')
-        """
-        parts = [p for p in voice_line.split() if p]
-        if len(parts) < 2:
-            return None
-        lang_code = parts[-2].lower()
-        variant = parts[-1].lower()
-        return (f"{lang_code}+{variant}"
-                if variant and variant != "none" else lang_code)
-
     def _process_voxin_voice(self, voice_line):
         """Process Voxin voice format with language information.
 
@@ -142,11 +125,12 @@ class SpeechHelperMixin:
         Returns:
             str: Voice name with language encoded (e.g., 'daniel-embedded-high|en-GB')
         """
-        parts = [p for p in voice_line.split() if p]
-        if len(parts) < 2:
+        voice_data = parse_synthesis_voice_line(voice_line)
+        if voice_data is None:
             return None
-        voice_name = parts[0]
-        language = parts[1]
+        voice_name, language, _variant = voice_data
+        if not language:
+            return None
         # Encode language with voice for later extraction
         return f"{voice_name}|{language}"
 

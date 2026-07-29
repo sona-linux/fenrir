@@ -179,6 +179,19 @@ def test_present_text_records_speech_history_when_enabled():
 
 
 @pytest.mark.unit
+def test_process_mid_word_punctuation_handles_chained_dotted_words():
+    output_manager, _sound_driver, _speech_driver = build_output_manager()
+
+    result = output_manager.process_mid_word_punctuation(
+        ".config archive.tar.gz settings.conf."
+    )
+
+    assert result == (
+        "dot config archive dot tar dot gz settings dot conf."
+    )
+
+
+@pytest.mark.unit
 def test_present_text_does_not_record_when_speech_disabled():
     output_manager, _sound_driver, speech_driver = build_output_manager()
     speech_history_manager = Mock(add_text=Mock())

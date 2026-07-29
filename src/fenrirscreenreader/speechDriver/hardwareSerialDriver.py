@@ -27,6 +27,7 @@ class SpeakQueue(Queue):
 class hardware_serial_driver(speech_driver):
     cancel_command = b""
     default_baud_rate = 9600
+    use_xon_xoff = False
 
     def __init__(self):
         speech_driver.__init__(self)
@@ -37,10 +38,12 @@ class hardware_serial_driver(speech_driver):
         self.lock = threading.Lock()
         self.worker_thread = None
         self._stop_worker = False
+        self._setting_cache = {}
 
     def initialize(self, environment):
         self.env = environment
         self._is_initialized = False
+        self._reset_setting_cache()
         settings_manager = self.env["runtime"]["SettingsManager"]
         self.device = self._clean_device_setting(
             settings_manager.get_setting("speech", "hardware_device")
@@ -114,21 +117,30 @@ class hardware_serial_driver(speech_driver):
             return
         if not isinstance(rate, float):
             return
-        self._write_bytes(self._rate_command(rate), "rate")
+        self._write_setting_command("rate", self._rate_command(rate))
 
     def set_pitch(self, pitch):
         if not self._is_initialized:
             return
         if not isinstance(pitch, float):
             return
-        self._write_bytes(self._pitch_command(pitch), "pitch")
+        self._write_setting_command("pitch", self._pitch_command(pitch))
 
     def set_volume(self, volume):
         if not self._is_initialized:
             return
         if not isinstance(volume, float):
             return
-        self._write_bytes(self._volume_command(volume), "volume")
+        self._write_setting_command("volume", self._volume_command(volume))
+
+    def _reset_setting_cache(self):
+        self._setting_cache = {}
+
+    def _write_setting_command(self, setting, command):
+        if self._setting_cache.get(setting) == command:
+            return
+        if self._write_bytes(command, setting):
+            self._setting_cache[setting] = command
 
     def _worker(self):
         while not self._stop_worker:
@@ -176,7 +188,11 @@ class hardware_serial_driver(speech_driver):
             attrs[5] = baud_rate
             attrs[6][termios.VMIN] = 0
             attrs[6][termios.VTIME] = 0
-            attrs[0] &= ~(termios.IXON | termios.IXOFF | termios.IXANY)
+            if self.use_xon_xoff:
+                attrs[0] |= termios.IXON
+                attrs[0] &= ~(termios.IXOFF | termios.IXANY)
+            else:
+                attrs[0] &= ~(termios.IXON | termios.IXOFF | termios.IXANY)
             termios.tcsetattr(port, termios.TCSANOW, attrs)
             return port
         except (OSError, termios.error) as error:
@@ -218,10 +234,10 @@ class hardware_serial_driver(speech_driver):
 
     def _write_bytes(self, data, description="data"):
         if not data:
-            return
+            return False
         with self.lock:
             if self.serial_port is None:
-                return
+                return False
             try:
                 total_written = 0
                 while total_written < len(data):
@@ -238,12 +254,14 @@ class hardware_serial_driver(speech_driver):
                     debug.DebugLevel.INFO,
                     on_any_level=True,
                 )
+                return True
             except OSError as error:
                 self._debug(
                     f"Hardware speech write failed: {error}",
                     debug.DebugLevel.ERROR,
                     on_any_level=True,
                 )
+                return False
 
     def _termios_baud_rate(self, baud_rate):
         baud_name = f"B{baud_rate}"
