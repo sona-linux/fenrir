@@ -113,12 +113,49 @@ class command:
 
         return True
 
+    def get_curl_classic_percentage(self, text):
+        """Return progress from a structurally valid curl classic row."""
+        import re
+
+        size_field = r"\d+(?:\.\d+)?(?:[kKmMgGtT](?:i?[bB])?)?"
+        time_field = r"(?:(?:\d+:)?\d{2}:\d{2}|--:--:--)"
+        curl_classic_match = re.match(
+            rf"^\s*(\d+)\s+{size_field}\s+"
+            rf"(\d+)\s+{size_field}\s+"
+            rf"(\d+)\s+{size_field}\s+"
+            rf"{size_field}\s+{size_field}\s+"
+            rf"{time_field}\s+{time_field}\s+{time_field}\s+"
+            rf"{size_field}(?=\s|$)",
+            text,
+        )
+        if not curl_classic_match:
+            return None
+
+        total_percentage = int(curl_classic_match.group(1))
+        received_percentage = int(curl_classic_match.group(2))
+        uploaded_percentage = int(curl_classic_match.group(3))
+        if not all(
+            0 <= percentage <= 100
+            for percentage in (
+                total_percentage,
+                received_percentage,
+                uploaded_percentage,
+            )
+        ):
+            return None
+        if total_percentage != received_percentage:
+            return None
+        return float(total_percentage)
+
     def is_explicit_progress_delta(self, text):
         """Allow long single-line deltas that still look like progress output."""
         import re
 
         if "\n" in text or self.contains_url(text):
             return False
+
+        if self.get_curl_classic_percentage(text) is not None:
+            return True
 
         has_percentage = re.search(r"(^|\s)\d+(?:\.\d+)?\s*%", text)
         if not has_percentage:
@@ -229,34 +266,21 @@ class command:
                     return
 
         # Pattern 1a2: Curl classic progress format (percentage without % symbol)
-        # Extract percentage from curl's classic format
-        curl_classic_match = re.search(
-            r"^\s*(\d+)\s+\d+[kMGT]?\s+(\d+)\s+\d+[kMGT]?\s+\d+\s+\d+\s+\d+[kMGT]?\s+\d+\s+\d+:\d+:\d+\s+\d+:\d+:\d+\s+\d+:\d+:\d+\s+\d+[kMGT]?\s*$", text
-        )
-        if curl_classic_match:
-            # Use the first percentage (total progress)
-            percentage = float(curl_classic_match.group(1))
-            if 0 <= percentage <= 100:
+        percentage = self.get_curl_classic_percentage(text)
+        if percentage is not None:
+            self.env["runtime"]["DebugManager"].write_debug_out(
+                "found curl classic percentage: " + str(percentage),
+                debug.DebugLevel.INFO,
+            )
+            if percentage != self.env["commandBuffer"]["lastProgressValue"]:
                 self.env["runtime"]["DebugManager"].write_debug_out(
-                    "found curl classic percentage: " + str(percentage),
+                    "Playing tone for curl: " + str(percentage),
                     debug.DebugLevel.INFO,
                 )
-                if (
-                    percentage
-                    != self.env["commandBuffer"]["lastProgressValue"]
-                ):
-                    self.env["runtime"]["DebugManager"].write_debug_out(
-                        "Playing tone for curl: " + str(percentage),
-                        debug.DebugLevel.INFO,
-                    )
-                    self.play_progress_tone(percentage)
-                    self.env["commandBuffer"][
-                        "lastProgressValue"
-                    ] = percentage
-                    self.env["commandBuffer"][
-                        "lastProgressTime"
-                    ] = current_time
-                return
+                self.play_progress_tone(percentage)
+                self.env["commandBuffer"]["lastProgressValue"] = percentage
+                self.env["commandBuffer"]["lastProgressTime"] = current_time
+            return
 
         # Pattern 1b: Time/token activity (not percentage-based, so use single
         # beep)
