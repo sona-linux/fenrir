@@ -172,6 +172,7 @@ class driver(inputDriver):
         self.modifier_interrupt_state = 0
         self.command_key_active = False
         self.chord_modifiers = set()
+        self.chord_keys = set()
 
     def initialize(self, environment):
         self.env = environment
@@ -306,6 +307,10 @@ class driver(inputDriver):
 
     def handle_x_event(self, event, event_queue):
         event_type = getattr(event, "type", None)
+        if event_type in [X.FocusIn, X.FocusOut] and getattr(
+            event, "mode", X.NotifyNormal
+        ) in [X.NotifyGrab, X.NotifyUngrab]:
+            return
         if event_type == X.FocusIn:
             self.active = True
             self.clear_event_buffer()
@@ -329,6 +334,7 @@ class driver(inputDriver):
         if is_command_key and input_event["event_state"] == 1:
             self.start_command_chord(input_event, event_queue)
         elif self.command_key_active and not is_command_key:
+            self.track_chord_key(input_event)
             self.track_chord_modifier(input_event)
         self.write_debug(
             "x11Driver key event "
@@ -361,6 +367,7 @@ class driver(inputDriver):
 
     def start_command_chord(self, input_event, event_queue):
         self.command_key_active = True
+        self.chord_keys.clear()
         raw_state = input_event.get("event_raw_state", 0)
         current_input = self.env["input"]["curr_input"]
         for key_name, modifier_mask in self.canonical_modifier_masks:
@@ -368,7 +375,7 @@ class driver(inputDriver):
                 continue
             self.chord_modifiers.add(key_name)
             if key_name not in current_input:
-                self.queue_synthetic_modifier(
+                self.queue_synthetic_key(
                     key_name, 1, input_event, event_queue
                 )
 
@@ -381,6 +388,15 @@ class driver(inputDriver):
         elif input_event["event_state"] == 0:
             self.chord_modifiers.discard(key_name)
 
+    def track_chord_key(self, input_event):
+        key_name = input_event["event_name"]
+        if key_name in self.modifier_key_names:
+            return
+        if input_event["event_state"] == 1:
+            self.chord_keys.add(key_name)
+        elif input_event["event_state"] == 0:
+            self.chord_keys.discard(key_name)
+
     def canonical_modifier_name(self, key_name):
         modifier_mask = self.modifier_masks.get(key_name, 0)
         for canonical_name, canonical_mask in self.canonical_modifier_masks:
@@ -389,12 +405,15 @@ class driver(inputDriver):
         return None
 
     def finish_command_chord(self, input_event, event_queue):
+        for key_name in sorted(self.chord_keys):
+            self.queue_synthetic_key(key_name, 0, input_event, event_queue)
+        self.chord_keys.clear()
         for key_name in sorted(self.chord_modifiers):
-            self.queue_synthetic_modifier(key_name, 0, input_event, event_queue)
+            self.queue_synthetic_key(key_name, 0, input_event, event_queue)
         self.chord_modifiers.clear()
         self.command_key_active = False
 
-    def queue_synthetic_modifier(
+    def queue_synthetic_key(
         self, key_name, event_state, source_event, event_queue
     ):
         synthetic_event = {
@@ -781,6 +800,7 @@ class driver(inputDriver):
     def reset_input_state(self):
         self.command_key_active = False
         self.chord_modifiers.clear()
+        self.chord_keys.clear()
         try:
             self.env["runtime"]["InputManager"].reset_input_state()
         except Exception:

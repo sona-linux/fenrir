@@ -108,13 +108,12 @@ msgstr ""
 #: ../src/fenrirscreenreader\commands\commands\review_curr_line.py:27
 #: ../src/fenrirscreenreader\commands\commands\review_curr_word.py:27
 #: ../src/fenrirscreenreader\commands\commands\review_curr_word_phonetic.py:27
+#: ../src/fenrirscreenreader\commands\commands\review_curr_word_spell.py:43
 #: ../src/fenrirscreenreader\commands\commands\review_line_begin.py:27
 #: ../src/fenrirscreenreader\commands\commands\review_next_line.py:29
 #: ../src/fenrirscreenreader\commands\commands\review_next_word.py:29
-#: ../src/fenrirscreenreader\commands\commands\review_next_word_phonetic.py:27
 #: ../src/fenrirscreenreader\commands\commands\review_prev_line.py:27
 #: ../src/fenrirscreenreader\commands\commands\review_prev_word.py:27
-#: ../src/fenrirscreenreader\commands\commands\review_prev_word_phonetic.py:27
 #: ../src/fenrirscreenreader\commands\onCursorChange\65000-present_line_if_cursor_change_vertical.py:37
 #: ../src/fenrirscreenreader\commands\onScreenUpdate\60000-history.py:59
 msgid "blank"
@@ -513,37 +512,35 @@ msgstr ""
 
 #: ../src/fenrirscreenreader\commands\commands\review_curr_word.py:32
 #: ../src/fenrirscreenreader\commands\commands\review_curr_word_phonetic.py:36
+#: ../src/fenrirscreenreader\commands\commands\review_curr_word_spell.py:59
 #: ../src/fenrirscreenreader\commands\commands\review_down.py:27
 #: ../src/fenrirscreenreader\commands\commands\review_next_char.py:28
-#: ../src/fenrirscreenreader\commands\commands\review_next_char_phonetic.py:30
 #: ../src/fenrirscreenreader\commands\commands\review_next_line.py:34
 #: ../src/fenrirscreenreader\commands\commands\review_next_word.py:34
-#: ../src/fenrirscreenreader\commands\commands\review_next_word_phonetic.py:36
 #: ../src/fenrirscreenreader\commands\commands\review_prev_char.py:31
-#: ../src/fenrirscreenreader\commands\commands\review_prev_char_phonetic.py:30
 #: ../src/fenrirscreenreader\commands\commands\review_prev_line.py:32
 #: ../src/fenrirscreenreader\commands\commands\review_prev_word.py:32
-#: ../src/fenrirscreenreader\commands\commands\review_prev_word_phonetic.py:36
 #: ../src/fenrirscreenreader\commands\commands\review_up.py:27
 msgid "end of screen"
 msgstr ""
 
 #: ../src/fenrirscreenreader\commands\commands\review_curr_word.py:35
 #: ../src/fenrirscreenreader\commands\commands\review_curr_word_phonetic.py:39
+#: ../src/fenrirscreenreader\commands\commands\review_curr_word_spell.py:68
 #: ../src/fenrirscreenreader\commands\commands\review_next_char.py:31
-#: ../src/fenrirscreenreader\commands\commands\review_next_char_phonetic.py:33
 #: ../src/fenrirscreenreader\commands\commands\review_next_word.py:37
-#: ../src/fenrirscreenreader\commands\commands\review_next_word_phonetic.py:39
 #: ../src/fenrirscreenreader\commands\commands\review_prev_char.py:34
-#: ../src/fenrirscreenreader\commands\commands\review_prev_char_phonetic.py:33
 #: ../src/fenrirscreenreader\commands\commands\review_prev_word.py:35
-#: ../src/fenrirscreenreader\commands\commands\review_prev_word_phonetic.py:39
 #: ../src/fenrirscreenreader\commands\commands\review_up.py:30
 msgid "line break"
 msgstr ""
 
 #: ../src/fenrirscreenreader\commands\commands\review_curr_word_phonetic.py:19
 msgid "Phonetically spells the current word"
+msgstr ""
+
+#: ../src/fenrirscreenreader\commands\commands\review_curr_word_spell.py:23
+msgid "Spells the current word"
 msgstr ""
 
 #: ../src/fenrirscreenreader\commands\commands\review_down.py:18
@@ -590,10 +587,6 @@ msgstr ""
 msgid "Moves review to the next character "
 msgstr ""
 
-#: ../src/fenrirscreenreader\commands\commands\review_next_char_phonetic.py:18
-msgid "phonetically presents the next character and set review to it"
-msgstr ""
-
 #: ../src/fenrirscreenreader\commands\commands\review_next_line.py:18
 msgid "moves review to the next line "
 msgstr ""
@@ -602,16 +595,8 @@ msgstr ""
 msgid "moves review to the next word "
 msgstr ""
 
-#: ../src/fenrirscreenreader\commands\commands\review_next_word_phonetic.py:19
-msgid "Phonetically spells the next word and moves review to it"
-msgstr ""
-
 #: ../src/fenrirscreenreader\commands\commands\review_prev_char.py:18
 msgid "moves review to the previous character "
-msgstr ""
-
-#: ../src/fenrirscreenreader\commands\commands\review_prev_char_phonetic.py:18
-msgid "phonetically presents the previous character and set review to it"
 msgstr ""
 
 #: ../src/fenrirscreenreader\commands\commands\review_prev_line.py:18
@@ -620,10 +605,6 @@ msgstr ""
 
 #: ../src/fenrirscreenreader\commands\commands\review_prev_word.py:18
 msgid "moves review focus to the previous word "
-msgstr ""
-
-#: ../src/fenrirscreenreader\commands\commands\review_prev_word_phonetic.py:19
-msgid "Phonetically spells the previous word and moves review to it"
 msgstr ""
 
 #: ../src/fenrirscreenreader\commands\commands\review_top.py:18

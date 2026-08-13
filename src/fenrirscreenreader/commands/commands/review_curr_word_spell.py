@@ -20,9 +20,7 @@ class command:
         pass
 
     def get_description(self):
-        return _(
-            "Phonetically spells the previous word and moves review to it"
-        )
+        return _("Spells the current word")
 
     def run(self):
         self.env["runtime"][
@@ -31,38 +29,36 @@ class command:
         (
             self.env["screen"]["newCursorReview"]["x"],
             self.env["screen"]["newCursorReview"]["y"],
-            prev_word,
+            curr_word,
             end_of_screen,
             line_break,
-        ) = word_utils.get_prev_word(
+        ) = word_utils.get_current_word(
             self.env["screen"]["newCursorReview"]["x"],
             self.env["screen"]["newCursorReview"]["y"],
             self.env["screen"]["new_content_text"],
         )
 
-        if prev_word.isspace():
+        if not curr_word or curr_word.isspace():
             self.env["runtime"]["OutputManager"].present_text(
                 _("blank"), interrupt=True, flush=False
             )
         else:
-            first_sequence = True
-            for c in prev_word:
-                curr_char = char_utils.get_phonetic(c)
-                self.env["runtime"]["OutputManager"].present_text(
+            for index, curr_char in enumerate(curr_word):
+                char_utils.present_char_for_review(
+                    self.env,
                     curr_char,
-                    interrupt=first_sequence,
+                    interrupt=index == 0,
                     announce_capital=True,
                     flush=False,
                 )
-                first_sequence = False
         if end_of_screen:
             if self.env["runtime"]["SettingsManager"].get_setting_as_bool(
                 "review", "end_of_screen"
             ):
                 self.env["runtime"]["OutputManager"].present_text(
-                    _("start of screen"),
+                    _("end of screen"),
                     interrupt=True,
-                    sound_icon="StartOfScreen",
+                    sound_icon="EndOfScreen",
                 )
         if line_break:
             if self.env["runtime"]["SettingsManager"].get_setting_as_bool(

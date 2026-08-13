@@ -82,9 +82,6 @@ class FenrirManager:
         else:
             return
 
-        if self.environment["runtime"]["InputManager"].no_key_pressed():
-            self.environment["runtime"]["InputManager"].clear_last_deep_input()
-
         if self.environment["runtime"]["ScreenManager"].is_ignored_screen():
             self.environment["runtime"]["InputManager"].write_event_buffer()
         else:
