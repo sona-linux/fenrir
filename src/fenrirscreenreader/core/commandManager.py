@@ -436,7 +436,10 @@ class CommandManager:
                     )
 
     def execute_command(self, command, section="commands"):
-        if self.env["runtime"]["ScreenManager"].is_ignored_screen():
+        if (
+            self.env["runtime"]["ScreenManager"].is_ignored_screen()
+            and not self.env["runtime"]["HelpManager"].is_tutorial_mode()
+        ):
             return
         if self.command_exists(command, section):
             try:

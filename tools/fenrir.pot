@@ -882,12 +882,24 @@ msgstr ""
 msgid "speech enabled"
 msgstr ""
 
-#: ../src/fenrirscreenreader\commands\commands\toggle_tutorial_mode.py:18
-msgid "Exiting tutorial mode. To enter tutorial mode again press Fenrir+f1"
+#: ../src/fenrirscreenreader\commands\commands\toggle_tutorial_mode.py:23
+msgid "enter or leave tutorial mode"
 msgstr ""
 
-#: ../src/fenrirscreenreader\commands\commands\toggle_tutorial_mode.py:22
-msgid "Entering tutorial mode. In this mode commands are described but not executed. You can move through the list of commands with the up and down arrow keys. To Exit tutorial mode press Fenrir+f1."
+#: ../src/fenrirscreenreader\commands\commands\toggle_tutorial_mode.py:28
+msgid "Entering tutorial mode. In this mode commands are described but not executed. Use up and down to browse actions and left and right to switch between Active actions, Unbound actions, and Plugins. Press Space to repeat the current item. To exit tutorial mode press Fenrir+F1 or Escape. Active actions."
+msgstr ""
+
+#: ../src/fenrirscreenreader\commands\commands\toggle_tutorial_mode.py:32
+msgid "Unable to exit tutorial mode because exclusive keyboard capture could not be released. Press Fenrir+F1 or Escape to try again."
+msgstr ""
+
+#: ../src/fenrirscreenreader\commands\commands\toggle_tutorial_mode.py:38
+msgid "Warning: full keyboard capture is unavailable. Unbound keys may reach the active application."
+msgstr ""
+
+#: ../src/fenrirscreenreader\commands\commands\toggle_tutorial_mode.py:46
+msgid "Exiting tutorial mode. To enter tutorial mode again press Fenrir+F1"
 msgstr ""
 
 #: ../src/fenrirscreenreader\commands\commands\toggle_vmenu_mode.py:18
@@ -906,12 +918,20 @@ msgstr ""
 msgid "get current help message"
 msgstr ""
 
+#: ../src/fenrirscreenreader\commands\help\next_help_section.py:21
+msgid "show next help category"
+msgstr ""
+
 #: ../src/fenrirscreenreader\commands\help\next_help.py:17
 msgid "get next help message"
 msgstr ""
 
 #: ../src/fenrirscreenreader\commands\help\prev_help.py:17
 msgid "get prev help message"
+msgstr ""
+
+#: ../src/fenrirscreenreader\commands\help\prev_help_section.py:21
+msgid "show previous help category"
 msgstr ""
 
 #:
@@ -1076,8 +1096,36 @@ msgstr ""
 msgid "Quit Fenrir"
 msgstr ""
 
-#: ../src/fenrirscreenreader\core\helpManager.py:77
+#: ../src/fenrirscreenreader\core\helpManager.py:132
+msgid "{} times "
+msgstr ""
+
+#: ../src/fenrirscreenreader\core\helpManager.py:161
 msgid "toggles the tutorial mode"
+msgstr ""
+
+#: ../src/fenrirscreenreader\core\helpManager.py:168
+msgid "no description available"
+msgstr ""
+
+#: ../src/fenrirscreenreader\core\helpManager.py:175
+msgid "unbound"
+msgstr ""
+
+#: ../src/fenrirscreenreader\core\helpManager.py:176
+msgid "{command_name}, Shortcuts {command_shortcuts}, Description {command_description}"
+msgstr ""
+
+#: ../src/fenrirscreenreader\core\helpManager.py:203
+msgid "Plugins"
+msgstr ""
+
+#: ../src/fenrirscreenreader\core\helpManager.py:205
+msgid "Unbound actions"
+msgstr ""
+
+#: ../src/fenrirscreenreader\core\helpManager.py:206
+msgid "Active actions"
 msgstr ""
 
 #: ../src/fenrirscreenreader\core\outputManager.py:297

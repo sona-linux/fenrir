@@ -277,6 +277,18 @@ class InputManager:
                 return False
         return True
 
+    def set_help_capture(self, enabled):
+        try:
+            return self.env["runtime"]["InputDriver"].set_help_capture(
+                enabled
+            )
+        except Exception as error:
+            self.env["runtime"]["DebugManager"].write_debug_out(
+                "InputManager could not change help capture: " + str(error),
+                debug.DebugLevel.ERROR,
+            )
+            return not enabled
+
     def handle_plug_input_device(self, event_data):
         for deviceEntry in event_data:
             self.update_input_devices(deviceEntry["device"])
@@ -576,6 +588,9 @@ class InputManager:
         self.env["bindings"][
             str([1, ["KEY_F1", "KEY_FENRIR"]])
         ] = "TOGGLE_TUTORIAL_MODE"
+        self.env["rawBindings"][
+            str([1, ["KEY_F1", "KEY_FENRIR"]])
+        ] = [1, ["KEY_F1", "KEY_FENRIR"]]
 
     def is_valid_key(self, key):
         return key in inputData.key_names

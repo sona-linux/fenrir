@@ -102,6 +102,98 @@ def test_bare_key_taps_advance_shortcut_repeat(monkeypatch):
 
 
 @pytest.mark.unit
+def test_tutorial_toggle_runs_while_tutorial_mode_is_active():
+    manager = FenrirManager.__new__(FenrirManager)
+    command_manager = Mock()
+    command_manager.command_exists.return_value = False
+    manager.environment = {
+        "runtime": {
+            "HelpManager": Mock(
+                is_tutorial_mode=Mock(return_value=True)
+            ),
+            "CommandManager": command_manager,
+            "ReadAllManager": Mock(is_active=Mock(return_value=False)),
+            "VmenuManager": Mock(get_active=Mock(return_value=False)),
+            "SpeechHistoryManager": Mock(is_active=Mock(return_value=False)),
+        }
+    }
+
+    manager.handle_execute_command({"data": "TOGGLE_TUTORIAL_MODE"})
+
+    command_manager.run_command.assert_called_once_with(
+        "TOGGLE_TUTORIAL_MODE", "commands"
+    )
+    command_manager.execute_command.assert_not_called()
+
+
+@pytest.mark.unit
+def test_tutorial_mode_swallows_input_on_ignored_screen():
+    manager, input_manager = create_handle_input_manager(
+        no_key_pressed=False
+    )
+    manager.environment["runtime"]["HelpManager"].is_tutorial_mode.return_value = (
+        True
+    )
+    manager.environment["runtime"]["ScreenManager"].is_ignored_screen.return_value = (
+        True
+    )
+
+    manager.handle_input(
+        {"data": {"event_name": "KEY_A", "event_state": 1}}
+    )
+
+    input_manager.clear_event_buffer.assert_called()
+    input_manager.write_event_buffer.assert_not_called()
+    input_manager.key_echo.assert_called_once_with(
+        {"event_name": "KEY_A", "event_state": 1}
+    )
+    manager.detect_shortcut_command.assert_called_once_with()
+
+
+@pytest.mark.unit
+def test_tutorial_mode_promotes_non_fenrir_chord_to_command():
+    manager = FenrirManager.__new__(FenrirManager)
+    manager.modifierInput = False
+    manager.modifier_prefix_input = False
+    manager.singleKeyCommand = False
+    manager.command = ""
+    input_manager = Mock(
+        is_key_press=Mock(return_value=False),
+        curr_input_has_command_modifier=Mock(return_value=False),
+        curr_input_is_modifier_prefix=Mock(return_value=False),
+        no_key_pressed=Mock(return_value=False),
+        get_curr_shortcut=Mock(
+            return_value=str([1, ["KEY_CTRL", "KEY_S"]])
+        ),
+        get_command_for_shortcut=Mock(return_value="SPELL_CHECK"),
+    )
+    event_manager = Mock()
+    manager.environment = {
+        "input": {
+            "key_forward": 0,
+            "prev_input": ["KEY_CTRL"],
+            "curr_input": ["KEY_CTRL", "KEY_S"],
+        },
+        "runtime": {
+            "InputManager": input_manager,
+            "EventManager": event_manager,
+            "HelpManager": Mock(
+                is_tutorial_mode=Mock(return_value=True)
+            ),
+            "VmenuManager": Mock(get_active=Mock(return_value=False)),
+            "DiffReviewManager": Mock(is_active=Mock(return_value=False)),
+            "SpeechHistoryManager": Mock(is_active=Mock(return_value=False)),
+        },
+    }
+
+    manager.detect_shortcut_command()
+
+    event_manager.put_to_event_queue.assert_called_once_with(
+        FenrirEventType.execute_command, "SPELL_CHECK"
+    )
+
+
+@pytest.mark.unit
 def test_bare_key_taps_resolve_progressive_shortcuts(monkeypatch):
     manager = create_input_manager()
     monkeypatch.setattr(

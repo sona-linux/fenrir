@@ -82,16 +82,25 @@ class FenrirManager:
         else:
             return
 
-        if self.environment["runtime"]["ScreenManager"].is_ignored_screen():
+        tutorial_mode = self.environment["runtime"][
+            "HelpManager"
+        ].is_tutorial_mode()
+        if (
+            self.environment["runtime"]["ScreenManager"].is_ignored_screen()
+            and not tutorial_mode
+        ):
             self.environment["runtime"]["InputManager"].write_event_buffer()
         else:
-            if self.environment["runtime"]["HelpManager"].is_tutorial_mode():
+            if tutorial_mode:
                 self.environment["runtime"][
                     "InputManager"
                 ].clear_event_buffer()
-                self.environment["runtime"]["InputManager"].key_echo(
-                    event["data"]
-                )
+                if self.environment["runtime"][
+                    "ScreenManager"
+                ].is_ignored_screen():
+                    self.environment["runtime"]["InputManager"].key_echo(
+                        event["data"]
+                    )
 
             if self.environment["runtime"]["VmenuManager"].get_active():
                 self.environment["runtime"][
@@ -152,8 +161,13 @@ class FenrirManager:
             if self.environment["runtime"]["CommandManager"].command_exists(
                 current_command, "help"
             ):
-                self.environment["runtime"]["CommandManager"].execute_command(
+                self.environment["runtime"]["CommandManager"].run_command(
                     current_command, "help"
+                )
+                return
+            if current_command == "TOGGLE_TUTORIAL_MODE":
+                self.environment["runtime"]["CommandManager"].run_command(
+                    current_command, "commands"
                 )
                 return
         elif self.environment["runtime"]["VmenuManager"].get_active():
@@ -324,7 +338,13 @@ class FenrirManager:
                     self.singleKeyCommand = True
             elif (
                 (
-                    self.environment["runtime"]["VmenuManager"].get_active()
+                    (
+                        "HelpManager" in self.environment["runtime"]
+                        and self.environment["runtime"][
+                            "HelpManager"
+                        ].is_tutorial_mode()
+                    )
+                    or self.environment["runtime"]["VmenuManager"].get_active()
                     or self.environment["runtime"][
                         "DiffReviewManager"
                     ].is_active()

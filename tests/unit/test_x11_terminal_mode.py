@@ -190,6 +190,29 @@ def test_x11_should_emit_unbound_mapped_keys_for_speech_interrupt():
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    ("keysym_name", "key_name"),
+    [
+        ("-", "KEY_MINUS"),
+        ("=", "KEY_EQUAL"),
+        ("[", "KEY_LEFTBRACE"),
+        ("]", "KEY_RIGHTBRACE"),
+        ("\\", "KEY_BACKSLASH"),
+        (";", "KEY_SEMICOLON"),
+        ("'", "KEY_APOSTROPHE"),
+        ("`", "KEY_GRAVE"),
+        (",", "KEY_COMMA"),
+        (".", "KEY_DOT"),
+        ("/", "KEY_SLASH"),
+    ],
+)
+def test_x11_maps_literal_punctuation_keysyms(keysym_name, key_name):
+    x11 = X11Driver()
+
+    assert x11.keysym_name_to_key_name(keysym_name) == key_name
+
+
+@pytest.mark.unit
 def test_x11_build_passive_grabs_for_fenrir_keys_and_shortcuts():
     x11 = X11Driver()
     input_manager = Mock(convert_event_name=lambda key: key)
@@ -370,6 +393,58 @@ def test_x11_write_event_buffer_does_not_replay_key_release():
 
     x11.display.allow_events.assert_not_called()
     assert x11.env["input"]["event_buffer"] == []
+
+
+@pytest.mark.unit
+def test_x11_help_capture_grabs_and_releases_keyboard():
+    x11 = X11Driver()
+    x11._initialized = True
+    x11.window = Mock()
+    x11.window.grab_keyboard.return_value = X.GrabSuccess
+    x11.display = Mock()
+    x11.env = {"runtime": {"DebugManager": Mock()}}
+
+    assert x11.set_help_capture(True) is True
+    x11.window.grab_keyboard.assert_called_once_with(
+        False,
+        X.GrabModeAsync,
+        X.GrabModeAsync,
+        X.CurrentTime,
+    )
+    assert x11.help_keyboard_grabbed is True
+
+    assert x11.set_help_capture(False) is True
+    x11.display.ungrab_keyboard.assert_called_once_with(X.CurrentTime)
+    x11.display.sync.assert_called_once_with()
+    assert x11.help_keyboard_grabbed is False
+
+
+@pytest.mark.unit
+def test_x11_help_capture_reports_failed_grab():
+    x11 = X11Driver()
+    x11._initialized = True
+    x11.window = Mock()
+    x11.window.grab_keyboard.return_value = X.AlreadyGrabbed
+    x11.display = Mock()
+    x11.env = {"runtime": {"DebugManager": Mock()}}
+
+    assert x11.set_help_capture(True) is False
+    assert x11.help_keyboard_grabbed is False
+
+
+@pytest.mark.unit
+def test_x11_help_capture_retries_failed_keyboard_release():
+    x11 = X11Driver()
+    x11._initialized = True
+    x11.help_keyboard_grabbed = True
+    x11.window = Mock()
+    x11.display = Mock()
+    x11.display.sync.side_effect = RuntimeError("ungrab failed")
+    x11.env = {"runtime": {"DebugManager": Mock()}}
+
+    assert x11.set_help_capture(False) is False
+    assert x11.display.ungrab_keyboard.call_count == 3
+    assert x11.help_keyboard_grabbed is True
 
 
 @pytest.mark.unit

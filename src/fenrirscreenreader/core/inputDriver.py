@@ -54,6 +54,9 @@ class InputDriver:
             return True
         return True
 
+    def set_help_capture(self, enabled):
+        return True
+
     def force_ungrab(self):
         """Emergency method to release grabbed devices in case of failure"""
         if not self._initialized:

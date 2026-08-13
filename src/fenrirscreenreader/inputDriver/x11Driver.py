@@ -61,20 +61,31 @@ class driver(inputDriver):
         "Escape": "KEY_ESC",
         "space": "KEY_SPACE",
         "minus": "KEY_MINUS",
+        "-": "KEY_MINUS",
         "underscore": "KEY_MINUS",
         "_": "KEY_MINUS",
         "equal": "KEY_EQUAL",
+        "=": "KEY_EQUAL",
         "plus": "KEY_EQUAL",
         "+": "KEY_EQUAL",
         "bracketleft": "KEY_LEFTBRACE",
+        "[": "KEY_LEFTBRACE",
         "bracketright": "KEY_RIGHTBRACE",
+        "]": "KEY_RIGHTBRACE",
         "backslash": "KEY_BACKSLASH",
+        "\\": "KEY_BACKSLASH",
         "semicolon": "KEY_SEMICOLON",
+        ";": "KEY_SEMICOLON",
         "apostrophe": "KEY_APOSTROPHE",
+        "'": "KEY_APOSTROPHE",
         "grave": "KEY_GRAVE",
+        "`": "KEY_GRAVE",
         "comma": "KEY_COMMA",
+        ",": "KEY_COMMA",
         "period": "KEY_DOT",
+        ".": "KEY_DOT",
         "slash": "KEY_SLASH",
+        "/": "KEY_SLASH",
         "Shift_L": "KEY_LEFTSHIFT",
         "Shift_R": "KEY_RIGHTSHIFT",
         "Control_L": "KEY_LEFTCTRL",
@@ -173,6 +184,7 @@ class driver(inputDriver):
         self.command_key_active = False
         self.chord_modifiers = set()
         self.chord_keys = set()
+        self.help_keyboard_grabbed = False
 
     def initialize(self, environment):
         self.env = environment
@@ -214,6 +226,7 @@ class driver(inputDriver):
         self._initialized = True
 
     def shutdown(self):
+        self.set_help_capture(False)
         self.ungrab_all_devices()
         try:
             if self.display:
@@ -859,6 +872,54 @@ class driver(inputDriver):
             self.display.flush()
         except Exception:
             pass
+        return True
+
+    def set_help_capture(self, enabled):
+        if not self._initialized or not self.display or not self.window:
+            return not enabled
+        if enabled:
+            if self.help_keyboard_grabbed:
+                return True
+            try:
+                grab_status = self.window.grab_keyboard(
+                    False,
+                    X.GrabModeAsync,
+                    X.GrabModeAsync,
+                    X.CurrentTime,
+                )
+                self.display.flush()
+                self.help_keyboard_grabbed = grab_status == X.GrabSuccess
+                if not self.help_keyboard_grabbed:
+                    self.write_debug(
+                        "x11Driver help keyboard grab failed with status "
+                        + str(grab_status),
+                        debug.DebugLevel.WARNING,
+                    )
+                return self.help_keyboard_grabbed
+            except Exception as error:
+                self.help_keyboard_grabbed = False
+                self.write_debug(
+                    "x11Driver help keyboard grab failed: " + str(error),
+                    debug.DebugLevel.ERROR,
+                )
+                return False
+        if self.help_keyboard_grabbed:
+            for attempt in range(1, 4):
+                try:
+                    self.display.ungrab_keyboard(X.CurrentTime)
+                    self.display.sync()
+                    break
+                except Exception as error:
+                    self.write_debug(
+                        "x11Driver help keyboard ungrab attempt "
+                        + str(attempt)
+                        + " failed: "
+                        + str(error),
+                        debug.DebugLevel.ERROR,
+                    )
+            else:
+                return False
+        self.help_keyboard_grabbed = False
         return True
 
     def remove_all_devices(self):

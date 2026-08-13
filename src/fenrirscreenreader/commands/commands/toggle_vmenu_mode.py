@@ -19,7 +19,6 @@ class command:
         pass
 
     def get_description(self):
-        self.env["runtime"]["VmenuManager"].toggle_vmenu_mode()
         return _("Entering or Leaving v menu mode.")
 
     def run(self):
