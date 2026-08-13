@@ -66,6 +66,23 @@ class driver(speech_driver):
             self._sd = speechd.SSIPClient("fenrir-dev")
             self._punct = speechd.PunctuationMode()
             self._is_initialized = True
+
+            configured_module = self.env["runtime"][
+                "SettingsManager"
+            ].get_setting("speech", "module")
+            if not configured_module:
+                try:
+                    active_module = self._sd.get_output_module()
+                    if active_module:
+                        self.module = active_module
+                        self.env["runtime"]["SettingsManager"].set_setting(
+                            "speech", "module", active_module
+                        )
+                except Exception as e:
+                    self.env["runtime"]["DebugManager"].write_debug_out(
+                        "SpeechDriver get_output_module:" + str(e),
+                        debug.DebugLevel.ERROR,
+                    )
         except Exception as e:
             self.env["runtime"]["DebugManager"].write_debug_out(
                 "SpeechDriver initialize:" + str(e), debug.DebugLevel.ERROR
@@ -226,4 +243,3 @@ class driver(speech_driver):
             self.env["runtime"]["DebugManager"].write_debug_out(
                 "SpeechDriver set_volume:" + str(e), debug.DebugLevel.ERROR
             )
-
