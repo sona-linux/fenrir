@@ -425,3 +425,63 @@ def test_x11_handle_key_event_keeps_event_buffer_for_input_manager():
 
     assert x11.env["input"]["event_buffer"][0]["event_name"] == "KEY_KP0"
     event_queue.put.assert_called_once()
+
+
+@pytest.mark.unit
+def test_x11_fenrir_press_emits_modifiers_from_raw_state_first():
+    x11 = X11Driver()
+    x11.active = True
+    x11.fenrir_keys = {"KEY_KP0"}
+    x11.interesting_keys = {"KEY_KP0"}
+    x11.env = {
+        "input": {
+            "curr_input": [],
+            "event_buffer": [],
+        },
+        "runtime": {
+            "InputManager": Mock(convert_event_name=lambda key: key),
+            "DebugManager": Mock(),
+        },
+    }
+    event_queue = Mock()
+    event = Mock(type=X.KeyPress, detail=90, state=X.ControlMask)
+    x11.keycode_to_key_name = Mock(return_value="KEY_KP0")
+
+    x11.handle_x_event(event, event_queue)
+
+    modifier_event = event_queue.put.call_args_list[0].args[0]
+    fenrir_event = event_queue.put.call_args_list[1].args[0]
+    assert modifier_event["data"]["event_name"] == "KEY_CTRL"
+    assert modifier_event["data"]["event_state"] == 1
+    assert fenrir_event["data"]["event_name"] == "KEY_KP0"
+
+
+@pytest.mark.unit
+def test_x11_fenrir_release_balances_synthesized_modifiers():
+    x11 = X11Driver()
+    x11.active = True
+    x11.fenrir_keys = {"KEY_KP0"}
+    x11.interesting_keys = {"KEY_KP0"}
+    x11.command_key_active = True
+    x11.chord_modifiers = {"KEY_CTRL"}
+    x11.env = {
+        "input": {
+            "curr_input": ["KEY_CTRL", "KEY_FENRIR"],
+            "event_buffer": [],
+        },
+        "runtime": {
+            "InputManager": Mock(convert_event_name=lambda key: key),
+            "DebugManager": Mock(),
+        },
+    }
+    event_queue = Mock()
+    event = Mock(type=X.KeyRelease, detail=90, state=X.ControlMask)
+    x11.keycode_to_key_name = Mock(return_value="KEY_KP0")
+
+    x11.handle_x_event(event, event_queue)
+
+    fenrir_event = event_queue.put.call_args_list[0].args[0]
+    modifier_event = event_queue.put.call_args_list[1].args[0]
+    assert fenrir_event["data"]["event_name"] == "KEY_KP0"
+    assert modifier_event["data"]["event_name"] == "KEY_CTRL"
+    assert modifier_event["data"]["event_state"] == 0

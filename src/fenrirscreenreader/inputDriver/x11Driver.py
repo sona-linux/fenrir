@@ -148,6 +148,13 @@ class driver(inputDriver):
 
     modifier_key_names = set(modifier_masks.keys())
 
+    canonical_modifier_masks = (
+        ("KEY_SHIFT", X.ShiftMask if X else 1),
+        ("KEY_CTRL", X.ControlMask if X else 4),
+        ("KEY_ALT", X.Mod1Mask if X else 8),
+        ("KEY_META", X.Mod4Mask if X else 64),
+    )
+
     def __init__(self):
         inputDriver.__init__(self)
         self.display = None
@@ -163,6 +170,8 @@ class driver(inputDriver):
         self.failed_grabs = 0
         self.modifier_state = 0
         self.modifier_interrupt_state = 0
+        self.command_key_active = False
+        self.chord_modifiers = set()
 
     def initialize(self, environment):
         self.env = environment
@@ -316,6 +325,11 @@ class driver(inputDriver):
         if not self.should_emit_key(key_name):
             return
         self.update_modifier_state_from_event(input_event)
+        is_command_key = self.is_command_key(key_name)
+        if is_command_key and input_event["event_state"] == 1:
+            self.start_command_chord(input_event, event_queue)
+        elif self.command_key_active and not is_command_key:
+            self.track_chord_modifier(input_event)
         self.write_debug(
             "x11Driver key event "
             + key_name
@@ -330,6 +344,73 @@ class driver(inputDriver):
             {
                 "Type": FenrirEventType.keyboard_input,
                 "data": input_event,
+            }
+        )
+        if is_command_key and input_event["event_state"] == 0:
+            self.finish_command_chord(input_event, event_queue)
+
+    def is_command_key(self, key_name):
+        if key_name in self.fenrir_keys or key_name in self.env["input"].get(
+            "script_key", []
+        ):
+            return True
+        converted_name = self.env["runtime"][
+            "InputManager"
+        ].convert_event_name(key_name)
+        return converted_name in {"KEY_FENRIR", "KEY_SCRIPT"}
+
+    def start_command_chord(self, input_event, event_queue):
+        self.command_key_active = True
+        raw_state = input_event.get("event_raw_state", 0)
+        current_input = self.env["input"]["curr_input"]
+        for key_name, modifier_mask in self.canonical_modifier_masks:
+            if not raw_state & modifier_mask:
+                continue
+            self.chord_modifiers.add(key_name)
+            if key_name not in current_input:
+                self.queue_synthetic_modifier(
+                    key_name, 1, input_event, event_queue
+                )
+
+    def track_chord_modifier(self, input_event):
+        key_name = self.canonical_modifier_name(input_event["event_name"])
+        if key_name is None:
+            return
+        if input_event["event_state"] == 1:
+            self.chord_modifiers.add(key_name)
+        elif input_event["event_state"] == 0:
+            self.chord_modifiers.discard(key_name)
+
+    def canonical_modifier_name(self, key_name):
+        modifier_mask = self.modifier_masks.get(key_name, 0)
+        for canonical_name, canonical_mask in self.canonical_modifier_masks:
+            if modifier_mask == canonical_mask:
+                return canonical_name
+        return None
+
+    def finish_command_chord(self, input_event, event_queue):
+        for key_name in sorted(self.chord_modifiers):
+            self.queue_synthetic_modifier(key_name, 0, input_event, event_queue)
+        self.chord_modifiers.clear()
+        self.command_key_active = False
+
+    def queue_synthetic_modifier(
+        self, key_name, event_state, source_event, event_queue
+    ):
+        synthetic_event = {
+            "event_name": key_name,
+            "event_value": 0,
+            "event_sec": source_event["event_sec"],
+            "event_usec": source_event["event_usec"],
+            "event_state": event_state,
+            "event_type": 0,
+            "event_raw_state": source_event.get("event_raw_state", 0),
+            "event_x_time": source_event.get("event_x_time", X.CurrentTime),
+        }
+        event_queue.put(
+            {
+                "Type": FenrirEventType.keyboard_input,
+                "data": synthetic_event,
             }
         )
 
@@ -698,6 +779,8 @@ class driver(inputDriver):
         return []
 
     def reset_input_state(self):
+        self.command_key_active = False
+        self.chord_modifiers.clear()
         try:
             self.env["runtime"]["InputManager"].reset_input_state()
         except Exception:

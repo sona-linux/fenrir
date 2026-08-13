@@ -10,6 +10,7 @@ from fenrirscreenreader.core.fenrirManager import FenrirManager
 def test_speech_history_plain_key_modal_command_is_dispatched():
     manager = FenrirManager.__new__(FenrirManager)
     manager.modifierInput = False
+    manager.modifier_prefix_input = False
     manager.singleKeyCommand = False
     manager.command = ""
 
@@ -50,6 +51,7 @@ def test_speech_history_plain_key_modal_command_is_dispatched():
 def test_vmenu_plain_key_modal_command_is_dispatched():
     manager = FenrirManager.__new__(FenrirManager)
     manager.modifierInput = False
+    manager.modifier_prefix_input = False
     manager.singleKeyCommand = False
     manager.command = ""
 
