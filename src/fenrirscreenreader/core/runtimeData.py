@@ -22,6 +22,8 @@ runtime_data = {
     "SettingsManager": None,
     "FenrirManager": None,
     "EventManager": None,
+    "BackgroundTaskManager": None,
     "ProcessManager": None,
+    "SpeechDiscoveryManager": None,
     "DiffReviewManager": None,
 }

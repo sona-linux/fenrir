@@ -221,6 +221,11 @@ class FenrirManager:
             event["data"]
         )
 
+    def handle_background_task_result(self, event):
+        self.environment["runtime"]["BackgroundTaskManager"].handle_result(
+            event["data"]
+        )
+
     def handle_screen_change(self, event):
         self.environment["runtime"]["ScreenManager"].handle_screen_change(
             event["data"]
@@ -286,6 +291,13 @@ class FenrirManager:
         self.environment["runtime"]["CommandManager"].execute_default_trigger(
             "onHeartBeat", force=True
         )
+
+    def handle_clipboard_sync(self, event):
+        clipboard_sync_manager = self.environment["runtime"].get(
+            "ClipboardSyncManager"
+        )
+        if clipboard_sync_manager:
+            clipboard_sync_manager.handle_sync_event()
 
     def detect_shortcut_command(self):
         if self.environment["input"]["key_forward"] != 0:

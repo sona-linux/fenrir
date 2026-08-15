@@ -12,6 +12,7 @@ from configparser import ConfigParser
 from fenrirscreenreader.core import applicationManager
 from fenrirscreenreader.core import attributeManager
 from fenrirscreenreader.core import barrierManager
+from fenrirscreenreader.core import backgroundTaskManager
 from fenrirscreenreader.core import clipboardSyncManager
 from fenrirscreenreader.core import commandManager
 from fenrirscreenreader.core import cursorManager
@@ -32,6 +33,7 @@ from fenrirscreenreader.core import remoteManager
 from fenrirscreenreader.core import sayAllManager
 from fenrirscreenreader.core import screenManager
 from fenrirscreenreader.core import speechHistoryManager
+from fenrirscreenreader.core import speechDiscoveryManager
 from fenrirscreenreader.core import tableManager
 from fenrirscreenreader.core import textManager
 from fenrirscreenreader.core import vmenuManager
@@ -753,6 +755,11 @@ class SettingsManager:
         ] = processManager.ProcessManager()
         environment["runtime"]["ProcessManager"].initialize(environment)
 
+        environment["runtime"][
+            "BackgroundTaskManager"
+        ] = backgroundTaskManager.BackgroundTaskManager()
+        environment["runtime"]["BackgroundTaskManager"].initialize(environment)
+
         environment["runtime"]["OutputManager"] = outputManager.OutputManager()
         environment["runtime"]["OutputManager"].initialize(environment)
 
@@ -807,6 +814,10 @@ class SettingsManager:
         environment["runtime"]["BarrierManager"].initialize(environment)
         environment["runtime"]["SayAllManager"] = sayAllManager.SayAllManager()
         environment["runtime"]["SayAllManager"].initialize(environment)
+        environment["runtime"][
+            "SpeechDiscoveryManager"
+        ] = speechDiscoveryManager.SpeechDiscoveryManager()
+        environment["runtime"]["SpeechDiscoveryManager"].initialize(environment)
         environment["runtime"]["VmenuManager"] = vmenuManager.VmenuManager()
         environment["runtime"]["VmenuManager"].initialize(environment)
         environment["runtime"][

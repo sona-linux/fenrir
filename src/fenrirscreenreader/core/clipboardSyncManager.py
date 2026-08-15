@@ -6,10 +6,62 @@
 
 import os
 import threading
-import time
 
 from fenrirscreenreader.core import debug
+from fenrirscreenreader.core.eventData import FenrirEventType
 from fenrirscreenreader.utils import x_clipboard
+
+
+def synchronize_clipboards(
+    display, fenrir_text, last_observed_fenrir, last_observed_x
+):
+    """Perform one clipboard I/O cycle without accessing Fenrir managers."""
+    result = {}
+    try:
+        x_text = x_clipboard.read_text(display)
+        if not isinstance(x_text, str) or not x_text:
+            x_text = None
+    except Exception as error:
+        return {"error": "ClipboardSyncManager paste failed: " + str(error)}
+
+    if fenrir_text and x_text and fenrir_text == x_text:
+        return {
+            "last_observed_fenrir": fenrir_text,
+            "last_observed_x": x_text,
+        }
+
+    fenrir_changed = (
+        fenrir_text and fenrir_text != last_observed_fenrir
+    )
+    x_changed = x_text and x_text != last_observed_x
+
+    if fenrir_changed:
+        try:
+            written = x_clipboard.write_text(fenrir_text, display)
+        except Exception as error:
+            written = False
+            result["error"] = (
+                "ClipboardSyncManager copy failed: " + str(error)
+            )
+        result["last_observed_fenrir"] = fenrir_text
+        if written:
+            result["last_written_to_x"] = fenrir_text
+            result["last_observed_x"] = fenrir_text
+        return result
+
+    if x_changed:
+        return {
+            "import_text": x_text,
+            "last_imported_from_x": x_text,
+            "last_observed_fenrir": x_text,
+            "last_observed_x": x_text,
+        }
+
+    if fenrir_text:
+        result["last_observed_fenrir"] = fenrir_text
+    if x_text:
+        result["last_observed_x"] = x_text
+    return result
 
 
 class ClipboardSyncManager:
@@ -19,7 +71,10 @@ class ClipboardSyncManager:
         self.display = ""
         self.interval = 0.5
         self.running = False
-        self.thread = None
+        self._task_id = None
+        self._scheduler_stop = threading.Event()
+        self._sync_event_pending = threading.Event()
+        self._scheduler_thread = None
         self.last_written_to_x = None
         self.last_imported_from_x = None
         self.last_observed_fenrir = None
@@ -82,19 +137,85 @@ class ClipboardSyncManager:
         if self.running:
             return
         self.running = True
-        self.thread = threading.Thread(target=self._run, daemon=True)
-        self.thread.start()
+        self._scheduler_stop.clear()
+        self._scheduler_thread = threading.Thread(
+            target=self._schedule_sync_events,
+            name="fenrir-clipboard-scheduler",
+            daemon=True,
+        )
+        self._scheduler_thread.start()
 
     def stop(self):
         self.running = False
-        if self.thread:
-            self.thread.join(timeout=1.0)
-            self.thread = None
+        task_manager = self.env["runtime"].get("BackgroundTaskManager")
+        if task_manager and self._task_id is not None:
+            task_manager.cancel_task(self._task_id)
+        self._task_id = None
+        self._scheduler_stop.set()
+        self._sync_event_pending.clear()
+        if self._scheduler_thread:
+            self._scheduler_thread.join(timeout=1.0)
+            self._scheduler_thread = None
 
-    def _run(self):
+    def _schedule_sync_events(self):
         while self.running:
-            self.poll_once()
-            time.sleep(self.interval)
+            if not self._sync_event_pending.is_set():
+                self._sync_event_pending.set()
+                self.env["runtime"]["EventManager"].put_to_event_queue(
+                    FenrirEventType.clipboard_sync, None
+                )
+            if self._scheduler_stop.wait(self.interval):
+                return
+
+    def handle_sync_event(self):
+        """Schedule clipboard I/O while keeping manager state on the loop."""
+        if not self.running or self._task_id is not None:
+            return
+
+        fenrir_text = self._get_fenrir_clipboard_text()
+        self._task_id = self.env["runtime"][
+            "BackgroundTaskManager"
+        ].submit_task(
+            synchronize_clipboards,
+            lambda result: self._handle_poll_result(fenrir_text, result),
+            self.display,
+            fenrir_text,
+            self.last_observed_fenrir,
+            self.last_observed_x,
+        )
+        if self._task_id is None:
+            self._sync_event_pending.clear()
+
+    def _handle_poll_result(self, fenrir_snapshot, task_result):
+        self._task_id = None
+        self._sync_event_pending.clear()
+        if not self.running:
+            return
+        if not task_result.get("succeeded"):
+            self._debug(
+                "ClipboardSyncManager poll failed: "
+                + task_result.get("error", "unknown error")
+            )
+            return
+
+        result = task_result.get("value") or {}
+        if result.get("error"):
+            self._debug(result["error"])
+        import_text = result.get("import_text")
+        if import_text:
+            if self._get_fenrir_clipboard_text() != fenrir_snapshot:
+                return
+            self.env["runtime"]["MemoryManager"].add_value_to_first_index(
+                "clipboardHistory", import_text
+            )
+        for attribute in (
+            "last_written_to_x",
+            "last_imported_from_x",
+            "last_observed_fenrir",
+            "last_observed_x",
+        ):
+            if attribute in result:
+                setattr(self, attribute, result[attribute])
 
     def poll_once(self):
         fenrir_text = self._get_fenrir_clipboard_text()

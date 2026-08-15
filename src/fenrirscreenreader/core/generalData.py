@@ -24,6 +24,8 @@ general_data = {
         "SpeechHistoryManager",
         "HelpManager",
         "MemoryManager",
+        "SpeechDiscoveryManager",
+        "BackgroundTaskManager",
         "EventManager",
         "ProcessManager",
         "VmenuManager",

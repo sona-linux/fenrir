@@ -19,6 +19,8 @@ class FenrirEventType(Enum):
     heart_beat = 6
     execute_command = 7
     remote_incomming = 8
+    background_task_result = 9
+    clipboard_sync = 10
 
     def __int__(self):
         return self.value
