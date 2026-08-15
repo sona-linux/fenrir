@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
 
-import importlib.util
-import os
-import subprocess
-import time
-
 from fenrirscreenreader.core import debug
-from fenrirscreenreader.utils.speechd_utils import get_synthesis_voice_name
 
 
 class DynamicVoiceCommand:
@@ -14,51 +8,40 @@ class DynamicVoiceCommand:
 
     def __init__(self, module, voice, env):
         self.module = module
-        self.voice = voice
+        self.voice, separator, self.language = voice.partition("|")
+        if not separator:
+            self.language = ""
         self.env = env
-        self.testMessage = "This is a voice test. The quick brown fox jumps over the lazy dog."
+        self.test_message = (
+            "This is a voice test. The quick brown fox jumps over the lazy dog."
+        )
+        self._test_generation = 0
 
     def initialize(self, environment):
         self.env = environment
 
     def shutdown(self):
-        pass
+        self._test_generation += 1
 
     def get_description(self):
         return f"Select voice: {self.voice}"
 
     def run(self):
+        self._test_generation += 1
+        generation = self._test_generation
         try:
             self.env["runtime"]["OutputManager"].present_text(
                 f"Testing voice {self.voice} from {self.module}. Please wait.",
                 interrupt=True,
             )
-
-            # Brief pause before testing to avoid speech overlap
-            time.sleep(0.5)
-
-            # Test voice
-            testResult, errorMsg = self.test_voice()
-            if testResult:
-                self.env["runtime"]["OutputManager"].present_text(
-                    "Voice test completed successfully. Navigate to Apply Tested Voice to use this voice.",
-                    interrupt=False,
-                    flush=False,
-                )
-
-                # Store for confirmation (use same variables as
-                # apply_tested_voice.py)
-                self.env["commandBuffer"]["lastTestedModule"] = self.module
-                self.env["commandBuffer"]["lastTestedVoice"] = self.voice
-                self.env["commandBuffer"]["pendingVoiceModule"] = self.module
-                self.env["commandBuffer"]["pendingVoiceVoice"] = self.voice
-                self.env["commandBuffer"]["voiceTestCompleted"] = True
-            else:
-                self.env["runtime"]["OutputManager"].present_text(
-                    f"Voice test failed: {errorMsg}",
-                    interrupt=False,
-                    flush=False,
-                )
+            self.env["runtime"]["SpeechDiscoveryManager"].request_voice_test(
+                self.module,
+                self.voice,
+                self.test_message,
+                lambda succeeded, error: self._finish_voice_test(
+                    generation, succeeded, error
+                ),
+            )
 
         except Exception as e:
             self.env["runtime"]["OutputManager"].present_text(
@@ -67,35 +50,32 @@ class DynamicVoiceCommand:
                 flush=False,
             )
 
-    def test_voice(self):
-        """Test voice with spd-say"""
-        try:
-            cmd = [
-                "spd-say",
-                "-C",
-                "-w",
-                "-o",
-                self.module,
-                "-y",
-                self.voice,
-                self.testMessage,
-            ]
-            result = subprocess.run(
-                cmd, timeout=8, capture_output=True, text=True
+    def _finish_voice_test(self, generation, succeeded, error):
+        if generation != self._test_generation:
+            return
+        if not succeeded:
+            self.env["runtime"]["OutputManager"].present_text(
+                f"Voice test failed: {error}",
+                interrupt=False,
+                flush=False,
             )
-            if result.returncode == 0:
-                return True, "Voice test successful"
-            else:
-                error_msg = (
-                    result.stderr.strip()
-                    if result.stderr
-                    else f"Command failed with return code {result.returncode}"
-                )
-                return False, error_msg
-        except subprocess.TimeoutExpired:
-            return False, "Voice test timed out"
-        except Exception as e:
-            return False, f"Error running voice test: {str(e)}"
+            return
+
+        self.env["commandBuffer"]["lastTestedModule"] = self.module
+        self.env["commandBuffer"]["lastTestedVoice"] = self.voice
+        self.env["commandBuffer"]["pendingVoiceModule"] = self.module
+        self.env["commandBuffer"]["pendingVoiceVoice"] = self.voice
+        if self.language:
+            self.env["commandBuffer"]["pendingVoiceLanguage"] = self.language
+        else:
+            self.env["commandBuffer"].pop("pendingVoiceLanguage", None)
+        self.env["commandBuffer"]["voiceTestCompleted"] = True
+        self.env["runtime"]["OutputManager"].present_text(
+            "Voice test completed successfully. "
+            "Navigate to Apply Tested Voice to use this voice.",
+            interrupt=False,
+            flush=False,
+        )
 
     def set_callback(self, callback):
         pass
@@ -126,6 +106,7 @@ class DynamicApplyVoiceCommand:
 
             module = self.env["commandBuffer"]["pendingVoiceModule"]
             voice = self.env["commandBuffer"]["pendingVoiceVoice"]
+            language = self.env["commandBuffer"].get("pendingVoiceLanguage")
 
             self.env["runtime"]["OutputManager"].present_text(
                 f"Applying {voice} from {module}", interrupt=True
@@ -148,6 +129,7 @@ class DynamicApplyVoiceCommand:
             old_driver = settings_manager.get_setting("speech", "driver")
             old_module = settings_manager.get_setting("speech", "module")
             old_voice = settings_manager.get_setting("speech", "voice")
+            old_language = settings_manager.get_setting("speech", "language")
 
             try:
                 # Apply new settings to runtime only (use set_setting to update
@@ -157,51 +139,36 @@ class DynamicApplyVoiceCommand:
                 )
                 settings_manager.set_setting("speech", "module", module)
                 settings_manager.set_setting("speech", "voice", voice)
+                if language:
+                    settings_manager.set_setting(
+                        "speech", "language", language
+                    )
 
                 # Apply settings to speech driver directly
                 if "SpeechDriver" in self.env["runtime"]:
-                    SpeechDriver = self.env["runtime"]["SpeechDriver"]
+                    speech_driver = self.env["runtime"]["SpeechDriver"]
 
-                    # Get current module to see if we're changing modules
-                    current_module = settings_manager.get_setting(
-                        "speech", "module"
-                    )
-                    module_changing = current_module != module
-
-                    # Set module and voice on driver instance first
-                    SpeechDriver.set_module(module)
-                    SpeechDriver.set_voice(voice)
-
-                    if module_changing:
-                        # Module change requires reinitializing the speech
-                        # driver
-                        self.env["runtime"]["OutputManager"].present_text(
-                            f"Switching from {current_module} to {module} module",
-                            interrupt=True,
-                        )
-                        SpeechDriver.shutdown()
-                        SpeechDriver.initialize(self.env)
-                        # Re-set after initialization
-                        SpeechDriver.set_module(module)
-                        SpeechDriver.set_voice(voice)
-                        self.env["runtime"]["OutputManager"].present_text(
-                            "Speech driver reinitialized", interrupt=True
-                        )
+                    # Set module and voice on the driver instance.
+                    speech_driver.set_module(module)
+                    if language:
+                        speech_driver.set_language(language)
+                    speech_driver.set_voice(voice)
 
                     # Debug: verify what was actually set
                     self.env["runtime"]["OutputManager"].present_text(
-                        f"Speech driver now has module: {SpeechDriver.module}, voice: {SpeechDriver.voice}",
+                        "Speech driver now has module: "
+                        f"{speech_driver.module}, voice: "
+                        f"{speech_driver.voice}",
                         interrupt=True,
                     )
 
                     # Force application by speaking a test message
                     self.env["runtime"]["OutputManager"].present_text(
-                        "Voice applied successfully! You should hear this in the new voice.",
+                        "Voice applied successfully! You should hear this in "
+                        "the new voice.",
                         interrupt=True,
                     )
 
-                    # Brief pause then more speech to test
-                    time.sleep(1)
                     self.env["runtime"]["OutputManager"].present_text(
                         "Use save settings to make permanent", interrupt=True
                     )
@@ -214,16 +181,19 @@ class DynamicApplyVoiceCommand:
 
             except Exception as e:
                 # Revert on failure
-                settings_manager.settings["speech"]["driver"] = old_driver
-                settings_manager.settings["speech"]["module"] = old_module
-                settings_manager.settings["speech"]["voice"] = old_voice
+                settings_manager.set_setting("speech", "driver", old_driver)
+                settings_manager.set_setting("speech", "module", old_module)
+                settings_manager.set_setting("speech", "voice", old_voice)
+                settings_manager.set_setting(
+                    "speech", "language", old_language
+                )
 
                 # Try to reinitialize with old settings
                 if "SpeechDriver" in self.env["runtime"]:
                     try:
-                        SpeechDriver = self.env["runtime"]["SpeechDriver"]
-                        SpeechDriver.shutdown()
-                        SpeechDriver.initialize(self.env)
+                        speech_driver = self.env["runtime"]["SpeechDriver"]
+                        speech_driver.shutdown()
+                        speech_driver.initialize(self.env)
                     except Exception as e:
                         self.env["runtime"]["DebugManager"].write_debug_out(
                             "dynamicVoiceMenu: Error reinitializing speech driver: "
@@ -246,56 +216,139 @@ class DynamicApplyVoiceCommand:
         pass
 
 
-def add_dynamic_voice_menus(VmenuManager):
-    """Add dynamic voice menus to vmenu system"""
+def add_dynamic_voice_menus(vmenu_manager):
+    """Populate cached voice menus and start non-blocking discovery if needed."""
     try:
-        env = VmenuManager.env
-
-        # Get speech modules
-        modules = get_speechd_modules()
-        if not modules:
-            return
-
-        # Create voice browser submenu
-        voice_browser_menu = {}
-
-        # Add apply voice command
-        apply_command = DynamicApplyVoiceCommand(env)
-        voice_browser_menu["Apply Tested Voice Action"] = apply_command
-
-        # Add modules as submenus
-        for module in modules[
-            :8
-        ]:  # Limit to 8 modules to keep menu manageable
-            module_menu = {}
-
-            # Get voices for this module
-            voices = get_module_voices(module)
-            if voices:
-
-                # Add voice commands
-                for voice in voices:
-                    voice_command = DynamicVoiceCommand(module, voice, env)
-                    module_menu[f"{voice} Action"] = voice_command
-            else:
-                module_menu["No voices available Action"] = (
-                    create_info_command(f"No voices found for {module}", env)
+        env = vmenu_manager.env
+        discovery = env["runtime"]["SpeechDiscoveryManager"]
+        generation = getattr(vmenu_manager, "_voice_menu_generation", 0) + 1
+        vmenu_manager._voice_menu_generation = generation
+        modules = discovery.get_cached_modules()
+        if modules is None:
+            _install_loading_menu(vmenu_manager)
+            discovery.request_modules(
+                lambda found, error: _request_dynamic_voice_lists(
+                    vmenu_manager, generation, found, error, False
                 )
-
-            voice_browser_menu[f"{module} Menu"] = module_menu
-
-        # Add to main menu dict
-        VmenuManager.menuDict["Voice Browser Menu"] = voice_browser_menu
-
-    except Exception as e:
-        # Use debug manager instead of print for error logging
+            )
+            return
+        _request_dynamic_voice_lists(
+            vmenu_manager, generation, modules, "", True
+        )
+    except Exception as error:
         if "DebugManager" in env["runtime"]:
             env["runtime"]["DebugManager"].write_debug_out(
-                f"Error creating dynamic voice menus: {e}",
+                f"Error creating dynamic voice menus: {error}",
                 debug.DebugLevel.ERROR,
             )
         else:
-            print(f"Error creating dynamic voice menus: {e}")
+            print(f"Error creating dynamic voice menus: {error}")
+
+
+def _request_dynamic_voice_lists(
+    vmenu_manager, generation, modules, error, allow_active
+):
+    if generation != getattr(vmenu_manager, "_voice_menu_generation", 0):
+        return
+    if error or not modules:
+        if vmenu_manager.get_active() and not allow_active:
+            vmenu_manager._voice_menu_refresh_pending = True
+            return
+        _install_discovery_error_menu(vmenu_manager)
+        return
+
+    discovery = vmenu_manager.env["runtime"]["SpeechDiscoveryManager"]
+    selected_modules = modules[:8]
+    voices_by_module = {}
+    missing_modules = []
+    for module in selected_modules:
+        voices = discovery.get_cached_voices(module)
+        if voices is None:
+            missing_modules.append(module)
+        else:
+            voices_by_module[module] = voices
+
+    if not missing_modules:
+        _install_dynamic_voice_menu(
+            vmenu_manager,
+            generation,
+            selected_modules,
+            voices_by_module,
+            allow_active,
+        )
+        return
+
+    _install_loading_menu(vmenu_manager)
+    remaining_modules = set(missing_modules)
+
+    def voices_ready(module, voices, _voice_error):
+        if generation != getattr(vmenu_manager, "_voice_menu_generation", 0):
+            return
+        voices_by_module[module] = voices
+        remaining_modules.discard(module)
+        if not remaining_modules:
+            _install_dynamic_voice_menu(
+                vmenu_manager,
+                generation,
+                selected_modules,
+                voices_by_module,
+                False,
+            )
+
+    for module in missing_modules:
+        discovery.request_voices(module, voices_ready)
+
+
+def _install_dynamic_voice_menu(
+    vmenu_manager,
+    generation,
+    modules,
+    voices_by_module,
+    allow_active,
+):
+    if generation != getattr(vmenu_manager, "_voice_menu_generation", 0):
+        return
+    if vmenu_manager.get_active() and not allow_active:
+        vmenu_manager._voice_menu_refresh_pending = True
+        return
+
+    env = vmenu_manager.env
+    voice_browser_menu = {
+        "Apply Tested Voice Action": DynamicApplyVoiceCommand(env)
+    }
+    for module in modules:
+        module_menu = {}
+        voices = voices_by_module.get(module, [])
+        for voice in voices:
+            voice_name = voice.split("|", 1)[0]
+            module_menu[f"{voice_name} Action"] = DynamicVoiceCommand(
+                module, voice, env
+            )
+        if not module_menu:
+            module_menu["No voices available Action"] = create_info_command(
+                f"No voices found for {module}", env
+            )
+        voice_browser_menu[f"{module} Menu"] = module_menu
+    vmenu_manager.menuDict["Voice Browser Menu"] = voice_browser_menu
+    vmenu_manager._voice_menu_refresh_pending = False
+
+
+def _install_loading_menu(vmenu_manager):
+    env = vmenu_manager.env
+    vmenu_manager.menuDict["Voice Browser Menu"] = {
+        "Loading voices Action": create_info_command(
+            "Voice information is still loading", env
+        )
+    }
+
+
+def _install_discovery_error_menu(vmenu_manager):
+    env = vmenu_manager.env
+    vmenu_manager.menuDict["Voice Browser Menu"] = {
+        "Voice discovery failed Action": create_info_command(
+            "Voice discovery failed", env
+        )
+    }
 
 
 def create_info_command(message, env):
@@ -324,41 +377,3 @@ def create_info_command(message, env):
             pass
 
     return InfoCommand(message, env)
-
-
-def get_speechd_modules():
-    """Get available speech modules"""
-    try:
-        result = subprocess.run(
-            ["spd-say", "-O"], capture_output=True, text=True, timeout=5
-        )
-        if result.returncode == 0:
-            lines = result.stdout.strip().split("\n")
-            return [line.strip() for line in lines[1:] if line.strip()]
-    except Exception:
-        pass
-    return []
-
-
-def get_module_voices(module):
-    """Get voices for a module"""
-    try:
-        result = subprocess.run(
-            ["spd-say", "-o", module, "-L"],
-            capture_output=True,
-            text=True,
-            timeout=8,
-        )
-        if result.returncode == 0:
-            lines = result.stdout.strip().split("\n")
-            voices = []
-            for line in lines[1:]:
-                if not line.strip():
-                    continue
-                voice = get_synthesis_voice_name(module, line)
-                if voice:
-                    voices.append(voice)
-            return voices
-    except Exception:
-        pass
-    return []

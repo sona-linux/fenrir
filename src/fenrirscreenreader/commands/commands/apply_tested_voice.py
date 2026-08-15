@@ -34,6 +34,7 @@ class command:
 
             module = self.env["commandBuffer"]["lastTestedModule"]
             voice = self.env["commandBuffer"]["lastTestedVoice"]
+            language = self.env["commandBuffer"].get("lastTestedLanguage")
 
             self.env["runtime"]["OutputManager"].present_text(
                 f"Applying {voice} from {module}", interrupt=True
@@ -46,6 +47,7 @@ class command:
             old_driver = SettingsManager.get_setting("speech", "driver")
             old_module = SettingsManager.get_setting("speech", "module")
             old_voice = SettingsManager.get_setting("speech", "voice")
+            old_language = SettingsManager.get_setting("speech", "language")
 
             try:
                 # Apply new settings to runtime only (use set_setting to update
@@ -55,6 +57,10 @@ class command:
                 )
                 SettingsManager.set_setting("speech", "module", module)
                 SettingsManager.set_setting("speech", "voice", voice)
+                if language:
+                    SettingsManager.set_setting(
+                        "speech", "language", language
+                    )
 
                 # Apply to speech driver instance directly
                 if "SpeechDriver" in self.env["runtime"]:
@@ -62,6 +68,8 @@ class command:
 
                     # Set the module and voice on the driver instance
                     SpeechDriver.set_module(module)
+                    if language:
+                        SpeechDriver.set_language(language)
                     SpeechDriver.set_voice(voice)
 
                     self.env["runtime"]["OutputManager"].present_text(
@@ -77,6 +85,9 @@ class command:
                 SettingsManager.set_setting("speech", "driver", old_driver)
                 SettingsManager.set_setting("speech", "module", old_module)
                 SettingsManager.set_setting("speech", "voice", old_voice)
+                SettingsManager.set_setting(
+                    "speech", "language", old_language
+                )
 
                 self.env["runtime"]["OutputManager"].present_text(
                     f"Failed to apply voice, reverted: {str(e)}",

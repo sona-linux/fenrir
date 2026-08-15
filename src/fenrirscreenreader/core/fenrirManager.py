@@ -46,6 +46,7 @@ class FenrirManager:
 
             self.is_initialized = True
             self.modifierInput = False
+            self.modifier_prefix_input = False
             self.singleKeyCommand = False
             self.command = ""
             self.set_process_name()
@@ -81,19 +82,25 @@ class FenrirManager:
         else:
             return
 
-        if self.environment["runtime"]["InputManager"].no_key_pressed():
-            self.environment["runtime"]["InputManager"].clear_last_deep_input()
-
-        if self.environment["runtime"]["ScreenManager"].is_ignored_screen():
+        tutorial_mode = self.environment["runtime"][
+            "HelpManager"
+        ].is_tutorial_mode()
+        if (
+            self.environment["runtime"]["ScreenManager"].is_ignored_screen()
+            and not tutorial_mode
+        ):
             self.environment["runtime"]["InputManager"].write_event_buffer()
         else:
-            if self.environment["runtime"]["HelpManager"].is_tutorial_mode():
+            if tutorial_mode:
                 self.environment["runtime"][
                     "InputManager"
                 ].clear_event_buffer()
-                self.environment["runtime"]["InputManager"].key_echo(
-                    event["data"]
-                )
+                if self.environment["runtime"][
+                    "ScreenManager"
+                ].is_ignored_screen():
+                    self.environment["runtime"]["InputManager"].key_echo(
+                        event["data"]
+                    )
 
             if self.environment["runtime"]["VmenuManager"].get_active():
                 self.environment["runtime"][
@@ -121,13 +128,16 @@ class FenrirManager:
                     self.environment["runtime"][
                         "InputManager"
                     ].clear_event_buffer()
-            else:
+            # Hold conventional modifier presses long enough to determine
+            # whether a Fenrir or Script modifier follows them.
+            elif not self.modifier_prefix_input:
                 self.environment["runtime"][
                     "InputManager"
                 ].write_event_buffer()
 
         if self.environment["runtime"]["InputManager"].no_key_pressed():
             self.modifierInput = False
+            self.modifier_prefix_input = False
             self.singleKeyCommand = False
             self.environment["runtime"]["InputManager"].write_event_buffer()
             self.environment["runtime"]["InputManager"].handle_device_grab()
@@ -151,8 +161,13 @@ class FenrirManager:
             if self.environment["runtime"]["CommandManager"].command_exists(
                 current_command, "help"
             ):
-                self.environment["runtime"]["CommandManager"].execute_command(
+                self.environment["runtime"]["CommandManager"].run_command(
                     current_command, "help"
+                )
+                return
+            if current_command == "TOGGLE_TUTORIAL_MODE":
+                self.environment["runtime"]["CommandManager"].run_command(
+                    current_command, "commands"
                 )
                 return
         elif self.environment["runtime"]["VmenuManager"].get_active():
@@ -203,6 +218,11 @@ class FenrirManager:
         if not event["data"]:
             return
         self.environment["runtime"]["RemoteManager"].handle_remote_incomming(
+            event["data"]
+        )
+
+    def handle_background_task_result(self, event):
+        self.environment["runtime"]["BackgroundTaskManager"].handle_result(
             event["data"]
         )
 
@@ -272,6 +292,13 @@ class FenrirManager:
             "onHeartBeat", force=True
         )
 
+    def handle_clipboard_sync(self, event):
+        clipboard_sync_manager = self.environment["runtime"].get(
+            "ClipboardSyncManager"
+        )
+        if clipboard_sync_manager:
+            clipboard_sync_manager.handle_sync_event()
+
     def detect_shortcut_command(self):
         if self.environment["input"]["key_forward"] != 0:
             return
@@ -281,14 +308,26 @@ class FenrirManager:
         ):
             return
 
-        if self.environment["runtime"]["InputManager"].is_key_press():
-            self.modifierInput = self.environment["runtime"][
-                "InputManager"
-            ].curr_key_is_modifier()
+        input_manager = self.environment["runtime"]["InputManager"]
+        if input_manager.is_key_press():
+            self.modifierInput = input_manager.curr_input_has_command_modifier()
+            self.modifier_prefix_input = (
+                not self.modifierInput
+                and input_manager.curr_input_is_modifier_prefix()
+            )
         else:
-            if not self.environment["runtime"][
-                "InputManager"
-            ].no_key_pressed():
+            if (
+                not self.modifierInput
+                and input_manager.curr_input_has_command_modifier()
+            ):
+                self.modifierInput = True
+                self.modifier_prefix_input = False
+            elif (
+                self.modifier_prefix_input
+                and not input_manager.curr_input_is_modifier_prefix()
+            ):
+                self.modifier_prefix_input = False
+            if not input_manager.no_key_pressed():
                 if self.singleKeyCommand:
                     self.singleKeyCommand = (
                         len(self.environment["input"]["curr_input"]) == 1
@@ -311,7 +350,13 @@ class FenrirManager:
                     self.singleKeyCommand = True
             elif (
                 (
-                    self.environment["runtime"]["VmenuManager"].get_active()
+                    (
+                        "HelpManager" in self.environment["runtime"]
+                        and self.environment["runtime"][
+                            "HelpManager"
+                        ].is_tutorial_mode()
+                    )
+                    or self.environment["runtime"]["VmenuManager"].get_active()
                     or self.environment["runtime"][
                         "DiffReviewManager"
                     ].is_active()

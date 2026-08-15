@@ -190,6 +190,29 @@ def test_x11_should_emit_unbound_mapped_keys_for_speech_interrupt():
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize(
+    ("keysym_name", "key_name"),
+    [
+        ("-", "KEY_MINUS"),
+        ("=", "KEY_EQUAL"),
+        ("[", "KEY_LEFTBRACE"),
+        ("]", "KEY_RIGHTBRACE"),
+        ("\\", "KEY_BACKSLASH"),
+        (";", "KEY_SEMICOLON"),
+        ("'", "KEY_APOSTROPHE"),
+        ("`", "KEY_GRAVE"),
+        (",", "KEY_COMMA"),
+        (".", "KEY_DOT"),
+        ("/", "KEY_SLASH"),
+    ],
+)
+def test_x11_maps_literal_punctuation_keysyms(keysym_name, key_name):
+    x11 = X11Driver()
+
+    assert x11.keysym_name_to_key_name(keysym_name) == key_name
+
+
+@pytest.mark.unit
 def test_x11_build_passive_grabs_for_fenrir_keys_and_shortcuts():
     x11 = X11Driver()
     input_manager = Mock(convert_event_name=lambda key: key)
@@ -373,6 +396,58 @@ def test_x11_write_event_buffer_does_not_replay_key_release():
 
 
 @pytest.mark.unit
+def test_x11_help_capture_grabs_and_releases_keyboard():
+    x11 = X11Driver()
+    x11._initialized = True
+    x11.window = Mock()
+    x11.window.grab_keyboard.return_value = X.GrabSuccess
+    x11.display = Mock()
+    x11.env = {"runtime": {"DebugManager": Mock()}}
+
+    assert x11.set_help_capture(True) is True
+    x11.window.grab_keyboard.assert_called_once_with(
+        False,
+        X.GrabModeAsync,
+        X.GrabModeAsync,
+        X.CurrentTime,
+    )
+    assert x11.help_keyboard_grabbed is True
+
+    assert x11.set_help_capture(False) is True
+    x11.display.ungrab_keyboard.assert_called_once_with(X.CurrentTime)
+    x11.display.sync.assert_called_once_with()
+    assert x11.help_keyboard_grabbed is False
+
+
+@pytest.mark.unit
+def test_x11_help_capture_reports_failed_grab():
+    x11 = X11Driver()
+    x11._initialized = True
+    x11.window = Mock()
+    x11.window.grab_keyboard.return_value = X.AlreadyGrabbed
+    x11.display = Mock()
+    x11.env = {"runtime": {"DebugManager": Mock()}}
+
+    assert x11.set_help_capture(True) is False
+    assert x11.help_keyboard_grabbed is False
+
+
+@pytest.mark.unit
+def test_x11_help_capture_retries_failed_keyboard_release():
+    x11 = X11Driver()
+    x11._initialized = True
+    x11.help_keyboard_grabbed = True
+    x11.window = Mock()
+    x11.display = Mock()
+    x11.display.sync.side_effect = RuntimeError("ungrab failed")
+    x11.env = {"runtime": {"DebugManager": Mock()}}
+
+    assert x11.set_help_capture(False) is False
+    assert x11.display.ungrab_keyboard.call_count == 3
+    assert x11.help_keyboard_grabbed is True
+
+
+@pytest.mark.unit
 def test_x11_map_event_keeps_x_event_time_for_replay():
     x11 = X11Driver()
     x11.keycode_to_key_name = Mock(return_value="KEY_LEFTMETA")
@@ -425,3 +500,137 @@ def test_x11_handle_key_event_keeps_event_buffer_for_input_manager():
 
     assert x11.env["input"]["event_buffer"][0]["event_name"] == "KEY_KP0"
     event_queue.put.assert_called_once()
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("event_type", "event_mode"),
+    [
+        (X.FocusOut, X.NotifyGrab),
+        (X.FocusIn, X.NotifyUngrab),
+    ],
+)
+def test_x11_transient_grab_focus_events_preserve_input_state(
+    event_type, event_mode
+):
+    x11 = X11Driver()
+    x11.active = True
+    x11.clear_event_buffer = Mock()
+    x11.reset_input_state = Mock()
+    event = Mock(type=event_type, mode=event_mode)
+
+    x11.handle_x_event(event, Mock())
+
+    assert x11.active is True
+    x11.clear_event_buffer.assert_not_called()
+    x11.reset_input_state.assert_not_called()
+
+
+@pytest.mark.unit
+def test_x11_normal_focus_out_resets_input_state():
+    x11 = X11Driver()
+    x11.active = True
+    x11.reset_input_state = Mock()
+    event = Mock(type=X.FocusOut, mode=X.NotifyNormal)
+
+    x11.handle_x_event(event, Mock())
+
+    assert x11.active is False
+    x11.reset_input_state.assert_called_once_with()
+
+
+@pytest.mark.unit
+def test_x11_fenrir_press_emits_modifiers_from_raw_state_first():
+    x11 = X11Driver()
+    x11.active = True
+    x11.fenrir_keys = {"KEY_KP0"}
+    x11.interesting_keys = {"KEY_KP0"}
+    x11.env = {
+        "input": {
+            "curr_input": [],
+            "event_buffer": [],
+        },
+        "runtime": {
+            "InputManager": Mock(convert_event_name=lambda key: key),
+            "DebugManager": Mock(),
+        },
+    }
+    event_queue = Mock()
+    event = Mock(type=X.KeyPress, detail=90, state=X.ControlMask)
+    x11.keycode_to_key_name = Mock(return_value="KEY_KP0")
+
+    x11.handle_x_event(event, event_queue)
+
+    modifier_event = event_queue.put.call_args_list[0].args[0]
+    fenrir_event = event_queue.put.call_args_list[1].args[0]
+    assert modifier_event["data"]["event_name"] == "KEY_CTRL"
+    assert modifier_event["data"]["event_state"] == 1
+    assert fenrir_event["data"]["event_name"] == "KEY_KP0"
+
+
+@pytest.mark.unit
+def test_x11_fenrir_release_balances_synthesized_modifiers():
+    x11 = X11Driver()
+    x11.active = True
+    x11.fenrir_keys = {"KEY_KP0"}
+    x11.interesting_keys = {"KEY_KP0"}
+    x11.command_key_active = True
+    x11.chord_modifiers = {"KEY_CTRL"}
+    x11.env = {
+        "input": {
+            "curr_input": ["KEY_CTRL", "KEY_FENRIR"],
+            "event_buffer": [],
+        },
+        "runtime": {
+            "InputManager": Mock(convert_event_name=lambda key: key),
+            "DebugManager": Mock(),
+        },
+    }
+    event_queue = Mock()
+    event = Mock(type=X.KeyRelease, detail=90, state=X.ControlMask)
+    x11.keycode_to_key_name = Mock(return_value="KEY_KP0")
+
+    x11.handle_x_event(event, event_queue)
+
+    fenrir_event = event_queue.put.call_args_list[0].args[0]
+    modifier_event = event_queue.put.call_args_list[1].args[0]
+    assert fenrir_event["data"]["event_name"] == "KEY_KP0"
+    assert modifier_event["data"]["event_name"] == "KEY_CTRL"
+    assert modifier_event["data"]["event_state"] == 0
+
+
+@pytest.mark.unit
+def test_x11_fenrir_release_balances_held_chord_key():
+    x11 = X11Driver()
+    x11.active = True
+    x11.fenrir_keys = {"KEY_KP0"}
+    x11.interesting_keys = {"KEY_KP0", "KEY_KP9"}
+    x11.env = {
+        "input": {
+            "curr_input": [],
+            "event_buffer": [],
+        },
+        "runtime": {
+            "InputManager": Mock(convert_event_name=lambda key: key),
+            "DebugManager": Mock(),
+        },
+    }
+    event_queue = Mock()
+    key_names = {90: "KEY_KP0", 81: "KEY_KP9"}
+    x11.keycode_to_key_name = Mock(
+        side_effect=lambda keycode, state=0: key_names[keycode]
+    )
+
+    x11.handle_x_event(
+        Mock(type=X.KeyPress, detail=90, state=0), event_queue
+    )
+    x11.handle_x_event(
+        Mock(type=X.KeyPress, detail=81, state=0), event_queue
+    )
+    x11.handle_x_event(
+        Mock(type=X.KeyRelease, detail=90, state=0), event_queue
+    )
+
+    synthetic_release = event_queue.put.call_args_list[-1].args[0]
+    assert synthetic_release["data"]["event_name"] == "KEY_KP9"
+    assert synthetic_release["data"]["event_state"] == 0

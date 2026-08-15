@@ -63,6 +63,12 @@ class EventManager:
             self.env["runtime"]["FenrirManager"].handle_execute_command(event)
         elif event["Type"] == FenrirEventType.remote_incomming:
             self.env["runtime"]["FenrirManager"].handle_remote_incomming(event)
+        elif event["Type"] == FenrirEventType.background_task_result:
+            self.env["runtime"]["FenrirManager"].handle_background_task_result(
+                event
+            )
+        elif event["Type"] == FenrirEventType.clipboard_sync:
+            self.env["runtime"]["FenrirManager"].handle_clipboard_sync(event)
 
     def is_main_event_loop_running(self):
         return self.running.value == 1

@@ -1,207 +1,160 @@
 #!/usr/bin/env python3
 
-import subprocess
-import threading
-import time
-
+from fenrirscreenreader.core import debug
 from fenrirscreenreader.core.i18n import _
-from fenrirscreenreader.utils.speechd_utils import get_synthesis_voice_name
 
 
 class command:
     def __init__(self):
-        pass
+        self._request_generation = 0
+        self._loading = False
 
     def initialize(self, environment):
         self.env = environment
-        self.testMessage = (
+        self.test_message = (
             "Voice test: The quick brown fox jumps over the lazy dog."
         )
 
     def shutdown(self):
-        pass
+        self._request_generation += 1
+        self._loading = False
 
     def get_description(self):
-        return "Safe voice browser - cycles through voices without hanging"
+        return _("browse and test Speech Dispatcher voices")
 
     def run(self):
-        try:
+        if self._loading:
+            return
+        self._loading = True
+        self._request_generation += 1
+        generation = self._request_generation
+        self.env["runtime"]["OutputManager"].present_text(
+            _("Loading speech modules"), interrupt=True
+        )
+        self.env["runtime"]["SpeechDiscoveryManager"].request_modules(
+            lambda modules, error: self._modules_ready(
+                generation, modules, error
+            )
+        )
+
+    def _modules_ready(self, generation, modules, error):
+        if generation != self._request_generation:
+            return
+        if error or not modules:
+            self._loading = False
+            self._report_error(_("No speech modules found"), error)
+            return
+
+        module_index = self.env["commandBuffer"].get(
+            "safeBrowserModuleIndex", 0
+        )
+        if module_index >= len(modules):
+            module_index = 0
+        module = modules[module_index]
+        self.env["runtime"]["OutputManager"].present_text(
+            _("Loading voices for {module}").format(module=module),
+            interrupt=True,
+        )
+        self.env["runtime"]["SpeechDiscoveryManager"].request_voices(
+            module,
+            lambda _module, voices, voice_error: self._voices_ready(
+                generation,
+                modules,
+                module_index,
+                voices,
+                voice_error,
+            ),
+        )
+
+    def _voices_ready(
+        self, generation, modules, module_index, voices, error
+    ):
+        if generation != self._request_generation:
+            return
+        if error or not voices:
+            self._loading = False
+            next_module = (module_index + 1) % len(modules)
+            self.env["commandBuffer"]["safeBrowserModuleIndex"] = next_module
+            self.env["commandBuffer"]["safeBrowserVoiceIndex"] = 0
+            self._report_error(_("No voices found"), error)
+            return
+
+        voice_index = self.env["commandBuffer"].get(
+            "safeBrowserVoiceIndex", 0
+        )
+        if voice_index >= len(voices):
+            voice_index = 0
+        module = modules[module_index]
+        voice = voices[voice_index]
+        voice_name = voice.split("|", 1)[0]
+        self.env["runtime"]["OutputManager"].present_text(
+            _("Module: {module}, voice: {voice}").format(
+                module=module, voice=voice_name
+            ),
+            interrupt=True,
+        )
+        self.env["runtime"]["OutputManager"].present_text(
+            _("Testing voice"), interrupt=True
+        )
+        self.env["runtime"]["SpeechDiscoveryManager"].request_voice_test(
+            module,
+            voice_name,
+            self.test_message,
+            lambda succeeded, test_error: self._test_ready(
+                generation,
+                modules,
+                module_index,
+                voices,
+                voice_index,
+                succeeded,
+                test_error,
+            ),
+        )
+
+    def _test_ready(
+        self,
+        generation,
+        modules,
+        module_index,
+        voices,
+        voice_index,
+        succeeded,
+        error,
+    ):
+        if generation != self._request_generation:
+            return
+        self._loading = False
+        module = modules[module_index]
+        voice_name, separator, language = voices[voice_index].partition("|")
+        if succeeded:
+            self.env["commandBuffer"]["lastTestedModule"] = module
+            self.env["commandBuffer"]["lastTestedVoice"] = voice_name
+            if separator:
+                self.env["commandBuffer"]["lastTestedLanguage"] = language
+            else:
+                self.env["commandBuffer"].pop("lastTestedLanguage", None)
             self.env["runtime"]["OutputManager"].present_text(
-                "Starting safe voice browser", interrupt=True
+                _("Voice test completed successfully"), interrupt=True
             )
+        else:
+            self._report_error(_("Voice test failed"), error)
 
-            # Get modules with timeout protection
-            modules = self.get_speechd_modules_with_timeout()
-            if not modules:
-                self.env["runtime"]["OutputManager"].present_text(
-                    "No speech modules found", interrupt=True
-                )
-                return
+        voice_index += 1
+        if voice_index >= len(voices):
+            voice_index = 0
+            module_index = (module_index + 1) % len(modules)
+        self.env["commandBuffer"]["safeBrowserModuleIndex"] = module_index
+        self.env["commandBuffer"]["safeBrowserVoiceIndex"] = voice_index
 
-            # Get current position from commandBuffer or start fresh
-            module_index = self.env["commandBuffer"].get(
-                "safeBrowserModuleIndex", 0
+    def _report_error(self, message, detail):
+        if detail:
+            self.env["runtime"]["DebugManager"].write_debug_out(
+                f"voice_browser_safe: {detail}",
+                debug.DebugLevel.ERROR,
             )
-            voice_index = self.env["commandBuffer"].get(
-                "safeBrowserVoiceIndex", 0
-            )
-
-            # Ensure valid module index
-            if module_index >= len(modules):
-                module_index = 0
-
-            current_module = modules[module_index]
-            self.env["runtime"]["OutputManager"].present_text(
-                f"Loading voices for {current_module}...", interrupt=True
-            )
-
-            # Get voices with timeout protection
-            voices = self.get_module_voices_with_timeout(current_module)
-            if not voices:
-                self.env["runtime"]["OutputManager"].present_text(
-                    f"No voices in {current_module}, trying next module",
-                    interrupt=True,
-                )
-                module_index = (module_index + 1) % len(modules)
-                self.env["commandBuffer"][
-                    "safeBrowserModuleIndex"
-                ] = module_index
-                self.env["commandBuffer"]["safeBrowserVoiceIndex"] = 0
-                return
-
-            # Ensure valid voice index
-            if voice_index >= len(voices):
-                voice_index = 0
-
-            current_voice = voices[voice_index]
-
-            # Announce current selection
-            self.env["runtime"]["OutputManager"].present_text(
-                f"Module: {current_module} ({module_index + 1}/{len(modules)})",
-                interrupt=True,
-            )
-            self.env["runtime"]["OutputManager"].present_text(
-                f"Voice: {current_voice} ({voice_index + 1}/{len(voices)})",
-                interrupt=True,
-            )
-
-            # Test voice in background thread to avoid blocking
-            self.env["runtime"]["OutputManager"].present_text(
-                "Testing voice...", interrupt=True
-            )
-
-            # Use threading to prevent freezing
-            test_thread = threading.Thread(
-                target=self.test_voice_async,
-                args=(current_module, current_voice),
-            )
-            test_thread.daemon = True
-            test_thread.start()
-
-            # Store tested voice for apply command
-            self.env["commandBuffer"]["lastTestedModule"] = current_module
-            self.env["commandBuffer"]["lastTestedVoice"] = current_voice
-
-            # Advance to next voice for next run
-            voice_index += 1
-            if voice_index >= len(voices):
-                voice_index = 0
-                module_index = (module_index + 1) % len(modules)
-
-            # Store position for next run
-            self.env["commandBuffer"]["safeBrowserModuleIndex"] = module_index
-            self.env["commandBuffer"]["safeBrowserVoiceIndex"] = voice_index
-
-            # Give instructions
-            self.env["runtime"]["OutputManager"].present_text(
-                "Run again for next voice, or use apply voice command",
-                interrupt=True,
-            )
-
-        except Exception as e:
-            self.env["runtime"]["OutputManager"].present_text(
-                f"Voice browser error: {str(e)}", interrupt=True
-            )
-            self.env["runtime"]["OutputManager"].play_sound("Error")
-
-    def test_voice_async(self, module, voice):
-        """Test voice in background thread to avoid blocking"""
-        try:
-            # Run with strict timeout
-            cmd = ["spd-say", "-o", module, "-y", voice, self.testMessage]
-            result = subprocess.run(cmd, timeout=5, capture_output=True)
-
-            # Schedule success sound for main thread
-            if result.returncode == 0:
-                # We can't call OutputManager from background thread safely
-                # So we'll just let the main thread handle feedback
-                pass
-
-        except subprocess.TimeoutExpired:
-            # Voice test timed out - this is okay, don't crash
-            pass
-        except Exception:
-            # Any other error - also okay, don't crash
-            pass
-
-    def get_speechd_modules_with_timeout(self):
-        """Get speech modules with timeout protection"""
-        try:
-            result = subprocess.run(
-                ["spd-say", "-O"], capture_output=True, text=True, timeout=3
-            )
-            if result.returncode == 0:
-                lines = result.stdout.strip().split("\n")
-                modules = [line.strip() for line in lines[1:] if line.strip()]
-                # Limit to first 10 modules to prevent overload
-                return modules[:10]
-        except subprocess.TimeoutExpired:
-            self.env["runtime"]["OutputManager"].present_text(
-                "Module detection timed out", interrupt=True
-            )
-        except Exception as e:
-            self.env["runtime"]["OutputManager"].present_text(
-                f"Module detection failed: {str(e)}", interrupt=True
-            )
-        return []
-
-    def get_module_voices_with_timeout(self, module):
-        """Get voices with timeout and limits"""
-        try:
-            result = subprocess.run(
-                ["spd-say", "-o", module, "-L"],
-                capture_output=True,
-                text=True,
-                timeout=5,
-            )
-            if result.returncode == 0:
-                lines = result.stdout.strip().split("\n")
-                voices = []
-                for line in lines[1:]:
-                    if not line.strip():
-                        continue
-                    voice = get_synthesis_voice_name(module, line)
-                    if voice:
-                        voices.append(voice)
-
-                # Limit voice count to prevent memory issues
-                if len(voices) > 1000:
-                    self.env["runtime"]["OutputManager"].present_text(
-                        f"found {len(voices)} voices, limiting to first 1000",
-                        interrupt=True,
-                    )
-                    voices = voices[:1000]
-
-                return voices
-        except subprocess.TimeoutExpired:
-            self.env["runtime"]["OutputManager"].present_text(
-                f"Voice detection for {module} timed out", interrupt=True
-            )
-        except Exception as e:
-            self.env["runtime"]["OutputManager"].present_text(
-                f"Voice detection failed: {str(e)}", interrupt=True
-            )
-        return []
+        self.env["runtime"]["OutputManager"].present_text(
+            message, interrupt=True
+        )
 
     def set_callback(self, callback):
         pass

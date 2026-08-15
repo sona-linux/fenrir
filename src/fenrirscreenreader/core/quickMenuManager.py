@@ -4,135 +4,19 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributors.
 
-import subprocess
-import time
-
 from fenrirscreenreader.core import debug
 from fenrirscreenreader.core.i18n import _
 from fenrirscreenreader.core.settingsData import settings_data
-from fenrirscreenreader.utils.speechd_utils import (
-    get_synthesis_voice_name,
-    parse_synthesis_voice_line,
-)
 
 
-class SpeechHelperMixin:
-    """Helper methods for querying speech-dispatcher modules and voices.
-
-    Provides caching and query functionality for speech-dispatcher module
-    and voice enumeration, reusing proven logic from voice_browser.py.
-    """
+class QuickMenuManager:
 
     def __init__(self):
-        self._modules_cache = None
-        self._voices_cache = {}  # {module_name: [voice_list]}
-        self._cache_timestamp = 0
-        self._cache_timeout = 300  # 5 minutes
-
-    def get_speechd_modules(self):
-        """Get available speech-dispatcher modules (cached).
-
-        Returns:
-            list: Available module names (e.g., ['espeak-ng', 'festival'])
-        """
-        now = time.time()
-
-        # Return cached if valid
-        if (self._modules_cache and
-                (now - self._cache_timestamp) < self._cache_timeout):
-            return self._modules_cache
-
-        # Query spd-say
-        try:
-            result = subprocess.run(
-                ["spd-say", "-O"],
-                capture_output=True,
-                text=True,
-                timeout=8
-            )
-            if result.returncode == 0:
-                lines = result.stdout.strip().split("\n")
-                self._modules_cache = [
-                    line.strip() for line in lines[1:]
-                    if line.strip() and line.strip().lower() != "dummy"
-                ]
-                self._cache_timestamp = now
-                return self._modules_cache
-        except Exception as e:
-            self.env["runtime"]["DebugManager"].write_debug_out(
-                (f"QuickMenuManager get_speechd_modules: "
-                 f"Error querying modules: {e}"),
-                debug.DebugLevel.ERROR
-            )
-
-        return []
-
-    def get_module_voices(self, module):
-        """Get voices for a specific module (cached per-module).
-
-        Args:
-            module (str): Module name (e.g., 'espeak-ng')
-
-        Returns:
-            list: Available voice names for this module
-        """
-        # Return cached if available
-        if module in self._voices_cache:
-            return self._voices_cache[module]
-
-        # Query spd-say
-        try:
-            result = subprocess.run(
-                ["spd-say", "-o", module, "-L"],
-                capture_output=True,
-                text=True,
-                timeout=8
-            )
-            if result.returncode == 0:
-                lines = result.stdout.strip().split("\n")
-                voices = []
-                for line in lines[1:]:
-                    if not line.strip():
-                        continue
-                    if module.lower() == "voxin":
-                        # For Voxin, store voice name with language
-                        voice_data = self._process_voxin_voice(line)
-                        if voice_data:
-                            voices.append(voice_data)
-                    else:
-                        voice = get_synthesis_voice_name(module, line)
-                        if voice:
-                            voices.append(voice)
-
-                self._voices_cache[module] = voices
-                return voices
-        except Exception as e:
-            self.env["runtime"]["DebugManager"].write_debug_out(
-                (f"QuickMenuManager get_module_voices: "
-                 f"Error querying voices for {module}: {e}"),
-                debug.DebugLevel.ERROR
-            )
-
-        return []
-
-    def _process_voxin_voice(self, voice_line):
-        """Process Voxin voice format with language information.
-
-        Args:
-            voice_line (str): Raw line from spd-say -o voxin -L output
-                             Format: NAME LANGUAGE VARIANT
-
-        Returns:
-            str: Voice name with language encoded (e.g., 'daniel-embedded-high|en-GB')
-        """
-        voice_data = parse_synthesis_voice_line(voice_line)
-        if voice_data is None:
-            return None
-        voice_name, language, _variant = voice_data
-        if not language:
-            return None
-        # Encode language with voice for later extraction
-        return f"{voice_name}|{language}"
+        self.position = 0
+        self.quickMenu = []
+        self.settings = settings_data
+        self._module_request_pending = False
+        self._voice_requests_pending = set()
 
     def _select_default_voice(self, voices):
         """Select a sensible default voice from list, preferring user's
@@ -202,18 +86,7 @@ class SpeechHelperMixin:
         return voices[0]
 
     def invalidate_speech_cache(self):
-        """Clear cached module and voice data."""
-        self._modules_cache = None
-        self._voices_cache = {}
-        self._cache_timestamp = 0
-
-
-class QuickMenuManager(SpeechHelperMixin):
-    def __init__(self):
-        SpeechHelperMixin.__init__(self)
-        self.position = 0
-        self.quickMenu = []
-        self.settings = settings_data
+        self.env["runtime"]["SpeechDiscoveryManager"].invalidate_cache()
 
     def initialize(self, environment):
         self.env = environment
@@ -420,197 +293,202 @@ class QuickMenuManager(SpeechHelperMixin):
         return True
 
     def cycle_speech_module(self, direction):
-        """Cycle to next/previous speech-dispatcher module.
+        if self._module_request_pending:
+            return False
+        discovery = self.env["runtime"]["SpeechDiscoveryManager"]
+        modules = discovery.get_cached_modules()
+        if modules is not None:
+            return self._continue_module_cycle(direction, modules, False)
 
-        Args:
-            direction (str): 'next' or 'prev'
-
-        Returns:
-            bool: True if successful, False otherwise
-        """
-        try:
-            # Get available modules
-            modules = self.get_speechd_modules()
-            if not modules:
-                self.env["runtime"]["OutputManager"].present_text(
-                    "No modules available", interrupt=True
-                )
-                return False
-
-            # Get current module
-            current_module = self.env["runtime"]["SettingsManager"].get_setting(
-                "speech", "module"
+        self._module_request_pending = True
+        self.env["runtime"]["OutputManager"].present_text(
+            "Loading speech modules", interrupt=True
+        )
+        discovery.request_modules(
+            lambda found, error: self._continue_module_cycle(
+                direction, found, True, error
             )
+        )
+        return False
 
-            # Find current index
-            try:
-                current_index = (modules.index(current_module)
-                                 if current_module else 0)
-            except ValueError:
-                current_index = 0
-
-            # Cycle to next/previous
-            if direction == "next":
-                new_index = (current_index + 1) % len(modules)
-            else:  # prev
-                new_index = (current_index - 1) % len(modules)
-
-            new_module = modules[new_index]
-
-            # Update setting (runtime only)
-            self.env["runtime"]["SettingsManager"].set_setting(
-                "speech", "module", new_module
-            )
-
-            # Select sensible default voice for new module
-            voices = self.get_module_voices(new_module)
-            if voices:
-                default_voice = self._select_default_voice(voices)
-
-                # Parse voice name and language for modules like Voxin
-                voice_name = default_voice
-                voice_lang = None
-                if "|" in default_voice:
-                    voice_name, voice_lang = default_voice.split("|", 1)
-
-                self.env["runtime"]["SettingsManager"].set_setting(
-                    "speech", "voice", voice_name
-                )
-
-                # Apply voice to speech driver immediately
-                if "SpeechDriver" in self.env["runtime"]:
-                    try:
-                        self.env["runtime"]["SpeechDriver"].set_module(
-                            new_module
-                        )
-                        # Set language first if available
-                        if voice_lang:
-                            self.env["runtime"]["SpeechDriver"].set_language(
-                                voice_lang
-                            )
-                        # Then set voice
-                        self.env["runtime"]["SpeechDriver"].set_voice(
-                            voice_name
-                        )
-                    except Exception as e:
-                        self.env["runtime"]["DebugManager"].write_debug_out(
-                            (f"QuickMenuManager cycle_speech_module: "
-                             f"Error applying voice: {e}"),
-                            debug.DebugLevel.ERROR
-                        )
-
-            # Announce new module
+    def _continue_module_cycle(
+        self, direction, modules, announce_result, error=""
+    ):
+        if error:
+            self._module_request_pending = False
+            self._report_discovery_error("module", error)
+            return False
+        if not modules:
+            self._module_request_pending = False
             self.env["runtime"]["OutputManager"].present_text(
-                new_module, interrupt=True
-            )
-
-            return True
-
-        except Exception as e:
-            self.env["runtime"]["DebugManager"].write_debug_out(
-                f"QuickMenuManager cycle_speech_module: Error: {e}",
-                debug.DebugLevel.ERROR
+                "No modules available", interrupt=True
             )
             return False
 
-    def cycle_speech_voice(self, direction):
-        """Cycle to next/previous voice for current module.
-
-        Args:
-            direction (str): 'next' or 'prev'
-
-        Returns:
-            bool: True if successful, False otherwise
-        """
         try:
-            # Get current module
             current_module = self.env["runtime"]["SettingsManager"].get_setting(
                 "speech", "module"
             )
+            try:
+                current_index = (
+                    modules.index(current_module) if current_module else 0
+                )
+            except ValueError:
+                current_index = 0
+            if direction == "next":
+                new_index = (current_index + 1) % len(modules)
+            else:
+                new_index = (current_index - 1) % len(modules)
+            new_module = modules[new_index]
+            discovery = self.env["runtime"]["SpeechDiscoveryManager"]
+            voices = discovery.get_cached_voices(new_module)
+            if voices is not None:
+                self._module_request_pending = False
+                return self._apply_module(
+                    new_module, voices, announce_result
+                )
 
+            self._module_request_pending = True
+            discovery.request_voices(
+                new_module,
+                lambda _module, found, voice_error: self._finish_module_cycle(
+                    new_module, found, voice_error
+                ),
+            )
+            return False
+        except Exception as error:
+            self._module_request_pending = False
+            self.env["runtime"]["DebugManager"].write_debug_out(
+                f"QuickMenuManager cycle_speech_module: Error: {error}",
+                debug.DebugLevel.ERROR,
+            )
+            return False
+
+    def _finish_module_cycle(self, module, voices, error):
+        self._module_request_pending = False
+        if error:
+            self.env["runtime"]["DebugManager"].write_debug_out(
+                f"QuickMenuManager voice discovery failed: {error}",
+                debug.DebugLevel.ERROR,
+            )
+            self._apply_module(module, voices, False)
+            self.env["runtime"]["OutputManager"].present_text(
+                f"{module}; voice discovery failed", interrupt=True
+            )
+            return
+        self._apply_module(module, voices, True)
+
+    def _apply_module(self, module, voices, announce_result):
+        settings_manager = self.env["runtime"]["SettingsManager"]
+        settings_manager.set_setting("speech", "module", module)
+        speech_driver = self.env["runtime"].get("SpeechDriver")
+        if speech_driver:
+            speech_driver.set_module(module)
+
+        if voices:
+            default_voice = self._select_default_voice(voices)
+            voice_name, voice_language = self._split_voice(default_voice)
+            settings_manager.set_setting("speech", "voice", voice_name)
+            if speech_driver:
+                if voice_language:
+                    speech_driver.set_language(voice_language)
+                speech_driver.set_voice(voice_name)
+
+        if announce_result:
+            self.env["runtime"]["OutputManager"].present_text(
+                module, interrupt=True
+            )
+        return True
+
+    def cycle_speech_voice(self, direction):
+        try:
+            current_module = self.env["runtime"]["SettingsManager"].get_setting(
+                "speech", "module"
+            )
             if not current_module:
                 self.env["runtime"]["OutputManager"].present_text(
                     "No module selected", interrupt=True
                 )
                 return False
-
-            # Get available voices for this module
-            voices = self.get_module_voices(current_module)
-            if not voices:
-                self.env["runtime"]["OutputManager"].present_text(
-                    f"No voices for module {current_module}", interrupt=True
-                )
+            discovery = self.env["runtime"]["SpeechDiscoveryManager"]
+            voices = discovery.get_cached_voices(current_module)
+            if voices is not None:
+                return self._apply_voice(direction, voices, False)
+            if current_module in self._voice_requests_pending:
                 return False
 
-            # Get current voice
-            current_voice = self.env["runtime"]["SettingsManager"].get_setting(
-                "speech", "voice"
+            self._voice_requests_pending.add(current_module)
+            self.env["runtime"]["OutputManager"].present_text(
+                f"Loading voices for {current_module}", interrupt=True
             )
-
-            # Find current index (handle Voxin voice|language format)
-            current_index = 0
-            if current_voice:
-                try:
-                    # Try exact match first
-                    current_index = voices.index(current_voice)
-                except ValueError:
-                    # For Voxin, compare just the voice name part
-                    for i, voice in enumerate(voices):
-                        voice_name = voice.split("|")[0] if "|" in voice else voice
-                        if voice_name == current_voice:
-                            current_index = i
-                            break
-
-            # Cycle to next/previous
-            if direction == "next":
-                new_index = (current_index + 1) % len(voices)
-            else:  # prev
-                new_index = (current_index - 1) % len(voices)
-
-            new_voice = voices[new_index]
-
-            # Parse voice name and language for modules like Voxin
-            voice_name = new_voice
-            voice_lang = None
-            if "|" in new_voice:
-                # Format: "voicename|language" (e.g., "daniel-embedded-high|en-GB")
-                voice_name, voice_lang = new_voice.split("|", 1)
-
-            # Update setting (runtime only) - store the voice name only
-            self.env["runtime"]["SettingsManager"].set_setting(
-                "speech", "voice", voice_name
+            discovery.request_voices(
+                current_module,
+                lambda module, found, error: self._finish_voice_cycle(
+                    direction, module, found, error
+                ),
             )
+            return False
+        except Exception as error:
+            self.env["runtime"]["DebugManager"].write_debug_out(
+                f"QuickMenuManager cycle_speech_voice: Error: {error}",
+                debug.DebugLevel.ERROR,
+            )
+            return False
 
-            # Apply voice to speech driver immediately
-            if "SpeechDriver" in self.env["runtime"]:
-                try:
-                    # Set language first if available
-                    if voice_lang:
-                        self.env["runtime"]["SpeechDriver"].set_language(
-                            voice_lang
-                        )
-                    # Then set voice
-                    self.env["runtime"]["SpeechDriver"].set_voice(voice_name)
-                except Exception as e:
-                    self.env["runtime"]["DebugManager"].write_debug_out(
-                        (f"QuickMenuManager cycle_speech_voice: "
-                         f"Error applying voice: {e}"),
-                        debug.DebugLevel.ERROR
-                    )
+    def _finish_voice_cycle(self, direction, module, voices, error):
+        self._voice_requests_pending.discard(module)
+        if error:
+            self._report_discovery_error("voice", error)
+            return
+        self._apply_voice(direction, voices, True)
 
-            # Announce new voice (voice name only, not language)
+    def _apply_voice(self, direction, voices, announce_result):
+        if not voices:
+            self.env["runtime"]["OutputManager"].present_text(
+                "No voices available", interrupt=True
+            )
+            return False
+
+        settings_manager = self.env["runtime"]["SettingsManager"]
+        current_voice = settings_manager.get_setting("speech", "voice")
+        current_index = 0
+        for voice_index, voice in enumerate(voices):
+            voice_name, _language = self._split_voice(voice)
+            if voice == current_voice or voice_name == current_voice:
+                current_index = voice_index
+                break
+        if direction == "next":
+            new_index = (current_index + 1) % len(voices)
+        else:
+            new_index = (current_index - 1) % len(voices)
+
+        voice_name, voice_language = self._split_voice(voices[new_index])
+        settings_manager.set_setting("speech", "voice", voice_name)
+        speech_driver = self.env["runtime"].get("SpeechDriver")
+        if speech_driver:
+            if voice_language:
+                speech_driver.set_language(voice_language)
+            speech_driver.set_voice(voice_name)
+        if announce_result:
             self.env["runtime"]["OutputManager"].present_text(
                 voice_name, interrupt=True
             )
+        return True
 
-            return True
+    @staticmethod
+    def _split_voice(voice):
+        if "|" in voice:
+            return tuple(voice.split("|", 1))
+        return voice, None
 
-        except Exception as e:
-            self.env["runtime"]["DebugManager"].write_debug_out(
-                f"QuickMenuManager cycle_speech_voice: Error: {e}",
-                debug.DebugLevel.ERROR
-            )
-            return False
+    def _report_discovery_error(self, kind, error):
+        self.env["runtime"]["DebugManager"].write_debug_out(
+            f"QuickMenuManager {kind} discovery failed: {error}",
+            debug.DebugLevel.ERROR,
+        )
+        self.env["runtime"]["OutputManager"].present_text(
+            f"{kind.capitalize()} discovery failed", interrupt=True
+        )
 
     def get_current_entry(self):
         if len(self.quickMenu) == 0:

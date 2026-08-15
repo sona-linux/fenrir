@@ -18,6 +18,13 @@ currentdir = os.path.dirname(
 )
 fenrir_path = os.path.dirname(currentdir)
 
+SHORTCUT_MODIFIER_KEYS = {
+    "KEY_ALT",
+    "KEY_CTRL",
+    "KEY_META",
+    "KEY_SHIFT",
+}
+
 
 class InputManager:
     def __init__(self):
@@ -189,8 +196,6 @@ class InputManager:
                     self.env["input"]["curr_input"] = sorted(
                         self.env["input"]["curr_input"]
                     )
-                elif len(self.env["input"]["curr_input"]) == 0:
-                    self.env["input"]["shortcut_repeat"] = 1
                 self.lastInputTime = time.time()
         elif event_data["event_state"] == 1:
             if not event_data["event_name"] in self.env["input"]["curr_input"]:
@@ -199,19 +204,18 @@ class InputManager:
                     self.env["input"]["curr_input"] = sorted(
                         self.env["input"]["curr_input"]
                     )
-                if len(self.lastDeepestInput) < len(
-                    self.env["input"]["curr_input"]
-                ):
-                    self.set_last_deepest_input(
-                        self.env["input"]["curr_input"].copy()
-                    )
-                elif self.lastDeepestInput == self.env["input"]["curr_input"]:
+                if self.lastDeepestInput == self.env["input"]["curr_input"]:
                     if time.time() - self.lastInputTime <= self.env["runtime"][
                         "SettingsManager"
                     ].get_setting_as_float("keyboard", "double_tap_timeout"):
                         self.env["input"]["shortcut_repeat"] += 1
                     else:
                         self.env["input"]["shortcut_repeat"] = 1
+                else:
+                    self.env["input"]["shortcut_repeat"] = 1
+                    self.set_last_deepest_input(
+                        self.env["input"]["curr_input"].copy()
+                    )
                 self.handle_led_states(event_data)
                 self.lastInputTime = time.time()
         elif event_data["event_state"] == 2:
@@ -272,6 +276,18 @@ class InputManager:
             except Exception as e:
                 return False
         return True
+
+    def set_help_capture(self, enabled):
+        try:
+            return self.env["runtime"]["InputDriver"].set_help_capture(
+                enabled
+            )
+        except Exception as error:
+            self.env["runtime"]["DebugManager"].write_debug_out(
+                "InputManager could not change help capture: " + str(error),
+                debug.DebugLevel.ERROR,
+            )
+            return not enabled
 
     def handle_plug_input_device(self, event_data):
         for deviceEntry in event_data:
@@ -468,6 +484,16 @@ class InputManager:
             self.env["input"]["curr_input"][0] == "KEY_SCRIPT"
         )
 
+    def curr_input_has_command_modifier(self):
+        current_input = self.env["input"]["curr_input"]
+        return "KEY_FENRIR" in current_input or "KEY_SCRIPT" in current_input
+
+    def curr_input_is_modifier_prefix(self):
+        current_input = self.env["input"]["curr_input"]
+        return bool(current_input) and all(
+            key_name in SHORTCUT_MODIFIER_KEYS for key_name in current_input
+        )
+
     def is_fenrir_key(self, event_name):
         return event_name in self.env["input"]["fenrir_key"]
 
@@ -562,6 +588,9 @@ class InputManager:
         self.env["bindings"][
             str([1, ["KEY_F1", "KEY_FENRIR"]])
         ] = "TOGGLE_TUTORIAL_MODE"
+        self.env["rawBindings"][
+            str([1, ["KEY_F1", "KEY_FENRIR"]])
+        ] = [1, ["KEY_F1", "KEY_FENRIR"]]
 
     def is_valid_key(self, key):
         return key in inputData.key_names

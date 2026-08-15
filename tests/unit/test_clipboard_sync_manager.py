@@ -3,6 +3,7 @@ from unittest.mock import Mock
 import pytest
 
 from fenrirscreenreader.core.clipboardSyncManager import ClipboardSyncManager
+from fenrirscreenreader.core.clipboardSyncManager import synchronize_clipboards
 
 
 def build_env(
@@ -270,3 +271,87 @@ def test_x_clipboard_paste_exception_is_ignored(monkeypatch):
 
     env["runtime"]["MemoryManager"].add_value_to_first_index.assert_not_called()
     env["runtime"]["DebugManager"].write_debug_out.assert_called_once()
+
+
+@pytest.mark.unit
+def test_runtime_sync_applies_worker_result_on_main_loop():
+    env = build_env(fenrir_text=None)
+    task_manager = Mock()
+    task_manager.submit_task.return_value = 12
+    env["runtime"]["BackgroundTaskManager"] = task_manager
+    manager = ClipboardSyncManager()
+    manager.env = env
+    manager.enabled = True
+    manager.display = ":1"
+    manager.running = True
+
+    manager.handle_sync_event()
+    env["runtime"]["MemoryManager"].add_value_to_first_index.assert_not_called()
+
+    callback = task_manager.submit_task.call_args.args[1]
+    callback(
+        {
+            "task_id": 12,
+            "succeeded": True,
+            "value": {
+                "import_text": "from x",
+                "last_imported_from_x": "from x",
+                "last_observed_fenrir": "from x",
+                "last_observed_x": "from x",
+            },
+            "error": "",
+        }
+    )
+
+    env["runtime"]["MemoryManager"].add_value_to_first_index.assert_called_once_with(
+        "clipboardHistory", "from x"
+    )
+    assert manager.last_imported_from_x == "from x"
+
+
+@pytest.mark.unit
+def test_runtime_sync_discards_import_if_fenrir_clipboard_changed():
+    env = build_env(fenrir_text=None)
+    task_manager = Mock()
+    task_manager.submit_task.return_value = 12
+    env["runtime"]["BackgroundTaskManager"] = task_manager
+    manager = ClipboardSyncManager()
+    manager.env = env
+    manager.display = ":1"
+    manager.running = True
+
+    manager.handle_sync_event()
+    env["runtime"]["MemoryManager"].is_index_list_empty.return_value = False
+    env["runtime"]["MemoryManager"].get_index_list_element.return_value = (
+        "new fenrir copy"
+    )
+    callback = task_manager.submit_task.call_args.args[1]
+    callback(
+        {
+            "task_id": 12,
+            "succeeded": True,
+            "value": {
+                "import_text": "stale x text",
+                "last_imported_from_x": "stale x text",
+                "last_observed_fenrir": "stale x text",
+                "last_observed_x": "stale x text",
+            },
+            "error": "",
+        }
+    )
+
+    env["runtime"]["MemoryManager"].add_value_to_first_index.assert_not_called()
+    assert manager.last_imported_from_x is None
+
+
+@pytest.mark.unit
+def test_sync_worker_returns_changes_without_manager_access(monkeypatch):
+    monkeypatch.setattr(
+        "fenrirscreenreader.core.clipboardSyncManager.x_clipboard.read_text",
+        Mock(return_value="from x"),
+    )
+
+    result = synchronize_clipboards(":1", None, None, None)
+
+    assert result["import_text"] == "from x"
+    assert result["last_observed_x"] == "from x"

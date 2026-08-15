@@ -19,19 +19,47 @@ class command:
         pass
 
     def get_description(self):
-        self.env["runtime"]["HelpManager"].toggle_tutorial_mode()
-        return _(
-            "Exiting tutorial mode. To enter tutorial mode again press Fenrir+f1"
-        )
+        return _("enter or leave tutorial mode")
 
     def run(self):
-        self.env["runtime"]["HelpManager"].toggle_tutorial_mode()
-        if self.env["runtime"]["HelpManager"].is_tutorial_mode():
+        help_manager = self.env["runtime"]["HelpManager"]
+        was_active = help_manager.is_tutorial_mode()
+        help_manager.toggle_tutorial_mode()
+        is_active = help_manager.is_tutorial_mode()
+        if was_active and is_active:
             self.env["runtime"]["OutputManager"].present_text(
                 _(
-                    "Entering tutorial mode. In this mode commands are described but not "
-                    "executed. You can move through the list of commands with the up and "
-                    "down arrow keys. To Exit tutorial mode press Fenrir+f1."
+                    "Unable to exit tutorial mode because exclusive keyboard "
+                    "capture could not be released. Press Fenrir+F1 or Escape "
+                    "to try again."
+                ),
+                interrupt=True,
+            )
+        elif is_active:
+            self.env["runtime"]["OutputManager"].present_text(
+                _(
+                    "Entering tutorial mode. In this mode commands are "
+                    "described but not executed. Use up and down to browse "
+                    "actions and left and right to switch between Active "
+                    "actions, Unbound actions, and Plugins. Press Space to "
+                    "repeat the current item. To exit tutorial mode press "
+                    "Fenrir+F1 or Escape. Active actions."
+                ),
+                interrupt=True,
+            )
+            if self.env["runtime"]["HelpManager"].is_capture_degraded():
+                self.env["runtime"]["OutputManager"].present_text(
+                    _(
+                        "Warning: full keyboard capture is unavailable. "
+                        "Unbound keys may reach the active application."
+                    ),
+                    interrupt=False,
+                )
+        else:
+            self.env["runtime"]["OutputManager"].present_text(
+                _(
+                    "Exiting tutorial mode. To enter tutorial mode again "
+                    "press Fenrir+F1"
                 ),
                 interrupt=True,
             )
