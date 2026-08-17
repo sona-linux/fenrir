@@ -68,11 +68,14 @@ def _run_command(command, display, input_text=None):
     input_bytes = None
     if input_text is not None:
         input_bytes = input_text.encode(_ENCODING)
+    output_target = (
+        subprocess.PIPE if input_text is None else subprocess.DEVNULL
+    )
     return subprocess.run(
         command,
         input=input_bytes,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stdout=output_target,
+        stderr=output_target,
         env=_env_for_display(display),
         timeout=_CLIPBOARD_TIMEOUT,
         check=False,
@@ -80,7 +83,9 @@ def _run_command(command, display, input_text=None):
 
 
 def _command_error(command, result):
-    stderr = result.stderr.decode(_ENCODING, errors="replace").strip()
+    stderr = (result.stderr or b"").decode(
+        _ENCODING, errors="replace"
+    ).strip()
     if stderr:
         return RuntimeError(stderr)
     return RuntimeError(
