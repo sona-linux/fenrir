@@ -49,6 +49,23 @@ class PTYConstants:
 
 
 class FenrirScreen(pyte.Screen):
+    @property
+    def display(self):
+        def render(line):
+            skip_stub = False
+            for x in range(self.columns):
+                if skip_stub:
+                    skip_stub = False
+                    continue
+                char = line[x].data
+                if not char:
+                    yield " "
+                    continue
+                skip_stub = pyte.screens.wcwidth(char[0]) == 2
+                yield char
+
+        return ["".join(render(self.buffer[y])) for y in range(self.lines)]
+
     def set_margins(self, *args, **kwargs):
         kwargs.pop("private", None)
         super(FenrirScreen, self).set_margins(*args, **kwargs)
