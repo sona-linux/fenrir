@@ -160,7 +160,22 @@ def test_pty_raw_tab_records_recent_tab_keypress():
 
 
 @pytest.mark.unit
-def test_pty_plain_stdin_does_not_record_tab_keypress():
+@pytest.mark.parametrize(
+    ("sequence", "key_name"),
+    [
+        (b"a", "KEY_A"),
+        (b"\x7f", "KEY_BACKSPACE"),
+        (b"\x1b[D", "KEY_LEFT"),
+        (b"\x1bOD", "KEY_LEFT"),
+        (b"\x1b[C", "KEY_RIGHT"),
+        (b"\x1bOC", "KEY_RIGHT"),
+        (b"\x1b[A", "KEY_UP"),
+        (b"\x1bOA", "KEY_UP"),
+        (b"\x1b[B", "KEY_DOWN"),
+        (b"\x1bOB", "KEY_DOWN"),
+    ],
+)
+def test_pty_forwarded_stdin_records_recent_terminal_input(sequence, key_name):
     pty_driver = PtyDriver()
     settings_manager = Mock()
     settings_manager.get_setting_as_bool.return_value = False
@@ -175,10 +190,10 @@ def test_pty_plain_stdin_does_not_record_tab_keypress():
     }
     pty_driver.inject_text_to_screen = Mock()
 
-    pty_driver.handle_stdin_input(b"a", Mock())
+    pty_driver.handle_stdin_input(sequence, Mock())
 
-    input_manager.record_unmanaged_keypress.assert_not_called()
-    pty_driver.inject_text_to_screen.assert_called_once_with(b"a")
+    input_manager.record_unmanaged_keypress.assert_called_once_with(key_name)
+    pty_driver.inject_text_to_screen.assert_called_once_with(sequence)
 
 
 @pytest.mark.unit

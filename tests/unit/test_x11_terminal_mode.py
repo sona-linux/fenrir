@@ -531,12 +531,27 @@ def test_x11_normal_focus_out_resets_input_state():
     x11 = X11Driver()
     x11.active = True
     x11.reset_input_state = Mock()
+    output_manager = Mock()
+    x11.env = {"runtime": {"OutputManager": output_manager}}
     event = Mock(type=X.FocusOut, mode=X.NotifyNormal)
 
     x11.handle_x_event(event, Mock())
 
     assert x11.active is False
     x11.reset_input_state.assert_called_once_with()
+    output_manager.interrupt_output_async.assert_called_once_with()
+
+
+@pytest.mark.unit
+def test_x11_reports_target_focus_state():
+    x11 = X11Driver()
+    x11.active = False
+
+    assert x11.is_active() is False
+
+    x11.active = True
+
+    assert x11.is_active() is True
 
 
 @pytest.mark.unit

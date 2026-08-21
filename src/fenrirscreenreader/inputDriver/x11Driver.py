@@ -267,6 +267,9 @@ class driver(inputDriver):
             return None
         return int(prop.value[0])
 
+    def is_active(self):
+        return self.active
+
     def format_window_id(self, window_id):
         if window_id is None:
             return "None"
@@ -331,6 +334,9 @@ class driver(inputDriver):
         if event_type == X.FocusOut:
             self.active = False
             self.reset_input_state()
+            output_manager = self.env["runtime"].get("OutputManager")
+            if output_manager:
+                output_manager.interrupt_output_async()
             return
         if event_type not in [X.KeyPress, X.KeyRelease]:
             return

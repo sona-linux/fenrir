@@ -249,13 +249,20 @@ class FenrirManager:
         ):
             self.environment["runtime"]["InputManager"].clear_last_deep_input()
 
+        if not self._input_target_is_active():
+            self.environment["runtime"]["InputManager"].clear_last_deep_input()
+            return
+
         if (
-            self.environment["runtime"][
-                "CursorManager"
-            ].is_cursor_vertical_move()
-            or self.environment["runtime"][
-                "CursorManager"
-            ].is_cursor_horizontal_move()
+            self._has_direct_user_input()
+            and (
+                self.environment["runtime"][
+                    "CursorManager"
+                ].is_cursor_vertical_move()
+                or self.environment["runtime"][
+                    "CursorManager"
+                ].is_cursor_horizontal_move()
+            )
         ):
             self.environment["runtime"][
                 "CommandManager"
@@ -264,7 +271,22 @@ class FenrirManager:
         self.environment["runtime"]["CommandManager"].execute_default_trigger(
             "onScreenUpdate"
         )
-        self.environment["runtime"]["InputManager"].clear_last_deep_input()
+
+    def _input_target_is_active(self):
+        input_driver = self.environment["runtime"].get("InputDriver")
+        if input_driver is None:
+            return True
+        return input_driver.is_active()
+
+    def _has_direct_user_input(self):
+        deepest_input = self.environment["runtime"][
+            "InputManager"
+        ].get_last_deepest_input()
+        if not deepest_input:
+            return False
+        return not any(
+            key in deepest_input for key in ("KEY_FENRIR", "KEY_SCRIPT")
+        )
 
     def handle_plug_input_device(self, event):
         try:
@@ -288,6 +310,8 @@ class FenrirManager:
         )
 
     def handle_heart_beat(self, event):
+        if not self._input_target_is_active():
+            return
         self.environment["runtime"]["CommandManager"].execute_default_trigger(
             "onHeartBeat", force=True
         )

@@ -143,6 +143,37 @@ def test_progress_detector_beeps_for_interruptible_status_without_ellipsis():
 
 
 @pytest.mark.unit
+def test_progress_detector_beeps_for_plain_working_elapsed_status():
+    progress_module = _load_progress_module()
+    command = progress_module.command()
+    sample = "Working (21s • esc to interrupt)"
+    command.env = {
+        "commandBuffer": {
+            "progress_monitoring": True,
+            "lastProgressValue": -1,
+            "lastProgressTime": 0,
+        },
+        "runtime": {
+            "DebugManager": Mock(write_debug_out=Mock()),
+            "ScreenManager": Mock(is_screen_change=Mock(return_value=False)),
+            "CursorManager": Mock(is_cursor_vertical_move=Mock(return_value=False)),
+        },
+        "screen": {
+            "new_delta": sample,
+            "new_delta_is_typing": False,
+            "new_content_text": sample,
+            "old_cursor": {"x": 0, "y": 0},
+            "new_cursor": {"x": 0, "y": 0},
+        },
+    }
+    command.play_activity_beep = Mock()
+
+    command.run()
+
+    command.play_activity_beep.assert_called_once_with()
+
+
+@pytest.mark.unit
 def test_progress_detector_allows_long_key_value_status_delta():
     progress_module = _load_progress_module()
     command = progress_module.command()
