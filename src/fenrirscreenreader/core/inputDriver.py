@@ -26,6 +26,10 @@ class InputDriver:
         time.sleep(0.1)
         return None
 
+    def is_active(self):
+        """Return whether this input driver's target currently has focus."""
+        return True
+
     def clear_event_buffer(self):
         if not self._initialized:
             return

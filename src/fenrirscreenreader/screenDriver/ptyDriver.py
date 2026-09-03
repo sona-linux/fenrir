@@ -49,6 +49,23 @@ class PTYConstants:
 
 
 class FenrirScreen(pyte.Screen):
+    @property
+    def display(self):
+        def render(line):
+            skip_stub = False
+            for x in range(self.columns):
+                if skip_stub:
+                    skip_stub = False
+                    continue
+                char = line[x].data
+                if not char:
+                    yield " "
+                    continue
+                skip_stub = pyte.screens.wcwidth(char[0]) == 2
+                yield char
+
+        return ["".join(render(self.buffer[y])) for y in range(self.lines)]
+
     def set_margins(self, *args, **kwargs):
         kwargs.pop("private", None)
         super(FenrirScreen, self).set_margins(*args, **kwargs)
@@ -445,17 +462,48 @@ class driver(screenDriver):
                 )
 
     def record_stdin_keypress(self, msg_bytes):
-        if msg_bytes != b"\t":
-            return
+        key_name = self.stdin_key_name(msg_bytes)
         try:
             self.env["runtime"]["InputManager"].record_unmanaged_keypress(
-                "KEY_TAB"
+                key_name
             )
         except Exception as e:
             self.env["runtime"]["DebugManager"].write_debug_out(
                 "ptyDriver record_stdin_keypress: " + str(e),
                 debug.DebugLevel.ERROR,
             )
+
+    def stdin_key_name(self, msg_bytes):
+        key_map = {
+            b"\t": "KEY_TAB",
+            b"\x08": "KEY_BACKSPACE",
+            b"\x7f": "KEY_BACKSPACE",
+            b"\x1b[A": "KEY_UP",
+            b"\x1bOA": "KEY_UP",
+            b"\x1b[B": "KEY_DOWN",
+            b"\x1bOB": "KEY_DOWN",
+            b"\x1b[C": "KEY_RIGHT",
+            b"\x1bOC": "KEY_RIGHT",
+            b"\x1b[D": "KEY_LEFT",
+            b"\x1bOD": "KEY_LEFT",
+            b"\x1b[H": "KEY_HOME",
+            b"\x1bOH": "KEY_HOME",
+            b"\x1b[F": "KEY_END",
+            b"\x1bOF": "KEY_END",
+            b"\x1b[5~": "KEY_PAGEUP",
+            b"\x1b[6~": "KEY_PAGEDOWN",
+            b"\x1b[3~": "KEY_DELETE",
+            b"\r": "KEY_ENTER",
+            b"\n": "KEY_ENTER",
+            b" ": "KEY_SPACE",
+        }
+        if msg_bytes in key_map:
+            return key_map[msg_bytes]
+        if len(msg_bytes) == 1:
+            char = chr(msg_bytes[0])
+            if char.isascii() and char.isalnum():
+                return "KEY_" + char.upper()
+        return "KEY_TERMINAL_INPUT"
 
     def synthesize_backspace_shortcut(self, msg_bytes, event_queue):
         if not self.is_backspace_shortcut_sequence(msg_bytes):

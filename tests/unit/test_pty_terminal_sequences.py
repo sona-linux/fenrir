@@ -40,6 +40,26 @@ def test_private_sgr_sequence_from_fullscreen_apps_does_not_crash():
 
 
 @pytest.mark.unit
+def test_overwritten_wide_character_stub_renders_as_space():
+    terminal = Terminal(4, 1, DummyProcessInput())
+
+    terminal.feed("界\rX".encode())
+    screen = terminal.get_screen_content()
+
+    assert screen["text"] == "X   "
+
+
+@pytest.mark.unit
+def test_wide_character_and_stub_keep_terminal_width():
+    terminal = Terminal(4, 1, DummyProcessInput())
+
+    terminal.feed("界".encode())
+    screen = terminal.get_screen_content()
+
+    assert screen["text"] == "界  "
+
+
+@pytest.mark.unit
 def test_optional_float_setting_uses_default_when_missing():
     settings_manager = type(
         "SettingsManager",
@@ -140,7 +160,22 @@ def test_pty_raw_tab_records_recent_tab_keypress():
 
 
 @pytest.mark.unit
-def test_pty_plain_stdin_does_not_record_tab_keypress():
+@pytest.mark.parametrize(
+    ("sequence", "key_name"),
+    [
+        (b"a", "KEY_A"),
+        (b"\x7f", "KEY_BACKSPACE"),
+        (b"\x1b[D", "KEY_LEFT"),
+        (b"\x1bOD", "KEY_LEFT"),
+        (b"\x1b[C", "KEY_RIGHT"),
+        (b"\x1bOC", "KEY_RIGHT"),
+        (b"\x1b[A", "KEY_UP"),
+        (b"\x1bOA", "KEY_UP"),
+        (b"\x1b[B", "KEY_DOWN"),
+        (b"\x1bOB", "KEY_DOWN"),
+    ],
+)
+def test_pty_forwarded_stdin_records_recent_terminal_input(sequence, key_name):
     pty_driver = PtyDriver()
     settings_manager = Mock()
     settings_manager.get_setting_as_bool.return_value = False
@@ -155,10 +190,10 @@ def test_pty_plain_stdin_does_not_record_tab_keypress():
     }
     pty_driver.inject_text_to_screen = Mock()
 
-    pty_driver.handle_stdin_input(b"a", Mock())
+    pty_driver.handle_stdin_input(sequence, Mock())
 
-    input_manager.record_unmanaged_keypress.assert_not_called()
-    pty_driver.inject_text_to_screen.assert_called_once_with(b"a")
+    input_manager.record_unmanaged_keypress.assert_called_once_with(key_name)
+    pty_driver.inject_text_to_screen.assert_called_once_with(sequence)
 
 
 @pytest.mark.unit

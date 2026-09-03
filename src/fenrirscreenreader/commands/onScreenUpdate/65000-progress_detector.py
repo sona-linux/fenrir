@@ -408,6 +408,20 @@ class command:
             text,
             re.IGNORECASE,
         )
+        if not interruptible_activity_match:
+            interruptible_activity_match = re.search(
+                (
+                    r'^\s*(?:thinking|working|processing|analyzing|searching|'
+                    r'reading|writing|planning|running|executing|updating|'
+                    r'building|installing|compiling|downloading|reviewing|'
+                    r'generating|responding|applying|fixing|editing|creating|'
+                    r'preparing|checking|opening|loading|fetching|retrieving|'
+                    r'scanning|indexing|summarizing)\b.*'
+                    r'\([^)]*(?:esc|ctrl\+c) to interrupt[^)]*\)\s*$'
+                ),
+                text,
+                re.IGNORECASE,
+            )
         if interruptible_activity_match:
             if current_time - self.env["commandBuffer"]["lastProgressTime"] >= 1.0:
                 self.env["runtime"]["DebugManager"].write_debug_out(
