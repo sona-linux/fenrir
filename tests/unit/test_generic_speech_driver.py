@@ -1,10 +1,9 @@
-from configparser import ConfigParser
-from pathlib import Path
-
 import pytest
 
 from fenrirscreenreader.core.settingsData import settings_data
 from fenrirscreenreader.speechDriver import genericDriver
+
+from .config_test_utils import load_source_settings
 
 
 def test_build_speech_command_replaces_snake_case_placeholders():
@@ -43,8 +42,7 @@ def test_build_speech_command_replaces_snake_case_placeholders():
 
 
 def _configured_speech_command():
-    config = ConfigParser(interpolation=None)
-    config.read(Path(__file__).parents[2] / "config/settings/settings.conf")
+    config = load_source_settings()
     return config.get("speech", "generic_speech_command")
 
 

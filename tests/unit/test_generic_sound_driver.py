@@ -1,11 +1,11 @@
-from configparser import ConfigParser
-from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 
 from fenrirscreenreader.core.settingsData import settings_data
 from fenrirscreenreader.soundDriver import genericDriver
+
+from .config_test_utils import load_source_settings
 
 
 class SettingsManager:
@@ -26,8 +26,7 @@ def _sound_driver(settings):
 
 
 def _configured_sound_settings():
-    config = ConfigParser(interpolation=None)
-    config.read(Path(__file__).parents[2] / "config/settings/settings.conf")
+    config = load_source_settings()
     return {
         "generic_play_file_command": config.get(
             "sound", "generic_play_file_command"
