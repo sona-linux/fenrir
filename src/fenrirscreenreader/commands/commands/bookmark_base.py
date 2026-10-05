@@ -32,7 +32,7 @@ class bookmark_command:
             return _("set Bookmark {0}").format(self.ID)
         elif self.action == "clear":
             return _("remove Bookmark {0}").format(self.ID)
-        return f"{self.action} Bookmark {self.ID}"
+        return _("{0} Bookmark {1}").format(self.action, self.ID)
 
     def run(self):
         if self.action == "read":
@@ -49,13 +49,13 @@ class bookmark_command:
 
         if not self.env["commandBuffer"]["bookMarks"][self.ID]:
             self.env["runtime"]["OutputManager"].present_text(
-                "Bookmark {0} not set".format(self.ID), interrupt=True
+                _("Bookmark {0} not set").format(self.ID), interrupt=True
             )
             return
 
         if curr_app not in self.env["commandBuffer"]["bookMarks"][self.ID]:
             self.env["runtime"]["OutputManager"].present_text(
-                "Bookmark for application {0} not set".format(curr_app),
+                _("Bookmark for application {0} not set").format(curr_app),
                 interrupt=True,
             )
             return
@@ -64,7 +64,7 @@ class bookmark_command:
             "1"
         ):
             self.env["runtime"]["OutputManager"].present_text(
-                "Bookmark for application {0} not set".format(curr_app),
+                _("Bookmark for application {0} not set").format(curr_app),
                 interrupt=True,
             )
             return

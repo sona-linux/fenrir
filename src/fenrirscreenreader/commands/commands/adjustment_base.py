@@ -25,11 +25,17 @@ class adjustment_command:
         pass
 
     def get_description(self):
-        action = "Increase" if self.direction == "inc" else "Decrease"
-        if self.section == "speech":
-            return _(f"{action} the speech {self.setting}")
-        else:
-            return _(f"{action} the {self.section} {self.setting}")
+        descriptions = {
+            ("speech", "rate", "inc"): _("Increase the speech rate"),
+            ("speech", "rate", "dec"): _("Decrease the speech rate"),
+            ("speech", "pitch", "inc"): _("Increase the speech pitch"),
+            ("speech", "pitch", "dec"): _("Decrease the speech pitch"),
+            ("speech", "volume", "inc"): _("Increase the speech volume"),
+            ("speech", "volume", "dec"): _("Decrease the speech volume"),
+            ("sound", "volume", "inc"): _("Increase the sound volume"),
+            ("sound", "volume", "dec"): _("Decrease the sound volume"),
+        }
+        return descriptions[(self.section, self.setting, self.direction)]
 
     def run(self):
         if self.section == "sound" and self.setting == "volume":
@@ -62,14 +68,12 @@ class adjustment_command:
 
         # Present feedback
         percentage = int(value * 100)
-        if self.section == "speech":
-            feedback = _("{0} percent speech {1}").format(
-                percentage, self.setting
-            )
-        else:
-            feedback = _("{0} percent {1} {2}").format(
-                percentage, self.section, self.setting
-            )
+        messages = {
+            "rate": _("{0} percent speech rate"),
+            "pitch": _("{0} percent speech pitch"),
+            "volume": _("{0} percent speech volume"),
+        }
+        feedback = messages[self.setting].format(percentage)
 
         self.env["runtime"]["OutputManager"].present_text(
             feedback, sound_icon="", interrupt=True

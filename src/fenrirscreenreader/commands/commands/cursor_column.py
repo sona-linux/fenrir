@@ -30,7 +30,7 @@ class command:
         )
         self.env["runtime"]["OutputManager"].announce_active_cursor()
         self.env["runtime"]["OutputManager"].present_text(
-            " column number", interrupt=False
+            _(" column number"), interrupt=False
         )
 
     def set_callback(self, callback):

@@ -18,20 +18,22 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Set screen encoding to CP1252 (Windows Western European)"
+        return _("Set screen encoding to CP1252 (Windows Western European)")
 
     def run(self):
         current_encoding = self.get_setting("screen", "encoding", "auto")
-        
+
         if current_encoding.lower() == "cp1252":
-            self.present_text("Screen encoding already set to CP1252")
+            self.present_text(_("Screen encoding already set to CP1252"))
             return
-        
+
         success = self.set_setting("screen", "encoding", "cp1252")
-        
+
         if success:
-            self.present_text("Screen encoding set to CP1252 - Windows Western European encoding")
+            self.present_text(
+                _("Screen encoding set to CP1252 - Windows Western European encoding")
+            )
             self.play_sound("Accept")
         else:
-            self.present_text("Failed to change screen encoding")
+            self.present_text(_("Failed to change screen encoding"))
             self.play_sound("Error")

@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-sudo pygettext3 -d fenrir ../src/fenrirscreenreader/*.py ../src/fenrirscreenreader/*/*.py ../src/fenrirscreenreader/*/*/*.py
+exec python3 "$(dirname -- "${BASH_SOURCE[0]}")/generate_translations.py" "$@"

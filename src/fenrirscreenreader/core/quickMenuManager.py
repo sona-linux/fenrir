@@ -302,7 +302,7 @@ class QuickMenuManager:
 
         self._module_request_pending = True
         self.env["runtime"]["OutputManager"].present_text(
-            "Loading speech modules", interrupt=True
+            _("Loading speech modules"), interrupt=True
         )
         discovery.request_modules(
             lambda found, error: self._continue_module_cycle(
@@ -321,7 +321,7 @@ class QuickMenuManager:
         if not modules:
             self._module_request_pending = False
             self.env["runtime"]["OutputManager"].present_text(
-                "No modules available", interrupt=True
+                _("No modules available"), interrupt=True
             )
             return False
 
@@ -373,7 +373,7 @@ class QuickMenuManager:
             )
             self._apply_module(module, voices, False)
             self.env["runtime"]["OutputManager"].present_text(
-                f"{module}; voice discovery failed", interrupt=True
+                _("{0}; voice discovery failed").format(module), interrupt=True
             )
             return
         self._apply_module(module, voices, True)
@@ -407,7 +407,7 @@ class QuickMenuManager:
             )
             if not current_module:
                 self.env["runtime"]["OutputManager"].present_text(
-                    "No module selected", interrupt=True
+                    _("No module selected"), interrupt=True
                 )
                 return False
             discovery = self.env["runtime"]["SpeechDiscoveryManager"]
@@ -419,7 +419,7 @@ class QuickMenuManager:
 
             self._voice_requests_pending.add(current_module)
             self.env["runtime"]["OutputManager"].present_text(
-                f"Loading voices for {current_module}", interrupt=True
+                _("Loading voices for {0}").format(current_module), interrupt=True
             )
             discovery.request_voices(
                 current_module,
@@ -445,7 +445,7 @@ class QuickMenuManager:
     def _apply_voice(self, direction, voices, announce_result):
         if not voices:
             self.env["runtime"]["OutputManager"].present_text(
-                "No voices available", interrupt=True
+                _("No voices available"), interrupt=True
             )
             return False
 
@@ -486,19 +486,27 @@ class QuickMenuManager:
             f"QuickMenuManager {kind} discovery failed: {error}",
             debug.DebugLevel.ERROR,
         )
-        self.env["runtime"]["OutputManager"].present_text(
-            f"{kind.capitalize()} discovery failed", interrupt=True
+        message = (
+            _("Module discovery failed") if kind == "module"
+            else _("Voice discovery failed")
         )
+        self.env["runtime"]["OutputManager"].present_text(message, interrupt=True)
 
     def get_current_entry(self):
         if len(self.quickMenu) == 0:
             return ""
         try:
-            return (
-                _(self.quickMenu[self.position]["section"])
-                + " "
-                + _(self.quickMenu[self.position]["setting"])
-            )
+            labels = {
+                ("speech", "rate"): _("speech rate"),
+                ("speech", "pitch"): _("speech pitch"),
+                ("speech", "volume"): _("speech volume"),
+                ("speech", "module"): _("speech module"),
+                ("speech", "voice"): _("speech voice"),
+                ("sound", "volume"): _("sound volume"),
+            }
+            entry = self.quickMenu[self.position]
+            key = (entry["section"], entry["setting"])
+            return labels.get(key, " ".join(key))
         except Exception as e:
             self.env["runtime"]["DebugManager"].write_debug_out(
                 "QuickMenuManager get_current_entry: Error formatting entry: "

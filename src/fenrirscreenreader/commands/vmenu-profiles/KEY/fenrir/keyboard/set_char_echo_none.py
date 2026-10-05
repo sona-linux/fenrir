@@ -18,20 +18,22 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Set character echo to None (no character echo)"
+        return _("Set character echo to None (no character echo)")
 
     def run(self):
         current_mode = self.get_setting("keyboard", "char_echo_mode", "1")
-        
+
         if current_mode == "0":
-            self.present_text("Character echo already set to None")
+            self.present_text(_("Character echo already set to None"))
             return
-        
+
         success = self.set_setting("keyboard", "char_echo_mode", "0")
-        
+
         if success:
-            self.present_text("Character echo set to None - no typed characters will be spoken")
+            self.present_text(
+                _("Character echo set to None - no typed characters will be spoken")
+            )
             self.play_sound("Accept")
         else:
-            self.present_text("Failed to change character echo mode")
+            self.present_text(_("Failed to change character echo mode"))
             self.play_sound("Error")

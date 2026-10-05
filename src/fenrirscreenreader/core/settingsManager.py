@@ -4,6 +4,7 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributors.
 
+import copy
 import inspect
 import os
 from argparse import Namespace
@@ -64,6 +65,8 @@ class SettingsManager:
         self.bindingsBackup = None
         self.settings_file = ""
         self.save_settings_path = ""
+        self.pending_grab_devices = None
+        self.active_grab_devices = None
 
     def initialize(self, environment):
         self.env = environment
@@ -286,14 +289,22 @@ class SettingsManager:
         try:
             # print('file: ',setting_config_path)
             for section, settings in self.settingArgDict.items():
+                if not self.env["settings"].has_section(section):
+                    self.env["settings"].add_section(section)
                 for setting, value in settings.items():
                     # print(section, setting, value)
                     self.env["settings"].set(section, setting, value)
             # print('full',self.env['settings'])
 
-            config_file = open(setting_config_path, "w")
-            self.env["settings"].write(config_file)
-            config_file.close()
+            config_for_save = copy.deepcopy(self.env["settings"])
+            if self.pending_grab_devices is not None:
+                if not config_for_save.has_section("keyboard"):
+                    config_for_save.add_section("keyboard")
+                config_for_save.set(
+                    "keyboard", "grab_devices", str(self.pending_grab_devices)
+                )
+            with open(setting_config_path, "w") as config_file:
+                config_for_save.write(config_file)
             os.chmod(setting_config_path, 0o644)
         except Exception as e:
             self.env["runtime"]["DebugManager"].write_debug_out(
@@ -303,12 +314,32 @@ class SettingsManager:
                 + str(e),
                 debug.DebugLevel.ERROR,
             )
+            return False
+        return True
+
+    def get_grab_devices_for_restart(self):
+        if self.pending_grab_devices is not None:
+            return self.pending_grab_devices
+        return self.get_setting_as_bool("keyboard", "grab_devices")
+
+    def stage_grab_devices(self, value):
+        """Keep input cleanup on its active mode until the next process starts."""
+        if not isinstance(value, bool):
+            raise ValueError("grab_devices must be a boolean")
+        if self.active_grab_devices is None:
+            self.active_grab_devices = self.get_setting_as_bool(
+                "keyboard", "grab_devices"
+            )
+        self.pending_grab_devices = value
 
     def set_setting(self, section, setting, value):
         self.set_option_arg_dict(section, setting, value)
         # self.env['settings'].set(section, setting, value)
 
     def get_setting(self, section, setting):
+        if (section, setting) == ("keyboard", "grab_devices"):
+            if self.active_grab_devices is not None:
+                return str(self.active_grab_devices)
         value = ""
         try:
             value = self.settingArgDict[section][setting]
@@ -348,6 +379,9 @@ class SettingsManager:
         return value
 
     def get_setting_as_bool(self, section, setting):
+        if (section, setting) == ("keyboard", "grab_devices"):
+            if self.active_grab_devices is not None:
+                return self.active_grab_devices
         value = False
         try:
             value = self.settingArgDict[section][setting].upper() in [
@@ -824,7 +858,7 @@ class SettingsManager:
             "QuickMenuManager"
         ] = quickMenuManager.QuickMenuManager()
         environment["runtime"]["QuickMenuManager"].initialize(environment)
-        
+
         environment["runtime"][
             "ReadAllManager"
         ] = readAllManager.ReadAllManager()

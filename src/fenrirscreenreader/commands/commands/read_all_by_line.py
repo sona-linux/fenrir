@@ -23,7 +23,7 @@ class command:
 
     def run(self):
         self.env["runtime"]["OutputManager"].present_text(
-            "Read-all functionality temporarily disabled",
+            _("Read-all functionality temporarily disabled"),
             interrupt=True
         )
         return

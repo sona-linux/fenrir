@@ -14,7 +14,7 @@ class command:
         pass
 
     def get_description(self):
-        return "Show current speech settings"
+        return _("Show current speech settings")
 
     def run(self):
         # Get current speech settings
@@ -41,55 +41,55 @@ class command:
         )
 
         self.env["runtime"]["OutputManager"].present_text(
-            "Current speech settings:", interrupt=True
+            _("Current speech settings:"), interrupt=True
         )
 
         # Present all settings
         self.env["runtime"]["OutputManager"].present_text(
-            f"Speech enabled: {enabled}", interrupt=True
+            _("Speech enabled: {0}").format(enabled), interrupt=True
         )
         self.env["runtime"]["OutputManager"].present_text(
-            f"Driver: {driver}", interrupt=True
+            _("Driver: {0}").format(driver), interrupt=True
         )
 
         if module:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Module: {module}", interrupt=True
+                _("Module: {0}").format(module), interrupt=True
             )
 
         if voice:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Voice: {voice}", interrupt=True
+                _("Voice: {0}").format(voice), interrupt=True
             )
 
         try:
             rate_percent = int(float(rate) * 100)
             self.env["runtime"]["OutputManager"].present_text(
-                f"Rate: {rate_percent} percent", interrupt=True
+                _("Rate: {0} percent").format(rate_percent), interrupt=True
             )
         except Exception as e:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Rate: {rate}", interrupt=True
+                _("Rate: {0}").format(rate), interrupt=True
             )
 
         try:
             pitch_percent = int(float(pitch) * 100)
             self.env["runtime"]["OutputManager"].present_text(
-                f"Pitch: {pitch_percent} percent", interrupt=True
+                _("Pitch: {0} percent").format(pitch_percent), interrupt=True
             )
         except Exception as e:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Pitch: {pitch}", interrupt=True
+                _("Pitch: {0}").format(pitch), interrupt=True
             )
 
         try:
             volume_percent = int(float(volume) * 100)
             self.env["runtime"]["OutputManager"].present_text(
-                f"Volume: {volume_percent} percent", interrupt=True
+                _("Volume: {0} percent").format(volume_percent), interrupt=True
             )
         except Exception as e:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Volume: {volume}", interrupt=True
+                _("Volume: {0}").format(volume), interrupt=True
             )
 
         self.env["runtime"]["OutputManager"].play_sound("Accept")

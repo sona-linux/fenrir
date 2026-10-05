@@ -1,3 +1,5 @@
+from fenrirscreenreader.core.i18n import _
+
 class command():
     def initialize(self, environment):
         self.env = environment
@@ -10,13 +12,13 @@ class command():
         pass
     
     def getDescription(self):
-        return "Add winking face emoji to clipboard"
+        return _("Add winking face emoji to clipboard")
     
     def run(self):
         self.env["runtime"]["MemoryManager"].add_value_to_first_index(
             "clipboardHistory", self.emoji
         )
         self.env["runtime"]["OutputManager"].present_text(
-            "Added winking face to clipboard", 
+            _("Added winking face to clipboard"),
             interrupt=False, flush=False
         )

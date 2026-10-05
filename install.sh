@@ -7,6 +7,11 @@ install -m755 -d /opt/fenrirscreenreader
 cp -af src/* /opt/fenrirscreenreader
 
 ln -fs /opt/fenrirscreenreader/fenrir /usr/bin/fenrir
+# compiled translations
+for localeFile in locale/*/LC_MESSAGES/*.mo; do
+    [[ -f "$localeFile" ]] || continue
+    install -m644 -D "$localeFile" "/usr/share/$localeFile"
+done
 # tools
 install -m755 -d /usr/share/fenrirscreenreader/tools
 cp -af tools/* /usr/share/fenrirscreenreader/tools

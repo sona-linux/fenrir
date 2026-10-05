@@ -18,36 +18,41 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Adjust sound volume"
+        return _("Adjust sound volume")
 
     def run(self):
-        current_volume = self.getFloatSetting("sound", "volume", 0.7)
+        settings_manager = self.env["runtime"]["SettingsManager"]
+        try:
+            current_volume = settings_manager.get_setting_as_float("sound", "volume")
+        except Exception:
+            self.present_text(_("Failed to change sound volume"))
+            self.play_sound("Error")
+            return
 
         # Present current volume
         volume_percent = int(current_volume * 100)
-        self.present_text(f"Current sound volume: {volume_percent} percent")
+        self.present_text(_("Current sound volume: {0} percent").format(volume_percent))
 
         # Adjust volume by 10%
-        new_volume = self.adjustFloatSetting("sound", "volume", 0.1, 0.0, 1.0)
+        new_volume = min(1.0, round(current_volume + 0.1, 2))
+        if new_volume == current_volume:
+            new_volume = max(0.0, round(current_volume - 0.1, 2))
+        if not self.set_setting("sound", "volume", str(new_volume)):
+            self.present_text(_("Failed to change sound volume"))
+            self.play_sound("Error")
+            return
+        if settings_manager.get_setting_as_float("sound", "volume") != new_volume:
+            self.present_text(_("Failed to change sound volume"))
+            self.play_sound("Error")
+            return
 
         if new_volume != current_volume:
             new_percent = int(new_volume * 100)
             self.present_text(
-                f"Sound volume set to {new_percent} percent", interrupt=False
+                _("Sound volume set to {0} percent").format(new_percent),
+                interrupt=False,
             )
             self.play_sound("Accept")
         else:
-            # If we hit the maximum, try decreasing instead
-            new_volume = self.adjustFloatSetting(
-                "sound", "volume", -0.1, 0.0, 1.0
-            )
-            if new_volume != current_volume:
-                new_percent = int(new_volume * 100)
-                self.present_text(
-                    f"Sound volume set to {new_percent} percent",
-                    interrupt=False,
-                )
-                self.play_sound("Accept")
-            else:
-                self.present_text("Sound volume unchanged", interrupt=False)
-                self.play_sound("Cancel")
+            self.present_text(_("Sound volume unchanged"), interrupt=False)
+            self.play_sound("Cancel")

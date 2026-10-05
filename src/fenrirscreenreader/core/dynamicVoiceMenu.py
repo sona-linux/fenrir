@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+from fenrirscreenreader.core.i18n import _
 from fenrirscreenreader.core import debug
 
 
@@ -12,7 +13,7 @@ class DynamicVoiceCommand:
         if not separator:
             self.language = ""
         self.env = env
-        self.test_message = (
+        self.test_message = _(
             "This is a voice test. The quick brown fox jumps over the lazy dog."
         )
         self._test_generation = 0
@@ -24,14 +25,16 @@ class DynamicVoiceCommand:
         self._test_generation += 1
 
     def get_description(self):
-        return f"Select voice: {self.voice}"
+        return _("Select voice: {0}").format(self.voice)
 
     def run(self):
         self._test_generation += 1
         generation = self._test_generation
         try:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Testing voice {self.voice} from {self.module}. Please wait.",
+                _("Testing voice {0} from {1}. Please wait.").format(
+                    self.voice, self.module
+                ),
                 interrupt=True,
             )
             self.env["runtime"]["SpeechDiscoveryManager"].request_voice_test(
@@ -45,7 +48,7 @@ class DynamicVoiceCommand:
 
         except Exception as e:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Voice selection error: {str(e)}",
+                _("Voice selection error: {0}").format(str(e)),
                 interrupt=False,
                 flush=False,
             )
@@ -55,7 +58,7 @@ class DynamicVoiceCommand:
             return
         if not succeeded:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Voice test failed: {error}",
+                _("Voice test failed: {0}").format(error),
                 interrupt=False,
                 flush=False,
             )
@@ -71,8 +74,10 @@ class DynamicVoiceCommand:
             self.env["commandBuffer"].pop("pendingVoiceLanguage", None)
         self.env["commandBuffer"]["voiceTestCompleted"] = True
         self.env["runtime"]["OutputManager"].present_text(
-            "Voice test completed successfully. "
-            "Navigate to Apply Tested Voice to use this voice.",
+            _(
+                "Voice test completed successfully. "
+                "Navigate to Apply Tested Voice to use this voice."
+            ),
             interrupt=False,
             flush=False,
         )
@@ -94,13 +99,13 @@ class DynamicApplyVoiceCommand:
         pass
 
     def get_description(self):
-        return "Apply tested voice to Fenrir"
+        return _("Apply tested voice to Fenrir")
 
     def run(self):
         try:
             if not self.env["commandBuffer"].get("voiceTestCompleted", False):
                 self.env["runtime"]["OutputManager"].present_text(
-                    "No voice has been tested yet", interrupt=True
+                    _("No voice has been tested yet"), interrupt=True
                 )
                 return
 
@@ -109,7 +114,7 @@ class DynamicApplyVoiceCommand:
             language = self.env["commandBuffer"].get("pendingVoiceLanguage")
 
             self.env["runtime"]["OutputManager"].present_text(
-                f"Applying {voice} from {module}", interrupt=True
+                _("Applying {0} from {1}").format(voice, module), interrupt=True
             )
 
             # Debug: Show current settings
@@ -117,7 +122,7 @@ class DynamicApplyVoiceCommand:
             current_module = settings_manager.get_setting("speech", "module")
             current_voice = settings_manager.get_setting("speech", "voice")
             self.env["runtime"]["OutputManager"].present_text(
-                f"Current: {current_voice} from {current_module}",
+                _("Current: {0} from {1}").format(current_voice, current_module),
                 interrupt=False,
                 flush=False,
             )
@@ -156,21 +161,23 @@ class DynamicApplyVoiceCommand:
 
                     # Debug: verify what was actually set
                     self.env["runtime"]["OutputManager"].present_text(
-                        "Speech driver now has module: "
-                        f"{speech_driver.module}, voice: "
-                        f"{speech_driver.voice}",
+                        _("Speech driver now has module: {0}, voice: {1}").format(
+                            speech_driver.module, speech_driver.voice
+                        ),
                         interrupt=True,
                     )
 
                     # Force application by speaking a test message
                     self.env["runtime"]["OutputManager"].present_text(
-                        "Voice applied successfully! You should hear this in "
-                        "the new voice.",
+                        _(
+                            "Voice applied successfully! You should hear this in "
+                            "the new voice."
+                        ),
                         interrupt=True,
                     )
 
                     self.env["runtime"]["OutputManager"].present_text(
-                        "Use save settings to make permanent", interrupt=True
+                        _("Use save settings to make permanent"), interrupt=True
                     )
 
                 # Clear pending state
@@ -202,14 +209,14 @@ class DynamicApplyVoiceCommand:
                         )
 
                 self.env["runtime"]["OutputManager"].present_text(
-                    f"Failed to apply voice, reverted: {str(e)}",
+                    _("Failed to apply voice, reverted: {0}").format(str(e)),
                     interrupt=False,
                     flush=False,
                 )
 
         except Exception as e:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Apply voice error: {str(e)}", interrupt=False, flush=False
+                _("Apply voice error: {0}").format(str(e)), interrupt=False, flush=False
             )
 
     def set_callback(self, callback):
@@ -326,7 +333,7 @@ def _install_dynamic_voice_menu(
             )
         if not module_menu:
             module_menu["No voices available Action"] = create_info_command(
-                f"No voices found for {module}", env
+                _("No voices found for {0}").format(module), env
             )
         voice_browser_menu[f"{module} Menu"] = module_menu
     vmenu_manager.menuDict["Voice Browser Menu"] = voice_browser_menu
@@ -337,7 +344,7 @@ def _install_loading_menu(vmenu_manager):
     env = vmenu_manager.env
     vmenu_manager.menuDict["Voice Browser Menu"] = {
         "Loading voices Action": create_info_command(
-            "Voice information is still loading", env
+            _("Voice information is still loading"), env
         )
     }
 
@@ -346,7 +353,7 @@ def _install_discovery_error_menu(vmenu_manager):
     env = vmenu_manager.env
     vmenu_manager.menuDict["Voice Browser Menu"] = {
         "Voice discovery failed Action": create_info_command(
-            "Voice discovery failed", env
+            _("Voice discovery failed"), env
         )
     }
 

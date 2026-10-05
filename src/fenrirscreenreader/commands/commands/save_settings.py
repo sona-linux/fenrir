@@ -22,7 +22,11 @@ class command:
         return _("Saves your current Fenrir settings so they are the default.")
 
     def run(self):
-        self.env["runtime"]["SettingsManager"].save_settings()
+        if not self.env["runtime"]["SettingsManager"].save_settings():
+            self.env["runtime"]["OutputManager"].present_text(
+                _("Failed to save settings."), interrupt=True
+            )
+            return
         self.env["runtime"]["OutputManager"].present_text(
             _("Settings saved."), interrupt=True
         )

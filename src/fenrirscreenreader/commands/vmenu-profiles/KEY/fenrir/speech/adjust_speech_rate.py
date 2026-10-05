@@ -14,7 +14,7 @@ class command:
         pass
 
     def get_description(self):
-        return "Adjust speech rate (temporary - use save to make permanent)"
+        return _("Adjust speech rate (temporary - use save to make permanent)")
 
     def run(self):
         try:
@@ -27,7 +27,7 @@ class command:
         # Present current rate
         rate_percent = int(current_rate * 100)
         self.env["runtime"]["OutputManager"].present_text(
-            f"Current speech rate: {rate_percent} percent", interrupt=True
+            _("Current speech rate: {0} percent").format(rate_percent), interrupt=True
         )
 
         # Increase by 10%, wrap around if at max
@@ -50,12 +50,12 @@ class command:
 
         new_percent = int(new_rate * 100)
         self.env["runtime"]["OutputManager"].present_text(
-            f"Speech rate temporarily set to {new_percent} percent",
+            _("Speech rate temporarily set to {0} percent").format(new_percent),
             interrupt=False,
             flush=False,
         )
         self.env["runtime"]["OutputManager"].present_text(
-            "Use save command to make permanent", interrupt=False, flush=False
+            _("Use save command to make permanent"), interrupt=False, flush=False
         )
 
     def set_callback(self, callback):

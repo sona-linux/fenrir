@@ -14,7 +14,7 @@ class command:
         pass
 
     def get_description(self):
-        return "Adjust speech volume (loudness)"
+        return _("Adjust speech volume (loudness)")
 
     def run(self):
         try:
@@ -30,7 +30,8 @@ class command:
         # Present current volume
         volume_percent = int(current_volume * 100)
         self.env["runtime"]["OutputManager"].present_text(
-            f"Current speech volume: {volume_percent} percent", interrupt=True
+            _("Current speech volume: {0} percent").format(volume_percent),
+            interrupt=True,
         )
 
         # Increase by 10%, wrap around if at max
@@ -45,7 +46,7 @@ class command:
 
         new_percent = int(new_volume * 100)
         self.env["runtime"]["OutputManager"].present_text(
-            f"Speech volume set to {new_percent} percent", interrupt=True
+            _("Speech volume set to {0} percent").format(new_percent), interrupt=True
         )
         self.env["runtime"]["OutputManager"].play_sound("Accept")
 

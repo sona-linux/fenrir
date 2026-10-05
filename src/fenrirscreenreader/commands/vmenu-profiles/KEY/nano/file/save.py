@@ -23,11 +23,11 @@ class command:
         pass
 
     def get_description(self):
-        return "Save your work."
+        return _("Save your work.")
 
     def run(self):
         self.env["runtime"]["OutputManager"].present_text(
-            "Okay, you will now be asked to save your work.", interrupt=True
+            _("Okay, you will now be asked to save your work."), interrupt=True
         )
         self.env["runtime"]["InputManager"].send_keys(self.key_macro)
 

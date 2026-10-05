@@ -14,7 +14,7 @@ class command:
         pass
 
     def get_description(self):
-        return "Voice browser: next module"
+        return _("Voice browser: next module")
 
     def run(self):
         if "voiceBrowserInstance" in self.env["runtime"]:

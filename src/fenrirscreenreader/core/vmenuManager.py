@@ -83,7 +83,7 @@ class VmenuManager:
         self.curr_index = None
         self.currMenu = ""
         if currMenu != "":
-            currMenu += " " + _("Menu")
+            currMenu += " Menu"
             try:
                 t = self.menuDict[currMenu]
                 l = list(self.menuDict.keys())
@@ -350,16 +350,24 @@ class VmenuManager:
         return True
 
     def get_current_entry(self):
-        return self.get_keys_by_path(self.menuDict, self.curr_index)[
+        entry = self.get_keys_by_path(self.menuDict, self.curr_index)[
             self.curr_index[-1]
         ]
+        # Keep internal keys stable; only translate their spoken labels.
+        # The translation generator extracts labels from built-in profiles.
+        translated = _(entry)
+        if translated != entry:
+            return translated
+        if entry.endswith(" Menu"):
+            return _("{0} Menu").format(entry[:-5])
+        if entry.endswith(" Action"):
+            return _("{0} Action").format(entry[:-7])
+        return entry
 
     def fs_tree_to_dict(self, path_):
         for root, dirs, files in os.walk(path_):
             tree = {
-                d
-                + " "
-                + _("Menu"): self.fs_tree_to_dict(os.path.join(root, d))
+                d + " Menu": self.fs_tree_to_dict(os.path.join(root, d))
                 for d in dirs
                 if not d.startswith("__")
             }
@@ -375,7 +383,7 @@ class VmenuManager:
                     command = self.env["runtime"]["CommandManager"].load_file(
                         root + "/" + f
                     )
-                    tree.update({file_name + " " + _("Action"): command})
+                    tree.update({file_name + " Action": command})
                 except Exception as e:
                     print(e)
             return tree  # note we discontinue iteration trough os.walk

@@ -18,20 +18,20 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Set screen encoding to UTF-8 (Unicode)"
+        return _("Set screen encoding to UTF-8 (Unicode)")
 
     def run(self):
         current_encoding = self.get_setting("screen", "encoding", "auto")
         
         if current_encoding.lower() == "utf-8":
-            self.present_text("Screen encoding already set to UTF-8")
+            self.present_text(_("Screen encoding already set to UTF-8"))
             return
         
         success = self.set_setting("screen", "encoding", "utf-8")
         
         if success:
-            self.present_text("Screen encoding set to UTF-8 - Unicode text encoding")
+            self.present_text(_("Screen encoding set to UTF-8 - Unicode text encoding"))
             self.play_sound("Accept")
         else:
-            self.present_text("Failed to change screen encoding")
+            self.present_text(_("Failed to change screen encoding"))
             self.play_sound("Error")

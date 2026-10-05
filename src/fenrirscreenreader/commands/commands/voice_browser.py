@@ -12,7 +12,7 @@ class command:
 
     def initialize(self, environment):
         self.env = environment
-        self.test_message = (
+        self.test_message = _(
             "This is a voice test. The quick brown fox jumps over the lazy dog."
         )
         self.modules = []
@@ -29,7 +29,7 @@ class command:
         self._leave_voice_browser(False)
 
     def get_description(self):
-        return "Interactive voice browser with arrow key navigation"
+        return _("Interactive voice browser with arrow key navigation")
 
     def run(self):
         if self.browserActive:
@@ -37,7 +37,7 @@ class command:
             return
 
         self.env["runtime"]["OutputManager"].present_text(
-            "Starting voice browser", interrupt=True
+            _("Starting voice browser"), interrupt=True
         )
 
         if self._loading:
@@ -57,7 +57,7 @@ class command:
         if error or not modules:
             self._loading = False
             self.env["runtime"]["OutputManager"].present_text(
-                "No speech modules found", interrupt=True
+                _("No speech modules found"), interrupt=True
             )
             return
         self.modules = modules
@@ -71,7 +71,7 @@ class command:
     def _request_current_module_voices(self, generation, enter_browser=False):
         module = self.modules[self.module_index]
         self.env["runtime"]["OutputManager"].present_text(
-            f"Loading voices for {module}", interrupt=True
+            _("Loading voices for {0}").format(module), interrupt=True
         )
         self.env["runtime"]["SpeechDiscoveryManager"].request_voices(
             module,
@@ -122,10 +122,10 @@ class command:
         self.register_browser_commands()
 
         self.env["runtime"]["OutputManager"].present_text(
-            "Voice browser active", interrupt=True
+            _("Voice browser active"), interrupt=True
         )
         self.env["runtime"]["OutputManager"].present_text(
-            "Up/Down=voices, Left/Right=modules, Enter=test, Space=apply, Esc=exit",
+            _("Up/Down=voices, Left/Right=modules, Enter=test, Space=apply, Esc=exit"),
             interrupt=True,
         )
 
@@ -158,7 +158,7 @@ class command:
 
         if announce:
             self.env["runtime"]["OutputManager"].present_text(
-                "Voice browser exited", interrupt=True
+                _("Voice browser exited"), interrupt=True
             )
 
     def announce_current_selection(self):
@@ -176,12 +176,14 @@ class command:
         if self.voices and self.voice_index < len(self.voices):
             voice = self.voices[self.voice_index].split("|", 1)[0]
             self.env["runtime"]["OutputManager"].present_text(
-                f"{module}: {voice} ({self.voice_index + 1}/{len(self.voices)})",
+                _("{0}: {1} ({2}/{3})").format(
+                    module, voice, self.voice_index + 1, len(self.voices)
+                ),
                 interrupt=True,
             )
         else:
             self.env["runtime"]["OutputManager"].present_text(
-                f"{module}: No voices", interrupt=True
+                _("{0}: No voices").format(module), interrupt=True
             )
 
     def next_voice(self):
@@ -217,7 +219,7 @@ class command:
         """Test current voice"""
         if not self.voices or self.voice_index >= len(self.voices):
             self.env["runtime"]["OutputManager"].present_text(
-                "No voice selected", interrupt=True
+                _("No voice selected"), interrupt=True
             )
             return
 
@@ -226,7 +228,7 @@ class command:
         voice_name = encoded_voice.split("|", 1)[0]
 
         self.env["runtime"]["OutputManager"].present_text(
-            "Testing...", interrupt=True
+            _("Testing..."), interrupt=True
         )
         self._request_generation += 1
         generation = self._request_generation
@@ -282,13 +284,13 @@ class command:
                 SpeechDriver.initialize(self.env)
 
                 self.env["runtime"]["OutputManager"].present_text(
-                    "Voice applied!", interrupt=True
+                    _("Voice applied!"), interrupt=True
                 )
                 self.env["runtime"]["OutputManager"].play_sound("Accept")
 
         except Exception as e:
             self.env["runtime"]["OutputManager"].present_text(
-                "Apply failed", interrupt=True
+                _("Apply failed"), interrupt=True
             )
             self.env["runtime"]["OutputManager"].play_sound("Error")
 

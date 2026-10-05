@@ -18,27 +18,30 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Toggle exclusive keyboard access"
+        return _("Toggle exclusive keyboard access")
 
     def run(self):
-        current_state = self.getBooleanSetting("keyboard", "grab_devices", True)
-        new_state = self.toggleBooleanSetting("keyboard", "grab_devices")
+        settings_manager = self.env["runtime"]["SettingsManager"]
+        try:
+            new_state = not settings_manager.get_grab_devices_for_restart()
+            settings_manager.stage_grab_devices(new_state)
+        except Exception:
+            new_state = None
 
-        if new_state != current_state:
-            state_text = "enabled" if new_state else "disabled"
-            self.present_text(f"Exclusive keyboard access {state_text}")
-            if new_state:
-                self.present_text(
-                    "Fenrir will have exclusive control of keyboard input"
-                )
-            else:
-                self.present_text(
-                    "Fenrir will share keyboard input with other applications"
-                )
+        if new_state is not None:
             self.present_text(
-                "Please restart Fenrir for this change to take effect"
+                _(
+                    "Exclusive keyboard access will be enabled after saving and restarting Fenrir"
+                )
+                if new_state
+                else _(
+                    "Exclusive keyboard access will be disabled after saving and restarting Fenrir"
+                )
+            )
+            self.present_text(
+                _("Save settings, then restart Fenrir for this change to take effect")
             )
             self.play_sound("Accept")
         else:
-            self.present_text("Failed to change keyboard grab setting")
+            self.present_text(_("Failed to change keyboard grab setting"))
             self.play_sound("Error")

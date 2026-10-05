@@ -14,7 +14,7 @@ class command:
         pass
 
     def get_description(self):
-        return "Voice browser: test current voice"
+        return _("Voice browser: test current voice")
 
     def run(self):
         if "voiceBrowserInstance" in self.env["runtime"]:

@@ -2,7 +2,7 @@
 
 import configparser
 
-from fenrirscreenreader.core.i18n import _
+from fenrirscreenreader.core.i18n import _, ngettext
 
 
 class command:
@@ -16,11 +16,11 @@ class command:
         pass
 
     def get_description(self):
-        return "Show temporary changes not yet saved to file"
+        return _("Show temporary changes not yet saved to file")
 
     def run(self):
         self.env["runtime"]["OutputManager"].present_text(
-            "Checking for unsaved changes...", interrupt=True
+            _("Checking for unsaved changes..."), interrupt=True
         )
 
         try:
@@ -61,7 +61,12 @@ class command:
 
             if changes:
                 self.env["runtime"]["OutputManager"].present_text(
-                    f"found {len(changes)} unsaved changes:", interrupt=True
+                    ngettext(
+                        "found {0} unsaved change:",
+                        "found {0} unsaved changes:",
+                        len(changes),
+                    ).format(len(changes)),
+                    interrupt=True,
                 )
                 for change in changes[:5]:  # Limit to first 5 changes
                     self.env["runtime"]["OutputManager"].present_text(
@@ -70,24 +75,28 @@ class command:
 
                 if len(changes) > 5:
                     self.env["runtime"]["OutputManager"].present_text(
-                        f"... and {len(changes) - 5} more changes",
+                        ngettext(
+                            "... and {0} more change",
+                            "... and {0} more changes",
+                            len(changes) - 5,
+                        ).format(len(changes) - 5),
                         interrupt=True,
                     )
 
                 self.env["runtime"]["OutputManager"].present_text(
-                    "Use save command to make these changes permanent",
+                    _("Use save command to make these changes permanent"),
                     interrupt=True,
                 )
                 self.env["runtime"]["OutputManager"].play_sound("Accept")
             else:
                 self.env["runtime"]["OutputManager"].present_text(
-                    "No unsaved changes found", interrupt=True
+                    _("No unsaved changes found"), interrupt=True
                 )
                 self.env["runtime"]["OutputManager"].play_sound("Cancel")
 
         except Exception as e:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Error checking for changes: {str(e)}", interrupt=True
+                _("Error checking for changes: {0}").format(str(e)), interrupt=True
             )
             self.env["runtime"]["OutputManager"].play_sound("Error")
 

@@ -37,7 +37,7 @@ class command:
             )
             return
         self.env["runtime"]["OutputManager"].present_text(
-            "paste clipboard",
+            _("paste clipboard"),
             sound_icon="PasteClipboardOnScreen",
             interrupt=True,
         )

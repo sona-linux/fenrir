@@ -18,17 +18,15 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Toggle sound output on or off"
+        return _("Toggle sound output on or off")
 
     def run(self):
-        current_state = self.getBooleanSetting("sound", "enabled", True)
-        new_state = self.toggleBooleanSetting("sound", "enabled")
+        new_state = self.toggle_boolean_setting("sound", "enabled")
 
-        if new_state != current_state:
-            state_text = "enabled" if new_state else "disabled"
-            self.present_text(f"Sound {state_text}")
+        if new_state is not None:
+            self.present_text(_("Sound enabled") if new_state else _("Sound disabled"))
             # Only play sound if we enabled sound
             if new_state:
                 self.play_sound("Accept")
         else:
-            self.present_text("Failed to change sound setting")
+            self.present_text(_("Failed to change sound setting"))

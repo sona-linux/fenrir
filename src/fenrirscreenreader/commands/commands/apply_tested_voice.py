@@ -14,7 +14,7 @@ class command:
         pass
 
     def get_description(self):
-        return "Apply the last tested voice from safe voice browser"
+        return _("Apply the last tested voice from safe voice browser")
 
     def run(self):
         try:
@@ -25,10 +25,10 @@ class command:
                 or "lastTestedVoice" not in self.env["commandBuffer"]
             ):
                 self.env["runtime"]["OutputManager"].present_text(
-                    "No voice has been tested yet", interrupt=True
+                    _("No voice has been tested yet"), interrupt=True
                 )
                 self.env["runtime"]["OutputManager"].present_text(
-                    "Use voice browser first", interrupt=True
+                    _("Use voice browser first"), interrupt=True
                 )
                 return
 
@@ -37,7 +37,7 @@ class command:
             language = self.env["commandBuffer"].get("lastTestedLanguage")
 
             self.env["runtime"]["OutputManager"].present_text(
-                f"Applying {voice} from {module}", interrupt=True
+                _("Applying {0} from {1}").format(voice, module), interrupt=True
             )
 
             # Apply to runtime settings only (temporary until saved)
@@ -73,10 +73,10 @@ class command:
                     SpeechDriver.set_voice(voice)
 
                     self.env["runtime"]["OutputManager"].present_text(
-                        "Voice applied successfully!", interrupt=True
+                        _("Voice applied successfully!"), interrupt=True
                     )
                     self.env["runtime"]["OutputManager"].present_text(
-                        "Use save settings to make permanent", interrupt=True
+                        _("Use save settings to make permanent"), interrupt=True
                     )
                     self.env["runtime"]["OutputManager"].play_sound("Accept")
 
@@ -90,14 +90,14 @@ class command:
                 )
 
                 self.env["runtime"]["OutputManager"].present_text(
-                    f"Failed to apply voice, reverted: {str(e)}",
+                    _("Failed to apply voice, reverted: {0}").format(str(e)),
                     interrupt=True,
                 )
                 self.env["runtime"]["OutputManager"].play_sound("Error")
 
         except Exception as e:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Apply voice error: {str(e)}", interrupt=True
+                _("Apply voice error: {0}").format(str(e)), interrupt=True
             )
             self.env["runtime"]["OutputManager"].play_sound("Error")
 

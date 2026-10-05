@@ -19,7 +19,7 @@ class command:
         pass
 
     def get_description(self):
-        return "Detects shell prompts for silence until prompt feature"
+        return _("Detects shell prompts for silence until prompt feature")
 
     def run(self):
         # Only run if silence until prompt is active

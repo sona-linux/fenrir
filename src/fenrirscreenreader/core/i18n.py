@@ -4,13 +4,12 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributors.
 
-import builtins
 import gettext
-import locale
 
-# the only function we really need to call here is gettext.install.
-# Python3 has simplified this.
-gettext.install("fenrir")
+# Singular and plural messages must use the same domain and language selection.
+_translation = gettext.translation("fenrir", fallback=True)
+_translation.install()
 
 # Make _ available for import to satisfy static analysis tools
-_ = builtins._
+_ = _translation.gettext
+ngettext = _translation.ngettext

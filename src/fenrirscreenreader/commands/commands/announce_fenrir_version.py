@@ -24,8 +24,9 @@ class command:
     def run(self):
         try:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Fenrir screen reader version "
-                f"{fenrirVersion.version}-{fenrirVersion.code_name}",
+                _("Fenrir screen reader version {0}-{1}").format(
+                    fenrirVersion.version, fenrirVersion.code_name
+                ),
                 interrupt=True,
             )
         except Exception as e:

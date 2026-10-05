@@ -43,14 +43,14 @@ class command:
         clipboard_content = result.get("value")
         if not result.get("succeeded"):
             self.env["runtime"]["OutputManager"].present_text(
-                result.get("error", "Clipboard import failed"),
+                result.get("error", _("Clipboard import failed")),
                 sound_icon="",
                 interrupt=False,
             )
             return
         if not clipboard_content or not isinstance(clipboard_content, str):
             self.env["runtime"]["OutputManager"].present_text(
-                "No text found in clipboard or no accessible display",
+                _("No text found in clipboard or no accessible display"),
                 interrupt=True,
             )
             return
@@ -59,7 +59,7 @@ class command:
             "clipboardHistory", clipboard_content
         )
         self.env["runtime"]["OutputManager"].present_text(
-            "Import to Clipboard",
+            _("Import to Clipboard"),
             sound_icon="CopyToClipboard",
             interrupt=True,
         )

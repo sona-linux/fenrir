@@ -49,7 +49,7 @@ class command:
         )
 
         self.env["runtime"]["OutputManager"].present_text(
-            "Import to Clipboard", sound_icon="CopyToClipboard", interrupt=True
+            _("Import to Clipboard"), sound_icon="CopyToClipboard", interrupt=True
         )
         self.env["runtime"]["OutputManager"].present_text(
             imported, sound_icon="", interrupt=False

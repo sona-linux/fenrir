@@ -11,6 +11,7 @@ import sys
 
 from daemonize import Daemonize
 
+from fenrirscreenreader.core.i18n import _
 from fenrirscreenreader import fenrirVersion
 from fenrirscreenreader.core import fenrirManager
 
@@ -24,63 +25,75 @@ if fenrirPath not in sys.path:
 def create_argument_parser():
     """Create and return the argument parser for Fenrir"""
     argumentParser = argparse.ArgumentParser(
-        description="Fenrir - A console screen reader for Linux",
-        formatter_class=argparse.RawDescriptionHelpFormatter
+        description=_("Fenrir - A console screen reader for Linux"),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     argumentParser.add_argument(
-        '-v', '--version',
-        action='version',
-        version=f'Fenrir screen reader version {fenrirVersion.version}-{fenrirVersion.code_name}',
-        help='Show version information and exit'
+        "-v",
+        "--version",
+        action="version",
+        version=_("Fenrir screen reader version {0}-{1}").format(
+            fenrirVersion.version, fenrirVersion.code_name
+        ),
+        help=_("Show version information and exit"),
     )
     argumentParser.add_argument(
-        '-f', '--foreground',
-        action='store_true',
-        help='Run Fenrir in the foreground (default: run as daemon)'
+        "-f",
+        "--foreground",
+        action="store_true",
+        help=_("Run Fenrir in the foreground (default: run as daemon)"),
     )
     argumentParser.add_argument(
-        '-s', '--setting',
-        metavar='SETTING-FILE',
+        "-s",
+        "--setting",
+        metavar="SETTING-FILE",
         default=None,
-        help='Path to custom settings file'
+        help=_("Path to custom settings file"),
     )
     argumentParser.add_argument(
-        '-o', '--options',
-        metavar='SECTION#SETTING=VALUE;..',
-        default='',
-        help='Override settings file options. Format: SECTION#SETTING=VALUE;... (case sensitive)'
+        "-o",
+        "--options",
+        metavar="SECTION#SETTING=VALUE;..",
+        default="",
+        help=_(
+            "Override settings file options. Format: SECTION#SETTING=VALUE;... (case sensitive)"
+        ),
     )
     argumentParser.add_argument(
-        '-d', '--debug',
-        action='store_true',
-        help='Enable debug mode'
+        "-d", "--debug", action="store_true", help=_("Enable debug mode")
     )
     argumentParser.add_argument(
-        '-p', '--print',
-        action='store_true',
-        help='Print debug messages to screen'
+        "-p", "--print", action="store_true", help=_("Print debug messages to screen")
     )
     argumentParser.add_argument(
-        '-x', '--x11',
-        action='store_true',
-        help='Use PTY emulation with X11 keyboard input scoped to the terminal window'
+        "-x",
+        "--x11",
+        action="store_true",
+        help=_(
+            "Use PTY emulation with X11 keyboard input scoped to the terminal window"
+        ),
     )
     argumentParser.add_argument(
-        '--x11-window-id',
-        metavar='WINDOWID',
-        default='',
-        help='X11 window id to use for --x11 terminal mode'
+        "--x11-window-id",
+        metavar="WINDOWID",
+        default="",
+        help=_("X11 window id to use for --x11 terminal mode"),
     )
     argumentParser.add_argument(
-        '-F',
-        '--force-all-screens',
-        action='store_true',
-        help='Force Fenrir to respond on all screens, ignoring ignoreScreen setting')
+        "-F",
+        "--force-all-screens",
+        action="store_true",
+        help=_("Force Fenrir to respond on all screens, ignoring ignoreScreen setting"),
+    )
     argumentParser.add_argument(
-        '-i', '-I', '--ignore-screen',
-        metavar='SCREEN',
-        action='append',
-        help='Ignore specific screen(s). Can be used multiple times. Same as ignoreScreen setting.'
+        "-i",
+        "-I",
+        "--ignore-screen",
+        metavar="SCREEN",
+        action="append",
+        help=_(
+            "Ignore specific screen(s). Can be used multiple times. Same as ignoreScreen setting."
+        ),
     )
     return argumentParser
 
@@ -90,10 +103,12 @@ def validate_arguments(cliArgs):
     if cliArgs.options:
         for option in cliArgs.options.split(';'):
             if option and ('#' not in option or '=' not in option):
-                return False, f"Invalid option format: {option}\nExpected format: SECTION#SETTING=VALUE"
+                return False, _(
+                    "Invalid option format: {0}\nExpected format: SECTION#SETTING=VALUE"
+                ).format(option)
 
     if cliArgs.x11_window_id and not cliArgs.x11:
-        return False, "--x11-window-id requires --x11"
+        return False, _("--x11-window-id requires --x11")
 
     return True, None
 
@@ -105,10 +120,10 @@ def run_fenrir():
         fenrirApp = fenrirManager.FenrirManager(cliArgs)
         fenrirApp.proceed()
     except Exception as e:
-        print(f"Error starting Fenrir: {e}", file=sys.stderr)
+        print(_("Error starting Fenrir: {0}").format(e), file=sys.stderr)
         sys.exit(1)
     except KeyboardInterrupt:
-        print("Interrupted", file=sys.stderr)
+        print(_("Interrupted"), file=sys.stderr)
         sys.exit(1)
     finally:
         if fenrirApp and hasattr(fenrirApp, 'cleanup_on_error'):
@@ -116,7 +131,9 @@ def run_fenrir():
                 fenrirApp.cleanup_on_error()
             except Exception as cleanup_error:
                 print(
-                    f"Error during cleanup: {cleanup_error}", file=sys.stderr)
+                    _("Error during cleanup: {0}").format(cleanup_error),
+                    file=sys.stderr,
+                )
         if fenrirApp:
             del fenrirApp
         # Clean up PID file if it exists

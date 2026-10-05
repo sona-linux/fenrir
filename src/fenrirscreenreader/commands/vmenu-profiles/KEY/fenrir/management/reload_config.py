@@ -18,16 +18,16 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Reload configuration from file"
+        return _("Reload configuration from file")
 
     def run(self):
-        self.present_text("Reloading configuration from file...")
+        self.present_text(_("Reloading configuration from file..."))
 
         success = self.reload_config()
 
         if success:
-            self.present_text("Configuration reloaded successfully")
+            self.present_text(_("Configuration reloaded successfully"))
             self.play_sound("Accept")
         else:
-            self.present_text("Failed to reload configuration")
+            self.present_text(_("Failed to reload configuration"))
             self.play_sound("Error")

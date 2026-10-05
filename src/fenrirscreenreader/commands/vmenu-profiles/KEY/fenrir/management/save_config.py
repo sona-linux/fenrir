@@ -18,22 +18,20 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Save current configuration to file"
+        return _("Save current configuration to file")
 
     def run(self):
-        self.present_text("Saving current configuration...")
+        self.present_text(_("Saving current configuration..."))
 
         try:
-            # Force reload and save of current configuration
-            self.reload_config()
+            if not self.env["runtime"]["SettingsManager"].save_settings():
+                self.present_text(_("Failed to save configuration"))
+                self.play_sound("Error")
+                return
 
-            # Write the configuration file
-            with open(self.settings_file, "w") as configfile:
-                self.config.write(configfile)
-
-            self.present_text("Configuration saved successfully")
+            self.present_text(_("Configuration saved successfully"))
             self.play_sound("Accept")
 
         except Exception as e:
-            self.present_text(f"Failed to save configuration: {str(e)}")
+            self.present_text(_("Failed to save configuration: {0}").format(str(e)))
             self.play_sound("Error")
