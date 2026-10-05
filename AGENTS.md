@@ -8,6 +8,28 @@
 
 **Exception**: Never break core accessibility (speech output, basic navigation).
 
+## Translation Maintenance
+
+- Make all new or changed user-facing messages translatable, including speech
+  announcements, help, command descriptions, menus, and errors. Import `_` and
+  `ngettext` as needed from `fenrirscreenreader.core.i18n`.
+- Translate complete literal messages before formatting values, for example
+  `_("Loading voices for {module}").format(module=module)`. Avoid translated
+  sentence fragments, f-strings inside `_()`, and formatting before translation.
+  Use `ngettext()` for count-dependent messages and preserve placeholders.
+- Keep internal identifiers, configuration keys, filenames, application content,
+  and clipboard data unchanged.
+- When messages change, regenerate `tools/fenrir.pot` with
+  `./tools/generate_translations.sh`, then run
+  `./tools/generate_translations.sh check`.
+- Preserve existing translations. Update specific `.po` catalogs only when
+  requested; leave untranslated and fuzzy entries for translator review.
+- Review the diff for user-facing strings missing translation markers; the
+  catalog check cannot detect every unmarked string.
+- For localization behavior changes, run
+  `pytest tests/unit/test_translations.py` and verify the affected workflow.
+  Consult the README's Localization section for the maintenance workflow.
+
 ## Core Architecture
 
 ### Drivers
