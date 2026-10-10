@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fenrir\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-05 12:36-0400\n"
+"POT-Creation-Date: 2026-10-10 18:03-0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -456,11 +456,11 @@ msgstr ""
 msgid "Export current fenrir clipboard to X or GUI clipboard"
 msgstr ""
 
-#: src/fenrirscreenreader/commands/commands/export_clipboard_to_x.py:73
+#: src/fenrirscreenreader/commands/commands/export_clipboard_to_x.py:77
 msgid "exported to the X session."
 msgstr ""
 
-#: src/fenrirscreenreader/commands/commands/export_clipboard_to_x.py:84
+#: src/fenrirscreenreader/commands/commands/export_clipboard_to_x.py:88
 msgid "failed to export to X clipboard. No available display found."
 msgstr ""
 
@@ -485,7 +485,7 @@ msgid "File does not exist"
 msgstr ""
 
 #: src/fenrirscreenreader/commands/commands/import_clipboard_from_file.py:52
-#: src/fenrirscreenreader/commands/commands/import_clipboard_from_x.py:62
+#: src/fenrirscreenreader/commands/commands/import_clipboard_from_x.py:68
 msgid "Import to Clipboard"
 msgstr ""
 
@@ -493,11 +493,11 @@ msgstr ""
 msgid "imports the graphical clipboard to Fenrir's clipboard"
 msgstr ""
 
-#: src/fenrirscreenreader/commands/commands/import_clipboard_from_x.py:46
+#: src/fenrirscreenreader/commands/commands/import_clipboard_from_x.py:49
 msgid "Clipboard import failed"
 msgstr ""
 
-#: src/fenrirscreenreader/commands/commands/import_clipboard_from_x.py:53
+#: src/fenrirscreenreader/commands/commands/import_clipboard_from_x.py:56
 msgid "No text found in clipboard or no accessible display"
 msgstr ""
 

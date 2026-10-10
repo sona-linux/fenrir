@@ -107,3 +107,55 @@ def test_write_text_propagates_clipboard_timeout(monkeypatch):
 
     with pytest.raises(subprocess.TimeoutExpired):
         x_clipboard.write_text("clipboard text", ":3")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("operation", ["read", "write"])
+def test_current_display_failure_does_not_scan_other_sessions(
+    monkeypatch, operation,
+):
+    monkeypatch.setenv("DISPLAY", ":0")
+    monkeypatch.setattr(x_clipboard.shutil, "which", command_exists)
+    run_command = Mock(return_value=subprocess.CompletedProcess(
+        ["xclip"], 1, stdout=b"", stderr=b"Can't open display: :0",
+    ))
+    monkeypatch.setattr(x_clipboard.subprocess, "run", run_command)
+
+    with pytest.raises(RuntimeError):
+        if operation == "read":
+            x_clipboard.read_text(scan_displays=True)
+        else:
+            x_clipboard.write_text("text", scan_displays=True)
+
+    assert run_command.call_count == 1
+    assert run_command.call_args.kwargs["env"]["DISPLAY"] == ":0"
+
+
+@pytest.mark.unit
+def test_empty_clipboard_stops_display_scan(monkeypatch):
+    monkeypatch.delenv("DISPLAY", raising=False)
+    monkeypatch.setattr(x_clipboard.shutil, "which", command_exists)
+    run_command = Mock(return_value=subprocess.CompletedProcess(
+        ["xclip"], 0, stdout=b"", stderr=b"",
+    ))
+    monkeypatch.setattr(x_clipboard.subprocess, "run", run_command)
+
+    assert x_clipboard.read_text(scan_displays=True) is None
+    assert run_command.call_count == 1
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("target", ["STRING", "UTF8_STRING"])
+def test_unavailable_text_selection_is_an_empty_clipboard(
+    monkeypatch, target,
+):
+    monkeypatch.setenv("DISPLAY", ":0")
+    monkeypatch.setattr(x_clipboard.shutil, "which", command_exists)
+    run_command = Mock(return_value=subprocess.CompletedProcess(
+        ["xclip"], 1, stdout=b"",
+        stderr=f"Error: target {target} not available\n".encode(),
+    ))
+    monkeypatch.setattr(x_clipboard.subprocess, "run", run_command)
+
+    assert x_clipboard.read_text(scan_displays=True) is None
+    assert run_command.call_count == 1

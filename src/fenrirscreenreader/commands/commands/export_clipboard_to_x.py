@@ -9,9 +9,9 @@ from fenrirscreenreader.core.i18n import _
 from fenrirscreenreader.utils import x_clipboard
 
 
-def write_clipboard(clipboard):
+def write_clipboard(clipboard, display):
     """Write the graphical clipboard without accessing Fenrir state."""
-    return x_clipboard.write_text(clipboard, scan_displays=True)
+    return x_clipboard.write_text(clipboard, display, scan_displays=True)
 
 
 class command:
@@ -47,6 +47,9 @@ class command:
             clipboard = self.env["runtime"][
                 "MemoryManager"
             ].get_index_list_element("clipboardHistory")
+            display = self.env["runtime"]["SettingsManager"].get_setting(
+                "clipboard", "sync_display"
+            )
 
             task_id = self.env["runtime"][
                 "BackgroundTaskManager"
@@ -54,6 +57,7 @@ class command:
                 write_clipboard,
                 lambda result: self._handle_result(clipboard, result),
                 clipboard,
+                display,
             )
             if task_id is not None:
                 self._task_ids.add(task_id)

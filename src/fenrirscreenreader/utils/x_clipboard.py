@@ -30,9 +30,9 @@ def _display_candidates(display="", scan_displays=False):
     if display:
         return [display]
     current_display = os.environ.get("DISPLAY", "")
-    candidates = []
     if current_display:
-        candidates.append(current_display)
+        return [current_display]
+    candidates = []
     if scan_displays:
         candidates.extend(f":{index}" for index in range(10))
     if not candidates:
@@ -98,7 +98,6 @@ def _command_error(command, result):
 
 def read_text(display="", scan_displays=False):
     last_error = None
-    command_succeeded = False
     with _display_lock:
         for candidate in _display_candidates(display, scan_displays):
             commands = _read_commands(candidate)
@@ -108,17 +107,21 @@ def read_text(display="", scan_displays=False):
                 try:
                     result = _run_command(command, candidate)
                     if result.returncode != 0:
+                        # xclip reports a missing text target for both an
+                        # unowned selection and a non-text clipboard.
+                        stderr = (result.stderr or b"").strip()
+                        if command[0] == "xclip" and stderr in (
+                            b"Error: target STRING not available",
+                            b"Error: target UTF8_STRING not available",
+                        ):
+                            return None
                         last_error = _command_error(command, result)
                         continue
-                    command_succeeded = True
                     text = result.stdout.decode(_ENCODING)
-                    if text:
-                        return text
+                    return text or None
                 except Exception as error:
                     last_error = error
     if last_error:
-        if command_succeeded:
-            return None
         raise last_error
     return None
 
