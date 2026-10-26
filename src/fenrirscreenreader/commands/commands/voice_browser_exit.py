@@ -14,7 +14,7 @@ class command:
         pass
 
     def get_description(self):
-        return "Voice browser: exit browser mode"
+        return _("Voice browser: exit browser mode")
 
     def run(self):
         if "voiceBrowserInstance" in self.env["runtime"]:

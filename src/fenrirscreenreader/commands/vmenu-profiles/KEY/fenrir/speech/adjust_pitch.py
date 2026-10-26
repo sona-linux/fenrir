@@ -14,7 +14,7 @@ class command:
         pass
 
     def get_description(self):
-        return "Adjust speech pitch (voice height)"
+        return _("Adjust speech pitch (voice height)")
 
     def run(self):
         try:
@@ -30,7 +30,7 @@ class command:
         # Present current pitch
         pitch_percent = int(current_pitch * 100)
         self.env["runtime"]["OutputManager"].present_text(
-            f"Current speech pitch: {pitch_percent} percent", interrupt=True
+            _("Current speech pitch: {0} percent").format(pitch_percent), interrupt=True
         )
 
         # Increase by 10%, wrap around if at max
@@ -45,7 +45,7 @@ class command:
 
         new_percent = int(new_pitch * 100)
         self.env["runtime"]["OutputManager"].present_text(
-            f"Speech pitch set to {new_percent} percent", interrupt=True
+            _("Speech pitch set to {0} percent").format(new_percent), interrupt=True
         )
         self.env["runtime"]["OutputManager"].play_sound("Accept")
 

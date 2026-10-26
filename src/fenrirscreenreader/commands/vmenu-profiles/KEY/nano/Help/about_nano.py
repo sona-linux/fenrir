@@ -23,11 +23,11 @@ class command:
         pass
 
     def get_description(self):
-        return "Learn about the Nano text editor."
+        return _("Learn about the Nano text editor.")
 
     def run(self):
         self.env["runtime"]["OutputManager"].present_text(
-            "Okay, loading the information about Nano.", interrupt=True
+            _("Okay, loading the information about Nano."), interrupt=True
         )
         self.env["runtime"]["InputManager"].send_keys(self.key_macro)
 

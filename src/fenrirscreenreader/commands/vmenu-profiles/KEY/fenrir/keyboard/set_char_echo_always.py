@@ -18,20 +18,22 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Set character echo to Always (echo all typed characters)"
+        return _("Set character echo to Always (echo all typed characters)")
 
     def run(self):
         current_mode = self.get_setting("keyboard", "char_echo_mode", "1")
-        
+
         if current_mode == "1":
-            self.present_text("Character echo already set to Always")
+            self.present_text(_("Character echo already set to Always"))
             return
-        
+
         success = self.set_setting("keyboard", "char_echo_mode", "1")
-        
+
         if success:
-            self.present_text("Character echo set to Always - all typed characters will be spoken")
+            self.present_text(
+                _("Character echo set to Always - all typed characters will be spoken")
+            )
             self.play_sound("Accept")
         else:
-            self.present_text("Failed to change character echo mode")
+            self.present_text(_("Failed to change character echo mode"))
             self.play_sound("Error")

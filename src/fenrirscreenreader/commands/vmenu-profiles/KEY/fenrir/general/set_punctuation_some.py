@@ -18,20 +18,22 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Set punctuation to Some (basic punctuation only)"
+        return _("Set punctuation to Some (basic punctuation only)")
 
     def run(self):
         current_level = self.get_setting("general", "punctuation_level", "some")
-        
+
         if current_level.lower() == "some":
-            self.present_text("Punctuation level already set to Some")
+            self.present_text(_("Punctuation level already set to Some"))
             return
-        
+
         success = self.set_setting("general", "punctuation_level", "some")
-        
+
         if success:
-            self.present_text("Punctuation level set to Some - basic punctuation will be spoken")
+            self.present_text(
+                _("Punctuation level set to Some - basic punctuation will be spoken")
+            )
             self.play_sound("Accept")
         else:
-            self.present_text("Failed to change punctuation level")
+            self.present_text(_("Failed to change punctuation level"))
             self.play_sound("Error")

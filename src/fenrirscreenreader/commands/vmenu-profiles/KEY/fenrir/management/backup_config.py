@@ -18,23 +18,23 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Create backup of current configuration"
+        return _("Create backup of current configuration")
 
     def run(self):
-        self.present_text("Creating configuration backup...")
+        self.present_text(_("Creating configuration backup..."))
 
         success, message = self.backup_config(announce=False)
 
         if success:
             # Force the message to be queued and spoken
             self.env["runtime"]["OutputManager"].present_text(
-                "Configuration backup created successfully",
+                _("Configuration backup created successfully"),
                 interrupt=False,
                 flush=False,
             )
         else:
             self.env["runtime"]["OutputManager"].present_text(
-                "Failed to create configuration backup",
+                _("Failed to create configuration backup"),
                 interrupt=False,
                 flush=False,
             )

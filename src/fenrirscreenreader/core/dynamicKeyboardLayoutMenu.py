@@ -3,6 +3,7 @@
 import glob
 import os
 
+from fenrirscreenreader.core.i18n import _
 from fenrirscreenreader.core import debug
 
 
@@ -23,7 +24,7 @@ class DynamicKeyboardLayoutCommand:
         pass
 
     def get_description(self):
-        return f"Set keyboard layout to {self.layoutName}"
+        return _("Set keyboard layout to {0}").format(self.layoutName)
 
     def run(self):
         try:
@@ -36,7 +37,7 @@ class DynamicKeyboardLayoutCommand:
             currentBaseName = os.path.splitext(os.path.basename(currentLayout))[0] if currentLayout else ""
             if currentBaseName.lower() == self.layoutBaseName.lower() or currentLayout.lower() == self.layoutPath.lower():
                 self.env["runtime"]["OutputManager"].present_text(
-                    f"Keyboard layout already set to {self.layoutName}"
+                    _("Keyboard layout already set to {0}").format(self.layoutName)
                 )
                 return
 
@@ -51,7 +52,9 @@ class DynamicKeyboardLayoutCommand:
                 settingsManager.save_settings()
 
                 self.env["runtime"]["OutputManager"].present_text(
-                    f"Keyboard layout set to {self.layoutName}. Please restart Fenrir for this change to take effect."
+                    _(
+                        "Keyboard layout set to {0}. Please restart Fenrir for this change to take effect."
+                    ).format(self.layoutName)
                 )
                 # Play accept sound
                 self.env["runtime"]["OutputManager"].present_text(
@@ -59,7 +62,7 @@ class DynamicKeyboardLayoutCommand:
                 )
             except Exception as e:
                 self.env["runtime"]["OutputManager"].present_text(
-                    f"Failed to change keyboard layout to {self.layoutName}"
+                    _("Failed to change keyboard layout to {0}").format(self.layoutName)
                 )
                 self.env["runtime"]["DebugManager"].write_debug_out(
                     f"DynamicKeyboardLayout: Error setting layout {self.layoutName}: {e}",
@@ -72,7 +75,7 @@ class DynamicKeyboardLayoutCommand:
 
         except Exception as e:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Keyboard layout change error: {str(e)}", interrupt=True
+                _("Keyboard layout change error: {0}").format(str(e)), interrupt=True
             )
             self.env["runtime"]["DebugManager"].write_debug_out(
                 f"DynamicKeyboardLayout: Unexpected error for {self.layoutName}: {e}",

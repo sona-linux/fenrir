@@ -18,23 +18,23 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Select screen driver"
+        return _("Select screen driver")
 
     def run(self):
         current_driver = self.get_setting("screen", "driver", "vcsaDriver")
 
         # Present current driver
         driver_descriptions = {
-            "vcsaDriver": "VCSA Driver - Linux TTY console access",
-            "ptyDriver": "PTY Driver - terminal emulation",
-            "dummyDriver": "Dummy Driver - for testing only",
-            "debugDriver": "Debug Driver - development/debugging",
+            "vcsaDriver": _("VCSA Driver - Linux TTY console access"),
+            "ptyDriver": _("PTY Driver - terminal emulation"),
+            "dummyDriver": _("Dummy Driver - for testing only"),
+            "debugDriver": _("Debug Driver - development/debugging"),
         }
 
         current_description = driver_descriptions.get(
-            current_driver, "Unknown driver"
+            current_driver, _("Unknown driver")
         )
-        self.present_text(f"Current screen driver: {current_description}")
+        self.present_text(_("Current screen driver: {0}").format(current_description))
 
         # Cycle through the available drivers
         drivers = ["vcsaDriver", "ptyDriver", "dummyDriver"]
@@ -49,11 +49,13 @@ class command(config_command):
 
         if success:
             new_description = driver_descriptions[new_driver]
-            self.present_text(f"Screen driver changed to: {new_description}")
             self.present_text(
-                "Please restart Fenrir for this change to take effect."
+                _("Screen driver changed to: {0}").format(new_description)
+            )
+            self.present_text(
+                _("Please restart Fenrir for this change to take effect.")
             )
             self.play_sound("Accept")
         else:
-            self.present_text("Failed to change screen driver")
+            self.present_text(_("Failed to change screen driver"))
             self.play_sound("Error")

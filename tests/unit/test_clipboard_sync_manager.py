@@ -355,3 +355,99 @@ def test_sync_worker_returns_changes_without_manager_access(monkeypatch):
 
     assert result["import_text"] == "from x"
     assert result["last_observed_x"] == "from x"
+
+
+def run_sync_task(manager):
+    task_manager = manager.env['runtime']['BackgroundTaskManager']
+    manager.handle_sync_event()
+    function, callback, *args = task_manager.submit_task.call_args.args
+    callback({'task_id': 12, 'succeeded': True, 'value': function(*args)})
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize('failure', [False, RuntimeError('temporary failure')])
+def test_runtime_sync_retries_failed_exports(monkeypatch, failure):
+    manager = ClipboardSyncManager()
+    manager.env = build_env(fenrir_text='new copy')
+    manager.env['runtime']['BackgroundTaskManager'] = Mock(
+        submit_task=Mock(return_value=12),
+    )
+    manager.running = True
+    manager.display = ':1'
+    manager.last_observed_fenrir = 'previous copy'
+    manager.last_observed_x = 'previous copy'
+    write_text = Mock(side_effect=[failure, True])
+    monkeypatch.setattr(
+        'fenrirscreenreader.core.clipboardSyncManager.x_clipboard.read_text',
+        Mock(return_value='previous copy'),
+    )
+    monkeypatch.setattr(
+        'fenrirscreenreader.core.clipboardSyncManager.x_clipboard.write_text',
+        write_text,
+    )
+
+    run_sync_task(manager)
+    assert manager.last_observed_fenrir == 'previous copy'
+    run_sync_task(manager)
+
+    assert write_text.call_count == 2
+    assert manager.last_observed_fenrir == 'new copy'
+    assert manager.last_observed_x == 'new copy'
+    manager.env['runtime']['MemoryManager'].add_value_to_first_index.assert_not_called()
+
+
+@pytest.mark.unit
+def test_poll_once_retries_failed_export(monkeypatch):
+    manager = ClipboardSyncManager()
+    manager.env = build_env(fenrir_text='new copy')
+    manager.display = ':1'
+    write_text = Mock(side_effect=[False, True])
+    monkeypatch.setattr(
+        'fenrirscreenreader.core.clipboardSyncManager.x_clipboard.read_text',
+        Mock(return_value=None),
+    )
+    monkeypatch.setattr(
+        'fenrirscreenreader.core.clipboardSyncManager.x_clipboard.write_text',
+        write_text,
+    )
+
+    manager.poll_once()
+    assert manager.last_observed_fenrir is None
+    manager.poll_once()
+    assert write_text.call_count == 2
+    assert manager.last_written_to_x == 'new copy'
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize('manual_action', ['export', 'import'])
+def test_runtime_sync_discards_result_superseded_by_manual_transfer(
+    manual_action,
+):
+    manager = ClipboardSyncManager()
+    manager.env = build_env(fenrir_text='current copy')
+    task_manager = Mock(submit_task=Mock(return_value=12))
+    manager.env['runtime']['BackgroundTaskManager'] = task_manager
+    manager.running = True
+    manager.last_observed_fenrir = 'current copy'
+    manager.last_observed_x = 'current copy'
+
+    manager.handle_sync_event()
+    if manual_action == 'export':
+        manager.mark_written_to_x('current copy')
+    else:
+        manager.mark_imported_from_x('current copy')
+    callback = task_manager.submit_task.call_args.args[1]
+    callback({
+        'task_id': 12, 'succeeded': True,
+        'value': {
+            'import_text': 'old x copy',
+            'last_imported_from_x': 'old x copy',
+            'last_observed_fenrir': 'old x copy',
+            'last_observed_x': 'old x copy',
+        },
+    })
+
+    manager.env['runtime']['MemoryManager'].add_value_to_first_index.assert_not_called()
+    assert manager.last_observed_x == 'current copy'
+    assert manager._task_id is None
+    assert not manager._sync_event_pending.is_set()

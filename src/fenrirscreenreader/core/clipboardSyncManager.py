@@ -43,8 +43,8 @@ def synchronize_clipboards(
             result["error"] = (
                 "ClipboardSyncManager copy failed: " + str(error)
             )
-        result["last_observed_fenrir"] = fenrir_text
         if written:
+            result["last_observed_fenrir"] = fenrir_text
             result["last_written_to_x"] = fenrir_text
             result["last_observed_x"] = fenrir_text
         return result
@@ -72,6 +72,7 @@ class ClipboardSyncManager:
         self.interval = 0.5
         self.running = False
         self._task_id = None
+        self._transfer_revision = 0
         self._scheduler_stop = threading.Event()
         self._sync_event_pending = threading.Event()
         self._scheduler_thread = None
@@ -106,7 +107,16 @@ class ClipboardSyncManager:
     def mark_written_to_x(self, text):
         if not isinstance(text, str) or not text:
             return
+        self._transfer_revision += 1
         self.last_written_to_x = text
+        self.last_observed_fenrir = text
+        self.last_observed_x = text
+
+    def mark_imported_from_x(self, text):
+        if not isinstance(text, str) or not text:
+            return
+        self._transfer_revision += 1
+        self.last_imported_from_x = text
         self.last_observed_fenrir = text
         self.last_observed_x = text
 
@@ -173,11 +183,14 @@ class ClipboardSyncManager:
             return
 
         fenrir_text = self._get_fenrir_clipboard_text()
+        transfer_revision = self._transfer_revision
         self._task_id = self.env["runtime"][
             "BackgroundTaskManager"
         ].submit_task(
             synchronize_clipboards,
-            lambda result: self._handle_poll_result(fenrir_text, result),
+            lambda result: self._handle_poll_result(
+                fenrir_text, transfer_revision, result
+            ),
             self.display,
             fenrir_text,
             self.last_observed_fenrir,
@@ -186,7 +199,9 @@ class ClipboardSyncManager:
         if self._task_id is None:
             self._sync_event_pending.clear()
 
-    def _handle_poll_result(self, fenrir_snapshot, task_result):
+    def _handle_poll_result(
+        self, fenrir_snapshot, transfer_revision, task_result
+    ):
         self._task_id = None
         self._sync_event_pending.clear()
         if not self.running:
@@ -201,10 +216,13 @@ class ClipboardSyncManager:
         result = task_result.get("value") or {}
         if result.get("error"):
             self._debug(result["error"])
+        if (
+            self._get_fenrir_clipboard_text() != fenrir_snapshot
+            or transfer_revision != self._transfer_revision
+        ):
+            return
         import_text = result.get("import_text")
         if import_text:
-            if self._get_fenrir_clipboard_text() != fenrir_snapshot:
-                return
             self.env["runtime"]["MemoryManager"].add_value_to_first_index(
                 "clipboardHistory", import_text
             )
@@ -239,7 +257,7 @@ class ClipboardSyncManager:
             if self._write_x_clipboard_text(fenrir_text):
                 self.last_written_to_x = fenrir_text
                 self.last_observed_x = fenrir_text
-            self.last_observed_fenrir = fenrir_text
+                self.last_observed_fenrir = fenrir_text
             return
 
         if x_changed:

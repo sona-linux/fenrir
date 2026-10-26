@@ -52,7 +52,7 @@ class command:
                             flush=False,
                         )
                         self.env["runtime"]["OutputManager"].present_text(
-                            _("end of cell"), 
+                            _("end of cell"),
                             interrupt=False, 
                             sound_icon="EndOfLine"
                         )
@@ -128,7 +128,7 @@ class command:
             ):
                 return
             self.env["runtime"]["OutputManager"].present_text(
-                "has attribute", sound_icon="HasAttributes", interrupt=False
+                _("has attribute"), sound_icon="HasAttributes", interrupt=False
             )
 
     def set_callback(self, callback):

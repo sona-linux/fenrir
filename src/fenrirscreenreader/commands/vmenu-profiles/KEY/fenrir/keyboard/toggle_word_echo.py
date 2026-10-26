@@ -18,22 +18,20 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Toggle word echo when pressing space"
+        return _("Toggle word echo when pressing space")
 
     def run(self):
-        current_state = self.getBooleanSetting("keyboard", "word_echo", False)
-        new_state = self.toggleBooleanSetting("keyboard", "word_echo")
+        new_state = self.toggle_boolean_setting("keyboard", "word_echo")
 
-        if new_state != current_state:
-            state_text = "enabled" if new_state else "disabled"
-            self.present_text(f"Word echo {state_text}")
+        if new_state is not None:
+            self.present_text(
+                _("Word echo enabled") if new_state else _("Word echo disabled")
+            )
             if new_state:
-                self.present_text("Words will be spoken when you press space")
+                self.present_text(_("Words will be spoken when you press space"))
             else:
-                self.present_text(
-                    "Words will not be spoken when you press space"
-                )
+                self.present_text(_("Words will not be spoken when you press space"))
             self.play_sound("Accept")
         else:
-            self.present_text("Failed to change word echo setting")
+            self.present_text(_("Failed to change word echo setting"))
             self.play_sound("Error")

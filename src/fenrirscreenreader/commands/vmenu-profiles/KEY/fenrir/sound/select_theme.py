@@ -18,7 +18,7 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Select sound theme"
+        return _("Select sound theme")
 
     def run(self):
         current_theme = self.get_setting("sound", "theme", "default")
@@ -27,7 +27,7 @@ class command(config_command):
         )
 
         # Present current theme
-        self.present_text(f"Current sound theme: {current_theme}")
+        self.present_text(_("Current sound theme: {0}").format(current_theme))
 
         # Look for available sound themes
         sound_paths = self.env[
@@ -49,13 +49,13 @@ class command(config_command):
             success = self.set_setting("sound", "theme", new_theme)
 
             if success:
-                self.present_text(f"Sound theme changed to: {new_theme}")
+                self.present_text(_("Sound theme changed to: {0}").format(new_theme))
                 self.play_sound("Accept")
             else:
-                self.present_text("Failed to change sound theme")
+                self.present_text(_("Failed to change sound theme"))
                 self.play_sound("Error")
         else:
-            self.present_text("Only default sound theme is available")
+            self.present_text(_("Only default sound theme is available"))
             self.play_sound("Cancel")
 
     def get_available_themes(self, searchPaths):

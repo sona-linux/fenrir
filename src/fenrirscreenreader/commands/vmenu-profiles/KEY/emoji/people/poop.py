@@ -1,3 +1,5 @@
+from fenrirscreenreader.core.i18n import _
+
 class command():
     def initialize(self, environment):
         self.env = environment
@@ -10,13 +12,13 @@ class command():
         pass
     
     def getDescription(self):
-        return "Poop emoji"
+        return _("Poop emoji")
     
     def run(self):
         self.env["runtime"]["MemoryManager"].add_value_to_first_index(
             "clipboardHistory", self.emoji
         )
         self.env["runtime"]["OutputManager"].present_text(
-            "Added poop to clipboard", 
+            _("Added poop to clipboard"),
             interrupt=False, flush=False
         )

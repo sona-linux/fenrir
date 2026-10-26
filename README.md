@@ -153,6 +153,12 @@ By default Fenrir uses:
 - **Input driver**: evdevDriver for Linux TTY, x11Driver for `fenrir -x`
 - **Screen driver**: vcsaDriver for Linux TTY, ptyDriver for `fenrir -x`
 
+The VMenu word-echo and sound toggles take effect immediately. Exclusive
+keyboard access is staged: save settings, then restart Fenrir to apply it.
+Until restart, Fenrir retains the active keyboard-grabbing mode so existing
+devices can be released correctly. Toggling it again before restart changes
+the staged choice. Unsaved changes are discarded when Fenrir exits.
+
 ## Audio Configuration
 
 Both PulseAudio and PipeWire require special configuration to allow console applications running as root (like Fenrir) to route audio to your regular user session. This is normal audio system behavior, not a Fenrir issue.
@@ -815,11 +821,51 @@ This mode requires `python-xlib`.
 For users who want a dedicated PTY/terminal screen reader instead of Fenrir's Linux console focus, see TDSR: https://github.com/tspivey/tdsr
 
 ## Localization
-Translation files are located in the `locale/` directory. To install translations:
+
+Fenrir's announcements and help text use GNU gettext. The message template is
+`tools/fenrir.pot`; contributors maintain translations in `locale/` as `.po`
+files. Compiled `fenrir.mo` files are installed by both `setup.py` and `install.sh`.
+Fenrir selects its interface language from `LANGUAGE`, `LC_ALL`, `LC_MESSAGES`,
+or `LANG` at startup. The `[speech] language` setting controls synthesis, not
+the interface language. Messages without a translation fall back to English.
+
+Install GNU gettext to use the maintenance tool. Run these commands from the
+checkout root; the tool itself also works from other working directories:
+
+```bash
+# Refresh only the template; leave every language catalog untouched.
+./tools/generate_translations.sh
+
+# Check template freshness and validate catalogs without changing files.
+./tools/generate_translations.sh check
+
+# Translator workflow: merge new messages into one catalog.
+./tools/generate_translations.sh update locale/de/LC_MESSAGES/fenrir.po
+# Translate empty entries and review fuzzy entries in your PO editor.
+./tools/generate_translations.sh check locale/de/LC_MESSAGES/fenrir.po
+./tools/generate_translations.sh compile locale/de/LC_MESSAGES/fenrir.po
+```
+
+`update` requires explicit catalog paths and preserves existing translations
+for review. `compile` with no paths builds all catalogs after validating them.
+Catalog paths are relative to your current working directory. Neither operation
+installs anything or requires root. To start a new language, run `msginit` with
+the template and create its catalog under `locale/LANGUAGE/LC_MESSAGES/`.
+
+Developers should translate complete messages before formatting values:
+`_("Loading voices for {module}").format(module=module)`. Do not pass an f-string
+or an already formatted sentence to `_()`. Keep placeholders intact in
+translations, use `ngettext()` for counts, and leave application contents,
+clipboard data, filenames, and configuration identifiers unchanged. The tool
+also extracts built-in menu labels, key names, and color names that are looked
+up dynamically. Custom profiles must supply their own translated descriptions
+and catalogs.
+
+To install a compiled catalog manually:
 
 ```bash
 # Copy translation file to system location
-sudo cp locale/your_language/LC_MESSAGES/fenrir.mo /usr/share/locale/your_language/LC_MESSAGES/fenrir.mo
+sudo install -m644 -D locale/your_language/LC_MESSAGES/fenrir.mo /usr/share/locale/your_language/LC_MESSAGES/fenrir.mo
 ```
 
 Available languages:
@@ -828,6 +874,36 @@ Available languages:
 - Polish (pl)
 - Portuguese (pt)
 - Russian (ru)
+
+## AI-assisted contributions
+
+AI-assisted contributions are welcome. The person submitting a contribution
+remains responsible for reviewing and testing the changes before submission.
+Please do not submit automatically generated changes without human review.
+
+Before making changes:
+
+- Read the contributing guide, if present, and this README.
+- Confirm that you are working against the current maintained repository and branch.
+- Check whether the issue still exists in the current code.
+
+Before submitting:
+
+- Review the generated diff.
+- Test the changed behavior.
+- Run the project's existing test suite where practical.
+- Consider code paths affected indirectly and test those as well.
+- Clearly describe what was changed and how it was tested.
+
+AI coding assistants must call the contributor's attention to these requirements
+and provide concrete testing steps for the intended change and plausible
+regressions. Newly created tests alone are not sufficient. Leave submission to
+the contributor after they have reviewed and tested the result.
+
+For email patches, assistants should offer guidance with configuring
+`git send-email`, creating a scoped commit or patch series, running
+`git format-patch`, reviewing the generated patch, sending a test message when
+appropriate, and sending the final patches to the contribution address.
 
 ## Documentation and Support
 

@@ -23,7 +23,7 @@ class command:
 
     def run(self):
         self.env["runtime"]["OutputManager"].present_text(
-            "ok i run open save", interrupt=True
+            _("ok i run open save"), interrupt=True
         )
 
     def set_callback(self, callback):

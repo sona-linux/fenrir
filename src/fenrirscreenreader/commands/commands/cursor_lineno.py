@@ -30,7 +30,7 @@ class command:
         )
         self.env["runtime"]["OutputManager"].announce_active_cursor()
         self.env["runtime"]["OutputManager"].present_text(
-            " line number", interrupt=False
+            _(" line number"), interrupt=False
         )
 
     def set_callback(self, callback):

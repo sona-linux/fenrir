@@ -8,9 +8,9 @@ from fenrirscreenreader.core.i18n import _
 from fenrirscreenreader.utils import x_clipboard
 
 
-def read_clipboard():
+def read_clipboard(display):
     """Read the graphical clipboard without accessing Fenrir state."""
-    return x_clipboard.read_text(scan_displays=True)
+    return x_clipboard.read_text(display, scan_displays=True)
 
 
 class command:
@@ -32,8 +32,11 @@ class command:
         return _("imports the graphical clipboard to Fenrir's clipboard")
 
     def run(self):
+        display = self.env["runtime"]["SettingsManager"].get_setting(
+            "clipboard", "sync_display"
+        )
         task_id = self.env["runtime"]["BackgroundTaskManager"].submit_task(
-            read_clipboard, self._handle_result
+            read_clipboard, self._handle_result, display
         )
         if task_id is not None:
             self._task_ids.add(task_id)
@@ -43,14 +46,14 @@ class command:
         clipboard_content = result.get("value")
         if not result.get("succeeded"):
             self.env["runtime"]["OutputManager"].present_text(
-                result.get("error", "Clipboard import failed"),
+                result.get("error", _("Clipboard import failed")),
                 sound_icon="",
                 interrupt=False,
             )
             return
         if not clipboard_content or not isinstance(clipboard_content, str):
             self.env["runtime"]["OutputManager"].present_text(
-                "No text found in clipboard or no accessible display",
+                _("No text found in clipboard or no accessible display"),
                 interrupt=True,
             )
             return
@@ -58,8 +61,11 @@ class command:
         self.env["runtime"]["MemoryManager"].add_value_to_first_index(
             "clipboardHistory", clipboard_content
         )
+        sync_manager = self.env["runtime"].get("ClipboardSyncManager")
+        if sync_manager:
+            sync_manager.mark_imported_from_x(clipboard_content)
         self.env["runtime"]["OutputManager"].present_text(
-            "Import to Clipboard",
+            _("Import to Clipboard"),
             sound_icon="CopyToClipboard",
             interrupt=True,
         )

@@ -12,7 +12,7 @@ class command:
     def initialize(self, environment):
         self.env = environment
         self.test_message = (
-            "Voice test: The quick brown fox jumps over the lazy dog."
+            _("Voice test: The quick brown fox jumps over the lazy dog.")
         )
 
     def shutdown(self):

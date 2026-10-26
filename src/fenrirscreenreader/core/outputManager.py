@@ -520,9 +520,9 @@ class OutputManager:
 
     def announce_active_cursor(self, interrupt_p=False):
         if self.env["runtime"]["CursorManager"].is_review_mode():
-            self.present_text(" review cursor ", interrupt=interrupt_p)
+            self.present_text(_(" review cursor "), interrupt=interrupt_p)
         else:
-            self.present_text(" text cursor ", interrupt=interrupt_p)
+            self.present_text(_(" text cursor "), interrupt=interrupt_p)
 
     def reset_SpeechDriver(self):
         """Reset speech driver to clean state - called by settings_manager"""

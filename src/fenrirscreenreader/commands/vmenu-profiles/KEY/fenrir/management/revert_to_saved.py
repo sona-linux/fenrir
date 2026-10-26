@@ -14,11 +14,11 @@ class command:
         pass
 
     def get_description(self):
-        return "Discard temporary changes and revert to saved settings"
+        return _("Discard temporary changes and revert to saved settings")
 
     def run(self):
         self.env["runtime"]["OutputManager"].present_text(
-            "Reverting to saved configuration...", interrupt=True
+            _("Reverting to saved configuration..."), interrupt=True
         )
 
         try:
@@ -49,24 +49,24 @@ class command:
                     )
 
             self.env["runtime"]["OutputManager"].present_text(
-                "Successfully reverted to saved settings",
+                _("Successfully reverted to saved settings"),
                 interrupt=False,
                 flush=False,
             )
             self.env["runtime"]["OutputManager"].present_text(
-                "All temporary changes have been discarded",
+                _("All temporary changes have been discarded"),
                 interrupt=False,
                 flush=False,
             )
 
         except Exception as e:
             self.env["runtime"]["OutputManager"].present_text(
-                f"Error reverting settings: {str(e)}",
+                _("Error reverting settings: {0}").format(str(e)),
                 interrupt=False,
                 flush=False,
             )
             self.env["runtime"]["OutputManager"].present_text(
-                "You may need to restart Fenrir", interrupt=False, flush=False
+                _("You may need to restart Fenrir"), interrupt=False, flush=False
             )
 
     def set_callback(self, callback):

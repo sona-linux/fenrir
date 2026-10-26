@@ -19,17 +19,17 @@ class command(config_command):
         super().__init__()
 
     def get_description(self):
-        return "Reset configuration to default settings"
+        return _("Reset configuration to default settings")
 
     def run(self):
-        self.present_text("WARNING: This will reset all settings to defaults")
-        self.present_text("Creating backup before reset...")
+        self.present_text(_("WARNING: This will reset all settings to defaults"))
+        self.present_text(_("Creating backup before reset..."))
 
         # Create backup first
         backupSuccess, backupMessage = self.backup_config(announce=False)
         if not backupSuccess:
             self.present_text(
-                "Failed to create backup. Reset cancelled for safety.",
+                _("Failed to create backup. Reset cancelled for safety."),
                 interrupt=False,
             )
             self.play_sound("Error")
@@ -47,19 +47,19 @@ class command(config_command):
                 self.reload_config()
 
                 self.present_text(
-                    "Configuration reset to defaults successfully",
+                    _("Configuration reset to defaults successfully"),
                     interrupt=False,
                     flush=False,
                 )
                 self.present_text(
-                    "Please restart Fenrir for all changes to take effect",
+                    _("Please restart Fenrir for all changes to take effect"),
                     interrupt=False,
                     flush=False,
                 )
 
             except Exception as e:
                 self.present_text(
-                    f"Failed to reset configuration: {str(e)}",
+                    _("Failed to reset configuration: {0}").format(str(e)),
                     interrupt=False,
                     flush=False,
                 )
@@ -154,19 +154,19 @@ class command(config_command):
                 self.config.write(configfile)
 
             self.present_text(
-                "Basic default configuration created",
+                _("Basic default configuration created"),
                 interrupt=False,
                 flush=False,
             )
             self.present_text(
-                "Please restart Fenrir for changes to take effect",
+                _("Please restart Fenrir for changes to take effect"),
                 interrupt=False,
                 flush=False,
             )
 
         except Exception as e:
             self.present_text(
-                f"Failed to create default configuration: {str(e)}",
+                _("Failed to create default configuration: {0}").format(str(e)),
                 interrupt=False,
                 flush=False,
             )

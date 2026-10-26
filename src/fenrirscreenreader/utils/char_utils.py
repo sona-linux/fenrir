@@ -4,6 +4,7 @@
 # Fenrir TTY screen reader
 # By Chrys, Storm Dragon, and contributors.
 
+from fenrirscreenreader.core.i18n import _
 from fenrirscreenreader.core import debug
 
 
@@ -155,7 +156,7 @@ def present_char_for_review(
         if " " in env["punctuation"]["PUNCTDICT"]:
             announce_char = env["punctuation"]["PUNCTDICT"][" "]
         else:
-            announce_char = "space"
+            announce_char = _("space")
         env["runtime"]["OutputManager"].present_text(
             announce_char, interrupt=interrupt, flush=flush
         )

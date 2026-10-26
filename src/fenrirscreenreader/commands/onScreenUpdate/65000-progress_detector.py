@@ -19,7 +19,7 @@ class command:
         pass
 
     def get_description(self):
-        return "Detects progress patterns for progress bar monitoring"
+        return _("Detects progress patterns for progress bar monitoring")
 
     def run(self):
         # Only run if progress monitoring is enabled
