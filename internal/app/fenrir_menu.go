@@ -27,7 +27,15 @@ import (
 )
 
 func (ui *internalUI) open_settings(settings config.Settings, path string, liveQuick ...config.Settings) {
-	generation, err := ui.begin(preferences.MenuTitle)
+	ui.open_settings_context(settings, path, nil, preferences.MenuTitle, "", liveQuick...)
+}
+
+func (ui *internalUI) open_application_settings(settings config.Settings, path string, base config.Settings, name string) {
+	ui.open_settings_context(settings, path, &base, i18n.Format("{0} application settings", name), i18n.Format("{0} application settings saved.", name))
+}
+
+func (ui *internalUI) open_settings_context(settings config.Settings, path string, applicationBase *config.Settings, title string, savedMessage string, liveQuick ...config.Settings) {
+	generation, err := ui.begin(title)
 	if err != nil {
 		ui.failed("Could not open Fenrir Menu: {0}", err)
 		return
@@ -47,7 +55,16 @@ func (ui *internalUI) open_settings(settings config.Settings, path string, liveQ
 	previewChanged := ui.changed
 	speechOverride := ui.speechOverride
 	go func() {
-		doc, err := config.Open_document(path, settings)
+		var doc *config.Document
+		var err error
+		if applicationBase != nil {
+			doc, err = config.Open_application_document(path, *applicationBase)
+			if err == nil {
+				doc.Settings = settings
+			}
+		} else {
+			doc, err = config.Open_document(path, settings)
+		}
 		if err != nil {
 			ui.post(uiUpdate{generation: generation, close: true, speech: i18n.Format("Could not open Fenrir Menu: {0}", err.Error())})
 			return
@@ -62,10 +79,19 @@ func (ui *internalUI) open_settings(settings config.Settings, path string, liveQ
 		if ui.discoverChoices != nil {
 			discovery = ui.discoverChoices(doc.Settings)
 		}
-		session, err := preferences.New_session(doc.Settings, doc.Order, discovery.Choices(doc.Settings))
+		var session *interaction.Session
+		if applicationBase != nil {
+			session, err = preferences.New_application_session(doc.Settings, doc.Order, title, discovery.Choices(doc.Settings))
+		} else {
+			session, err = preferences.New_session(doc.Settings, doc.Order, discovery.Choices(doc.Settings))
+		}
 		if err != nil {
 			ui.post(uiUpdate{generation: generation, close: true, speech: i18n.Format("Could not open Fenrir Menu: {0}", err.Error())})
 			return
+		}
+		readSettings := preferences.Settings
+		if applicationBase != nil {
+			readSettings = preferences.Application_settings
 		}
 		previous := doc.Settings
 		catalogs := map[string]preferences.Discovery{previous.Presentation.Speech.Driver: discovery}
@@ -77,7 +103,7 @@ func (ui *internalUI) open_settings(settings config.Settings, path string, liveQ
 				previewChanged(session)
 			}
 			if ui.cancelTest != nil {
-				draft, err := preferences.Settings(session, doc.Settings)
+				draft, err := readSettings(session, doc.Settings)
 				if err != nil || draft.Presentation.Speech != tested {
 					ui.stop_test()
 				}
@@ -121,7 +147,7 @@ func (ui *internalUI) open_settings(settings config.Settings, path string, liveQ
 		var action func(string, *interaction.Session)
 		action = func(name string, session *interaction.Session) {
 			if name == "test-synthesizer" {
-				draft, err := preferences.Settings(session, doc.Settings)
+				draft, err := readSettings(session, doc.Settings)
 				if err != nil {
 					ui.test_failed(err)
 					return
@@ -169,7 +195,7 @@ func (ui *internalUI) open_settings(settings config.Settings, path string, liveQ
 			if name != "save" {
 				return
 			}
-			draft, err := preferences.Settings(session, doc.Settings)
+			draft, err := readSettings(session, doc.Settings)
 			if err != nil {
 				ui.failed("Could not save settings: {0}", err)
 				return
@@ -184,6 +210,9 @@ func (ui *internalUI) open_settings(settings config.Settings, path string, liveQ
 					ui.onClosed = nil // Successful save commits the form preview.
 				}
 				ui.update(uiUpdate{generation: generation, close: true})
+				if applicationBase != nil {
+					ui.voice.Say(savedMessage)
+				}
 			}) {
 				ui.session = nil
 			}

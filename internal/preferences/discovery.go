@@ -119,6 +119,9 @@ func (d Discovery) Refresh_speech(session *interaction.Session, previous *config
 		"presentation.speech.voice":    &next.Presentation.Speech.Voice,
 	} {
 		control, ok := values[path]
+		if !ok && path == "presentation.speech.driver" {
+			continue
+		}
 		if !ok || control.Selected < 0 || control.Selected >= len(control.Choices) {
 			return false
 		}

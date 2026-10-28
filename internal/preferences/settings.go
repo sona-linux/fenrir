@@ -38,10 +38,18 @@ type Choices map[string][]config.Choice
 const MenuTitle = "Fenrir Menu"
 
 func New_session(settings config.Settings, order []string, discovered ...Choices) (*interaction.Session, error) {
+	return new_session(settings, order, MenuTitle, false, discovered...)
+}
+
+func New_application_session(settings config.Settings, order []string, title string, discovered ...Choices) (*interaction.Session, error) {
+	return new_session(settings, order, title, true, discovered...)
+}
+
+func new_session(settings config.Settings, order []string, title string, application bool, discovered ...Choices) (*interaction.Session, error) {
 	if err := settings.Validate(); err != nil {
 		return nil, err
 	}
-	form := interaction.Form{Type: interaction.TabForm, Title: MenuTitle}
+	form := interaction.Form{Type: interaction.TabForm, Title: title}
 	for _, section := range config.Ordered_sections(config.Sections(), order) {
 		if section.Label == "" {
 			continue
@@ -50,6 +58,9 @@ func New_session(settings config.Settings, order []string, discovered ...Choices
 		var append_section func(config.Section, string) error
 		append_section = func(section config.Section, group string) error {
 			for _, definition := range section.Settings {
+				if application && !config.Application_setting(definition.Path) {
+					continue
+				}
 				control, err := make_control(definition, settings, discovered)
 				if err != nil {
 					return err
@@ -75,6 +86,9 @@ func New_session(settings config.Settings, order []string, discovered ...Choices
 		}
 		if err := append_section(section, ""); err != nil {
 			return nil, err
+		}
+		if len(tab.Controls) == 0 {
+			continue
 		}
 		tab.Controls = append(tab.Controls, interaction.Control{ID: "ok", Label: "OK", Kind: interaction.Button, Action: "save"}, interaction.Control{ID: "cancel", Label: "Cancel", Kind: interaction.Button, Action: "cancel"})
 		form.Tabs = append(form.Tabs, tab)
@@ -137,15 +151,25 @@ func make_control(definition config.Definition, settings config.Settings, discov
 }
 
 func Settings(session *interaction.Session, base config.Settings) (config.Settings, error) {
+	return settings_values(session, base, false)
+}
+
+func Application_settings(session *interaction.Session, base config.Settings) (config.Settings, error) {
+	return settings_values(session, base, true)
+}
+
+func settings_values(session *interaction.Session, base config.Settings, application bool) (config.Settings, error) {
 	values := session.Values()
 	// Visibility follows the form's selected driver, including unsaved switches.
-	driver := values["presentation.speech.driver"]
-	if driver.Selected < 0 || driver.Selected >= len(driver.Choices) {
+	driver, hasDriver := values["presentation.speech.driver"]
+	if (!application && !hasDriver) || (hasDriver && (driver.Selected < 0 || driver.Selected >= len(driver.Choices))) {
 		return config.Settings{}, fmt.Errorf("invalid speech driver selection")
 	}
-	base.Presentation.Speech.Driver = driver.Choices[driver.Selected].ID
+	if hasDriver {
+		base.Presentation.Speech.Driver = driver.Choices[driver.Selected].ID
+	}
 	for _, definition := range config.Definitions() {
-		if !definition.Available(base) {
+		if !definition.Available(base) || (application && !config.Application_setting(definition.Path)) {
 			continue
 		}
 		control, ok := values[definition.Path]

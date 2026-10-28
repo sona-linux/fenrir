@@ -114,6 +114,8 @@ func (a *application) loop(ticks <-chan time.Time) error {
 		select {
 		case discovery := <-a.speechChoices:
 			a.quick.discovery = discovery
+		case loaded := <-a.overrideLoads:
+			loaded()
 		case result := <-a.speechResults:
 			a.speech_result(result)
 			if len(a.overrides) != 0 || a.overrideCurrent != nil {
@@ -126,6 +128,7 @@ func (a *application) loop(ticks <-chan time.Time) error {
 			a.spellcheck_result(result)
 		case err := <-a.saver.results:
 			a.settings_save_result(err)
+			a.overrideDirty = true
 			a.quitting = a.quitAfterSave
 		case result := <-scriptResults:
 			if err := a.poll_input(false); err != nil {

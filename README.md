@@ -153,9 +153,13 @@ Quick settings are available without opening the menu:
 Quick settings take effect during the session; save them to keep them for the
 next launch.
 
-Application overrides are selected manually and never saved. While an override
-is selected, saving reports **Save unavailable.** A detected return to a shell
-prompt, selecting Default, or restarting Fenrir clears its temporary changes.
+Application overrides are selected manually and never selected automatically
+at startup. While an application override is active, the settings menu and
+save shortcut save its preferences to `applications/<name>.toml` inside the
+ordinary settings save directory. For example, Ninjam uses
+`applications/ninjam.toml`. Only customized values are stored; other values
+inherit ordinary settings. Returning to a shell prompt or selecting Default
+restores your ordinary settings, including previous unsaved adjustments.
 See [application overrides](docs/user.md#application-overrides) for details and
 Ninjam's temporary region shortcuts. In the laptop layout, reading the current
 attributes now uses **Fenrir+Shift+A**.

@@ -66,11 +66,11 @@ msgstr "Zangado"
 msgid "Apple"
 msgstr "Maçã"
 
-#: internal/app/application_overrides.go:237
+#: internal/app/application_overrides.go:325
 msgid "Application"
 msgstr "Aplicativo"
 
-#: internal/app/application_overrides.go:236
+#: internal/app/application_overrides.go:324
 msgid "Applications"
 msgstr "Aplicativos"
 
@@ -162,8 +162,8 @@ msgstr "Borboleta"
 msgid "Canada"
 msgstr "Canadá"
 
-#: internal/app/application_overrides.go:238
-#: internal/preferences/settings.go:79
+#: internal/app/application_overrides.go:326
+#: internal/preferences/settings.go:93
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -255,7 +255,7 @@ msgstr "Limpar região dinâmica 9"
 msgid "Clipboard"
 msgstr "Área de transferência"
 
-#: internal/app/application.go:142 internal/app/application.go:145
+#: internal/app/application.go:144 internal/app/application.go:147
 #: internal/app/clipboard.go:218 internal/app/clipboard.go:374
 msgid "Clipboard import failed"
 msgstr "Falha ao importar a área de transferência"
@@ -288,8 +288,13 @@ msgstr "Legal"
 msgid "Could not check spelling: {0}"
 msgstr "Não foi possível verificar a ortografia: {0}"
 
-#: internal/app/application_overrides.go:241
-#: internal/app/application_overrides.go:245
+#: internal/app/application_overrides.go:278
+#: internal/app/application_overrides.go:83
+msgid "Could not load application settings: {0}"
+msgstr "Não foi possível carregar as configurações do aplicativo: {0}"
+
+#: internal/app/application_overrides.go:329
+#: internal/app/application_overrides.go:333
 msgid "Could not open Applications: {0}"
 msgstr "Não foi possível abrir Aplicativos: {0}"
 
@@ -297,8 +302,8 @@ msgstr "Não foi possível abrir Aplicativos: {0}"
 msgid "Could not open Emoji Menu: {0}"
 msgstr "Não foi possível abrir o menu de emojis: {0}"
 
-#: internal/app/fenrir_menu.go:32 internal/app/fenrir_menu.go:52
-#: internal/app/fenrir_menu.go:67 internal/app/runtime_settings.go:133
+#: internal/app/fenrir_menu.go:40 internal/app/fenrir_menu.go:69
+#: internal/app/fenrir_menu.go:89 internal/app/runtime_settings.go:133
 msgid "Could not open Fenrir Menu: {0}"
 msgstr "Não foi possível abrir o menu do Fenrir: {0}"
 
@@ -306,8 +311,8 @@ msgstr "Não foi possível abrir o menu do Fenrir: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Não foi possível abrir o menu de ortografia: {0}"
 
-#: internal/app/application_overrides.go:104
-#: internal/app/application_overrides.go:208
+#: internal/app/application_overrides.go:161
+#: internal/app/application_overrides.go:296
 msgid "Could not restore application settings: {0}"
 msgstr "Não foi possível restaurar as configurações do aplicativo: {0}"
 
@@ -315,8 +320,8 @@ msgstr "Não foi possível restaurar as configurações do aplicativo: {0}"
 msgid "Could not save exceptions: {0}"
 msgstr "Não foi possível salvar as exceções: {0}"
 
-#: internal/app/fenrir_menu.go:174 internal/app/fenrir_menu.go:180
-#: internal/app/runtime_settings.go:172 internal/app/runtime_settings.go:199
+#: internal/app/fenrir_menu.go:200 internal/app/fenrir_menu.go:206
+#: internal/app/runtime_settings.go:176 internal/app/runtime_settings.go:204
 msgid "Could not save settings: {0}"
 msgstr "Não foi possível salvar as configurações: {0}"
 
@@ -336,12 +341,12 @@ msgstr "Adaga"
 msgid "Date format"
 msgstr "Formato da data"
 
-#: internal/app/application_overrides.go:230
+#: internal/app/application_overrides.go:318
 msgid "Default"
 msgstr "Padrão"
 
-#: internal/app/application_overrides.go:129
-#: internal/app/application_overrides.go:182
+#: internal/app/application_overrides.go:186
+#: internal/app/application_overrides.go:242
 msgid "Default settings restored"
 msgstr "Configurações padrão restauradas"
 
@@ -446,7 +451,7 @@ msgstr ""
 msgid "Face with symbols"
 msgstr "Rosto com símbolos"
 
-#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:155
+#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:159
 msgid "Failed to save settings."
 msgstr "Falha ao salvar as configurações."
 
@@ -490,7 +495,7 @@ msgstr "Mãos juntas"
 msgid "Food"
 msgstr "Comida"
 
-#: internal/app/commands.go:145
+#: internal/app/commands.go:143
 msgid "Forward next keypress"
 msgstr "Avançar próxima tecla pressionada"
 
@@ -732,7 +737,7 @@ msgstr "Enjoado"
 msgid "Netherlands"
 msgstr "Países Baixos"
 
-#: internal/app/application_overrides.go:230
+#: internal/app/application_overrides.go:318
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
@@ -740,7 +745,7 @@ msgstr "NetworkManager"
 msgid "New channel"
 msgstr "Novo canal"
 
-#: internal/app/application_overrides.go:230
+#: internal/app/application_overrides.go:318
 msgid "Ninjam"
 msgstr "Ninjam"
 
@@ -794,7 +799,7 @@ msgstr "Fora do modo de revisão"
 msgid "Not in window Mode"
 msgstr "Não no Modo de Janela"
 
-#: internal/preferences/settings.go:79
+#: internal/preferences/settings.go:93
 msgid "OK"
 msgstr "OK"
 
@@ -856,11 +861,11 @@ msgid ""
 msgstr ""
 "Apresenta o texto selecionado que será copiado para a área de transferência"
 
-#: internal/app/commands.go:131
+#: internal/app/commands.go:129
 msgid "Progress monitoring disabled"
 msgstr "Monitoramento de progresso desativado"
 
-#: internal/app/commands.go:129
+#: internal/app/commands.go:127
 msgid "Progress monitoring enabled"
 msgstr "Monitoramento de progresso ativado"
 
@@ -1012,7 +1017,7 @@ msgstr "Triste"
 msgid "Santa"
 msgstr "Papai Noel"
 
-#: internal/app/runtime_settings.go:151 internal/app/runtime_settings.go:168
+#: internal/app/runtime_settings.go:155 internal/app/runtime_settings.go:172
 msgid "Save unavailable."
 msgstr "Salvamento indisponível."
 
@@ -1036,7 +1041,7 @@ msgstr "Dizer “erro ortográfico”"
 msgid "Screaming"
 msgstr "Gritando"
 
-#: internal/app/commands.go:154 internal/app/scripts.go
+#: internal/app/commands.go:152 internal/app/scripts.go
 msgid "Script failed"
 msgstr "O script falhou"
 
@@ -1084,8 +1089,8 @@ msgstr "Definir uma região dinâmica a partir de uma ou duas marcas"
 msgid "Set window begin and end marks"
 msgstr "Definir marcas de início e fim da janela"
 
-#: internal/app/application_overrides.go:114
-#: internal/app/application_overrides.go:227 internal/app/commands.go:84
+#: internal/app/application_overrides.go:171
+#: internal/app/application_overrides.go:315 internal/app/commands.go:84
 msgid "Settings are busy"
 msgstr "As configurações estão ocupadas"
 
@@ -1233,11 +1238,11 @@ msgstr "Símbolos"
 msgid "Taco"
 msgstr "Taco"
 
-#: internal/preferences/settings.go:72
+#: internal/preferences/settings.go:83
 msgid "Test synthesizer"
 msgstr "Testar sintetizador"
 
-#: internal/app/fenrir_menu.go:139
+#: internal/app/fenrir_menu.go:165
 msgid "Testing voice"
 msgstr "Testando a voz"
 
@@ -2198,7 +2203,7 @@ msgstr "tom da fala"
 msgid "speech rate"
 msgstr "velocidade da fala"
 
-#: internal/app/commands.go:140
+#: internal/app/commands.go:138
 msgid "speech temporary disabled"
 msgstr "fala temporariamente desativada"
 
@@ -2293,9 +2298,17 @@ msgstr "piscadela"
 msgid "{0} added to dictionary"
 msgstr "{0} adicionado ao dicionário"
 
-#: internal/app/application_overrides.go:147
+#: internal/app/application_overrides.go:207
 msgid "{0} application override selected"
 msgstr "Configurações do aplicativo {0} selecionadas"
+
+#: internal/app/fenrir_menu.go:34
+msgid "{0} application settings"
+msgstr "Configurações do aplicativo {0}"
+
+#: internal/app/fenrir_menu.go:34 internal/app/remote_persistence.go:131
+msgid "{0} application settings saved."
+msgstr "Configurações do aplicativo {0} salvas."
 
 #: internal/interaction/presentation.go:53
 msgid "{0} button"

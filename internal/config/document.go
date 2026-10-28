@@ -34,11 +34,13 @@ import (
 // Document retains file identity and table order for an isolated edit. Version
 // is metadata, not a UI tab. Omitted tables follow in schema order.
 type Document struct {
-	Settings Settings
-	Order    []string
-	path     string
-	original []byte
-	existed  bool
+	Settings          Settings
+	Order             []string
+	path              string
+	original          []byte
+	existed           bool
+	applicationBase   *Settings
+	applicationFields map[string]bool
 }
 
 func read_document(path string) ([]byte, error) {
@@ -155,6 +157,9 @@ func (d *Document) Save(settings Settings) error {
 	}
 	if err := settings.Validate(); err != nil {
 		return err
+	}
+	if d.applicationBase != nil {
+		return d.save_application(settings)
 	}
 	// The same schema drives persistence and the form, including nested groups.
 	var output bytes.Buffer

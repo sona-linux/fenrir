@@ -121,9 +121,7 @@ func (a *application) handle_command(id command.ID) {
 	case command.ProgressMonitor:
 		a.quick.mark_changed("presentation.progress.enabled")
 		a.settings.live.Presentation.Progress.Enabled = !a.settings.live.Presentation.Progress.Enabled
-		if a.overrideCurrent == nil {
-			a.settings.saveDraft.Presentation.Progress = a.settings.live.Presentation.Progress
-		}
+		a.settings.saveDraft.Presentation.Progress = a.settings.live.Presentation.Progress
 		a.engine.Configure_progress(a.settings.live.Presentation.Progress.Enabled)
 		if a.settings.live.Presentation.Progress.Enabled {
 			a.voice.Say(i18n.T("Progress monitoring enabled"))
@@ -176,9 +174,7 @@ func (a *application) review_command(id command.ID) {
 	}
 	switch id {
 	case command.ToggleTracking:
-		if a.overrideCurrent == nil {
-			a.settings.saveDraft.Reading.Mode = a.engine.Tracking_mode()
-		}
+		a.settings.saveDraft.Reading.Mode = a.engine.Tracking_mode()
 	}
 	if spelling := result.Spelling; spelling != nil && !a.temporarySilence {
 		a.voice.say_spelling(*spelling)

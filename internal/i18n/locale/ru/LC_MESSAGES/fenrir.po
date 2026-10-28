@@ -65,11 +65,11 @@ msgstr "Злость"
 msgid "Apple"
 msgstr "Яблоко"
 
-#: internal/app/application_overrides.go:237
+#: internal/app/application_overrides.go:325
 msgid "Application"
 msgstr "Приложение"
 
-#: internal/app/application_overrides.go:236
+#: internal/app/application_overrides.go:324
 msgid "Applications"
 msgstr "Приложения"
 
@@ -161,8 +161,8 @@ msgstr "Бабочка"
 msgid "Canada"
 msgstr "Канада"
 
-#: internal/app/application_overrides.go:238
-#: internal/preferences/settings.go:79
+#: internal/app/application_overrides.go:326
+#: internal/preferences/settings.go:93
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -254,7 +254,7 @@ msgstr "Очистить динамическую область 9"
 msgid "Clipboard"
 msgstr "Буфер обмена"
 
-#: internal/app/application.go:142 internal/app/application.go:145
+#: internal/app/application.go:144 internal/app/application.go:147
 #: internal/app/clipboard.go:218 internal/app/clipboard.go:374
 msgid "Clipboard import failed"
 msgstr "Не удалось импортировать буфер обмена"
@@ -287,8 +287,13 @@ msgstr "Круто"
 msgid "Could not check spelling: {0}"
 msgstr "Не удалось проверить правописание: {0}"
 
-#: internal/app/application_overrides.go:241
-#: internal/app/application_overrides.go:245
+#: internal/app/application_overrides.go:278
+#: internal/app/application_overrides.go:83
+msgid "Could not load application settings: {0}"
+msgstr "Не удалось загрузить настройки приложения: {0}"
+
+#: internal/app/application_overrides.go:329
+#: internal/app/application_overrides.go:333
 msgid "Could not open Applications: {0}"
 msgstr "Не удалось открыть меню приложений: {0}"
 
@@ -296,8 +301,8 @@ msgstr "Не удалось открыть меню приложений: {0}"
 msgid "Could not open Emoji Menu: {0}"
 msgstr "Не удалось открыть меню эмодзи: {0}"
 
-#: internal/app/fenrir_menu.go:32 internal/app/fenrir_menu.go:52
-#: internal/app/fenrir_menu.go:67 internal/app/runtime_settings.go:133
+#: internal/app/fenrir_menu.go:40 internal/app/fenrir_menu.go:69
+#: internal/app/fenrir_menu.go:89 internal/app/runtime_settings.go:133
 msgid "Could not open Fenrir Menu: {0}"
 msgstr "Не удалось открыть меню Fenrir: {0}"
 
@@ -305,8 +310,8 @@ msgstr "Не удалось открыть меню Fenrir: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Не удалось открыть меню проверки правописания: {0}"
 
-#: internal/app/application_overrides.go:104
-#: internal/app/application_overrides.go:208
+#: internal/app/application_overrides.go:161
+#: internal/app/application_overrides.go:296
 msgid "Could not restore application settings: {0}"
 msgstr "Не удалось восстановить настройки приложения: {0}"
 
@@ -314,8 +319,8 @@ msgstr "Не удалось восстановить настройки прил
 msgid "Could not save exceptions: {0}"
 msgstr "Не удалось сохранить исключения: {0}"
 
-#: internal/app/fenrir_menu.go:174 internal/app/fenrir_menu.go:180
-#: internal/app/runtime_settings.go:172 internal/app/runtime_settings.go:199
+#: internal/app/fenrir_menu.go:200 internal/app/fenrir_menu.go:206
+#: internal/app/runtime_settings.go:176 internal/app/runtime_settings.go:204
 msgid "Could not save settings: {0}"
 msgstr "Не удалось сохранить настройки: {0}"
 
@@ -335,12 +340,12 @@ msgstr "Кинжал"
 msgid "Date format"
 msgstr "Формат даты"
 
-#: internal/app/application_overrides.go:230
+#: internal/app/application_overrides.go:318
 msgid "Default"
 msgstr "По умолчанию"
 
-#: internal/app/application_overrides.go:129
-#: internal/app/application_overrides.go:182
+#: internal/app/application_overrides.go:186
+#: internal/app/application_overrides.go:242
 msgid "Default settings restored"
 msgstr "Настройки по умолчанию восстановлены"
 
@@ -442,7 +447,7 @@ msgstr "Экспорт текущего буфера обмена fenrir в бу
 msgid "Face with symbols"
 msgstr "Лицо с символами"
 
-#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:155
+#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:159
 msgid "Failed to save settings."
 msgstr "Не удалось сохранить настройки."
 
@@ -486,7 +491,7 @@ msgstr "Сложенные ладони"
 msgid "Food"
 msgstr "Еда"
 
-#: internal/app/commands.go:145
+#: internal/app/commands.go:143
 msgid "Forward next keypress"
 msgstr "Переслать следующую клавишу."
 
@@ -725,7 +730,7 @@ msgstr "Тошнота"
 msgid "Netherlands"
 msgstr "Нидерланды"
 
-#: internal/app/application_overrides.go:230
+#: internal/app/application_overrides.go:318
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
@@ -733,7 +738,7 @@ msgstr "NetworkManager"
 msgid "New channel"
 msgstr "Новый канал"
 
-#: internal/app/application_overrides.go:230
+#: internal/app/application_overrides.go:318
 msgid "Ninjam"
 msgstr "Ninjam"
 
@@ -786,7 +791,7 @@ msgstr "Нет в режиме просмотра."
 msgid "Not in window Mode"
 msgstr "Не в режиме окна."
 
-#: internal/preferences/settings.go:79
+#: internal/preferences/settings.go:93
 msgid "OK"
 msgstr "ОК"
 
@@ -848,11 +853,11 @@ msgid ""
 msgstr ""
 "Сообщает текущий выбранный текст, который будет скопирован в буфер обмена."
 
-#: internal/app/commands.go:131
+#: internal/app/commands.go:129
 msgid "Progress monitoring disabled"
 msgstr "Отслеживание хода выполнения отключено"
 
-#: internal/app/commands.go:129
+#: internal/app/commands.go:127
 msgid "Progress monitoring enabled"
 msgstr "Отслеживание хода выполнения включено"
 
@@ -1004,7 +1009,7 @@ msgstr "Грусть"
 msgid "Santa"
 msgstr "Дед Мороз"
 
-#: internal/app/runtime_settings.go:151 internal/app/runtime_settings.go:168
+#: internal/app/runtime_settings.go:155 internal/app/runtime_settings.go:172
 msgid "Save unavailable."
 msgstr "Сохранение недоступно."
 
@@ -1028,7 +1033,7 @@ msgstr "Говорить «ошибка»"
 msgid "Screaming"
 msgstr "Крик"
 
-#: internal/app/commands.go:154 internal/app/scripts.go
+#: internal/app/commands.go:152 internal/app/scripts.go
 msgid "Script failed"
 msgstr "Ошибка сценария"
 
@@ -1076,8 +1081,8 @@ msgstr "Задать динамическую область по одной и�
 msgid "Set window begin and end marks"
 msgstr "Установка начала и конца окна"
 
-#: internal/app/application_overrides.go:114
-#: internal/app/application_overrides.go:227 internal/app/commands.go:84
+#: internal/app/application_overrides.go:171
+#: internal/app/application_overrides.go:315 internal/app/commands.go:84
 msgid "Settings are busy"
 msgstr "Настройки заняты"
 
@@ -1225,11 +1230,11 @@ msgstr "Символы"
 msgid "Taco"
 msgstr "Тако"
 
-#: internal/preferences/settings.go:72
+#: internal/preferences/settings.go:83
 msgid "Test synthesizer"
 msgstr "Проверить синтезатор"
 
-#: internal/app/fenrir_menu.go:139
+#: internal/app/fenrir_menu.go:165
 msgid "Testing voice"
 msgstr "Проверка голоса"
 
@@ -2182,7 +2187,7 @@ msgstr "высота голоса"
 msgid "speech rate"
 msgstr "скорость речи"
 
-#: internal/app/commands.go:140
+#: internal/app/commands.go:138
 msgid "speech temporary disabled"
 msgstr "Речь временно отключена"
 
@@ -2277,9 +2282,17 @@ msgstr "подмигивание"
 msgid "{0} added to dictionary"
 msgstr "{0} добавлено в словарь"
 
-#: internal/app/application_overrides.go:147
+#: internal/app/application_overrides.go:207
 msgid "{0} application override selected"
 msgstr "Выбраны настройки приложения {0}"
+
+#: internal/app/fenrir_menu.go:34
+msgid "{0} application settings"
+msgstr "Настройки приложения {0}"
+
+#: internal/app/fenrir_menu.go:34 internal/app/remote_persistence.go:131
+msgid "{0} application settings saved."
+msgstr "Настройки приложения {0} сохранены."
 
 #: internal/interaction/presentation.go:53
 msgid "{0} button"

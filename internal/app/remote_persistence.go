@@ -10,6 +10,7 @@ import (
 
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/control"
+	"git.stormux.org/storm/fenrir/internal/i18n"
 )
 
 // These operations run only after the shared credential and settings gates.
@@ -27,6 +28,9 @@ func (a *application) remote_settings_request(text string, request control.Reque
 		return "Settings are busy; try again after the current operation", false
 	}
 	if verb == "SET" {
+		if err := a.check_application_remote(text); err != nil {
+			return err.Error(), false
+		}
 		updated, err := remote_settings(a.effective_settings(), text)
 		if err != nil {
 			return err.Error(), false
@@ -77,8 +81,11 @@ func (a *application) remote_settings_request(text string, request control.Reque
 		}
 		return a.reset_remote_settings(), false
 	}
-	path := a.options.ConfigPath
+	path := a.settings_path()
 	if verb == "SAVEAS" {
+		if a.overrideCurrent != nil {
+			return "SAVEAS is unavailable in application settings", false
+		}
 		// A root TTY reader also admits its active console user for ordinary
 		// commands. That must not grant arbitrary root-owned file writes.
 		if request.UID != 0 && request.UID != os.Geteuid() {
@@ -89,7 +96,7 @@ func (a *application) remote_settings_request(text string, request control.Reque
 	if path == "" || strings.ContainsAny(path, "\x00\r\n") {
 		return "A valid settings destination is required", false
 	}
-	if !a.saver.save(a.ctx, path, a.settings_to_save()) {
+	if !a.start_settings_save(path, a.settings_to_save()) {
 		return "Settings are busy; try again after the current operation", false
 	}
 	a.saver.revision = a.settings.remoteRevision
@@ -119,6 +126,9 @@ func (a *application) settings_save_result(err error) {
 			response = "Could not save settings: " + err.Error()
 		}
 		remote_reply(reply, response)
+	} else if a.overrideCurrent != nil && err == nil {
+		a.saver.busy = false
+		a.voice.Say(i18n.Format("{0} application settings saved.", i18n.T(a.overrideCurrent.adapter.Name())))
 	} else {
 		a.saver.result(err, a.voice)
 	}
@@ -148,10 +158,6 @@ func (a *application) reset_remote_settings() string {
 	updated, persisted, err := a.remote_reset_state()
 	if err != nil {
 		return err.Error()
-	}
-	if a.overrideCurrent != nil {
-		a.apply_remote_state(updated, false)
-		return ""
 	}
 	a.settings.saveDraft = persisted
 	_, speechOverridden := a.settings.remoteFields["speech#enabled"]
@@ -202,4 +208,19 @@ func copy_remote_settings(target *config.Settings, source config.Settings, field
 			target.Screen.IgnoredVTs = append([]int{}, source.Screen.IgnoredVTs...)
 		}
 	}
+}
+
+// Screen routing is global and has no application-profile counterpart.
+func (a *application) check_application_remote(text string) error {
+	if a.overrideCurrent == nil {
+		return nil
+	}
+	_, parameters, _ := strings.Cut(text, " ")
+	for _, assignment := range remote_assignments(parameters) {
+		path, _, _ := strings.Cut(assignment, "=")
+		if strings.EqualFold(strings.TrimSpace(path), "screen#ignore_screen") {
+			return fmt.Errorf("screen#ignore_screen is unavailable in application settings")
+		}
+	}
+	return nil
 }
