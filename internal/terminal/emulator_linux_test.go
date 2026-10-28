@@ -140,6 +140,27 @@ func TestPTYAlternateScreenResizeAndScroll(t *testing.T) {
 	}
 }
 
+func TestPTYReverseSearchPromptReplacement(t *testing.T) {
+	for _, promptWidth := range []int{2, 23, 24, 25, 26, 40} {
+		t.Run(fmt.Sprint(promptWidth), func(t *testing.T) {
+			emulator, err := new_emulator(3, 80)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer emulator.close()
+			engine := reader.New()
+			emulator.feed([]byte(strings.Repeat("p", promptWidth-2) + "$ "))
+			engine.Update(emulator.snapshot(true, false))
+			// Bash Readline repaints the prompt and clears any remaining tail.
+			searchPrompt := "(reverse-i-search)`': "
+			emulator.feed([]byte("\r" + searchPrompt + "\x1b[K"))
+			if got := engine.Update(emulator.snapshot(true, false)); len(got) != 1 || got[0].Character != nil || strings.TrimRight(got[0].Text, " ") != strings.TrimRight(searchPrompt, " ") {
+				t.Fatalf("search prompt: got %+v, want %q", got, searchPrompt)
+			}
+		})
+	}
+}
+
 func TestPTYCarriageReturnEraseAndCursorEcho(t *testing.T) {
 	emulator, err := new_emulator(3, 20)
 	if err != nil {
