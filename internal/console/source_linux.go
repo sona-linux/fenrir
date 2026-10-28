@@ -38,6 +38,7 @@ import (
 type Source struct {
 	root       string
 	state      func(string) (bool, bool, bool, error)
+	usage      func(string) (uint16, error)
 	changes    *os.File
 	watcher    *readinessWatcher
 	ignoredVTs atomic.Uint64 // Paste checks policy from its background worker.
@@ -64,7 +65,7 @@ func OpenSource() (*Source, error) {
 		changes.Close()
 		return nil, err
 	}
-	source := &Source{root: "/", state: query_state, changes: changes, watcher: watcher}
+	source := &Source{root: "/", state: query_state, usage: query_usage, changes: changes, watcher: watcher}
 	if err := watcher.add(int(changes.Fd())); err != nil {
 		source.Close()
 		return nil, fmt.Errorf("watch foreground console: %w", err)
@@ -93,6 +94,21 @@ func (s *Source) active() (int, bool, bool, bool, error) {
 	}
 	if s.ignoredVTs.Load()&(uint64(1)<<uint(number)) != 0 {
 		return number, false, false, false, nil
+	}
+	// Opening an unused ttyN, even with O_NOCTTY, marks it occupied and can
+	// race an on-demand login service's VT_GETSTATE check. Query through tty1
+	// first, leaving the target untouched until another program has opened it.
+	// Do not use tty0: that alias opens the foreground console itself.
+	// tty1 retains its boot-console behavior; the kernel's bitmap cannot
+	// describe tty16..tty63, so those also retain their existing behavior.
+	if s.usage != nil && number > 1 && number < 16 {
+		mask, err := s.usage(filepath.Join(s.root, "dev/tty1"))
+		if err != nil {
+			return number, false, false, false, fmt.Errorf("query console use: %w", err)
+		}
+		if mask&(uint16(1)<<uint(number)) == 0 {
+			return number, false, false, false, nil
+		}
 	}
 	textMode, numLock, capsLock, err := s.state(filepath.Join(s.root, "dev", name))
 	return number, textMode, numLock, capsLock, err

@@ -60,4 +60,17 @@ func TestConsolePasteRejectsChangedTargetAndFailedInjection(t *testing.T) {
 	if err != nil || len(data) != 0 {
 		t.Fatal("paste wrote to terminal output", data, err)
 	}
+	source.Configure_ignored_vts(nil)
+	source.usage = func(string) (uint16, error) { return 3, nil }
+	source.state = func(string) (bool, bool, bool, error) {
+		t.Fatal("paste queried unused target")
+		return true, false, false, nil
+	}
+	// Missing target distinguishes a pre-open rejection from an open failure.
+	if err := os.Remove(filepath.Join(root, "dev/tty2")); err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Paste(context.Background(), "text", 2); err == nil || !strings.Contains(err.Error(), "active VT changed") {
+		t.Fatal("paste opened unused console before checking usage", err)
+	}
 }

@@ -25,6 +25,7 @@ package console
 #include <libevdev/libevdev.h>
 #include <libevdev/libevdev-uinput.h>
 #include <linux/kd.h>
+#include <linux/vt.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
 #include <errno.h>
@@ -33,6 +34,13 @@ package console
 static int console_state(int fd, int *mode, unsigned char *leds) {
     if (ioctl(fd, KDGETMODE, mode) < 0) return -errno;
     if (*mode == KD_TEXT && ioctl(fd, KDGKBLED, leds) < 0) return -errno;
+    return 0;
+}
+
+static int console_usage(int fd, unsigned short *mask) {
+    struct vt_stat state;
+    if (ioctl(fd, VT_GETSTATE, &state) < 0) return -errno;
+    *mask = state.v_state;
     return 0;
 }
 
@@ -67,6 +75,19 @@ func kernel_error(code C.int) error {
 		return nil
 	}
 	return syscall.Errno(-code)
+}
+
+func query_usage(path string) (uint16, error) {
+	file, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOCTTY, 0)
+	if err != nil {
+		return 0, err
+	}
+	defer file.Close()
+	var mask C.ushort
+	if err := kernel_error(C.console_usage(C.int(file.Fd()), &mask)); err != nil {
+		return 0, err
+	}
+	return uint16(mask), nil
 }
 
 func query_state(path string) (bool, bool, bool, error) {

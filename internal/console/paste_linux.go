@@ -41,6 +41,18 @@ import (
 // mode and the active VT before each byte; never follow a VT switch mid-paste.
 // Kernels that deny TIOCSTI return their error without reporting success.
 func (s *Source) Paste(ctx context.Context, text string, terminal int) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	// Check before opening the target: otherwise our own descriptor would
+	// make an unused console pass the occupancy check below.
+	number, textMode, _, _, err := s.active()
+	if err != nil {
+		return err
+	}
+	if number != terminal || !textMode {
+		return fmt.Errorf("clipboard paste stopped: active VT changed")
+	}
 	path := filepath.Join(s.root, "dev", fmt.Sprintf("tty%d", terminal))
 	file, err := os.OpenFile(path, os.O_WRONLY|syscall.O_NOCTTY|syscall.O_NONBLOCK, 0)
 	if err != nil {
