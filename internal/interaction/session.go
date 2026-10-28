@@ -145,6 +145,9 @@ func (s *Session) Set_choices(tabID, controlID string, choices []Choice) {
 }
 
 func (s *Session) move_focus(delta int) {
+	if s.focus >= 0 && s.form.Tabs[s.tab].Controls[s.focus].Kind == List {
+		s.form.Tabs[s.tab].Controls[s.focus].Text = ""
+	}
 	count := len(s.form.Tabs[s.tab].Controls) + 1
 	for range count {
 		s.focus = (s.focus+1+delta+count)%count - 1
@@ -223,6 +226,9 @@ func (s *Session) Handle(key Key) Result {
 	if control.Kind == Grid {
 		return s.grid(control, key)
 	}
+	if control.Kind == List {
+		return s.list(control, key)
+	}
 	if key.Ctrl {
 		return Result{}
 	}
@@ -249,17 +255,6 @@ func (s *Session) Handle(key Key) Result {
 			return Result{}
 		}
 		control.Number = math.Max(control.Min, math.Min(control.Max, math.Round((control.Number+delta)*1e9)/1e9))
-	case List:
-		switch key.Name {
-		case "up":
-			control.Selected = (control.Selected + len(control.Items) - 1) % len(control.Items)
-		case "down":
-			control.Selected = (control.Selected + 1) % len(control.Items)
-		case "enter":
-			return Result{Action: control.Action}
-		default:
-			return Result{}
-		}
 	case ComboBox:
 		switch key.Name {
 		case "up", "left":

@@ -759,6 +759,7 @@ msgid "No chat message received"
 msgstr "Nie odebrano wiadomości czatu"
 
 #: internal/interaction/grid.go:43 internal/interaction/grid.go:79
+#: internal/interaction/list.go:46
 msgid "No matches"
 msgstr "Brak dopasowań"
 

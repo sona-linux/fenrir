@@ -754,6 +754,7 @@ msgid "No chat message received"
 msgstr "Сообщения чата не получены"
 
 #: internal/interaction/grid.go:43 internal/interaction/grid.go:79
+#: internal/interaction/list.go:46
 msgid "No matches"
 msgstr "Совпадений нет"
 

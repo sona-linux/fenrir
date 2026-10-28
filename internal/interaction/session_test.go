@@ -126,7 +126,7 @@ func TestListCategoryFormReturnsSelectionWithoutSideEffects(t *testing.T) {
 		t.Fatal(err)
 	}
 	session.Handle(Key{Name: "tab"})
-	if got := session.Handle(Key{Name: "up"}).Speech; got != "Items Second" {
+	if got := session.Handle(Key{Name: "up"}).Speech; got != "Second" {
 		t.Fatal(got)
 	}
 	if got := session.Handle(Key{Name: "enter"}).Action; got != "choose" {
