@@ -102,19 +102,23 @@ func connect_options(options Options) (*wire, error) {
 	if err != nil {
 		return nil, err
 	}
-	return connect_endpoint(endpoint, options.autospawn)
+	return connect_endpoint(endpoint, options.autospawn, automatic_server_address(options.Socket))
 }
 
-func connect_endpoint(endpoint serverAddress, autospawn bool) (*wire, error) {
+func connect_endpoint(endpoint serverAddress, autospawn, systemFallback bool) (*wire, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*commandTimeout)
 	defer cancel()
 	dialer := &net.Dialer{Timeout: commandTimeout}
+	dial := serverDialer(dialer.DialContext)
+	if systemFallback {
+		dial = dial_with_system_fallback(dial)
+	}
 	var conn net.Conn
 	var err error
 	if autospawn {
-		conn, err = connect_with_autospawn(ctx, endpoint, dialer.DialContext, spawn_server)
+		conn, err = connect_with_autospawn(ctx, endpoint, dial, spawn_server)
 	} else {
-		conn, err = dialer.DialContext(ctx, endpoint.network, endpoint.address)
+		conn, err = dial(ctx, endpoint.network, endpoint.address)
 	}
 	if err != nil {
 		return nil, err
@@ -170,7 +174,7 @@ func Open(options Options) (*Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	data, err := connect_endpoint(endpoint, true)
+	data, err := connect_endpoint(endpoint, true, automatic_server_address(options.Socket))
 	if err != nil {
 		return nil, fmt.Errorf("connect Speech Dispatcher at %s: %w", endpoint.address, err)
 	}
@@ -221,7 +225,11 @@ func Open(options Options) (*Client, error) {
 		return fail(fmt.Errorf("invalid Speech Dispatcher client ID"))
 	}
 	client.id = strconv.FormatUint(id, 10)
-	client.control, err = connect_endpoint(endpoint, false)
+	// Bind control to the same server selected for data, including fallback.
+	if endpoint.network == "unix" {
+		endpoint.address = data.conn.RemoteAddr().String()
+	}
+	client.control, err = connect_endpoint(endpoint, false, false)
 	if err != nil {
 		return fail(err)
 	}

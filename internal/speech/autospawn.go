@@ -19,6 +19,26 @@ import (
 
 type serverDialer func(context.Context, string, string) (net.Conn, error)
 
+// Automatic connections prefer the user's server, then the system service.
+// Preserve the user's endpoint error if neither server is available so that
+// autospawn still targets the user's socket, never the system socket.
+func dial_with_system_fallback(dial serverDialer) serverDialer {
+	return func(ctx context.Context, network, address string) (net.Conn, error) {
+		conn, err := dial(ctx, network, address)
+		if ctx.Err() != nil || network != "unix" || (!errors.Is(err, syscall.ENOENT) && !errors.Is(err, syscall.ECONNREFUSED)) {
+			return conn, err
+		}
+		systemConn, systemErr := dial(ctx, "unix", "/run/speech-dispatcher/speechd.sock")
+		if systemErr == nil {
+			return systemConn, nil
+		}
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		return nil, err
+	}
+}
+
 // Like Python speechd, try the existing server first, then ask the daemon to
 // spawn according to its own configuration. Never start a local daemon for a
 // remote TCP endpoint, and never stop a daemon owned by the session.

@@ -122,3 +122,23 @@ func TestDefaultSocketWithoutRuntimeOrCacheEnvironment(t *testing.T) {
 		t.Fatalf("socket %q, want %q", got, want)
 	}
 }
+
+func TestAutomaticServerAddressHonorsOverrides(t *testing.T) {
+	t.Setenv("SPEECHD_ADDRESS", "")
+	t.Setenv("SPEECHD_SOCKET", "")
+	if !automatic_server_address("") {
+		t.Fatal("default address disables system fallback")
+	}
+	if automatic_server_address("/custom.sock") {
+		t.Fatal("explicit socket allows system fallback")
+	}
+	t.Setenv("SPEECHD_SOCKET", "/legacy.sock")
+	if automatic_server_address("") {
+		t.Fatal("legacy socket allows system fallback")
+	}
+	t.Setenv("SPEECHD_ADDRESS", "unix_socket:/address.sock")
+	t.Setenv("SPEECHD_SOCKET", "")
+	if automatic_server_address("") {
+		t.Fatal("explicit address allows system fallback")
+	}
+}

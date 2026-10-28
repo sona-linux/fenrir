@@ -233,3 +233,54 @@ func TestNativeSpeechDispatcherColdStart(t *testing.T) {
 		})
 	}
 }
+
+func TestSystemSocketFallback(t *testing.T) {
+	for _, test := range []struct {
+		name        string
+		userError   error
+		systemError error
+		wantSystem  bool
+	}{
+		{"user first", nil, nil, false},
+		{"missing user", syscall.ENOENT, nil, true},
+		{"stale user", syscall.ECONNREFUSED, nil, true},
+		{"permission denied", syscall.EACCES, nil, false},
+		{"both absent", syscall.ENOENT, syscall.ENOENT, true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			client, server := net.Pipe()
+			defer client.Close()
+			defer server.Close()
+			var addresses []string
+			dial := func(_ context.Context, network, address string) (net.Conn, error) {
+				addresses = append(addresses, address)
+				if network != "unix" {
+					t.Fatalf("network = %s", network)
+				}
+				err := test.userError
+				if address == "/run/speech-dispatcher/speechd.sock" {
+					err = test.systemError
+				}
+				if err != nil {
+					return nil, err
+				}
+				return client, nil
+			}
+			got, err := dial_with_system_fallback(dial)(context.Background(), "unix", "/user/speechd.sock")
+			want := []string{"/user/speechd.sock"}
+			if test.wantSystem {
+				want = append(want, "/run/speech-dispatcher/speechd.sock")
+			}
+			if !reflect.DeepEqual(addresses, want) {
+				t.Fatalf("dialed %v, want %v", addresses, want)
+			}
+			if test.userError == nil || test.wantSystem && test.systemError == nil {
+				if err != nil || got != client {
+					t.Fatalf("connection = %v, %v", got, err)
+				}
+			} else if !errors.Is(err, test.userError) {
+				t.Fatalf("error = %v, want %v", err, test.userError)
+			}
+		})
+	}
+}

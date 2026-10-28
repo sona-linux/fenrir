@@ -88,3 +88,8 @@ func parse_server_address(address string) (serverAddress, error) {
 		return serverAddress{}, fmt.Errorf("unsupported Speech Dispatcher address %q", address)
 	}
 }
+
+// Explicit settings select exactly one server; only defaults use fallback.
+func automatic_server_address(socket string) bool {
+	return socket == "" && os.Getenv("SPEECHD_ADDRESS") == "" && os.Getenv("SPEECHD_SOCKET") == ""
+}
