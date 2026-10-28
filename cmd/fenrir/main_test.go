@@ -21,7 +21,9 @@ import (
 	"bytes"
 	"flag"
 	"os"
+	"os/user"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -159,5 +161,55 @@ func TestDriverChoiceUsesSameValidationForFileAndCLI(t *testing.T) {
 		if got := run([]string{"--config", path, "--speech-driver=" + driver, "--punctuation-profile", "../../config/punctuation/default.toml", "--check-config"}, &stdout, &stderr); got != 2 || !strings.Contains(stderr.String(), "unknown speech driver") {
 			t.Fatal(got, stderr.String())
 		}
+	}
+}
+
+func TestStartupWithoutHome(t *testing.T) {
+	account, err := user.LookupId(strconv.Itoa(os.Geteuid()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	settingsPath := filepath.Join(t.TempDir(), "settings.toml")
+	if err := config.Save(settingsPath, config.Defaults()); err != nil {
+		t.Fatal(err)
+	}
+	for _, unset := range []bool{false, true} {
+		name := "empty"
+		if unset {
+			name = "unset"
+		}
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("HOME", "")
+			if unset {
+				if err := os.Unsetenv("HOME"); err != nil {
+					t.Fatal(err)
+				}
+			}
+			var stdout, stderr bytes.Buffer
+			args := []string{"-f", "--config", settingsPath, "--keyboard-layout", "../../config/keyboard/desktop.toml", "--punctuation-profile", "../../config/punctuation/default.toml", "--check-config"}
+			if status := run(args, &stdout, &stderr); status != 0 {
+				t.Fatalf("exit %d: %s%s", status, &stdout, &stderr)
+			}
+			if home := os.Getenv("HOME"); home != account.HomeDir {
+				t.Fatalf("HOME=%q, want effective account home %q", home, account.HomeDir)
+			}
+			// Later startup code and child processes must see the same home.
+			if cache, err := os.UserCacheDir(); err != nil || !filepath.IsAbs(cache) {
+				t.Fatalf("cache directory=%q: %v", cache, err)
+			}
+		})
+	}
+}
+
+func TestStartupPreservesExplicitHome(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	output := filepath.Join(t.TempDir(), "settings.toml")
+	var stdout, stderr bytes.Buffer
+	if status := run([]string{"--write-config", output}, &stdout, &stderr); status != 0 {
+		t.Fatalf("exit %d: %s%s", status, &stdout, &stderr)
+	}
+	if got := os.Getenv("HOME"); got != home {
+		t.Fatalf("HOME=%q, want explicit home %q", got, home)
 	}
 }

@@ -25,7 +25,9 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"os/user"
 	"path/filepath"
+	"strconv"
 	"syscall"
 	"time"
 
@@ -98,6 +100,10 @@ func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error)
 	if *showVersion {
 		fmt.Fprintln(stdout, "fenrir", version.Label())
 		return 0
+	}
+	if err := initialize_home(); err != nil {
+		fmt.Fprintln(stderr, "fenrir: settings:", err)
+		return 2
 	}
 	settings, path, err := load_settings(flags, *configPath, *rate, *module, devices, *keyboardLayout, *driver, *punctuationProfile)
 	if err != nil {
@@ -240,4 +246,21 @@ func load_settings(flags *flag.FlagSet, requested string, rate int, module strin
 		}
 	})
 	return settings, path, settings.Validate()
+}
+
+// Service managers need not export HOME. Resolve it once before configuration
+// discovery so all resources and child processes use the effective account's
+// home, while preserving explicitly supplied environments (including sudo).
+func initialize_home() error {
+	if os.Getenv("HOME") != "" {
+		return nil
+	}
+	account, err := user.LookupId(strconv.Itoa(os.Geteuid()))
+	if err != nil {
+		return fmt.Errorf("look up effective user home: %w", err)
+	}
+	if !filepath.IsAbs(account.HomeDir) {
+		return fmt.Errorf("effective user home is not an absolute path: %q", account.HomeDir)
+	}
+	return os.Setenv("HOME", account.HomeDir)
 }
