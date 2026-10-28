@@ -176,7 +176,7 @@ msgstr "Katze"
 msgid "Chains"
 msgstr "Ketten"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:256
+#: internal/applicationoverrides/ninjam/ninjam.go:273
 msgid "Channel name {0}"
 msgstr "Kanalname {0}"
 
@@ -184,7 +184,7 @@ msgstr "Kanalname {0}"
 msgid "Character echo"
 msgstr "Zeichenansage"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:103
+#: internal/applicationoverrides/ninjam/ninjam.go:105
 msgid "Chat message"
 msgstr "Chatnachricht"
 
@@ -277,7 +277,7 @@ msgstr "Sarg"
 msgid "Column number for cursor"
 msgstr "Spaltennummer des Cursors"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:145
+#: internal/applicationoverrides/ninjam/ninjam.go:159
 msgid "Connection, tempo and interval"
 msgstr "Verbindung, Tempo und Intervall"
 
@@ -346,7 +346,7 @@ msgstr "Standard"
 msgid "Default settings restored"
 msgstr "Standardeinstellungen wiederhergestellt"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:262
+#: internal/applicationoverrides/ninjam/ninjam.go:279
 msgid "Delete channel"
 msgstr "Kanal löschen"
 
@@ -569,11 +569,11 @@ msgstr "Einrückung"
 msgid "India"
 msgstr "Indien"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:259
+#: internal/applicationoverrides/ninjam/ninjam.go:276
 msgid "Input {0}"
 msgstr "Eingang {0}"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:141
+#: internal/applicationoverrides/ninjam/ninjam.go:155
 msgid "Interval position {0} of {1}"
 msgstr "Intervallposition {0} von {1}"
 
@@ -605,7 +605,7 @@ msgstr "Tastatur"
 msgid "Last clipboard "
 msgstr "Letzte Zwischenablage "
 
-#: internal/applicationoverrides/ninjam/ninjam.go:145
+#: internal/applicationoverrides/ninjam/ninjam.go:159
 msgid "Latest chat message"
 msgstr "Letzte Chatnachricht"
 
@@ -649,7 +649,7 @@ msgstr "Live-Bereich {0}: {1}"
 msgid "Live regions cleared"
 msgstr "Live-Bereiche gelöscht"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:232
+#: internal/applicationoverrides/ninjam/ninjam.go:247
 msgid "Local channel {0}"
 msgstr "Lokaler Kanal {0}"
 
@@ -657,11 +657,11 @@ msgstr "Lokaler Kanal {0}"
 msgid "Mage"
 msgstr "Magier"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:222
+#: internal/applicationoverrides/ninjam/ninjam.go:237
 msgid "Master"
 msgstr "Hauptausgang"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:224
+#: internal/applicationoverrides/ninjam/ninjam.go:239
 msgid "Metronome"
 msgstr "Metronom"
 
@@ -730,7 +730,7 @@ msgstr "Niederlande"
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:265
+#: internal/applicationoverrides/ninjam/ninjam.go:282
 msgid "New channel"
 msgstr "Neuer Kanal"
 
@@ -738,11 +738,11 @@ msgstr "Neuer Kanal"
 msgid "Ninjam"
 msgstr "Ninjam"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:79
+#: internal/applicationoverrides/ninjam/ninjam.go:81
 msgid "Ninjam information unavailable"
 msgstr "Ninjam-Informationen nicht verfügbar"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:63
+#: internal/applicationoverrides/ninjam/ninjam.go:65
 msgid ""
 "Ninjam regions: 1 latest chat message; 2 selected channel or control; 3 "
 "connection, tempo and interval"
@@ -750,7 +750,7 @@ msgstr ""
 "Ninjam-Bereiche: 1 letzte Chatnachricht; 2 ausgewählter Kanal oder "
 "Bedienelement; 3 Verbindung, Tempo und Intervall"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:77
+#: internal/applicationoverrides/ninjam/ninjam.go:79
 msgid "No chat message received"
 msgstr "Keine Chatnachricht empfangen"
 
@@ -762,7 +762,7 @@ msgstr "Keine Treffer"
 msgid "No reading regions set"
 msgstr "Keine Lesebereiche festgelegt"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:268
+#: internal/applicationoverrides/ninjam/ninjam.go:285
 msgid "No remote users"
 msgstr "Keine entfernten Benutzer"
 
@@ -873,7 +873,7 @@ msgstr "Satzzeichenprofil"
 msgid "Quick menu not available"
 msgstr "Schnellmenü nicht verfügbar"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:271
+#: internal/applicationoverrides/ninjam/ninjam.go:288
 msgid "Quit Ninjam"
 msgstr "Ninjam beenden"
 
@@ -957,7 +957,7 @@ msgstr "Liest die Attribute an der aktuellen Cursorposition"
 msgid "Reads from the top of the screen to the cursor position"
 msgstr "Liest vom oberen Bildschirmrand bis zur Cursorposition"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:229
+#: internal/applicationoverrides/ninjam/ninjam.go:244
 msgid "Remote {0}, channel {1}"
 msgstr "Entfernt {0}, Kanal {1}"
 
@@ -969,7 +969,7 @@ msgstr "Marken entfernen"
 msgid "Removes marks from selected text"
 msgstr "Entfernt die Markierungen des ausgewählten Textes"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:111
+#: internal/applicationoverrides/ninjam/ninjam.go:113
 msgid "Rename channel"
 msgstr "Kanal umbenennen"
 
@@ -1061,7 +1061,7 @@ msgstr "Temporäre Anwendungseinstellungen auswählen"
 msgid "Select sound theme"
 msgstr "Klangthema auswählen"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:145
+#: internal/applicationoverrides/ninjam/ninjam.go:159
 msgid "Selected channel or control"
 msgstr "Ausgewählter Kanal oder Bedienelement"
 
@@ -1316,7 +1316,7 @@ msgstr ""
 msgid "Volume"
 msgstr "Lautstärke"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:253
+#: internal/applicationoverrides/ninjam/ninjam.go:270
 msgid "Volume and pan {0}"
 msgstr "Lautstärke und Panorama {0}"
 
@@ -1490,6 +1490,10 @@ msgstr "groß"
 #: config/punctuation/rhvoice-en.toml
 msgid "carrot"
 msgstr "Zirkumflex"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:310
+msgid "center"
+msgstr "Mitte"
 
 #: internal/presentation/text.go:68
 msgid "character {0}"
@@ -1883,6 +1887,10 @@ msgstr "Lippen versiegelt"
 msgid "magenta"
 msgstr "magenta"
 
+#: internal/applicationoverrides/ninjam/ninjam.go:300
+msgid "minus {0}"
+msgstr "minus {0}"
+
 #: internal/app/spellcheck.go:22 internal/app/spellcheck_menu.go
 msgid "misspelled"
 msgstr "Falsch geschrieben"
@@ -1915,7 +1923,7 @@ msgstr "bewegt den Lesecursor zum vorherigen Zeichen"
 msgid "moves review to the previous line "
 msgstr "bewegt den Lesecursor zur vorherigen Zeile "
 
-#: internal/applicationoverrides/ninjam/ninjam.go:239
+#: internal/applicationoverrides/ninjam/ninjam.go:255
 msgid "muted"
 msgstr "stummgeschaltet"
 
@@ -1946,11 +1954,11 @@ msgstr "keine Textkonsole"
 msgid "none"
 msgstr "keine"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:247
+#: internal/applicationoverrides/ninjam/ninjam.go:263
 msgid "not receiving"
 msgstr "Empfang aus"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:242
+#: internal/applicationoverrides/ninjam/ninjam.go:258
 msgid "not transmitting"
 msgstr "Übertragung aus"
 
@@ -1983,6 +1991,10 @@ msgstr "Bitte zuerst Start- und Endmarke setzen"
 #: config/punctuation/rhvoice-en.toml
 msgid "plus"
 msgstr "Plus"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:303
+msgid "plus {0}"
+msgstr "plus {0}"
 
 #: internal/command/descriptions.go:23
 msgid "presents the current character."
@@ -2030,7 +2042,7 @@ msgstr "Liest vom Cursor bis zum unteren Bildschirmrand"
 msgid "reads the contents of the current screen"
 msgstr "Liest den Inhalt des aktuellen Bildschirms vor"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:249
+#: internal/applicationoverrides/ninjam/ninjam.go:265
 msgid "receiving"
 msgstr "Empfang an"
 
@@ -2232,7 +2244,7 @@ msgstr "Schaltet den Lernmodus um"
 msgid "tongue out"
 msgstr "Zunge heraus"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:244
+#: internal/applicationoverrides/ninjam/ninjam.go:260
 msgid "transmitting"
 msgstr "Übertragung an"
 
@@ -2253,7 +2265,7 @@ msgstr "deaktiviert"
 msgid "underline"
 msgstr "unterstrichen"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:237
+#: internal/applicationoverrides/ninjam/ninjam.go:253
 msgid "unmuted"
 msgstr "nicht stummgeschaltet"
 
@@ -2296,6 +2308,14 @@ msgstr "{0} Raster. {1}"
 #: internal/app/spellcheck_menu.go:134
 msgid "{0} is already in dictionary"
 msgstr "{0} ist bereits im Wörterbuch"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:313
+msgid "{0} percent left"
+msgstr "{0} Prozent links"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:316
+msgid "{0} percent right"
+msgstr "{0} Prozent rechts"
 
 #: internal/app/spellcheck_menu.go
 msgid "{0} removed"

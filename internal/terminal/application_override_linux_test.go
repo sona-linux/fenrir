@@ -64,8 +64,18 @@ func TestNinjamOverrideTerminalPresentation(t *testing.T) {
 			if got := paint(1, "0.0dB center", "<Username> new"); !slices.Equal(got, []string{"Master Volume and pan 0.0dB center", "<Username> new"}) {
 				t.Fatal(got)
 			}
-			if got := paint(1, "-0.5dB center", "<Username> new"); !slices.Equal(got, []string{"Master Volume and pan -0.5dB center"}) {
+			if got := paint(1, "-0.5dB center", "<Username> new"); !slices.Equal(got, []string{"minus 0.5dB"}) {
 				t.Fatal(got)
+			}
+			for _, trial := range []struct{ value, want string }{
+				{"-0.5dB 1%L", "1 percent left"},
+				{"-0.5dB center", "center"},
+				{"-0.5dB 1%R", "1 percent right"},
+				{"+0.5dB 1%R", "plus 0.5dB"},
+			} {
+				if got := paint(1, trial.value, "<Username> new"); !slices.Equal(got, []string{trial.want}) {
+					t.Fatal(trial.value, got)
+				}
 			}
 		})
 	}

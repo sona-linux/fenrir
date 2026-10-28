@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -214,13 +215,13 @@ func TestNinjamLiveOverride(t *testing.T) {
 	start = len(output)
 	send("\x1bOA")
 	waitFor("edited volume", 2*time.Second, func() bool {
-		return focus() != oldValue && strings.Contains(focus(), "Master Volume and pan") && strings.Contains(strings.Join(output[start:], "\n"), focus())
+		return focus() != oldValue && strings.Contains(focus(), "Master Volume and pan") && slices.Contains(output[start:], "plus 0.5dB")
 	})
 	oldValue = focus()
 	start = len(output)
 	send("\x1bOD")
 	waitFor("edited pan", 2*time.Second, func() bool {
-		return focus() != oldValue && strings.Contains(focus(), "Master Volume and pan") && strings.Contains(strings.Join(output[start:], "\n"), focus())
+		return focus() != oldValue && strings.Contains(focus(), "Master Volume and pan") && slices.Contains(output[start:], "1 percent left")
 	})
 	send("\r")
 	start = len(output)

@@ -174,7 +174,7 @@ msgstr "Кошка"
 msgid "Chains"
 msgstr "Цепи"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:256
+#: internal/applicationoverrides/ninjam/ninjam.go:273
 msgid "Channel name {0}"
 msgstr "Название канала {0}"
 
@@ -182,7 +182,7 @@ msgstr "Название канала {0}"
 msgid "Character echo"
 msgstr "Эхо символов"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:103
+#: internal/applicationoverrides/ninjam/ninjam.go:105
 msgid "Chat message"
 msgstr "Сообщение чата"
 
@@ -275,7 +275,7 @@ msgstr "Гроб"
 msgid "Column number for cursor"
 msgstr "Номер столбца для курсора."
 
-#: internal/applicationoverrides/ninjam/ninjam.go:145
+#: internal/applicationoverrides/ninjam/ninjam.go:159
 msgid "Connection, tempo and interval"
 msgstr "Соединение, темп и интервал"
 
@@ -344,7 +344,7 @@ msgstr "По умолчанию"
 msgid "Default settings restored"
 msgstr "Настройки по умолчанию восстановлены"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:262
+#: internal/applicationoverrides/ninjam/ninjam.go:279
 msgid "Delete channel"
 msgstr "Удалить канал"
 
@@ -566,11 +566,11 @@ msgstr "Отступы"
 msgid "India"
 msgstr "Индия"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:259
+#: internal/applicationoverrides/ninjam/ninjam.go:276
 msgid "Input {0}"
 msgstr "Вход {0}"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:141
+#: internal/applicationoverrides/ninjam/ninjam.go:155
 msgid "Interval position {0} of {1}"
 msgstr "Позиция интервала {0} из {1}"
 
@@ -602,7 +602,7 @@ msgstr "Клавиатура"
 msgid "Last clipboard "
 msgstr "Последний буфер обмена. "
 
-#: internal/applicationoverrides/ninjam/ninjam.go:145
+#: internal/applicationoverrides/ninjam/ninjam.go:159
 msgid "Latest chat message"
 msgstr "Последнее сообщение чата"
 
@@ -646,7 +646,7 @@ msgstr "Динамическая область {0}: {1}"
 msgid "Live regions cleared"
 msgstr "Динамические области очищены"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:232
+#: internal/applicationoverrides/ninjam/ninjam.go:247
 msgid "Local channel {0}"
 msgstr "Локальный канал {0}"
 
@@ -654,11 +654,11 @@ msgstr "Локальный канал {0}"
 msgid "Mage"
 msgstr "Маг"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:222
+#: internal/applicationoverrides/ninjam/ninjam.go:237
 msgid "Master"
 msgstr "Основной выход"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:224
+#: internal/applicationoverrides/ninjam/ninjam.go:239
 msgid "Metronome"
 msgstr "Метроном"
 
@@ -729,7 +729,7 @@ msgstr "Нидерланды"
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:265
+#: internal/applicationoverrides/ninjam/ninjam.go:282
 msgid "New channel"
 msgstr "Новый канал"
 
@@ -737,11 +737,11 @@ msgstr "Новый канал"
 msgid "Ninjam"
 msgstr "Ninjam"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:79
+#: internal/applicationoverrides/ninjam/ninjam.go:81
 msgid "Ninjam information unavailable"
 msgstr "Информация Ninjam недоступна"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:63
+#: internal/applicationoverrides/ninjam/ninjam.go:65
 msgid ""
 "Ninjam regions: 1 latest chat message; 2 selected channel or control; 3 "
 "connection, tempo and interval"
@@ -749,7 +749,7 @@ msgstr ""
 "Области Ninjam: 1 последнее сообщение чата; 2 выбранный канал или элемент "
 "управления; 3 соединение, темп и интервал"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:77
+#: internal/applicationoverrides/ninjam/ninjam.go:79
 msgid "No chat message received"
 msgstr "Сообщения чата не получены"
 
@@ -761,7 +761,7 @@ msgstr "Совпадений нет"
 msgid "No reading regions set"
 msgstr "Области чтения не заданы"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:268
+#: internal/applicationoverrides/ninjam/ninjam.go:285
 msgid "No remote users"
 msgstr "Нет удалённых пользователей"
 
@@ -871,7 +871,7 @@ msgstr "Профиль пунктуации"
 msgid "Quick menu not available"
 msgstr "Быстрое меню недоступно."
 
-#: internal/applicationoverrides/ninjam/ninjam.go:271
+#: internal/applicationoverrides/ninjam/ninjam.go:288
 msgid "Quit Ninjam"
 msgstr "Выйти из Ninjam"
 
@@ -955,7 +955,7 @@ msgstr "Читает атрибуты текущей позиции курсор
 msgid "Reads from the top of the screen to the cursor position"
 msgstr "Чтение сначала экрана до курсора."
 
-#: internal/applicationoverrides/ninjam/ninjam.go:229
+#: internal/applicationoverrides/ninjam/ninjam.go:244
 msgid "Remote {0}, channel {1}"
 msgstr "Удалённый пользователь {0}, канал {1}"
 
@@ -967,7 +967,7 @@ msgstr "Удалить метки."
 msgid "Removes marks from selected text"
 msgstr "Удалить метки из выбранного текста."
 
-#: internal/applicationoverrides/ninjam/ninjam.go:111
+#: internal/applicationoverrides/ninjam/ninjam.go:113
 msgid "Rename channel"
 msgstr "Переименовать канал"
 
@@ -1059,7 +1059,7 @@ msgstr "Выбрать временные настройки приложени�
 msgid "Select sound theme"
 msgstr "Выбрать звуковую тему"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:145
+#: internal/applicationoverrides/ninjam/ninjam.go:159
 msgid "Selected channel or control"
 msgstr "Выбранный канал или элемент управления"
 
@@ -1314,7 +1314,7 @@ msgstr ""
 msgid "Volume"
 msgstr "Громкость"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:253
+#: internal/applicationoverrides/ninjam/ninjam.go:270
 msgid "Volume and pan {0}"
 msgstr "Громкость и панорама {0}"
 
@@ -1488,6 +1488,10 @@ msgstr "большая"
 #: config/punctuation/rhvoice-en.toml
 msgid "carrot"
 msgstr "крышка"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:310
+msgid "center"
+msgstr "центр"
 
 #: internal/presentation/text.go:68
 msgid "character {0}"
@@ -1879,6 +1883,10 @@ msgstr "рот на замке"
 msgid "magenta"
 msgstr "пурпурный"
 
+#: internal/applicationoverrides/ninjam/ninjam.go:300
+msgid "minus {0}"
+msgstr "минус {0}"
+
 #: internal/app/spellcheck.go:22 internal/app/spellcheck_menu.go
 msgid "misspelled"
 msgstr "Орфографическая ошибка"
@@ -1911,7 +1919,7 @@ msgstr "перемещает курсор обзора к предыдущему
 msgid "moves review to the previous line "
 msgstr "Переместить курсор просмотра к предыдущей строке "
 
-#: internal/applicationoverrides/ninjam/ninjam.go:239
+#: internal/applicationoverrides/ninjam/ninjam.go:255
 msgid "muted"
 msgstr "звук выключен"
 
@@ -1942,11 +1950,11 @@ msgstr "нет текстовой консоли"
 msgid "none"
 msgstr "нет"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:247
+#: internal/applicationoverrides/ninjam/ninjam.go:263
 msgid "not receiving"
 msgstr "приём выключен"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:242
+#: internal/applicationoverrides/ninjam/ninjam.go:258
 msgid "not transmitting"
 msgstr "передача выключена"
 
@@ -1979,6 +1987,10 @@ msgstr "Пожалуйста, установите начало и конец."
 #: config/punctuation/rhvoice-en.toml
 msgid "plus"
 msgstr "плюс"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:303
+msgid "plus {0}"
+msgstr "плюс {0}"
 
 #: internal/command/descriptions.go:23
 msgid "presents the current character."
@@ -2026,7 +2038,7 @@ msgstr "Чтение от курсора до конца экрана."
 msgid "reads the contents of the current screen"
 msgstr "Чтение содержимого текущего экрана."
 
-#: internal/applicationoverrides/ninjam/ninjam.go:249
+#: internal/applicationoverrides/ninjam/ninjam.go:265
 msgid "receiving"
 msgstr "приём включён"
 
@@ -2227,7 +2239,7 @@ msgstr "Переключение в режим обучения"
 msgid "tongue out"
 msgstr "высунутый язык"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:244
+#: internal/applicationoverrides/ninjam/ninjam.go:260
 msgid "transmitting"
 msgstr "передача включена"
 
@@ -2248,7 +2260,7 @@ msgstr "не отмечено"
 msgid "underline"
 msgstr "Подчеркнутый"
 
-#: internal/applicationoverrides/ninjam/ninjam.go:237
+#: internal/applicationoverrides/ninjam/ninjam.go:253
 msgid "unmuted"
 msgstr "звук включён"
 
@@ -2291,6 +2303,14 @@ msgstr "{0}, сетка. {1}"
 #: internal/app/spellcheck_menu.go:134
 msgid "{0} is already in dictionary"
 msgstr "{0} уже находится в словаре"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:313
+msgid "{0} percent left"
+msgstr "{0} процентов влево"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:316
+msgid "{0} percent right"
+msgstr "{0} процентов вправо"
 
 #: internal/app/spellcheck_menu.go
 msgid "{0} removed"

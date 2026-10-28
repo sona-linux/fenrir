@@ -22,6 +22,7 @@ import (
 type Adapter struct {
 	previous                                screen.Snapshot
 	focusID, focusText, instruction, status string
+	volumePan                               string
 	chat                                    []string
 	latest                                  string
 	regions                                 []applicationoverrides.Region
@@ -38,6 +39,7 @@ func (a *Adapter) Reset() {
 	a.previous = screen.Snapshot{}
 	a.focusID, a.focusText, a.instruction, a.status = "", "", "", ""
 	a.chat, a.regions, a.historyNavigation = nil, nil, false
+	a.volumePan = ""
 }
 func (a *Adapter) Close() { a.Reset(); a.latest = "" }
 
@@ -98,7 +100,7 @@ func (a *Adapter) Observe(next screen.Snapshot) applicationoverrides.Frame {
 	stable := a.previous.Active && a.previous.Terminal == next.Terminal && a.previous.Generation == next.Generation && a.previous.Rows == next.Rows && a.previous.Cols == next.Cols
 	chatHeight := max(next.Rows/4, 4)
 	chatTop := next.Rows - 2 - chatHeight
-	focusID, focusText := selected_control(next, chatTop)
+	focusID, focusText, volumePan := selected_control(next, chatTop)
 	if next.Y == next.Rows-3 {
 		focusID, focusText = "chat", i18n.T("Chat message")
 		frame.Input = &screen.Region{Left: 0, Top: next.Y, Right: next.Cols - 1, Bottom: next.Y}
@@ -114,7 +116,19 @@ func (a *Adapter) Observe(next screen.Snapshot) applicationoverrides.Frame {
 	}
 	frame.FocusChanged = stable && focusID != "" && a.focusID != "" && focusID != a.focusID
 	if focusText != "" && (!stable || focusText != a.focusText || focusID != a.focusID) {
-		frame.Focus = []presentation.Message{{Text: focusText}}
+		spoken := focusText
+		if stable && focusID == a.focusID && volumePan != "" && a.volumePan != "" {
+			before, after := strings.Fields(a.volumePan), strings.Fields(volumePan)
+			var changed []string
+			if before[0] != after[0] {
+				changed = append(changed, spoken_volume(after[0]))
+			}
+			if before[1] != after[1] {
+				changed = append(changed, spoken_pan(after[1]))
+			}
+			spoken = strings.Join(changed, " ")
+		}
+		frame.Focus = []presentation.Message{{Text: spoken}}
 	}
 	if instruction != "" && (!stable || instruction != a.instruction) {
 		frame.Updates = append(frame.Updates, presentation.Message{Text: instruction})
@@ -146,6 +160,7 @@ func (a *Adapter) Observe(next screen.Snapshot) applicationoverrides.Frame {
 	frame.Regions = slices.Clone(a.regions)
 	chatChanged := !slices.Equal(a.chat, chat)
 	a.previous, a.chat = next, chat
+	a.volumePan = volumePan
 	a.focusID, a.focusText, a.instruction, a.status = focusID, focusText, instruction, status
 	a.historyNavigation = historyNavigation && !chatChanged
 	return frame
@@ -179,9 +194,9 @@ func fields(line []rune) []field {
 	return result
 }
 
-func selected_control(snapshot screen.Snapshot, chatTop int) (string, string) {
+func selected_control(snapshot screen.Snapshot, chatTop int) (string, string, string) {
 	if len(snapshot.Attributes) != len(snapshot.Cells) {
-		return "", ""
+		return "", "", ""
 	}
 	remote, user := false, ""
 	for row := 1; row < snapshot.Rows; row++ {
@@ -232,6 +247,7 @@ func selected_control(snapshot screen.Snapshot, chatTop int) (string, string) {
 				context = i18n.Format("Local channel {0}", controls[0].value)
 			}
 			value := control.value
+			volumePan := ""
 			switch control.label {
 			case "mute":
 				value = i18n.T("unmuted")
@@ -249,8 +265,9 @@ func selected_control(snapshot screen.Snapshot, chatTop int) (string, string) {
 					value = i18n.T("receiving")
 				}
 			default:
-				if strings.Contains(value, "dB") {
-					value = i18n.Format("Volume and pan {0}", value)
+				if parts := strings.Fields(value); len(parts) == 2 && strings.HasSuffix(parts[0], "dB") {
+					volumePan = value
+					value = i18n.Format("Volume and pan {0}", spoken_volume(parts[0])+" "+spoken_pan(parts[1]))
 				}
 				if len(controls) >= 5 && index == 0 {
 					value = i18n.Format("Channel name {0}", value)
@@ -271,10 +288,34 @@ func selected_control(snapshot screen.Snapshot, chatTop int) (string, string) {
 					value = i18n.T("Quit Ninjam")
 				}
 			}
-			return fmt.Sprintf("%d:%d:%s", row, index, context), strings.TrimSpace(context + " " + value)
+			return fmt.Sprintf("%d:%d:%s", row, index, context), strings.TrimSpace(context + " " + value), volumePan
 		}
 	}
-	return "", ""
+	return "", "", ""
+}
+
+// Keep signs and pan directions audible regardless of the punctuation profile.
+func spoken_volume(value string) string {
+	if strings.HasPrefix(value, "-") {
+		return i18n.Format("minus {0}", value[1:])
+	}
+	if strings.HasPrefix(value, "+") {
+		return i18n.Format("plus {0}", value[1:])
+	}
+	return value
+}
+
+func spoken_pan(value string) string {
+	if value == "center" {
+		return i18n.T("center")
+	}
+	if amount, ok := strings.CutSuffix(value, "%L"); ok {
+		return i18n.Format("{0} percent left", amount)
+	}
+	if amount, ok := strings.CutSuffix(value, "%R"); ok {
+		return i18n.Format("{0} percent right", amount)
+	}
+	return value
 }
 
 func chat_lines(snapshot screen.Snapshot, first, last int) []string {
