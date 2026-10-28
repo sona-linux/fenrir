@@ -46,7 +46,7 @@ func TestCLIWithoutOpeningDevices(t *testing.T) {
 		text   string
 	}{
 		{[]string{"--help"}, 0, "keypad 7/8/9"},
-		{[]string{"--help"}, 0, "(default -20)"},
+		{[]string{"--help"}, 0, "Speech Dispatcher rate (-100 to 100)"},
 		{[]string{"-f", "--help"}, 0, "stay in the foreground"},
 		{[]string{"-f", "--version"}, 0, "fenrir " + version.Label()},
 		{[]string{"--version"}, 0, "fenrir " + version.Label()},
