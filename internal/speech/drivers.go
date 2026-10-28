@@ -43,9 +43,6 @@ func (d Driver) Availability() error {
 var drivers = append([]Driver{{
 	ID: "speech-dispatcher", Label: "Speech Dispatcher",
 	Open: func(options Options) (Transport, error) {
-		if options.Socket == "" {
-			options.Socket = Default_socket()
-		}
 		return Open(options)
 	},
 	Modules: discover_modules,
@@ -100,12 +97,9 @@ func Open_driver(id string, options Options) (Transport, error) {
 }
 
 // discover_modules uses a separate, bounded connection. It never changes the
-// active speaking client, cancels speech or starts a speech service.
+// active speaking client or cancels speech. Only Prepare permits daemon startup.
 func discover_modules(options Options) ([]string, error) {
-	if options.Socket == "" {
-		options.Socket = Default_socket()
-	}
-	wire, err := connect(options.Socket)
+	wire, err := connect_options(options)
 	if err != nil {
 		return nil, err
 	}
