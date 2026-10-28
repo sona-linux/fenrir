@@ -67,6 +67,14 @@ msgstr "Wütend"
 msgid "Apple"
 msgstr "Apfel"
 
+#: internal/app/application_overrides.go:237
+msgid "Application"
+msgstr "Anwendung"
+
+#: internal/app/application_overrides.go:236
+msgid "Applications"
+msgstr "Anwendungen"
+
 #: internal/emoji/catalog.go:117
 msgid "Argentina"
 msgstr "Argentinien"
@@ -155,6 +163,7 @@ msgstr "Schmetterling"
 msgid "Canada"
 msgstr "Kanada"
 
+#: internal/app/application_overrides.go:238
 #: internal/preferences/settings.go:79
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -167,9 +176,17 @@ msgstr "Katze"
 msgid "Chains"
 msgstr "Ketten"
 
+#: internal/applicationoverrides/ninjam/ninjam.go:256
+msgid "Channel name {0}"
+msgstr "Kanalname {0}"
+
 #: internal/config/config.go:140
 msgid "Character echo"
 msgstr "Zeichenansage"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:103
+msgid "Chat message"
+msgstr "Chatnachricht"
 
 #: internal/emoji/catalog.go:102
 msgid "Checkmark"
@@ -187,51 +204,51 @@ msgstr "China"
 msgid "Christmas tree"
 msgstr "Weihnachtsbaum"
 
-#: internal/command/descriptions.go:76
+#: internal/command/descriptions.go:77
 msgid "Clear all live regions"
 msgstr "Alle Live-Bereiche löschen"
 
-#: internal/command/descriptions.go:77
+#: internal/command/descriptions.go:78
 msgid "Clear all reading regions"
 msgstr "Alle Lesebereiche löschen"
 
-#: internal/command/descriptions.go:79
+#: internal/command/descriptions.go:80
 msgid "Clear live region 1"
 msgstr "Live-Bereich 1 löschen"
 
-#: internal/command/descriptions.go:97
+#: internal/command/descriptions.go:98
 msgid "Clear live region 10"
 msgstr "Live-Bereich 10 löschen"
 
-#: internal/command/descriptions.go:81
+#: internal/command/descriptions.go:82
 msgid "Clear live region 2"
 msgstr "Live-Bereich 2 löschen"
 
-#: internal/command/descriptions.go:83
+#: internal/command/descriptions.go:84
 msgid "Clear live region 3"
 msgstr "Live-Bereich 3 löschen"
 
-#: internal/command/descriptions.go:85
+#: internal/command/descriptions.go:86
 msgid "Clear live region 4"
 msgstr "Live-Bereich 4 löschen"
 
-#: internal/command/descriptions.go:87
+#: internal/command/descriptions.go:88
 msgid "Clear live region 5"
 msgstr "Live-Bereich 5 löschen"
 
-#: internal/command/descriptions.go:89
+#: internal/command/descriptions.go:90
 msgid "Clear live region 6"
 msgstr "Live-Bereich 6 löschen"
 
-#: internal/command/descriptions.go:91
+#: internal/command/descriptions.go:92
 msgid "Clear live region 7"
 msgstr "Live-Bereich 7 löschen"
 
-#: internal/command/descriptions.go:93
+#: internal/command/descriptions.go:94
 msgid "Clear live region 8"
 msgstr "Live-Bereich 8 löschen"
 
-#: internal/command/descriptions.go:95
+#: internal/command/descriptions.go:96
 msgid "Clear live region 9"
 msgstr "Live-Bereich 9 löschen"
 
@@ -239,7 +256,7 @@ msgstr "Live-Bereich 9 löschen"
 msgid "Clipboard"
 msgstr "Zwischenablage"
 
-#: internal/app/application.go:136 internal/app/application.go:139
+#: internal/app/application.go:142 internal/app/application.go:145
 #: internal/app/clipboard.go:218 internal/app/clipboard.go:374
 msgid "Clipboard import failed"
 msgstr "Import aus der Zwischenablage fehlgeschlagen"
@@ -260,6 +277,10 @@ msgstr "Sarg"
 msgid "Column number for cursor"
 msgstr "Spaltennummer des Cursors"
 
+#: internal/applicationoverrides/ninjam/ninjam.go:145
+msgid "Connection, tempo and interval"
+msgstr "Verbindung, Tempo und Intervall"
+
 #: internal/emoji/catalog.go:26
 msgid "Cool"
 msgstr "Cool"
@@ -267,6 +288,11 @@ msgstr "Cool"
 #: internal/app/spellcheck_menu.go:175
 msgid "Could not check spelling: {0}"
 msgstr "Rechtschreibung konnte nicht geprüft werden: {0}"
+
+#: internal/app/application_overrides.go:241
+#: internal/app/application_overrides.go:245
+msgid "Could not open Applications: {0}"
+msgstr "Anwendungen konnten nicht geöffnet werden: {0}"
 
 #: internal/app/emoji_menu.go:17 internal/app/emoji_menu.go:21
 msgid "Could not open Emoji Menu: {0}"
@@ -281,12 +307,17 @@ msgstr "Fenrir-Menü konnte nicht geöffnet werden: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Rechtschreibmenü konnte nicht geöffnet werden: {0}"
 
+#: internal/app/application_overrides.go:104
+#: internal/app/application_overrides.go:208
+msgid "Could not restore application settings: {0}"
+msgstr "Anwendungseinstellungen konnten nicht wiederhergestellt werden: {0}"
+
 #: internal/app/spellcheck_menu.go:155
 msgid "Could not save exceptions: {0}"
 msgstr "Ausnahmen konnten nicht gespeichert werden: {0}"
 
 #: internal/app/fenrir_menu.go:174 internal/app/fenrir_menu.go:180
-#: internal/app/runtime_settings.go:164 internal/app/runtime_settings.go:191
+#: internal/app/runtime_settings.go:172 internal/app/runtime_settings.go:199
 msgid "Could not save settings: {0}"
 msgstr "Einstellungen konnten nicht gespeichert werden: {0}"
 
@@ -305,6 +336,19 @@ msgstr "Dolch"
 #: internal/config/config.go:102
 msgid "Date format"
 msgstr "Datumsformat"
+
+#: internal/app/application_overrides.go:230
+msgid "Default"
+msgstr "Standard"
+
+#: internal/app/application_overrides.go:129
+#: internal/app/application_overrides.go:182
+msgid "Default settings restored"
+msgstr "Standardeinstellungen wiederhergestellt"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:262
+msgid "Delete channel"
+msgstr "Kanal löschen"
 
 #: internal/emoji/catalog.go:123
 msgid "Denmark"
@@ -392,7 +436,7 @@ msgstr "Anleitungsmodus verlassen. Zum erneuten Aufrufen Fenrir+F1 drücken"
 msgid "Exploding head"
 msgstr "Explodierender Kopf"
 
-#: internal/command/descriptions.go:113
+#: internal/command/descriptions.go:114
 msgid "Export current fenrir clipboard to X or GUI clipboard"
 msgstr ""
 "Aktuelle Fenrir-Zwischenablage in die grafische Zwischenablage exportieren"
@@ -401,7 +445,7 @@ msgstr ""
 msgid "Face with symbols"
 msgstr "Gesicht mit Symbolen"
 
-#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:151
+#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:155
 msgid "Failed to save settings."
 msgstr "Einstellungen konnten nicht gespeichert werden."
 
@@ -409,7 +453,7 @@ msgstr "Einstellungen konnten nicht gespeichert werden."
 msgid "Fenrir Menu"
 msgstr "Fenrir-Menü"
 
-#: internal/app/commands.go:83
+#: internal/app/commands.go:98
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr "Fenrir-Bildschirmleser Version {0}-{1}"
 
@@ -445,7 +489,7 @@ msgstr "Gefaltete Hände"
 msgid "Food"
 msgstr "Essen"
 
-#: internal/app/commands.go:126
+#: internal/app/commands.go:145
 msgid "Forward next keypress"
 msgstr "Nächste Taste durchreichen"
 
@@ -525,6 +569,14 @@ msgstr "Einrückung"
 msgid "India"
 msgstr "Indien"
 
+#: internal/applicationoverrides/ninjam/ninjam.go:259
+msgid "Input {0}"
+msgstr "Eingang {0}"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:141
+msgid "Interval position {0} of {1}"
+msgstr "Intervallposition {0} von {1}"
+
 #: internal/emoji/catalog.go:129
 msgid "Ireland"
 msgstr "Irland"
@@ -553,6 +605,10 @@ msgstr "Tastatur"
 msgid "Last clipboard "
 msgstr "Letzte Zwischenablage "
 
+#: internal/applicationoverrides/ninjam/ninjam.go:145
+msgid "Latest chat message"
+msgstr "Letzte Chatnachricht"
+
 #: internal/emoji/catalog.go:37
 msgid "Laughing"
 msgstr "Lachend"
@@ -565,7 +621,7 @@ msgstr "Tastaturbelegung"
 msgid "Line number for cursor"
 msgstr "Zeilennummer des Cursors"
 
-#: internal/command/descriptions.go:75
+#: internal/command/descriptions.go:76
 msgid "List reading regions"
 msgstr "Lesebereiche auflisten"
 
@@ -593,9 +649,21 @@ msgstr "Live-Bereich {0}: {1}"
 msgid "Live regions cleared"
 msgstr "Live-Bereiche gelöscht"
 
+#: internal/applicationoverrides/ninjam/ninjam.go:232
+msgid "Local channel {0}"
+msgstr "Lokaler Kanal {0}"
+
 #: internal/emoji/catalog.go:87
 msgid "Mage"
 msgstr "Magier"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:222
+msgid "Master"
+msgstr "Hauptausgang"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:224
+msgid "Metronome"
+msgstr "Metronom"
 
 #: internal/emoji/catalog.go:133
 msgid "Mexico"
@@ -658,6 +726,34 @@ msgstr "Übelkeit"
 msgid "Netherlands"
 msgstr "Niederlande"
 
+#: internal/app/application_overrides.go:230
+msgid "NetworkManager"
+msgstr "NetworkManager"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:265
+msgid "New channel"
+msgstr "Neuer Kanal"
+
+#: internal/app/application_overrides.go:230
+msgid "Ninjam"
+msgstr "Ninjam"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:79
+msgid "Ninjam information unavailable"
+msgstr "Ninjam-Informationen nicht verfügbar"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:63
+msgid ""
+"Ninjam regions: 1 latest chat message; 2 selected channel or control; 3 "
+"connection, tempo and interval"
+msgstr ""
+"Ninjam-Bereiche: 1 letzte Chatnachricht; 2 ausgewählter Kanal oder "
+"Bedienelement; 3 Verbindung, Tempo und Intervall"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:77
+msgid "No chat message received"
+msgstr "Keine Chatnachricht empfangen"
+
 #: internal/interaction/grid.go:43 internal/interaction/grid.go:79
 msgid "No matches"
 msgstr "Keine Treffer"
@@ -665,6 +761,10 @@ msgstr "Keine Treffer"
 #: internal/reader/regions.go:251
 msgid "No reading regions set"
 msgstr "Keine Lesebereiche festgelegt"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:268
+msgid "No remote users"
+msgstr "Keine entfernten Benutzer"
 
 #: internal/app/clipboard.go:416
 msgid "No text found in clipboard or no accessible display"
@@ -742,18 +842,18 @@ msgstr "Verwendete Fenrir-Version ansagen."
 msgid "Presentation"
 msgstr "Ausgabe"
 
-#: internal/command/descriptions.go:100
+#: internal/command/descriptions.go:101
 msgid ""
 "Presents the currently selected text that will be copied to the clipboard"
 msgstr ""
 "Gibt den aktuell ausgewählten Text aus, der in die Zwischenablage kopiert "
 "wird"
 
-#: internal/app/commands.go:112
+#: internal/app/commands.go:131
 msgid "Progress monitoring disabled"
 msgstr "Fortschrittsüberwachung deaktiviert"
 
-#: internal/app/commands.go:110
+#: internal/app/commands.go:129
 msgid "Progress monitoring enabled"
 msgstr "Fortschrittsüberwachung aktiviert"
 
@@ -773,6 +873,10 @@ msgstr "Satzzeichenprofil"
 msgid "Quick menu not available"
 msgstr "Schnellmenü nicht verfügbar"
 
+#: internal/applicationoverrides/ninjam/ninjam.go:271
+msgid "Quit Ninjam"
+msgstr "Ninjam beenden"
+
 #: internal/emoji/catalog.go:56
 msgid "Rainbow"
 msgstr "Regenbogen"
@@ -789,43 +893,43 @@ msgstr "Geschwindigkeit"
 msgid "Raves"
 msgstr "Raves"
 
-#: internal/command/descriptions.go:78
+#: internal/command/descriptions.go:79
 msgid "Read live region 1"
 msgstr "Live-Bereich 1 lesen"
 
-#: internal/command/descriptions.go:96
+#: internal/command/descriptions.go:97
 msgid "Read live region 10"
 msgstr "Live-Bereich 10 lesen"
 
-#: internal/command/descriptions.go:80
+#: internal/command/descriptions.go:81
 msgid "Read live region 2"
 msgstr "Live-Bereich 2 lesen"
 
-#: internal/command/descriptions.go:82
+#: internal/command/descriptions.go:83
 msgid "Read live region 3"
 msgstr "Live-Bereich 3 lesen"
 
-#: internal/command/descriptions.go:84
+#: internal/command/descriptions.go:85
 msgid "Read live region 4"
 msgstr "Live-Bereich 4 lesen"
 
-#: internal/command/descriptions.go:86
+#: internal/command/descriptions.go:87
 msgid "Read live region 5"
 msgstr "Live-Bereich 5 lesen"
 
-#: internal/command/descriptions.go:88
+#: internal/command/descriptions.go:89
 msgid "Read live region 6"
 msgstr "Live-Bereich 6 lesen"
 
-#: internal/command/descriptions.go:90
+#: internal/command/descriptions.go:91
 msgid "Read live region 7"
 msgstr "Live-Bereich 7 lesen"
 
-#: internal/command/descriptions.go:92
+#: internal/command/descriptions.go:93
 msgid "Read live region 8"
 msgstr "Live-Bereich 8 lesen"
 
-#: internal/command/descriptions.go:94
+#: internal/command/descriptions.go:95
 msgid "Read live region 9"
 msgstr "Live-Bereich 9 lesen"
 
@@ -853,13 +957,21 @@ msgstr "Liest die Attribute an der aktuellen Cursorposition"
 msgid "Reads from the top of the screen to the cursor position"
 msgstr "Liest vom oberen Bildschirmrand bis zur Cursorposition"
 
+#: internal/applicationoverrides/ninjam/ninjam.go:229
+msgid "Remote {0}, channel {1}"
+msgstr "Entfernt {0}, Kanal {1}"
+
 #: internal/app/clipboard.go:264
 msgid "Remove marks"
 msgstr "Marken entfernen"
 
-#: internal/command/descriptions.go:99
+#: internal/command/descriptions.go:100
 msgid "Removes marks from selected text"
 msgstr "Entfernt die Markierungen des ausgewählten Textes"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:111
+msgid "Rename channel"
+msgstr "Kanal umbenennen"
 
 #: internal/config/config.go:161
 msgid "Repeated symbols"
@@ -893,7 +1005,11 @@ msgstr "Traurig"
 msgid "Santa"
 msgstr "Weihnachtsmann"
 
-#: internal/command/descriptions.go:64
+#: internal/app/runtime_settings.go:151 internal/app/runtime_settings.go:168
+msgid "Save unavailable."
+msgstr "Speichern nicht verfügbar."
+
+#: internal/command/descriptions.go:65
 msgid "Saves your current Fenrir settings so they are the default."
 msgstr "Speichert die aktuellen Fenrir-Einstellungen als Standard."
 
@@ -913,7 +1029,7 @@ msgstr "„Falsch geschrieben“ ansagen"
 msgid "Screaming"
 msgstr "Schreiend"
 
-#: internal/app/commands.go:135 internal/app/scripts.go
+#: internal/app/commands.go:154 internal/app/scripts.go
 msgid "Script failed"
 msgstr "Skript fehlgeschlagen"
 
@@ -937,21 +1053,34 @@ msgstr "Suche gelöscht"
 msgid "Search {0}"
 msgstr "Suche {0}"
 
+#: internal/command/descriptions.go:56
+msgid "Select a temporary application override"
+msgstr "Temporäre Anwendungseinstellungen auswählen"
+
 #: internal/config/config.go:121
 msgid "Select sound theme"
 msgstr "Klangthema auswählen"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:145
+msgid "Selected channel or control"
+msgstr "Ausgewählter Kanal oder Bedienelement"
 
 #: internal/config/config.go:128
 msgid "Serial port"
 msgstr "Serielle Schnittstelle"
 
-#: internal/command/descriptions.go:74
+#: internal/command/descriptions.go:75
 msgid "Set a live region from one or two marks"
 msgstr "Live-Bereich aus einer oder zwei Markierungen festlegen"
 
 #: internal/reader/regions.go:213
 msgid "Set window begin and end marks"
 msgstr "Setze Fensteranfangs- und -endmarken"
+
+#: internal/app/application_overrides.go:114
+#: internal/app/application_overrides.go:227 internal/app/commands.go:84
+msgid "Settings are busy"
+msgstr "Einstellungen sind beschäftigt"
 
 #: internal/app/quick_settings.go:298
 msgid "Settings saved."
@@ -1025,7 +1154,7 @@ msgstr "Sprachausgabe aktiviert"
 msgid "Speech language"
 msgstr "Ausgabesprache"
 
-#: internal/app/screen_updates.go:72
+#: internal/app/screen_updates.go:80
 msgid "Speech restored"
 msgstr "Sprachausgabe wiederhergestellt"
 
@@ -1117,7 +1246,7 @@ msgstr "Uhrzeit und Datum"
 msgid "Time format"
 msgstr "Zeitformat"
 
-#: internal/command/descriptions.go:67
+#: internal/command/descriptions.go:68
 msgid "Toggle progress bar monitoring with ascending tones"
 msgstr "Fortschrittsüberwachung mit ansteigenden Tönen umschalten"
 
@@ -1137,7 +1266,7 @@ msgstr "Baum"
 msgid "Turkey"
 msgstr "Truthahn"
 
-#: internal/command/descriptions.go:73
+#: internal/command/descriptions.go:74
 msgid "Turn off window mode"
 msgstr "Fenstermodus ausschalten"
 
@@ -1186,6 +1315,10 @@ msgstr ""
 #: internal/config/config.go:119 internal/config/config.go:134
 msgid "Volume"
 msgstr "Lautstärke"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:253
+msgid "Volume and pan {0}"
+msgstr "Lautstärke und Panorama {0}"
 
 #: internal/punctuation/emoticons.go:32
 msgid "WTF?"
@@ -1278,11 +1411,11 @@ msgstr "Pfeil rechts"
 msgid "at"
 msgstr "At-Zeichen"
 
-#: internal/reader/reader.go:197
+#: internal/reader/reader.go:247
 msgid "autoread disabled"
 msgstr "Automatisches Vorlesen ausgeschaltet"
 
-#: internal/reader/reader.go:195
+#: internal/reader/reader.go:245
 msgid "autoread enabled"
 msgstr "Automatisches Vorlesen eingeschaltet"
 
@@ -1366,7 +1499,7 @@ msgstr "Zeichen {0}"
 msgid "checked"
 msgstr "aktiviert"
 
-#: internal/command/descriptions.go:108
+#: internal/command/descriptions.go:109
 msgid "clears the currently selected clipboard"
 msgstr "Löscht die momentan gewählte Zwischenablage"
 
@@ -1400,11 +1533,11 @@ msgstr "verwirrt"
 msgid "cool"
 msgstr "cool"
 
-#: internal/command/descriptions.go:102
+#: internal/command/descriptions.go:103
 msgid "copies last presented text to the clipboard"
 msgstr "kopiert den zuletzt ausgegebenen Text in die Zwischenablage"
 
-#: internal/command/descriptions.go:101
+#: internal/command/descriptions.go:102
 msgid "copies marked text to the currently selected clipboard"
 msgstr "Kopiert markierten Text in die gewählte Zwischenablage"
 
@@ -1428,7 +1561,7 @@ msgstr "Aktuelle Zeile"
 msgid "current word."
 msgstr "Aktuelles Wort."
 
-#: internal/config/definitions.go:225 internal/reader/reader.go:190
+#: internal/config/definitions.go:225 internal/reader/reader.go:240
 msgid "cursor tracking"
 msgstr "Cursor-Verfolgung"
 
@@ -1453,7 +1586,7 @@ msgstr "Bindestrich"
 msgid "default"
 msgstr "Standard"
 
-#: internal/command/descriptions.go:66
+#: internal/command/descriptions.go:67
 msgid "disables speech until next keypress"
 msgstr "Sprachausgabe bis zum nächsten Tastendruck ausschalten"
 
@@ -1471,11 +1604,11 @@ msgstr "Dollar"
 msgid "dot"
 msgstr "Punkt"
 
-#: internal/command/descriptions.go:68
+#: internal/command/descriptions.go:69
 msgid "enables or disables automatic reading of new text as it appears"
 msgstr "Automatisches Vorlesen von neuem Text ein- oder ausschalten"
 
-#: internal/command/descriptions.go:65
+#: internal/command/descriptions.go:66
 msgid "enables or disables speech"
 msgstr "Schaltet die Sprachausgabe ein oder aus"
 
@@ -1483,7 +1616,7 @@ msgstr "Schaltet die Sprachausgabe ein oder aus"
 msgid "enables or disables the announcement of attributes"
 msgstr "aktiviert oder deaktiviert die Attributansage"
 
-#: internal/command/descriptions.go:69
+#: internal/command/descriptions.go:70
 msgid "enables or disables tracking of highlighted text"
 msgstr "Schaltet die Verfolgung von hervorgehobenem Text ein oder aus"
 
@@ -1512,7 +1645,7 @@ msgstr "Gleichheitszeichen"
 msgid "evil smile"
 msgstr "böses Lächeln"
 
-#: internal/command/descriptions.go:71
+#: internal/command/descriptions.go:72
 msgid "exits Fenrir"
 msgstr "Beendet Fenrir"
 
@@ -1520,7 +1653,7 @@ msgstr "Beendet Fenrir"
 msgid "exits review mode"
 msgstr "Verlässt die Bildschirmdarstellung"
 
-#: internal/command/descriptions.go:111
+#: internal/command/descriptions.go:112
 msgid "export the current fenrir clipboard to a file"
 msgstr "Aktuelle Fenrir-Zwischenablage in Datei exportieren"
 
@@ -1558,35 +1691,35 @@ msgstr "Stirnrunzeln"
 msgid "frustrated"
 msgstr "frustriert"
 
-#: internal/command/descriptions.go:58
+#: internal/command/descriptions.go:59
 msgid "get current quick menu entry"
 msgstr "aktuellen Schnellmenüeintrag ansagen"
 
-#: internal/command/descriptions.go:59
+#: internal/command/descriptions.go:60
 msgid "get current quick menu value"
 msgstr "aktuellen Schnellmenüwert ansagen"
 
-#: internal/command/descriptions.go:56
+#: internal/command/descriptions.go:57
 msgid "get next quick menu category"
 msgstr "nächste Schnellmenükategorie auswählen"
 
-#: internal/command/descriptions.go:60
+#: internal/command/descriptions.go:61
 msgid "get next quick menu entry"
 msgstr "nächsten Schnellmenüeintrag auswählen"
 
-#: internal/command/descriptions.go:62
+#: internal/command/descriptions.go:63
 msgid "get next quick menu value"
 msgstr "nächsten Schnellmenüwert auswählen"
 
-#: internal/command/descriptions.go:57
+#: internal/command/descriptions.go:58
 msgid "get previous quick menu category"
 msgstr "vorherige Schnellmenükategorie auswählen"
 
-#: internal/command/descriptions.go:61
+#: internal/command/descriptions.go:62
 msgid "get previous quick menu entry"
 msgstr "vorherigen Schnellmenüeintrag auswählen"
 
-#: internal/command/descriptions.go:63
+#: internal/command/descriptions.go:64
 msgid "get previous quick menu value"
 msgstr "vorherigen Schnellmenüwert auswählen"
 
@@ -1625,7 +1758,7 @@ msgstr "Kopfzeile festgelegt"
 msgid "heart"
 msgstr "Herz"
 
-#: internal/config/definitions.go:225 internal/reader/reader.go:187
+#: internal/config/definitions.go:225 internal/reader/reader.go:237
 msgid "highlight tracking"
 msgstr "Hervorhebungen verfolgen"
 
@@ -1633,11 +1766,11 @@ msgstr "Hervorhebungen verfolgen"
 msgid "hurray"
 msgstr "hurra"
 
-#: internal/command/descriptions.go:110
+#: internal/command/descriptions.go:111
 msgid "imports text from clipboard file to the clipboard"
 msgstr "Importiert Text aus Datei in die Zwischenablage"
 
-#: internal/command/descriptions.go:112
+#: internal/command/descriptions.go:113
 msgid "imports the graphical clipboard to Fenrir's clipboard"
 msgstr "importiert die grafische Zwischenablage in die Fenrir-Zwischenablage"
 
@@ -1782,6 +1915,10 @@ msgstr "bewegt den Lesecursor zum vorherigen Zeichen"
 msgid "moves review to the previous line "
 msgstr "bewegt den Lesecursor zur vorherigen Zeile "
 
+#: internal/applicationoverrides/ninjam/ninjam.go:239
+msgid "muted"
+msgstr "stummgeschaltet"
+
 #: internal/punctuation/emoticons.go:19
 msgid "neutral"
 msgstr "neutral"
@@ -1809,6 +1946,14 @@ msgstr "keine Textkonsole"
 msgid "none"
 msgstr "keine"
 
+#: internal/applicationoverrides/ninjam/ninjam.go:247
+msgid "not receiving"
+msgstr "Empfang aus"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:242
+msgid "not transmitting"
+msgstr "Übertragung aus"
+
 #: internal/punctuation/text_processing.go
 msgid "number"
 msgstr "Nummer"
@@ -1817,7 +1962,7 @@ msgstr "Nummer"
 msgid "paste clipboard"
 msgstr "Zwischenablage einfügen"
 
-#: internal/command/descriptions.go:109
+#: internal/command/descriptions.go:110
 msgid "pastes the text from the currently selected clipboard"
 msgstr "Fügt den Text aus der momentan gewählten Zwischenablage ein"
 
@@ -1826,7 +1971,7 @@ msgstr "Fügt den Text aus der momentan gewählten Zwischenablage ein"
 msgid "percent"
 msgstr "Prozent"
 
-#: internal/command/descriptions.go:98
+#: internal/command/descriptions.go:99
 msgid "places marks to select text to copy to the clipboard"
 msgstr "Setzt Marken zum Auswählen und Kopieren von Text in die Zwischenablage"
 
@@ -1885,6 +2030,10 @@ msgstr "Liest vom Cursor bis zum unteren Bildschirmrand"
 msgid "reads the contents of the current screen"
 msgstr "Liest den Inhalt des aktuellen Bildschirms vor"
 
+#: internal/applicationoverrides/ninjam/ninjam.go:249
+msgid "receiving"
+msgstr "Empfang an"
+
 #: internal/presentation/attributes.go
 msgid "red"
 msgstr "rot"
@@ -1920,7 +2069,7 @@ msgstr "Zeile {0}, Spalte {1} bis Zeile {2}, Spalte {3}"
 msgid "screen is empty"
 msgstr "Bildschirm ist leer"
 
-#: internal/reader/reader.go:132
+#: internal/reader/reader.go:155
 msgid "screen {0}"
 msgstr "Bildschirm {0}"
 
@@ -1928,19 +2077,19 @@ msgstr "Bildschirm {0}"
 msgid "selected"
 msgstr "ausgewählt"
 
-#: internal/command/descriptions.go:106
+#: internal/command/descriptions.go:107
 msgid "selects the first clipboard"
 msgstr "Wählt die erste Zwischenablage"
 
-#: internal/command/descriptions.go:107
+#: internal/command/descriptions.go:108
 msgid "selects the last clipboard"
 msgstr "Wählt die letzte Zwischenablage"
 
-#: internal/command/descriptions.go:105
+#: internal/command/descriptions.go:106
 msgid "selects the next clipboard"
 msgstr "Wählt die nächste Zwischenablage"
 
-#: internal/command/descriptions.go:104
+#: internal/command/descriptions.go:105
 msgid "selects the previous clipboard"
 msgstr "Wählt die vorherige Zwischenablage"
 
@@ -1949,11 +2098,11 @@ msgstr "Wählt die vorherige Zwischenablage"
 msgid "semicolon"
 msgstr "Semikolon"
 
-#: internal/command/descriptions.go:70
+#: internal/command/descriptions.go:71
 msgid "sends the following keypress to the terminal or application"
 msgstr "sendet den nächsten Tastendruck an das Terminal oder die Anwendung"
 
-#: internal/command/descriptions.go:72
+#: internal/command/descriptions.go:73
 msgid "set Window Mode, needs 2 marks "
 msgstr "Fenstermodus setzen, benötigt 2 Marken "
 
@@ -1997,7 +2146,7 @@ msgstr "einige"
 msgid "space"
 msgstr "Leerzeichen"
 
-#: internal/command/descriptions.go:103
+#: internal/command/descriptions.go:104
 msgid "speaks the contents of the currently selected clipboard"
 msgstr "Liest den Inhalt der momentan gewählten Zwischenablage vor"
 
@@ -2009,7 +2158,7 @@ msgstr "Sprache"
 msgid "speech and beeps"
 msgstr "Sprache und Signaltöne"
 
-#: internal/app/commands.go:59 internal/app/feedback.go:45
+#: internal/app/commands.go:64 internal/app/feedback.go:45
 msgid "speech enabled"
 msgstr "Sprachausgabe eingeschaltet"
 
@@ -2025,7 +2174,7 @@ msgstr "Tonhöhe"
 msgid "speech rate"
 msgstr "Sprechgeschwindigkeit"
 
-#: internal/app/commands.go:121
+#: internal/app/commands.go:140
 msgid "speech temporary disabled"
 msgstr "Sprachausgabe vorübergehend ausgeschaltet"
 
@@ -2066,7 +2215,7 @@ msgstr "überrascht"
 msgid "tab"
 msgstr "Tabulator"
 
-#: internal/config/definitions.go:225 internal/reader/reader.go:184
+#: internal/config/definitions.go:225 internal/reader/reader.go:234
 msgid "table mode"
 msgstr "Tabellenmodus"
 
@@ -2083,12 +2232,16 @@ msgstr "Schaltet den Lernmodus um"
 msgid "tongue out"
 msgstr "Zunge heraus"
 
+#: internal/applicationoverrides/ninjam/ninjam.go:244
+msgid "transmitting"
+msgstr "Übertragung an"
+
 #: internal/interaction/presentation.go:62
 msgid "unavailable"
 msgstr "nicht verfügbar"
 
 #: internal/app/tutorial.go:107 internal/app/tutorial.go:161
-#: internal/reader/reader.go:199 internal/review/review.go:140
+#: internal/reader/reader.go:249 internal/review/review.go:140
 msgid "unbound"
 msgstr "unbelegt"
 
@@ -2099,6 +2252,10 @@ msgstr "deaktiviert"
 #: internal/presentation/attributes.go
 msgid "underline"
 msgstr "unterstrichen"
+
+#: internal/applicationoverrides/ninjam/ninjam.go:237
+msgid "unmuted"
+msgstr "nicht stummgeschaltet"
 
 #: internal/presentation/attributes.go internal/presentation/attributes.go:27
 msgid "white"
@@ -2111,6 +2268,10 @@ msgstr "Zwinkern"
 #: internal/app/spellcheck_menu.go
 msgid "{0} added to dictionary"
 msgstr "{0} zum Wörterbuch hinzugefügt"
+
+#: internal/app/application_overrides.go:147
+msgid "{0} application override selected"
+msgstr "Anwendungseinstellungen für {0} ausgewählt"
 
 #: internal/interaction/presentation.go:53
 msgid "{0} button"

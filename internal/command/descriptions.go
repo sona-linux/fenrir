@@ -53,6 +53,7 @@ var descriptions = map[ID]string{
 	EmojiMenu:             "Emoji Menu",
 	SpellcheckMenu:        "Spellcheck Menu",
 	FenrirMenu:            "Fenrir Menu",
+	ApplicationsMenu:      "Select a temporary application override",
 	NextQuickCategory:     "get next quick menu category",
 	PreviousQuickCategory: "get previous quick menu category",
 	CurrentQuickEntry:     "get current quick menu entry",

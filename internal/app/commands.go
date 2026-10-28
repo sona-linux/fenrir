@@ -42,6 +42,11 @@ func (a *application) handle_input(decision input.Decision) {
 		"interrupt", decision.Interrupt, "keypress", decision.Keypress, "typing", decision.Typing, "deletion", decision.Deletion,
 		"ui_active", a.ui.active)
 	if decision.Interrupt {
+		if decision.Forward && !a.ui.active && a.overrideCurrent != nil {
+			if observer, ok := a.overrideCurrent.adapter.(interface{ Note_key(uint16) }); ok {
+				observer.Note_key(decision.Code)
+			}
+		}
 		a.spellFeedback++
 		a.engine.Reset_progress()
 		if a.cues != nil {
@@ -75,6 +80,16 @@ func (a *application) handle_input(decision input.Decision) {
 }
 
 func (a *application) handle_command(id command.ID) {
+	if a.overrideTransition && id != "" && id != command.Quit && id != command.Mute {
+		a.voice.Say(i18n.T("Settings are busy"))
+		return
+	}
+	if selected := a.overrideCurrent; selected != nil && selected.recognized {
+		if result, handled := selected.adapter.Command(id); handled {
+			a.present(result.Text, result.Cue)
+			return
+		}
+	}
 	switch id {
 	case "":
 	case command.Help:
@@ -99,12 +114,16 @@ func (a *application) handle_command(id command.ID) {
 		a.spellMenu.open(a.engine.Spellcheck_word())
 	case command.FenrirMenu:
 		a.open_settings()
+	case command.ApplicationsMenu:
+		a.open_applications()
 	case command.SaveSettings:
 		a.save_settings()
 	case command.ProgressMonitor:
 		a.quick.mark_changed("presentation.progress.enabled")
 		a.settings.live.Presentation.Progress.Enabled = !a.settings.live.Presentation.Progress.Enabled
-		a.settings.saveDraft.Presentation.Progress = a.settings.live.Presentation.Progress
+		if a.overrideCurrent == nil {
+			a.settings.saveDraft.Presentation.Progress = a.settings.live.Presentation.Progress
+		}
 		a.engine.Configure_progress(a.settings.live.Presentation.Progress.Enabled)
 		if a.settings.live.Presentation.Progress.Enabled {
 			a.voice.Say(i18n.T("Progress monitoring enabled"))
@@ -157,7 +176,9 @@ func (a *application) review_command(id command.ID) {
 	}
 	switch id {
 	case command.ToggleTracking:
-		a.settings.saveDraft.Reading.Mode = a.engine.Tracking_mode()
+		if a.overrideCurrent == nil {
+			a.settings.saveDraft.Reading.Mode = a.engine.Tracking_mode()
+		}
 	}
 	if spelling := result.Spelling; spelling != nil && !a.temporarySilence {
 		a.voice.say_spelling(*spelling)

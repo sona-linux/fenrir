@@ -17,6 +17,12 @@ import (
 func (a *application) remote_settings_request(text string, request control.Request) (string, bool) {
 	verb, parameter, _ := strings.Cut(text, " ")
 	verb, parameter = strings.ToUpper(verb), strings.TrimSpace(parameter)
+	if a.saves_unavailable() && (verb == "SAVE" || verb == "SAVEAS") {
+		return "Save unavailable.", false
+	}
+	if a.overrideTransition {
+		return "Settings are busy; try again after the current operation", false
+	}
 	if a.speechPending {
 		return "Settings are busy; try again after the current operation", false
 	}
@@ -142,6 +148,10 @@ func (a *application) reset_remote_settings() string {
 	updated, persisted, err := a.remote_reset_state()
 	if err != nil {
 		return err.Error()
+	}
+	if a.overrideCurrent != nil {
+		a.apply_remote_state(updated, false)
+		return ""
 	}
 	a.settings.saveDraft = persisted
 	_, speechOverridden := a.settings.remoteFields["speech#enabled"]

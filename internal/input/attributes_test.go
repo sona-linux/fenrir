@@ -24,6 +24,7 @@ func TestAttributeBindingsNumLockRepeatsAndRelease(t *testing.T) {
 				if layout == "laptop" {
 					code = 30
 					router.Key(0, KeyInsert, 1, numLock, false)
+					router.Key(0, KeyShift, 1, numLock, false)
 				}
 				for range 2 {
 					got := router.Key(0, code, 1, numLock, false)
@@ -44,6 +45,9 @@ func TestAttributeBindingsNumLockRepeatsAndRelease(t *testing.T) {
 				router.Key(0, code, 0, numLock, false)
 				if !modifierFirst && layout == "laptop" {
 					router.Key(0, KeyInsert, 0, numLock, false)
+				}
+				if layout == "laptop" {
+					router.Key(0, KeyShift, 0, numLock, false)
 				}
 				if router.Held(0) {
 					t.Fatal("stuck attributes chord", layout)

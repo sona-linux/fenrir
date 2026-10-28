@@ -8,6 +8,62 @@ consoles and can run in an X11 terminal as a regular user.
 
 For build requirements and setup, see the [README](../README.md).
 
+## Application overrides
+
+Press **Fenrir+A** to open **Applications**. Up and Down select an item; Enter
+activates it and closes the menu. Escape or the Cancel button closes the menu
+without changing the selection. Tab and Shift+Tab move between the list, Cancel,
+and the tab selector. The active override is initially selected.
+
+Start the application normally, then select its override. This menu does not
+launch programs. Choose **Default** to restore the settings and reading regions
+that were in effect before the override. Overrides are built into Fenrir and
+are never selected automatically or remembered across restarts.
+
+All settings adjustments made while an override is running are temporary,
+including quick settings and remote changes. Saving from the settings menu,
+the save shortcut, or remote SAVE/SAVEAS reports **Save unavailable.** and writes
+nothing. Menu OK remains unavailable; use quick settings for temporary changes
+and Cancel to leave the menu. Saving remains blocked while an override is
+selected, including while it is suspended or selected on another console.
+
+An override belongs to its terminal. Switching VTs or leaving the terminal
+suspends its effects; returning resumes it when the application screen is
+recognized. Unrecognized screens use ordinary reading. A fresh shell prompt on
+the cursor row, with the application interface absent, clears the selection and
+announces **Default settings restored**. This works from screen contents, so it
+does not require access to remote processes over SSH or inside GNU Screen.
+Unusual prompts may require selecting Default manually. Password prompts,
+confirmation questions, and old shell prompts in scrollback do not clear it.
+Split windows, heavily customized application colors, and localized or unfamiliar
+layouts may prevent recognition; Default is always available.
+
+**NetworkManager** targets `nmtui` and temporarily selects highlight tracking.
+
+**Ninjam** targets the `cninjam` curses client. It announces selected controls
+with master, metronome, or channel context; mute, transmit, and receive controls
+are spoken as states. Volume and pan edits are announced without the continuously
+changing peak meters and interval bar. Navigating the application's controls
+after manual review resumes tracking; passive updates leave review in place.
+Incoming chat is announced independently of control changes. The following
+shortcuts temporarily replace numbered region reads:
+
+| Shortcut | Ninjam information |
+| --- | --- |
+| Fenrir+1 | Latest new chat message received since activation |
+| Fenrir+2 | Selected channel or control |
+| Fenrir+3 | Connection, tempo, and interval position |
+
+Fenrir+Shift+B lists these application assignments. Existing user regions are
+preserved and restored when the override ends. Review, Read Screen, and copying
+continue to expose the actual terminal text, including its literal `X` marks.
+Chat history is baselined on activation, resize, buffer changes, and history
+paging to avoid announcing old messages as new. Messages that appear and
+disappear between screen captures cannot be recovered reliably.
+
+The laptop shortcut for reading attributes is **Fenrir+Shift+A**; Fenrir+A opens
+Applications in both layouts.
+
 ## Starting and stopping
 
 Run these commands from the checkout root after building `fenrir`:

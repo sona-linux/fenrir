@@ -64,6 +64,7 @@ const (
 	EmojiMenu             ID = "emoji_menu"
 	SpellcheckMenu        ID = "spellcheck_menu"
 	FenrirMenu            ID = "fenrir_menu"
+	ApplicationsMenu      ID = "applications_menu"
 	NextQuickCategory     ID = "next_quick_menu_category"
 	PreviousQuickCategory ID = "prev_quick_menu_category"
 	CurrentQuickEntry     ID = "current_quick_menu_entry"

@@ -22,6 +22,7 @@ import (
 	"strconv"
 	"time"
 
+	"git.stormux.org/storm/fenrir/internal/applicationoverrides"
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/diagnostic"
 	"git.stormux.org/storm/fenrir/internal/i18n"
@@ -85,14 +86,18 @@ func (r *Reader) Set_mark() presentation.Message          { return r.review.Set_
 func (r *Reader) Clear_marks()                            { r.review.Clear_marks() }
 func (r *Reader) Marked_text(copying bool) (string, bool) { return r.review.Marked_text(copying) }
 
-func (r *Reader) Update(next screen.Snapshot) (output []presentation.Message) {
+func (r *Reader) Update(next screen.Snapshot) []presentation.Message {
+	return r.Update_application(next, applicationoverrides.Frame{})
+}
+
+func (r *Reader) Update_application(next screen.Snapshot, frame applicationoverrides.Frame) (output []presentation.Message) {
 	r.completedWords = nil
 	previous := r.screen
 	// Python runs cursor-change commands only after recent direct application
 	// input (300 ms). Reader commands and passive output must preserve review.
 	if !r.keepReviewOnCursorChange && r.review.Active() && !r.applicationInputAt.IsZero() && time.Since(r.applicationInputAt) < 300*time.Millisecond &&
 		previous.Active && next.Active && previous.Terminal == next.Terminal && previous.Generation == next.Generation &&
-		previous.Rows == next.Rows && previous.Cols == next.Cols && (previous.X != next.X || previous.Y != next.Y) {
+		previous.Rows == next.Rows && previous.Cols == next.Cols && (previous.X != next.X || previous.Y != next.Y || frame.Recognized && frame.FocusChanged) {
 		r.review.Resume_tracking()
 	}
 	switched := r.review.Update(next)
@@ -102,7 +107,22 @@ func (r *Reader) Update(next screen.Snapshot) (output []presentation.Message) {
 		pendingInput := r.inputCount
 		defer func() { r.trace_update(previous, next, switched, pendingInput, path, output) }()
 	}
+	if frame.Recognized && frame.OwnsPresentation {
+		path = "application"
+		defer func() {
+			if !next.Active || !r.automatic {
+				return
+			}
+			if !r.review.Active() {
+				output = append(output, frame.Focus...)
+			}
+			output = append(output, frame.Updates...)
+		}()
+	}
 	defer func() {
+		if frame.OwnsPresentation {
+			return
+		}
 		if message := r.automatic_attributes(previous, next, switched); message != nil {
 			output = append([]presentation.Message{*message}, output...)
 		}
@@ -129,6 +149,9 @@ func (r *Reader) Update(next screen.Snapshot) (output []presentation.Message) {
 			path = "automatic-disabled"
 			return nil
 		}
+		if frame.OwnsPresentation {
+			return nil
+		}
 		output := []presentation.Message{{Text: i18n.Format("screen {0}", strconv.Itoa(next.Terminal)), Cue: presentation.TTYChanged}}
 		if r.region_state().allows(next.X, next.Y, next.Cols, true, true) {
 			output = append(output, presentation.Line_message(r.Automatic_snapshot(), next.Y))
@@ -138,9 +161,17 @@ func (r *Reader) Update(next screen.Snapshot) (output []presentation.Message) {
 	regions := r.region_state()
 	typingPrevious := regions.filtered_snapshot(previous, false, true)
 	typingNext := regions.filtered_snapshot(next, false, true)
+	if frame.OwnsPresentation {
+		if frame.Input == nil {
+			r.inputCount = 0
+		} else {
+			typingPrevious = input_snapshot(typingPrevious, *frame.Input)
+			typingNext = input_snapshot(typingNext, *frame.Input)
+		}
+	}
 	if echo, matched := r.typing_echo(typingPrevious, typingNext); matched {
 		r.progress.Reset()
-		if r.progressEnabled && regions.has_live() {
+		if !frame.OwnsPresentation && r.progressEnabled && regions.has_live() {
 			// Typing can update a ruler/progress region in the same snapshot.
 			// Inspect only live regions here, so typed percentages elsewhere
 			// cannot become progress cues, even on the same physical row.
@@ -150,7 +181,13 @@ func (r *Reader) Update(next screen.Snapshot) (output []presentation.Message) {
 		return echo
 	}
 	deleted := r.match_deletion(previous, next)
-	if r.progressEnabled {
+	if frame.OwnsPresentation && frame.Input == nil {
+		deleted = nil
+	}
+	if frame.OwnsPresentation {
+		r.progress.Reset()
+	}
+	if !frame.OwnsPresentation && r.progressEnabled {
 		deletionRow := -1
 		if len(deleted) > 0 {
 			deletionRow = next.Y
@@ -164,6 +201,9 @@ func (r *Reader) Update(next screen.Snapshot) (output []presentation.Message) {
 			return r.deletion_echo(deleted, next)
 		}
 		return nil
+	}
+	if frame.OwnsPresentation {
+		return r.deletion_echo(deleted, next)
 	}
 	readingPrevious := regions.filtered_snapshot(previous, true, true)
 	readingNext := r.Automatic_snapshot()

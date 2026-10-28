@@ -326,7 +326,7 @@ def main():
             # This fixture intentionally remaps F1 for the multi-press trial.
             tutorialAlias = '\n[[bindings]]\nname = "Tutorial"\nkeys = ["FENRIR", "F1"]\ncommand = "help"\n'
             layoutPath.write_text(layoutPath.read_text().replace(tutorialAlias, "").replace(
-                '\n[[bindings]]\nname = "Attributes"\nkeys = ["KPMINUS"]\ncommand = "attribute_cursor"\n', '\n[[bindings]]\nname = "Attributes"\nkeys = ["FENRIR", "A"]\ncommand = "attribute_cursor"\n') + multiPressBindings)
+                '\n[[bindings]]\nname = "Attributes"\nkeys = ["KPMINUS"]\ncommand = "attribute_cursor"\n', '\n[[bindings]]\nname = "Attributes"\nkeys = ["FENRIR", "SHIFT", "A"]\ncommand = "attribute_cursor"\n') + multiPressBindings)
         server = SpeechServer(root / "speech.sock")
         (root / "settings.toml").write_text(
             'version=3\n[presentation.sound]\nenabled=false\n'
@@ -1856,7 +1856,7 @@ def main():
                 spoken("root", start)
                 toggleKey = "Insert+KP_Subtract"
                 nextLine = "KP_Prior" if layout == "custom" else "Insert+o"
-                attributeKey = "KP_Subtract" if layout == "custom" else "Insert+a"
+                attributeKey = "KP_Subtract" if layout == "custom" else "Insert+Shift_L+a"
                 followKey = "Insert+KP_Delete" if layout == "custom" else "Insert+slash"
                 start = len(server.events)
                 key(toggleKey)
@@ -1894,7 +1894,7 @@ def main():
                 spoken("speech", start)
                 nextLine = "KP_Prior" if layout == "custom" else "Insert+o"
                 currentLine = "KP_Up" if layout == "custom" else "Insert+i"
-                attributeKey = "KP_Subtract" if layout == "custom" else "Insert+a"
+                attributeKey = "KP_Subtract" if layout == "custom" else "Insert+Shift_L+a"
                 followKey = "Insert+KP_Delete" if layout == "custom" else "Insert+slash"
                 start = len(server.events)
                 key(nextLine)

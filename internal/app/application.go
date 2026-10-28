@@ -28,6 +28,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/fenrir/internal/prompt"
 	"git.stormux.org/storm/fenrir/internal/reader"
+	"git.stormux.org/storm/fenrir/internal/screen"
 	"git.stormux.org/storm/fenrir/internal/speech"
 	"git.stormux.org/storm/fenrir/internal/terminal"
 )
@@ -60,11 +61,16 @@ type application struct {
 
 	scriptGeneration, spellSession, spellFeedback uint64
 
-	lastTerminal       int
-	lastActive         bool
-	lastGeneration     uint64
-	lastRows, lastCols int
-	lastNumLock        bool
+	lastTerminal                                             int
+	lastActive                                               bool
+	lastGeneration                                           uint64
+	lastRows, lastCols                                       int
+	lastNumLock                                              bool
+	lastSnapshot                                             screen.Snapshot
+	overrides                                                map[int]*applicationOverride
+	overrideCurrent                                          *applicationOverride
+	overrideFailed                                           *applicationOverride
+	overrideTransition, overrideRestoreFailed, overrideDirty bool
 }
 
 func new_application(ctx context.Context, source Source, keyboards Keyboards, voice Speaker, options RunOptions) (*application, error) {
