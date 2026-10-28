@@ -11,6 +11,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides"
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides/networkmanager"
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides/ninjam"
+	"git.stormux.org/storm/fenrir/internal/applicationoverrides/rogue"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/i18n"
 	"git.stormux.org/storm/fenrir/internal/interaction"
@@ -192,6 +193,8 @@ func (a *application) select_override(id string) {
 			adapter = &ninjam.Adapter{}
 		case "networkmanager":
 			adapter = &networkmanager.Adapter{}
+		case "rogue":
+			adapter = &rogue.Adapter{}
 		default:
 			return
 		}
@@ -315,8 +318,8 @@ func (a *application) open_applications() {
 		a.voice.Say(i18n.T("Settings are busy"))
 		return
 	}
-	items := []string{i18n.T("Default"), i18n.T("NetworkManager"), i18n.T("Ninjam")}
-	ids := []string{"default", "networkmanager", "ninjam"}
+	items := []string{i18n.T("Default"), i18n.T("NetworkManager"), i18n.T("Ninjam"), i18n.T("Rogue")}
+	ids := []string{"default", "networkmanager", "ninjam", "rogue"}
 	position := 0
 	if selected := a.overrides[a.lastTerminal]; selected != nil {
 		position = slices.Index(ids, selected.id)

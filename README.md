@@ -14,7 +14,8 @@ See the [user manual](docs/user.md) for detailed usage documentation.
 - Cursor, table, and highlight tracking.
 - Desktop and laptop keyboard layouts, with an interactive tutorial.
 - A keyboard-operated settings menu and quick settings shortcuts.
-- Temporary built-in application overrides for Ninjam and NetworkManager's nmtui.
+- Temporary built-in application overrides for Ninjam, NetworkManager's nmtui,
+  and classic Rogue.
 - Speech Dispatcher and hardware speech synthesizer support.
 - Sound icons, progress tones, and indentation and text attribute feedback.
 - Multiple clipboards, optional persistent history, and X clipboard synchronization.

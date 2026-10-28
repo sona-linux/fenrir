@@ -8,12 +8,26 @@ package applicationoverrides
 import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
+	"git.stormux.org/storm/fenrir/internal/i18n"
 	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
 type Region struct {
 	Name, Text string
+}
+
+// Read includes the region's name for an explicit read. Automatic updates can
+// use Text alone when repeating the name would add unnecessary speech.
+func (r Region) Read() string {
+	text := r.Text
+	if text == "" {
+		text = i18n.T("Information unavailable")
+	}
+	if r.Name == "" {
+		return text
+	}
+	return i18n.Format("{0}: {1}", r.Name, text)
 }
 
 // Frame supplements the ordinary reader. OwnsPresentation replaces generic

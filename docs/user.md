@@ -39,9 +39,10 @@ directory. For example:
 - Personal settings: `~/.local/share/stormux/fenrirscreenreader/settings/applications/ninjam.toml`.
 - With `--config /path/settings.toml`: `/path/applications/ninjam.toml`.
 
-NetworkManager uses `networkmanager.toml`. The directory and file are created
-on the first successful save. Files contain only customized settings; omitted
-values inherit ordinary settings followed by the built-in application defaults.
+NetworkManager uses `networkmanager.toml`; Rogue uses `rogue.toml`. The directory
+and file are created on the first successful save. Files contain only customized
+settings; omitted values inherit ordinary settings followed by the built-in
+application defaults.
 A customized voice selection saves module, language, and voice together so a
 later change to the ordinary voice does not break that selection. Profiles are
 loaded when their override first recognizes the application; restarting Fenrir
@@ -106,6 +107,49 @@ disappear between screen captures cannot be recovered reliably.
 
 The laptop shortcut for reading attributes is **Fenrir+Shift+A**; Fenrir+A opens
 Applications in both layouts.
+
+**Rogue** targets the classic English Rogue 5.4 terminal game, including the
+5.4.4 package. Start `rogue`, then select **Rogue** with **Fenrir+A** (type **r**,
+then Enter). The override announces messages and prompts, including **More;
+press Space**, changes in health, hunger, dungeon level, strength, armor, and
+experience level, and newly visible monsters, objects, doors, stairs, and traps.
+Ordinary map redraws stay quiet. Moving monsters are compared by letter and count
+to reduce repeated announcements. Their current positions remain available on
+request. Appearing and disappearing messages between captures, or one monster
+replacing another of the same letter without a count change, cannot reliably be
+distinguished from the visible display alone.
+
+| Shortcut | Rogue information |
+| --- | --- |
+| Fenrir+1 | Health, for example “Health: 12 of 12” |
+| Fenrir+2 | Full status line |
+| Fenrir+3 | Latest message or prompt |
+| Fenrir+4 | Eight neighboring cells, clockwise from north |
+| Fenrir+5 | Visible monsters and their positions relative to you |
+| Fenrir+6 | Visible objects and landmarks, with relative positions |
+
+These explicit reads include their region names. Names are supported by the
+shared application-region API, so other overrides can use them as needed.
+**Fenrir+Shift+B** lists the assignments. Slots 7 through 10 remain available for
+manual regions. Existing user regions are preserved while the override is active
+and restored when it ends, as with Ninjam.
+
+Directions give cell offsets, for example “bat, north 2, east 3.” Descriptions
+use only displayed symbols; they do not reveal hidden monsters, secret doors,
+or unidentified items. Blank cells are described as unseen, and hallucination
+or disguised monsters can make the displayed symbols misleading. The playfield
+uses the first 24 rows and 80 columns even in a larger terminal, with status on
+row 24. Inventory, help, and options pages use ordinary reading and review;
+map regions report information unavailable on those pages. Slow inventory uses
+the ordinary message region. Read Screen, review, and copying retain the actual
+terminal text. Unrecognized screens return to ordinary reading.
+
+Developers can exercise an installed classic Rogue in private PTYs without
+touching the active reader:
+
+```bash
+FENRIR_ROGUE_TEST_BINARY=/usr/bin/rogue go test ./internal/terminal -run TestRogueLiveOverride -v
+```
 
 ## Starting and stopping
 

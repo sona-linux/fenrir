@@ -49,6 +49,10 @@ msgstr ""
 msgid "All 10 live regions are set"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:284
+msgid "Amulet"
+msgstr ""
+
 #: internal/emoji/catalog.go:23
 msgid "Angry"
 msgstr ""
@@ -57,16 +61,20 @@ msgstr ""
 msgid "Apple"
 msgstr ""
 
-#: internal/app/application_overrides.go:325
+#: internal/app/application_overrides.go:328
 msgid "Application"
 msgstr ""
 
-#: internal/app/application_overrides.go:324
+#: internal/app/application_overrides.go:327
 msgid "Applications"
 msgstr ""
 
 #: internal/emoji/catalog.go:117
 msgid "Argentina"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:144 internal/applicationoverrides/rogue/rogue.go:282
+msgid "Armor"
 msgstr ""
 
 #: internal/config/config.go:155
@@ -153,7 +161,7 @@ msgstr ""
 msgid "Canada"
 msgstr ""
 
-#: internal/app/application_overrides.go:326 internal/preferences/settings.go:93
+#: internal/app/application_overrides.go:329 internal/preferences/settings.go:93
 msgid "Cancel"
 msgstr ""
 
@@ -277,11 +285,11 @@ msgstr ""
 msgid "Could not check spelling: {0}"
 msgstr ""
 
-#: internal/app/application_overrides.go:278 internal/app/application_overrides.go:83
+#: internal/app/application_overrides.go:281 internal/app/application_overrides.go:84
 msgid "Could not load application settings: {0}"
 msgstr ""
 
-#: internal/app/application_overrides.go:329 internal/app/application_overrides.go:333
+#: internal/app/application_overrides.go:332 internal/app/application_overrides.go:336
 msgid "Could not open Applications: {0}"
 msgstr ""
 
@@ -297,7 +305,7 @@ msgstr ""
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr ""
 
-#: internal/app/application_overrides.go:161 internal/app/application_overrides.go:296
+#: internal/app/application_overrides.go:162 internal/app/application_overrides.go:299
 msgid "Could not restore application settings: {0}"
 msgstr ""
 
@@ -325,11 +333,11 @@ msgstr ""
 msgid "Date format"
 msgstr ""
 
-#: internal/app/application_overrides.go:318
+#: internal/app/application_overrides.go:321
 msgid "Default"
 msgstr ""
 
-#: internal/app/application_overrides.go:186 internal/app/application_overrides.go:242
+#: internal/app/application_overrides.go:187 internal/app/application_overrides.go:245
 msgid "Default settings restored"
 msgstr ""
 
@@ -365,8 +373,16 @@ msgstr ""
 msgid "Donut"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:264
+msgid "Door"
+msgstr ""
+
 #: internal/config/config.go:120 internal/config/config.go:127
 msgid "Driver"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:143
+msgid "Dungeon level"
 msgstr ""
 
 #: internal/config/config.go:142
@@ -407,6 +423,10 @@ msgstr ""
 
 #: internal/app/tutorial.go:22
 msgid "Exiting tutorial mode. To enter tutorial mode again press Fenrir+F1"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:144
+msgid "Experience level"
 msgstr ""
 
 #: internal/emoji/catalog.go:30
@@ -457,11 +477,15 @@ msgstr ""
 msgid "Flags"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:260
+msgid "Floor"
+msgstr ""
+
 #: internal/emoji/catalog.go:105
 msgid "Folded hands"
 msgstr ""
 
-#: internal/emoji/catalog.go
+#: internal/applicationoverrides/rogue/rogue.go:278 internal/emoji/catalog.go
 msgid "Food"
 msgstr ""
 
@@ -485,6 +509,10 @@ msgstr ""
 msgid "Gift"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:270
+msgid "Gold"
+msgstr ""
+
 #: internal/emoji/catalog.go:127
 msgid "Greece"
 msgstr ""
@@ -499,6 +527,10 @@ msgstr ""
 
 #: internal/emoji/catalog.go:70
 msgid "Hamburger"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:71
+msgid "Health"
 msgstr ""
 
 #: internal/emoji/catalog.go:106
@@ -545,6 +577,10 @@ msgstr ""
 msgid "India"
 msgstr ""
 
+#: internal/applicationoverrides/override.go:25
+msgid "Information unavailable"
+msgstr ""
+
 #: internal/applicationoverrides/ninjam/ninjam.go:276
 msgid "Input {0}"
 msgstr ""
@@ -585,6 +621,10 @@ msgstr ""
 msgid "Latest chat message"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:72
+msgid "Latest message"
+msgstr ""
+
 #: internal/emoji/catalog.go:37
 msgid "Laughing"
 msgstr ""
@@ -617,7 +657,7 @@ msgstr ""
 msgid "Live region {0} set"
 msgstr ""
 
-#: internal/reader/regions.go:245
+#: internal/applicationoverrides/rogue/rogue.go:62 internal/reader/regions.go:245
 msgid "Live region {0}: {1}"
 msgstr ""
 
@@ -631,6 +671,10 @@ msgstr ""
 
 #: internal/emoji/catalog.go:87
 msgid "Mage"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:276
+msgid "Magic"
 msgstr ""
 
 #: internal/applicationoverrides/ninjam/ninjam.go:237
@@ -651,6 +695,10 @@ msgstr ""
 
 #: internal/emoji/catalog.go:55
 msgid "Moon"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:105
+msgid "More; press Space"
 msgstr ""
 
 #: internal/command/descriptions.go:35
@@ -701,7 +749,7 @@ msgstr ""
 msgid "Netherlands"
 msgstr ""
 
-#: internal/app/application_overrides.go:318
+#: internal/app/application_overrides.go:321
 msgid "NetworkManager"
 msgstr ""
 
@@ -709,7 +757,7 @@ msgstr ""
 msgid "New channel"
 msgstr ""
 
-#: internal/app/application_overrides.go:318
+#: internal/app/application_overrides.go:321
 msgid "Ninjam"
 msgstr ""
 
@@ -745,8 +793,16 @@ msgstr ""
 msgid "No word"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:215
+msgid "None visible"
+msgstr ""
+
 #: internal/emoji/catalog.go:135
 msgid "Norway"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:153
+msgid "Not hungry"
 msgstr ""
 
 #: internal/review/follow_cursor.go:26
@@ -763,6 +819,10 @@ msgstr ""
 
 #: internal/app/clipboard.go:269 internal/reader/regions.go:197
 msgid "One or two marks are needed"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:262
+msgid "Passage"
 msgstr ""
 
 #: internal/emoji/catalog.go:109
@@ -803,6 +863,10 @@ msgstr ""
 
 #: internal/emoji/catalog.go:137
 msgid "Portugal"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:272
+msgid "Potion"
 msgstr ""
 
 #: internal/command/descriptions.go:52
@@ -949,8 +1013,16 @@ msgstr ""
 msgid "Repeated symbols minimum length"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:286
+msgid "Ring"
+msgstr ""
+
 #: internal/emoji/catalog.go:110
 msgid "Rock on"
+msgstr ""
+
+#: internal/app/application_overrides.go:321
+msgid "Rogue"
 msgstr ""
 
 #: internal/emoji/catalog.go:41
@@ -1013,6 +1085,10 @@ msgstr ""
 msgid "Script source is not a valid file"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:274
+msgid "Scroll"
+msgstr ""
+
 #: internal/interaction/grid.go:71
 msgid "Search cleared"
 msgstr ""
@@ -1045,7 +1121,7 @@ msgstr ""
 msgid "Set window begin and end marks"
 msgstr ""
 
-#: internal/app/application_overrides.go:171 internal/app/application_overrides.go:315 internal/app/commands.go:84
+#: internal/app/application_overrides.go:172 internal/app/application_overrides.go:318 internal/app/commands.go:84
 msgid "Settings are busy"
 msgstr ""
 
@@ -1149,6 +1225,10 @@ msgstr ""
 msgid "Spider"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:268
+msgid "Stairs"
+msgstr ""
+
 #: internal/emoji/catalog.go:113
 msgid "Star"
 msgstr ""
@@ -1157,8 +1237,16 @@ msgstr ""
 msgid "Start Fenrir"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:71
+msgid "Status"
+msgstr ""
+
 #: internal/emoji/catalog.go:72
 msgid "Strawberry"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:143
+msgid "Strength"
 msgstr ""
 
 #: internal/app/spellcheck_menu.go:45 internal/app/spellcheck_menu.go:47
@@ -1171,6 +1259,10 @@ msgstr ""
 
 #: internal/emoji/catalog.go:59
 msgid "Sunflower"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:72
+msgid "Surroundings"
 msgstr ""
 
 #: internal/emoji/catalog.go:142
@@ -1225,6 +1317,10 @@ msgstr ""
 msgid "Tracking mode"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:266
+msgid "Trap"
+msgstr ""
+
 #: internal/emoji/catalog.go:60
 msgid "Tree"
 msgstr ""
@@ -1261,8 +1357,20 @@ msgstr ""
 msgid "United States"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:256
+msgid "Unseen"
+msgstr ""
+
 #: internal/emoji/catalog.go:94
 msgid "Vampire"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:73
+msgid "Visible monsters"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:73
+msgid "Visible objects and landmarks"
 msgstr ""
 
 #: internal/app/quick_settings.go:191 internal/app/synthesizer_preview.go:60
@@ -1285,8 +1393,20 @@ msgstr ""
 msgid "WTF?"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:258
+msgid "Wall"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:288
+msgid "Wand or staff"
+msgstr ""
+
 #: internal/app/tutorial.go:24
 msgid "Warning: full keyboard capture is unavailable. Unbound keys may reach the active application."
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:280
+msgid "Weapon"
 msgstr ""
 
 #: internal/emoji/catalog.go:95
@@ -1543,6 +1663,10 @@ msgstr ""
 
 #: config/punctuation/default.toml config/punctuation/en.toml config/punctuation/rhvoice-en.toml
 msgid "dot"
+msgstr ""
+
+#: internal/applicationoverrides/rogue/rogue.go:244
+msgid "east {0}"
 msgstr ""
 
 #: internal/command/descriptions.go:69
@@ -1877,6 +2001,10 @@ msgstr ""
 msgid "none"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:235
+msgid "north {0}"
+msgstr ""
+
 #: internal/applicationoverrides/ninjam/ninjam.go:263
 msgid "not receiving"
 msgstr ""
@@ -2057,6 +2185,10 @@ msgstr ""
 msgid "some"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:238
+msgid "south {0}"
+msgstr ""
+
 #: config/punctuation/default.toml config/punctuation/en.toml config/punctuation/rhvoice-en.toml
 msgid "space"
 msgstr ""
@@ -2169,6 +2301,10 @@ msgstr ""
 msgid "unmuted"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:241
+msgid "west {0}"
+msgstr ""
+
 #: internal/presentation/attributes.go internal/presentation/attributes.go:27
 msgid "white"
 msgstr ""
@@ -2181,7 +2317,7 @@ msgstr ""
 msgid "{0} added to dictionary"
 msgstr ""
 
-#: internal/app/application_overrides.go:207
+#: internal/app/application_overrides.go:210
 msgid "{0} application override selected"
 msgstr ""
 
@@ -2217,6 +2353,10 @@ msgstr ""
 msgid "{0} is already in dictionary"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:115
+msgid "{0} of {1}"
+msgstr ""
+
 #: internal/applicationoverrides/ninjam/ninjam.go:313
 msgid "{0} percent left"
 msgstr ""
@@ -2237,8 +2377,16 @@ msgstr ""
 msgid "{0} {1}"
 msgstr ""
 
+#: internal/applicationoverrides/rogue/rogue.go:246
+msgid "{0}, {1}"
+msgstr ""
+
 #: internal/interaction/grid.go:39
 msgid "{0}. row {1}, column {2}. {3} of {4}"
+msgstr ""
+
+#: internal/applicationoverrides/override.go:30
+msgid "{0}: {1}"
 msgstr ""
 
 #: internal/app/tutorial.go:25
