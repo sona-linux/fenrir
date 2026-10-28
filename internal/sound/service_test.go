@@ -270,11 +270,11 @@ func TestSoundServerFollowsExplicitAndSudoSession(t *testing.T) {
 	if got := Server("unix:/tmp/example-pulse", "1000"); got != "unix:/tmp/example-pulse" {
 		t.Fatal(got)
 	}
-	if got := Server("", "1000"); got != "unix:/run/user/1000/pulse/native unix:/run/pulse/native" {
+	if got := Server("", "1000"); got != "unix:/run/user/1000/pulse/native unix:/tmp/pulse.sock unix:/run/pulse/native" {
 		t.Fatal(got)
 	}
 	for _, uid := range []string{"", "invalid", "../other"} {
-		if got := Server("", uid); got != "unix:/run/user/2000/pulse/native unix:/run/pulse/native" {
+		if got := Server("", uid); got != "unix:/run/user/2000/pulse/native unix:/tmp/pulse.sock unix:/run/pulse/native" {
 			t.Fatal(got)
 		}
 	}
@@ -282,7 +282,7 @@ func TestSoundServerFollowsExplicitAndSudoSession(t *testing.T) {
 
 func TestSoundServerWithoutRuntimeDirectoryUsesCurrentUserAndSystemFallback(t *testing.T) {
 	t.Setenv("XDG_RUNTIME_DIR", "")
-	want := fmt.Sprintf("unix:/run/user/%d/pulse/native unix:/run/pulse/native", os.Getuid())
+	want := fmt.Sprintf("unix:/run/user/%d/pulse/native unix:/tmp/pulse.sock unix:/run/pulse/native", os.Getuid())
 	if got := Server("", ""); got != want {
 		t.Fatalf("Server() = %q, want %q", got, want)
 	}

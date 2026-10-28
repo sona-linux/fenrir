@@ -29,8 +29,8 @@ import (
 
 func open_pulse(s *Service, _ string) error {
 	options := []pulse.ClientOption{pulse.ClientApplicationName("Fenrir sounds"), pulse.ClientTimeout(500 * time.Millisecond)}
-	// Try the invoking user's session, then the system-wide service, unless
-	// PULSE_SERVER explicitly selects a server.
+	// Try the invoking user's session, then the bundled PipeWire helper's
+	// socket and the system-wide service, unless PULSE_SERVER selects a server.
 	options = append(options, pulse.ClientServerString(Server(os.Getenv("PULSE_SERVER"), os.Getenv("SUDO_UID"))))
 	client, err := pulse.NewClient(options...)
 	if err != nil {

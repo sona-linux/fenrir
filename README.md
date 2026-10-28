@@ -75,9 +75,11 @@ server or ALSA device. The [PulseAudio](tools/configure_pulse.sh) and
 [PipeWire](tools/configure_pipewire.sh) configuration scripts are included for
 systems that need root audio access.
 
-The default sound driver tries the user session first, then the system-wide
-PulseAudio-compatible socket at `/run/pulse/native`, including when provided by
-PipeWire. Set `PULSE_SERVER` to select a different socket or server explicitly.
+The default sound driver tries the user session first, then `/tmp/pulse.sock`
+created by the PipeWire configuration script, then the system-wide
+PulseAudio-compatible socket at `/run/pulse/native`. Set `PULSE_SERVER` to select
+a different socket or server explicitly. The sound driver does not read
+PulseAudio's `client.conf`.
 Speech output uses Speech Dispatcher's own audio configuration.
 
 ### X11 terminal
