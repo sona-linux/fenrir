@@ -13,7 +13,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/version"
 )
 
-func TestVersionUsesBuildMetadataInBothModes(t *testing.T) {
+func TestVersionUsesReleaseMetadataInBothModes(t *testing.T) {
 	for _, terminalMode := range []bool{false, true} {
 		voice := &fakeVoice{}
 		a, err := new_application(context.Background(), &fakeSource{}, &fakeKeys{}, voice, RunOptions{Settings: config.Defaults(), TerminalMode: terminalMode})

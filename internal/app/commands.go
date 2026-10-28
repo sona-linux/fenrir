@@ -95,7 +95,7 @@ func (a *application) handle_command(id command.ID) {
 	case command.Help:
 		a.ui.open_tutorial(a.options.Bindings, a.options.Scripts, a.settings.live.General.ScriptKeys)
 	case command.Version:
-		a.present(i18n.Format("Fenrir screen reader version {0}-{1}", version.Build, version.Channel), "")
+		a.present(i18n.Format("Fenrir screen reader version {0}-{1}", version.Version, version.Channel), "")
 	case command.Time:
 		text, _ := datetime.Format_time(a.settings.live.Presentation.DateTime.TimeFormat, time.Now())
 		a.present(text, "")

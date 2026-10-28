@@ -23,7 +23,8 @@ hardware_device = ""
 hardware_baud_rate = 0
 enabled = true
 # Shared -100 to 100 scale; hardware drivers map it to native ranges.
-rate = 80
+# -20 corresponds to 0.4 on Python Fenrir's 0.0 to 1.0 scale.
+rate = -20
 # Empty choices use the server default. Voice names are module-specific.
 module = ""
 language = ""

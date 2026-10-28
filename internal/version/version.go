@@ -5,12 +5,9 @@
 package version
 
 // Keep editable release metadata here, following Cthulhu's version package.
-const Version = "2026.10.27"
+const Version = "2026.10.28"
 const Channel = "testing"
 
-// Build defaults to Version; release builders can override it using -ldflags -X.
-var Build = Version
-
 func Label() string {
-	return Build + "-" + Channel
+	return Version + "-" + Channel
 }

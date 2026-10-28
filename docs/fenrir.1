@@ -448,9 +448,11 @@ Root: \f[CR]/etc/fenrirscreenreader/settings/settings.toml\f[R].
 \f[CR]\-\-config PATH\f[R]: use that file explicitly.
 .PP
 If default files are absent, Fenrir uses built\-in defaults.
-An explicitly selected file must exist.
-Saving targets the selected file; if startup used built\-in defaults,
-saving creates the first default path for that account.
+Python \f[CR]settings.conf\f[R] files are ignored.
+Regular users save to their personal TOML file, including when startup
+loaded system defaults; root saves to the system file.
+\f[CR]\-\-config PATH\f[R] explicitly selects both the load and save path,
+and that file must exist at startup.
 .PP
 Create a personal settings file and validate it without opening devices:
 .IP

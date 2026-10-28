@@ -65,7 +65,7 @@ func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error)
 	checkConfig := flags.Bool("check-config", false, "validate settings and exit without opening devices")
 	writeConfig := flags.String("write-config", "", "atomically write effective settings to PATH and exit")
 	driver := flags.String("speech-driver", "speech-dispatcher", "speech driver ID (overrides presentation.speech.driver)")
-	rate := flags.Int("speech-rate", 80, "Speech Dispatcher rate (-100 to 100)")
+	rate := flags.Int("speech-rate", config.Defaults().Presentation.Speech.Rate, "Speech Dispatcher rate (-100 to 100)")
 	module := flags.String("speech-module", "", "Speech Dispatcher output module (empty uses server default)")
 	debugFile := flags.String("debug-file", "", "append timing and reader-decision diagnostics without text or key values")
 	var devices []string
@@ -160,14 +160,6 @@ func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error)
 	slog.Info("reader starting", "pid", os.Getpid(), "terminal_mode", *terminalMode, "at", time.Now())
 	ctx, stop := termination_context()
 	defer stop()
-	if path == "" {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			fmt.Fprintln(stderr, "fenrir:", err)
-			return 1
-		}
-		path = config.Paths(home, os.Geteuid())[0]
-	}
 	if *terminalMode {
 		err = app.Start_terminal(ctx, settings, path, bindings)
 	} else {
@@ -227,7 +219,7 @@ func load_settings(flags *flag.FlagSet, requested string, rate int, module strin
 	if err != nil {
 		return config.Settings{}, "", err
 	}
-	settings, path, err := config.Load(requested, config.Paths(home, os.Geteuid()))
+	settings, path, err := config.Load_startup(requested, config.Paths(home, os.Geteuid()))
 	if err != nil {
 		return config.Settings{}, path, err
 	}

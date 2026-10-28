@@ -19,6 +19,7 @@ package main
 
 import (
 	"bytes"
+	"flag"
 	"os"
 	"path/filepath"
 	"strings"
@@ -28,6 +29,16 @@ import (
 	"git.stormux.org/storm/fenrir/internal/version"
 )
 
+func TestStartupUsesAccountSaveDestination(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	flags := flag.NewFlagSet("fenrir", flag.ContinueOnError)
+	_, path, err := load_settings(flags, "", config.Defaults().Presentation.Speech.Rate, "", nil, "", "speech-dispatcher", "")
+	if expected := config.Paths(home, os.Geteuid())[0]; err != nil || path != expected {
+		t.Fatalf("save destination=%q, want %q: %v", path, expected, err)
+	}
+}
+
 func TestCLIWithoutOpeningDevices(t *testing.T) {
 	for _, testCase := range []struct {
 		args   []string
@@ -35,7 +46,7 @@ func TestCLIWithoutOpeningDevices(t *testing.T) {
 		text   string
 	}{
 		{[]string{"--help"}, 0, "keypad 7/8/9"},
-		{[]string{"--help"}, 0, "(default 80)"},
+		{[]string{"--help"}, 0, "(default -20)"},
 		{[]string{"-f", "--help"}, 0, "stay in the foreground"},
 		{[]string{"-f", "--version"}, 0, "fenrir " + version.Label()},
 		{[]string{"--version"}, 0, "fenrir " + version.Label()},

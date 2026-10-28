@@ -330,7 +330,7 @@ def main():
         server = SpeechServer(root / "speech.sock")
         (root / "settings.toml").write_text(
             'version=3\n[presentation.sound]\nenabled=false\n'
-            '[presentation.speech]\n'
+            '[presentation.speech]\nrate=80\n'
             '[presentation.time_and_date]\ntime_format="24-hour-words"\ndate_format="numbers-ymd"\n'
             '[screen]\nignored_vts=[1,7,8,10,63]\n'
             f'[remote]\nsocket_file="{root / "remote.sock"}"\n'
