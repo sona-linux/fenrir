@@ -70,6 +70,7 @@ type SoundPlayer interface {
 }
 
 type RunOptions struct {
+	Ready            func() error
 	Bindings         []input.Binding
 	Punctuation      *punctuation.Processor
 	Settings         config.Settings

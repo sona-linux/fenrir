@@ -36,11 +36,14 @@ func TestCLIWithoutOpeningDevices(t *testing.T) {
 	}{
 		{[]string{"--help"}, 0, "keypad 7/8/9"},
 		{[]string{"--help"}, 0, "(default 80)"},
+		{[]string{"-f", "--help"}, 0, "stay in the foreground"},
+		{[]string{"-f", "--version"}, 0, "fenrir " + version.Label()},
 		{[]string{"--version"}, 0, "fenrir " + version.Label()},
 		{[]string{"--unknown"}, 2, "flag provided but not defined"},
 		{[]string{"--speech-socket=/tmp/unused.sock"}, 2, "flag provided but not defined"},
 		{[]string{"unexpected"}, 2, "unexpected positional arguments"},
 		{[]string{"--speech-rate=101"}, 2, "presentation.speech.rate must be"},
+		{[]string{"-f", "--keyboard-layout", "../../config/keyboard/desktop.toml", "--punctuation-profile", "../../config/punctuation/default.toml", "--check-config"}, 0, "Settings valid"},
 		{[]string{"-x", "--keyboard-layout", "../../config/keyboard/desktop.toml", "--punctuation-profile", "../../config/punctuation/default.toml", "--check-config"}, 0, "Settings valid"},
 		{[]string{"-x", "--input-device=/dev/input/event1"}, 2, "-x does not use"},
 	} {

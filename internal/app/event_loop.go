@@ -97,6 +97,11 @@ func (a *application) loop(ticks <-chan time.Time) error {
 	if err := a.poll_input(true); err != nil {
 		return err
 	}
+	if a.options.Ready != nil {
+		if err := a.options.Ready(); err != nil {
+			return err
+		}
+	}
 	for {
 		if a.quitting {
 			return nil

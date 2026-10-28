@@ -39,14 +39,26 @@ import (
 
 func main() {
 	i18n.Use(i18n.New(i18n.LocaleDir, i18n.Language()))
+	if os.Getenv(daemonStatusEnv) == "3" {
+		// Do not pass the private startup channel to scripts or synthesizers.
+		os.Unsetenv(daemonStatusEnv)
+		syscall.CloseOnExec(3)
+		statusFile := os.NewFile(3, "daemon startup")
+		os.Exit(run_daemon_child(os.Args[1:], os.Stdout, statusFile))
+	}
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
+	return run_with_ready(args, stdout, stderr, nil)
+}
+
+func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error) int {
 	flags := flag.NewFlagSet("fenrir", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	showVersion := flags.Bool("version", false, "print the version and release channel")
 	terminalMode := flags.Bool("x", false, "run an unprivileged shell in this X11 terminal")
+	foreground := flags.Bool("f", false, "stay in the foreground (always enabled with -x)")
 	configPath := flags.String("config", "", "settings.toml path (default: Fenrir user/system settings directories)")
 	keyboardLayout := flags.String("keyboard-layout", "", "keyboard layout name or TOML path (overrides keyboard.layout)")
 	punctuationProfile := flags.String("punctuation-profile", "", "punctuation profile name or TOML path (overrides reading.punctuation_profile)")
@@ -127,6 +139,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 		defer file.Close()
 		logOutput, logLevel = file, slog.LevelDebug
 	}
+	if !*foreground && !*terminalMode && ready == nil {
+		return start_daemon(args, stderr)
+	}
+	if ready != nil && *debugFile == "" {
+		logOutput = io.Discard
+	}
 	previousLogger := slog.Default()
 	defer slog.SetDefault(previousLogger)
 	slog.SetDefault(slog.New(slog.NewTextHandler(logOutput, &slog.HandlerOptions{
@@ -142,10 +160,6 @@ func run(args []string, stdout, stderr io.Writer) int {
 	slog.Info("reader starting", "pid", os.Getpid(), "terminal_mode", *terminalMode, "at", time.Now())
 	ctx, stop := termination_context()
 	defer stop()
-	start := app.Start
-	if *terminalMode {
-		start = app.Start_terminal
-	}
 	if path == "" {
 		home, err := os.UserHomeDir()
 		if err != nil {
@@ -154,7 +168,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		path = config.Paths(home, os.Geteuid())[0]
 	}
-	if err := start(ctx, settings, path, bindings); err != nil {
+	if *terminalMode {
+		err = app.Start_terminal(ctx, settings, path, bindings)
+	} else {
+		err = app.Start_with_ready(ctx, settings, path, bindings, ready)
+	}
+	if err != nil {
 		if *debugFile != "" {
 			slog.Error("reader stopped", "pid", os.Getpid(), "error", err, "at", time.Now())
 		}
