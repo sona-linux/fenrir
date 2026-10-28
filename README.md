@@ -144,6 +144,7 @@ Space toggles checkboxes; arrows change selections and numeric values. Activate
 
 The menu includes speech, sound, reading, keyboard, clipboard, and other
 settings. Speech rate, pitch, and volume use a scale from -100 to 100.
+For speech rate, Up and Down change the value by 10; Left and Right change it by 1.
 Backend, device, keyboard layout, sound theme, and other launch-only changes
 take effect the next time Fenrir starts.
 

@@ -17,7 +17,20 @@
 
 package interaction
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
+
+func TestInvalidNumberUpDownStepRejected(t *testing.T) {
+	for _, step := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
+		form := test_form()
+		form.Tabs[0].Controls[1].UpDownStep = step
+		if _, err := New_session(form); err == nil {
+			t.Fatalf("invalid Up/Down step %v accepted", step)
+		}
+	}
+}
 
 func test_form() Form {
 	return Form{Type: TabForm, Title: "Settings", Tabs: []Tab{

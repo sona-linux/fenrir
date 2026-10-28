@@ -19,6 +19,7 @@ package preferences
 
 import (
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -52,8 +53,48 @@ func TestSettingsFormCoversSchemaAndReturnsIsolatedDraft(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if draft.Presentation.Speech.Enabled || draft.Presentation.Speech.Rate != 1 || !base.Presentation.Speech.Enabled || base.Presentation.Speech.Rate != 0 {
+	if draft.Presentation.Speech.Enabled || draft.Presentation.Speech.Rate != 10 || !base.Presentation.Speech.Enabled || base.Presentation.Speech.Rate != 0 {
 		t.Fatal("draft isolation", draft, base)
+	}
+}
+
+func TestSpeechRateArrowSteps(t *testing.T) {
+	for _, application := range []bool{false, true} {
+		for _, trial := range []struct {
+			start int
+			key   string
+			want  int
+		}{
+			{-3, "up", 7}, {-3, "down", -13},
+			{-3, "right", -2}, {-3, "left", -4},
+			{96, "up", 100}, {-96, "down", -100},
+			{100, "up", 100}, {-100, "down", -100},
+			{100, "right", 100}, {-100, "left", -100},
+			{100, "down", 90}, {-100, "up", -90},
+			{100, "left", 99}, {-100, "right", -99},
+		} {
+			base := config.Defaults()
+			base.Presentation.Speech.Rate = trial.start
+			session, err := new_session(base, []string{"presentation"}, MenuTitle, application)
+			if err != nil {
+				t.Fatal(err)
+			}
+			session.Handle(interaction.Key{Name: "tab"}) // Speech enabled.
+			session.Handle(interaction.Key{Name: "tab"}) // Rate.
+			result := session.Handle(interaction.Key{Name: trial.key})
+			if want := "Rate " + strconv.Itoa(trial.want); result.Speech != want {
+				t.Fatalf("application=%v, rate=%d, key=%s: speech=%q, want %q", application, trial.start, trial.key, result.Speech, want)
+			}
+			var draft config.Settings
+			if application {
+				draft, err = Application_settings(session, base)
+			} else {
+				draft, err = Settings(session, base)
+			}
+			if err != nil || draft.Presentation.Speech.Rate != trial.want || base.Presentation.Speech.Rate != trial.start {
+				t.Fatalf("application=%v, trial=%+v: draft rate=%d, base rate=%d, err=%v", application, trial, draft.Presentation.Speech.Rate, base.Presentation.Speech.Rate, err)
+			}
+		}
 	}
 }
 

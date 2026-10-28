@@ -95,7 +95,7 @@ func TestSettingsMenuCancelSaveAndReopen(t *testing.T) {
 			settings, _, err := config.Load(path, nil)
 			want := 40
 			if action == "save" {
-				want = 41
+				want = 50
 			}
 			if err != nil || settings.Presentation.Speech.Rate != want {
 				t.Fatal("wrong persistence", settings, err)

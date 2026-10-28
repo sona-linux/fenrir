@@ -37,6 +37,7 @@ type Control struct {
 	Checked        bool
 	Number         float64
 	Min, Max, Step float64
+	UpDownStep     float64 // Zero uses the default step of 1 for Up and Down.
 	Text           string
 	Items          []string
 	Selected       int

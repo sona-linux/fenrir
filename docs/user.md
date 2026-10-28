@@ -233,7 +233,8 @@ The form captures its navigation keys until it closes.
 - Arrows change list selections and numeric values.
 - Activate **OK** to save, or **Cancel** or Escape to discard the form's changes.
 
-Speech rate, pitch, and volume use a scale from -100 to 100. Sound volume is
+Speech rate, pitch, and volume use a scale from -100 to 100. For speech rate,
+Up and Down change the value by 10; Left and Right change it by 1. Sound volume is
 between 0.0 and 1.0. Backend, device, keyboard layout, sound theme, and other
 launch-only settings take effect on the next start.
 

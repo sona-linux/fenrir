@@ -132,6 +132,9 @@ func make_control(definition config.Definition, settings config.Settings, discov
 			control.Number = value.(float64)
 		}
 		control.Min, control.Max, control.Step = definition.Min, definition.Max, definition.Step
+		if definition.Path == "presentation.speech.rate" {
+			control.UpDownStep = 10
+		}
 	case reflect.String:
 		control.Kind, control.Text = interaction.Entry, value.(string)
 	case reflect.Slice:

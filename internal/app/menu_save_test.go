@@ -20,7 +20,7 @@ func admit_menu_save(t *testing.T, a *application) {
 	receive_ui(t, a.ui)
 	a.ui.handle(interaction.Key{Name: "tab"})
 	a.ui.handle(interaction.Key{Name: "tab"})
-	a.ui.handle(interaction.Key{Name: "up"}) // Rate 24 -> 25.
+	a.ui.handle(interaction.Key{Name: "right"}) // Rate 24 -> 25.
 	a.ui.action("save", a.ui.session)
 	if !a.saver.busy || a.ui.session != nil {
 		t.Fatal("menu save was not admitted")
