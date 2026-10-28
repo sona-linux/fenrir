@@ -1,0 +1,74 @@
+// Fenrir console screen reader.
+// Copyright (c) 2026 Storm Dragon
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package punctuation
+
+import (
+	"strconv"
+	"strings"
+	"unicode"
+	"unicode/utf8"
+
+	"git.stormux.org/storm/fenrir/internal/i18n"
+)
+
+type TextOptions struct {
+	Emoticons          bool
+	RepeatedSymbols    bool
+	RepeatedSymbolsMin int
+}
+
+// Process_text substitutes complete tokens before ordinary punctuation. Each
+// generated name is emitted once, without processing punctuation inside it.
+// Whitespace belongs to neither neighboring token, so adjacent emoticons work.
+func (p *Processor) Process_text(text, level string, options TextOptions) string {
+	if !options.Emoticons && !options.RepeatedSymbols {
+		return p.Text(text, level)
+	}
+	var result strings.Builder
+	tokenStart := 0
+	for index, char := range text {
+		if !unicode.IsSpace(char) {
+			continue
+		}
+		result.WriteString(p.process_token(text[tokenStart:index], level, options))
+		result.WriteString(p.Text(string(char), level))
+		tokenStart = index + utf8.RuneLen(char)
+	}
+	result.WriteString(p.process_token(text[tokenStart:], level, options))
+	return result.String()
+}
+
+func (p *Processor) process_token(token, level string, options TextOptions) string {
+	if options.Emoticons {
+		if name, exists := emoticonNames[token]; exists {
+			return i18n.T(name)
+		}
+	}
+	if options.RepeatedSymbols && options.RepeatedSymbolsMin >= 2 && token != "" {
+		char, _ := utf8.DecodeRuneInString(token)
+		if p.levels[level][char] && (unicode.IsPunct(char) || unicode.IsSymbol(char)) {
+			count := 0
+			for _, next := range token {
+				if next != char {
+					return p.Text(token, level)
+				}
+				count++
+			}
+			if count >= options.RepeatedSymbolsMin {
+				name := p.Character(char)
+				// G13's requested English summary is "5 number". Keep ordinary
+				// hash feedback, custom names and localized profile names intact.
+				if char == '#' && p.symbols[char] == "hash" {
+					name = "number"
+					if p.translate {
+						name = i18n.T(name)
+					}
+				}
+				return i18n.Format("{0} {1}", strconv.Itoa(count), name)
+			}
+		}
+	}
+	return p.Text(token, level)
+}

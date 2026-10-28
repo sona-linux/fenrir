@@ -1,0 +1,2170 @@
+# Fenrir reader translations (GPL-3.0-or-later).
+# Existing translations retained from Python Fenrir.
+# AI-assisted additions require language-contributor review.
+msgid ""
+msgstr ""
+"Project-Id-Version: fenrir\n"
+"PO-Revision-Date: 2017-02-26 17:01-0600\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: pygettext.py 1.5\n"
+"X-Generator: Poedit 1.6.11\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: internal/review/cursor_column.go:13
+msgid " column number"
+msgstr " número de columna"
+
+#: internal/review/cursor_line.go:13
+msgid " line number"
+msgstr " número de línea"
+
+#: internal/review/cursor_scope.go:10
+msgid " review cursor "
+msgstr " cursor de revisión "
+
+#: internal/review/cursor_scope.go:12
+msgid " text cursor "
+msgstr " cursor de texto "
+
+#: internal/sound/drivers.go:39
+msgid "ALSA"
+msgstr "ALSA"
+
+#: internal/app/tutorial.go
+msgid "Active actions"
+msgstr "Acciones activas"
+
+#: internal/app/spellcheck_menu.go:51
+msgid "Add"
+msgstr "Añadir"
+
+#: internal/app/emoji_menu.go:34 internal/app/spellcheck_menu.go:107
+msgid "Added {0} to clipboard"
+msgstr "Se añadió {0} al portapapeles"
+
+#: internal/emoji/catalog.go:76
+msgid "Alien monster"
+msgstr "Monstruo alienígena"
+
+#: internal/emoji/catalog.go
+msgid "All"
+msgstr "Todos"
+
+#: internal/reader/regions.go:203
+msgid "All 10 live regions are set"
+msgstr "Las 10 regiones dinámicas están definidas"
+
+#: internal/emoji/catalog.go:23
+msgid "Angry"
+msgstr "Enfadado"
+
+#: internal/emoji/catalog.go:64
+msgid "Apple"
+msgstr "Manzana"
+
+#: internal/emoji/catalog.go:117
+msgid "Argentina"
+msgstr "Argentina"
+
+#: internal/config/config.go:155
+msgid "Attribute format"
+msgstr "Formato de atributos"
+
+#: internal/config/config.go:154
+msgid "Attributes"
+msgstr "Atributos"
+
+#: internal/emoji/catalog.go:118
+msgid "Australia"
+msgstr "Australia"
+
+#: internal/config/config.go:145
+msgid "Automatic reading"
+msgstr "Lectura automática"
+
+#: internal/config/config.go:156
+msgid "Automatic spell checking"
+msgstr "Revisión ortográfica automática"
+
+#: internal/emoji/catalog.go:65
+msgid "Avocado"
+msgstr "Aguacate"
+
+#: internal/emoji/catalog.go:77
+msgid "Bat"
+msgstr "Murciélago"
+
+#: internal/config/config.go:129
+msgid "Baud rate"
+msgstr "Velocidad en baudios"
+
+#: internal/emoji/catalog.go:24
+msgid "Beaming"
+msgstr "Sonrisa radiante"
+
+#: internal/config/config.go:151
+msgid "Beep for capital letters"
+msgstr "Pitido para letras mayúsculas"
+
+#: internal/emoji/catalog.go:66
+msgid "Beer"
+msgstr "Cerveza"
+
+#: internal/emoji/catalog.go:119
+msgid "Belgium"
+msgstr "Bélgica"
+
+#: internal/emoji/catalog.go:67
+msgid "Birthday cake"
+msgstr "Tarta de cumpleaños"
+
+#: internal/emoji/catalog.go:78
+msgid "Black cat"
+msgstr "Gato negro"
+
+#: internal/emoji/catalog.go:25
+msgid "Blowing kiss"
+msgstr "Lanzando un beso"
+
+#: internal/emoji/catalog.go:100
+msgid "Bone"
+msgstr "Hueso"
+
+#: internal/review/bottom.go:29
+msgid "Bottom"
+msgstr "Fin"
+
+#: internal/emoji/catalog.go:120
+msgid "Brazil"
+msgstr "Brasil"
+
+#: internal/emoji/catalog.go:79
+msgid "Bunny"
+msgstr "Conejo"
+
+#: internal/emoji/catalog.go:51
+msgid "Butterfly"
+msgstr "Mariposa"
+
+#: internal/emoji/catalog.go:121
+msgid "Canada"
+msgstr "Canadá"
+
+#: internal/preferences/settings.go:79
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: internal/emoji/catalog.go:52
+msgid "Cat"
+msgstr "Gato"
+
+#: internal/emoji/catalog.go:101
+msgid "Chains"
+msgstr "Cadenas"
+
+#: internal/config/config.go:140
+msgid "Character echo"
+msgstr "Eco de caracteres"
+
+#: internal/emoji/catalog.go:102
+msgid "Checkmark"
+msgstr "Marca de verificación"
+
+#: internal/emoji/catalog.go:53
+msgid "Cherry blossom"
+msgstr "Flor de cerezo"
+
+#: internal/emoji/catalog.go:122
+msgid "China"
+msgstr "China"
+
+#: internal/emoji/catalog.go:80
+msgid "Christmas tree"
+msgstr "Árbol de Navidad"
+
+#: internal/command/descriptions.go:76
+msgid "Clear all live regions"
+msgstr "Borrar todas las regiones dinámicas"
+
+#: internal/command/descriptions.go:77
+msgid "Clear all reading regions"
+msgstr "Borrar todas las regiones de lectura"
+
+#: internal/command/descriptions.go:79
+msgid "Clear live region 1"
+msgstr "Borrar la región dinámica 1"
+
+#: internal/command/descriptions.go:97
+msgid "Clear live region 10"
+msgstr "Borrar la región dinámica 10"
+
+#: internal/command/descriptions.go:81
+msgid "Clear live region 2"
+msgstr "Borrar la región dinámica 2"
+
+#: internal/command/descriptions.go:83
+msgid "Clear live region 3"
+msgstr "Borrar la región dinámica 3"
+
+#: internal/command/descriptions.go:85
+msgid "Clear live region 4"
+msgstr "Borrar la región dinámica 4"
+
+#: internal/command/descriptions.go:87
+msgid "Clear live region 5"
+msgstr "Borrar la región dinámica 5"
+
+#: internal/command/descriptions.go:89
+msgid "Clear live region 6"
+msgstr "Borrar la región dinámica 6"
+
+#: internal/command/descriptions.go:91
+msgid "Clear live region 7"
+msgstr "Borrar la región dinámica 7"
+
+#: internal/command/descriptions.go:93
+msgid "Clear live region 8"
+msgstr "Borrar la región dinámica 8"
+
+#: internal/command/descriptions.go:95
+msgid "Clear live region 9"
+msgstr "Borrar la región dinámica 9"
+
+#: internal/config/config.go:57
+msgid "Clipboard"
+msgstr "Portapapeles"
+
+#: internal/app/application.go:136 internal/app/application.go:139
+#: internal/app/clipboard.go:218 internal/app/clipboard.go:374
+msgid "Clipboard import failed"
+msgstr "Error al importar el portapapeles"
+
+#: internal/config/config.go:106
+msgid "Clipboard sync"
+msgstr "Sincronización del portapapeles"
+
+#: internal/emoji/catalog.go:68
+msgid "Coffee"
+msgstr "Café"
+
+#: internal/emoji/catalog.go:81
+msgid "Coffin"
+msgstr "Ataúd"
+
+#: internal/command/descriptions.go:45
+msgid "Column number for cursor"
+msgstr "Número de columna del cursor"
+
+#: internal/emoji/catalog.go:26
+msgid "Cool"
+msgstr "Genial"
+
+#: internal/app/spellcheck_menu.go:175
+msgid "Could not check spelling: {0}"
+msgstr "No se pudo revisar la ortografía: {0}"
+
+#: internal/app/emoji_menu.go:17 internal/app/emoji_menu.go:21
+msgid "Could not open Emoji Menu: {0}"
+msgstr "No se pudo abrir el menú de emojis: {0}"
+
+#: internal/app/fenrir_menu.go:32 internal/app/fenrir_menu.go:52
+#: internal/app/fenrir_menu.go:67 internal/app/runtime_settings.go:133
+msgid "Could not open Fenrir Menu: {0}"
+msgstr "No se pudo abrir el menú de Fenrir: {0}"
+
+#: internal/app/spellcheck_menu.go:39 internal/app/spellcheck_menu.go:58
+msgid "Could not open Spellcheck Menu: {0}"
+msgstr "No se pudo abrir el menú de ortografía: {0}"
+
+#: internal/app/spellcheck_menu.go:155
+msgid "Could not save exceptions: {0}"
+msgstr "No se pudieron guardar las excepciones: {0}"
+
+#: internal/app/fenrir_menu.go:174 internal/app/fenrir_menu.go:180
+#: internal/app/runtime_settings.go:164 internal/app/runtime_settings.go:191
+msgid "Could not save settings: {0}"
+msgstr "No se pudo guardar la configuración: {0}"
+
+#: internal/emoji/catalog.go:27
+msgid "Crying"
+msgstr "Llorando"
+
+#: internal/config/config.go:146
+msgid "Cursor echo"
+msgstr "Eco del cursor"
+
+#: internal/emoji/catalog.go:103
+msgid "Dagger"
+msgstr "Daga"
+
+#: internal/config/config.go:102
+msgid "Date format"
+msgstr "Formato de fecha"
+
+#: internal/emoji/catalog.go:123
+msgid "Denmark"
+msgstr "Dinamarca"
+
+#: internal/config/config.go:138
+msgid "Devices"
+msgstr "Dispositivos"
+
+#: internal/emoji/catalog.go:28
+msgid "Devil"
+msgstr "Diablo"
+
+#: internal/app/spellcheck_menu.go:191
+msgid "Dictionary {0}. {1}. {2}"
+msgstr "Diccionario {0}. {1}. {2}"
+
+#: internal/emoji/catalog.go:29
+msgid "Dizzy"
+msgstr "Mareado"
+
+#: internal/emoji/catalog.go:54
+msgid "Dog"
+msgstr "Perro"
+
+#: internal/emoji/catalog.go:69
+msgid "Donut"
+msgstr "Rosquilla"
+
+#: internal/config/config.go:120 internal/config/config.go:127
+msgid "Driver"
+msgstr "Controlador"
+
+#: internal/config/config.go:142
+msgid "Echo on CapsLock"
+msgstr "Eco con Bloq Mayús"
+
+#: internal/emoji/catalog.go:82
+msgid "Egg"
+msgstr "Huevo"
+
+#: internal/emoji/catalog.go:162
+msgid "Emoji"
+msgstr "Emoji"
+
+#: internal/command/descriptions.go:53 internal/emoji/catalog.go:14
+msgid "Emoji Menu"
+msgstr "Menú de emojis"
+
+#: internal/config/config.go:160
+msgid "Emoticons"
+msgstr "Emoticonos"
+
+#: internal/config/config.go:107
+msgid "Enable Persistent Clipboard"
+msgstr "Activar portapapeles persistente"
+
+#: internal/app/tutorial.go:21
+msgid ""
+"Entering tutorial mode. In this mode commands are described but not "
+"executed. Use up and down to browse actions and left and right to switch "
+"between Active actions, Unbound actions, and Plugins. Press Space to repeat "
+"the current item. To exit tutorial mode press Fenrir+F1 or Escape. Active "
+"actions."
+msgstr ""
+"Entrando en el modo de aprendizaje. En este modo, los comandos se describen "
+"pero no se ejecutan. Use las flechas arriba y abajo para recorrer las "
+"acciones e izquierda y derecha para cambiar entre acciones activas, acciones "
+"sin asignar y complementos. Pulse Espacio para repetir el elemento actual. "
+"Para salir, pulse Fenrir+F1 o Escape. Acciones activas."
+
+#: internal/app/spellcheck_menu.go:49 internal/app/spellcheck_menu.go:52
+msgid "Exceptions"
+msgstr "Excepciones"
+
+#: internal/review/follow_cursor.go:29
+msgid "Exiting Review Mode"
+msgstr "Saliendo del modo de revisión"
+
+#: internal/app/tutorial.go:22
+msgid "Exiting tutorial mode. To enter tutorial mode again press Fenrir+F1"
+msgstr ""
+"Saliendo del modo de aprendizaje. Para volver a entrar, pulse Fenrir+F1"
+
+#: internal/emoji/catalog.go:30
+msgid "Exploding head"
+msgstr "Cabeza explotando"
+
+#: internal/command/descriptions.go:113
+msgid "Export current fenrir clipboard to X or GUI clipboard"
+msgstr ""
+"Exportar el portapapeles actual de Fenrir al portapapeles gráfico o de X"
+
+#: internal/emoji/catalog.go:31
+msgid "Face with symbols"
+msgstr "Cara con símbolos"
+
+#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:151
+msgid "Failed to save settings."
+msgstr "No se pudo guardar la configuración."
+
+#: internal/command/descriptions.go:55 internal/preferences/settings.go:38
+msgid "Fenrir Menu"
+msgstr "Menú de Fenrir"
+
+#: internal/app/commands.go:83
+msgid "Fenrir screen reader version {0}-{1}"
+msgstr "Lector de pantalla Fenrir versión {0}-{1}"
+
+#: internal/app/clipboard.go:377
+msgid "File does not exist"
+msgstr "El archivo no existe"
+
+#: internal/emoji/catalog.go:124
+msgid "Finland"
+msgstr "Finlandia"
+
+#: internal/emoji/catalog.go:104
+msgid "Fire"
+msgstr "Fuego"
+
+#: internal/emoji/catalog.go:83
+msgid "Fireworks"
+msgstr "Fuegos artificiales"
+
+#: internal/app/clipboard.go:323
+msgid "First clipboard "
+msgstr "Primer portapapeles "
+
+#: internal/emoji/catalog.go
+msgid "Flags"
+msgstr "Banderas"
+
+#: internal/emoji/catalog.go:105
+msgid "Folded hands"
+msgstr "Manos juntas"
+
+#: internal/emoji/catalog.go
+msgid "Food"
+msgstr "Comida"
+
+#: internal/app/commands.go:126
+msgid "Forward next keypress"
+msgstr "Enviar la siguiente tecla"
+
+#: internal/emoji/catalog.go:125
+msgid "France"
+msgstr "Francia"
+
+#: internal/emoji/catalog.go:126
+msgid "Germany"
+msgstr "Alemania"
+
+#: internal/emoji/catalog.go:84
+msgid "Ghost"
+msgstr "Fantasma"
+
+#: internal/emoji/catalog.go:85
+msgid "Gift"
+msgstr "Regalo"
+
+#: internal/emoji/catalog.go:127
+msgid "Greece"
+msgstr "Grecia"
+
+#: internal/emoji/catalog.go:32
+msgid "Grinning"
+msgstr "Sonrisa amplia"
+
+#: internal/emoji/catalog.go:33
+msgid "Grinning sweat"
+msgstr "Sonrisa con sudor"
+
+#: internal/emoji/catalog.go:70
+msgid "Hamburger"
+msgstr "Hamburguesa"
+
+#: internal/emoji/catalog.go:106
+msgid "Heart"
+msgstr "Corazón"
+
+#: internal/emoji/catalog.go:34
+msgid "Heart eyes"
+msgstr "Ojos de corazón"
+
+#: internal/emoji/catalog.go:35
+msgid "Hearts around"
+msgstr "Rodeado de corazones"
+
+#: internal/emoji/catalog.go:107
+msgid "High voltage"
+msgstr "Alta tensión"
+
+#: internal/config/config.go:109
+msgid "History items"
+msgstr "Elementos del historial"
+
+#: internal/emoji/catalog.go
+msgid "Holidays"
+msgstr "Fiestas"
+
+#: internal/emoji/catalog.go:108
+msgid "Hundred points"
+msgstr "Cien puntos"
+
+#: internal/emoji/catalog.go:36
+msgid "Imp"
+msgstr "Diablillo"
+
+#: internal/app/clipboard.go:412
+msgid "Import to Clipboard"
+msgstr "Importar al portapapeles"
+
+#: internal/config/config.go:153
+msgid "Indentation"
+msgstr "Sangría"
+
+#: internal/emoji/catalog.go:128
+msgid "India"
+msgstr "India"
+
+#: internal/emoji/catalog.go:129
+msgid "Ireland"
+msgstr "Irlanda"
+
+#: internal/emoji/catalog.go:130
+msgid "Israel"
+msgstr "Israel"
+
+#: internal/emoji/catalog.go:131
+msgid "Italy"
+msgstr "Italia"
+
+#: internal/emoji/catalog.go:86
+msgid "Jack o'lantern"
+msgstr "Calabaza de Halloween"
+
+#: internal/emoji/catalog.go:132
+msgid "Japan"
+msgstr "Japón"
+
+#: internal/config/config.go:53
+msgid "Keyboard"
+msgstr "Teclado"
+
+#: internal/app/clipboard.go:326
+msgid "Last clipboard "
+msgstr "Último portapapeles "
+
+#: internal/emoji/catalog.go:37
+msgid "Laughing"
+msgstr "Riendo"
+
+#: internal/config/config.go:139
+msgid "Layout"
+msgstr "Distribución del teclado"
+
+#: internal/command/descriptions.go:44
+msgid "Line number for cursor"
+msgstr "Número de línea del cursor"
+
+#: internal/command/descriptions.go:75
+msgid "List reading regions"
+msgstr "Listar las regiones de lectura"
+
+#: internal/reader/regions.go:185
+msgid "Live region {0} cleared"
+msgstr "Región dinámica {0} borrada"
+
+#: internal/reader/regions.go:181
+msgid "Live region {0} not set"
+msgstr "Región dinámica {0} sin definir"
+
+#: internal/reader/regions.go:189
+msgid "Live region {0} outside screen"
+msgstr "Región dinámica {0} fuera de la pantalla"
+
+#: internal/reader/regions.go:209
+msgid "Live region {0} set"
+msgstr "Región dinámica {0} definida"
+
+#: internal/reader/regions.go:245
+msgid "Live region {0}: {1}"
+msgstr "Región dinámica {0}: {1}"
+
+#: internal/reader/regions.go:232
+msgid "Live regions cleared"
+msgstr "Regiones dinámicas borradas"
+
+#: internal/emoji/catalog.go:87
+msgid "Mage"
+msgstr "Mago"
+
+#: internal/emoji/catalog.go:133
+msgid "Mexico"
+msgstr "México"
+
+#: internal/config/config.go:159
+msgid "Misspelling sound"
+msgstr "Sonido de error ortográfico"
+
+#: internal/emoji/catalog.go:55
+msgid "Moon"
+msgstr "Luna"
+
+#: internal/command/descriptions.go:35
+msgid "Move Review to the end of current line and display the content"
+msgstr ""
+"Mover el cursor de revisión al final de la línea actual y presentar el "
+"contenido"
+
+#: internal/command/descriptions.go:36
+msgid "Move Review to the first character on the line"
+msgstr "Mover el cursor de revisión al primer carácter de la línea"
+
+#: internal/command/descriptions.go:48
+msgid "Move Review to the first character on the screen (left top)"
+msgstr ""
+"Mover el cursor de revisión al primer carácter de la pantalla, arriba a la "
+"izquierda"
+
+#: internal/command/descriptions.go:37
+msgid "Move Review to the last character on the line"
+msgstr "Mover el cursor de revisión al último carácter de la línea"
+
+#: internal/command/descriptions.go:49
+msgid "Move Review to the last character on the screen (right bottom)"
+msgstr ""
+"Mover el cursor de revisión al último carácter de la pantalla, abajo a la "
+"derecha"
+
+#: internal/command/descriptions.go:33
+msgid "Move review to the bottom of the screen"
+msgstr "Mover el cursor de revisión al final de la pantalla"
+
+#: internal/command/descriptions.go:31
+msgid "Move review to the character below the current position"
+msgstr "Mover el cursor de revisión al carácter debajo de la posición actual"
+
+#: internal/command/descriptions.go:30
+msgid "Move review to the character in the line above the current position"
+msgstr ""
+"Mover el cursor de revisión al carácter de la línea superior a la posición "
+"actual"
+
+#: internal/command/descriptions.go:29
+msgid "Moves review to the next character"
+msgstr "Mueve el cursor de revisión al carácter siguiente"
+
+#: internal/emoji/catalog.go
+msgid "Nature"
+msgstr "Naturaleza"
+
+#: internal/emoji/catalog.go:38
+msgid "Nauseated"
+msgstr "Náuseas"
+
+#: internal/emoji/catalog.go:134
+msgid "Netherlands"
+msgstr "Países Bajos"
+
+#: internal/interaction/grid.go:43 internal/interaction/grid.go:79
+msgid "No matches"
+msgstr "Sin coincidencias"
+
+#: internal/reader/regions.go:251
+msgid "No reading regions set"
+msgstr "No hay regiones de lectura definidas"
+
+#: internal/app/clipboard.go:416
+msgid "No text found in clipboard or no accessible display"
+msgstr ""
+"No se encontró texto en el portapapeles o no hay una pantalla accesible"
+
+#: internal/app/spellcheck_menu.go
+msgid "No word"
+msgstr "Ninguna palabra"
+
+#: internal/emoji/catalog.go:135
+msgid "Norway"
+msgstr "Noruega"
+
+#: internal/review/follow_cursor.go:26
+msgid "Not in Review Mode"
+msgstr "Fuera del modo de revisión"
+
+#: internal/reader/regions.go:222
+msgid "Not in window Mode"
+msgstr "No está en modo ventana"
+
+#: internal/preferences/settings.go:79
+msgid "OK"
+msgstr "Aceptar"
+
+#: internal/app/clipboard.go:269 internal/reader/regions.go:197
+msgid "One or two marks are needed"
+msgstr "Se necesitan una o dos marcas"
+
+#: internal/emoji/catalog.go:109
+msgid "Peace"
+msgstr "Paz"
+
+#: internal/emoji/catalog.go
+msgid "People"
+msgstr "Personas"
+
+#: internal/command/descriptions.go:25
+msgid "Phonetically spells the current word"
+msgstr "Deletrea fonéticamente la palabra actual"
+
+#: internal/config/config.go:133
+msgid "Pitch"
+msgstr "Tono"
+
+#: internal/emoji/catalog.go:71
+msgid "Pizza"
+msgstr "Pizza"
+
+#: internal/emoji/catalog.go:39
+msgid "Pleading"
+msgstr "Suplicante"
+
+#: internal/app/tutorial.go
+msgid "Plugins"
+msgstr "Complementos"
+
+#: internal/emoji/catalog.go:136
+msgid "Poland"
+msgstr "Polonia"
+
+#: internal/emoji/catalog.go:40
+msgid "Poop"
+msgstr "Caca"
+
+#: internal/emoji/catalog.go:137
+msgid "Portugal"
+msgstr "Portugal"
+
+#: internal/command/descriptions.go:52
+msgid "Present the version of Fenrir currently in use."
+msgstr "Anunciar la versión de Fenrir en uso."
+
+#: internal/config/config.go:52
+msgid "Presentation"
+msgstr "Presentación"
+
+#: internal/command/descriptions.go:100
+msgid ""
+"Presents the currently selected text that will be copied to the clipboard"
+msgstr "Presenta el texto seleccionado que se copiará al portapapeles"
+
+#: internal/app/commands.go:112
+msgid "Progress monitoring disabled"
+msgstr "Seguimiento del progreso desactivado"
+
+#: internal/app/commands.go:110
+msgid "Progress monitoring enabled"
+msgstr "Seguimiento del progreso activado"
+
+#: internal/sound/drivers.go:39
+msgid "PulseAudio"
+msgstr "PulseAudio"
+
+#: internal/config/config.go:149
+msgid "Punctuation level"
+msgstr "Nivel de puntuación"
+
+#: internal/config/config.go:148
+msgid "Punctuation profile"
+msgstr "Perfil de puntuación"
+
+#: internal/app/quick_settings.go:115
+msgid "Quick menu not available"
+msgstr "Menú rápido no disponible"
+
+#: internal/emoji/catalog.go:56
+msgid "Rainbow"
+msgstr "Arcoíris"
+
+#: internal/config/config.go:150
+msgid "Raise pitch for capital letters"
+msgstr "Elevar el tono para letras mayúsculas"
+
+#: internal/config/config.go:126
+msgid "Rate"
+msgstr "Velocidad"
+
+#: internal/punctuation/emoticons.go:33
+msgid "Raves"
+msgstr "Fiestas rave"
+
+#: internal/command/descriptions.go:78
+msgid "Read live region 1"
+msgstr "Leer la región dinámica 1"
+
+#: internal/command/descriptions.go:96
+msgid "Read live region 10"
+msgstr "Leer la región dinámica 10"
+
+#: internal/command/descriptions.go:80
+msgid "Read live region 2"
+msgstr "Leer la región dinámica 2"
+
+#: internal/command/descriptions.go:82
+msgid "Read live region 3"
+msgstr "Leer la región dinámica 3"
+
+#: internal/command/descriptions.go:84
+msgid "Read live region 4"
+msgstr "Leer la región dinámica 4"
+
+#: internal/command/descriptions.go:86
+msgid "Read live region 5"
+msgstr "Leer la región dinámica 5"
+
+#: internal/command/descriptions.go:88
+msgid "Read live region 6"
+msgstr "Leer la región dinámica 6"
+
+#: internal/command/descriptions.go:90
+msgid "Read live region 7"
+msgstr "Leer la región dinámica 7"
+
+#: internal/command/descriptions.go:92
+msgid "Read live region 8"
+msgstr "Leer la región dinámica 8"
+
+#: internal/command/descriptions.go:94
+msgid "Read live region 9"
+msgstr "Leer la región dinámica 9"
+
+#: internal/config/config.go:157
+msgid "Read misspelled word"
+msgstr "Leer la palabra mal escrita"
+
+#: internal/config/config.go:54
+msgid "Reading"
+msgstr "Lectura"
+
+#: internal/reader/regions.go:236
+msgid "Reading regions cleared"
+msgstr "Regiones de lectura borradas"
+
+#: internal/reader/regions.go:241
+msgid "Reading window: {0}"
+msgstr "Ventana de lectura: {0}"
+
+#: internal/command/descriptions.go:42
+msgid "Reads attributes of current cursor position"
+msgstr "Lee los atributos de la posición actual del cursor"
+
+#: internal/command/descriptions.go:39
+msgid "Reads from the top of the screen to the cursor position"
+msgstr "Lee desde el inicio de la pantalla hasta la posición del cursor."
+
+#: internal/app/clipboard.go:264
+msgid "Remove marks"
+msgstr "Marcas eliminadas"
+
+#: internal/command/descriptions.go:99
+msgid "Removes marks from selected text"
+msgstr "Elimina las marcas del texto seleccionado"
+
+#: internal/config/config.go:161
+msgid "Repeated symbols"
+msgstr "Símbolos repetidos"
+
+#: internal/config/config.go:162
+msgid "Repeated symbols minimum length"
+msgstr "Cantidad mínima de símbolos repetidos"
+
+#: internal/emoji/catalog.go:110
+msgid "Rock on"
+msgstr "Gesto de rock"
+
+#: internal/emoji/catalog.go:41
+msgid "Rolling laughing"
+msgstr "Revolcándose de risa"
+
+#: internal/emoji/catalog.go:57
+msgid "Rose"
+msgstr "Rosa"
+
+#: internal/emoji/catalog.go:138
+msgid "Russia"
+msgstr "Rusia"
+
+#: internal/emoji/catalog.go:42
+msgid "Sad"
+msgstr "Triste"
+
+#: internal/emoji/catalog.go:88
+msgid "Santa"
+msgstr "Papá Noel"
+
+#: internal/command/descriptions.go:64
+msgid "Saves your current Fenrir settings so they are the default."
+msgstr "Guarda la configuración actual de Fenrir como predeterminada."
+
+#: internal/emoji/catalog.go:43
+msgid "Savoring food"
+msgstr "Saboreando comida"
+
+#: internal/config/config.go:152
+msgid "Say “cap” before capital letters"
+msgstr "Decir «mayúscula» antes de las letras mayúsculas"
+
+#: internal/config/config.go:158
+msgid "Say “misspelled”"
+msgstr "Decir «mal escrita»"
+
+#: internal/emoji/catalog.go:44
+msgid "Screaming"
+msgstr "Gritando"
+
+#: internal/app/commands.go:135 internal/app/scripts.go
+msgid "Script failed"
+msgstr "El script falló"
+
+#: internal/app/scripts.go
+msgid "Script file is not executable"
+msgstr "El archivo de script no es ejecutable"
+
+#: internal/app/scripts.go
+msgid "Script file not found"
+msgstr "Archivo de script no encontrado"
+
+#: internal/app/scripts.go
+msgid "Script source is not a valid file"
+msgstr "El origen del script no es un archivo válido"
+
+#: internal/interaction/grid.go:71
+msgid "Search cleared"
+msgstr "Búsqueda borrada"
+
+#: internal/interaction/grid.go:73
+msgid "Search {0}"
+msgstr "Buscar {0}"
+
+#: internal/config/config.go:121
+msgid "Select sound theme"
+msgstr "Seleccionar tema de sonido"
+
+#: internal/config/config.go:128
+msgid "Serial port"
+msgstr "Puerto serie"
+
+#: internal/command/descriptions.go:74
+msgid "Set a live region from one or two marks"
+msgstr "Definir una región dinámica a partir de una o dos marcas"
+
+#: internal/reader/regions.go:213
+msgid "Set window begin and end marks"
+msgstr "Establece una marca de principio y otra para el final de la ventana"
+
+#: internal/app/quick_settings.go:298
+msgid "Settings saved."
+msgstr "Configuración guardada."
+
+#: internal/emoji/catalog.go:89
+msgid "Shamrock"
+msgstr "Trébol"
+
+#: internal/emoji/catalog.go:90
+msgid "Skull"
+msgstr "Calavera"
+
+#: internal/emoji/catalog.go:111
+msgid "Skull crossbones"
+msgstr "Calavera con huesos cruzados"
+
+#: internal/emoji/catalog.go:45
+msgid "Smiling"
+msgstr "Sonriendo"
+
+#: internal/emoji/catalog.go:46
+msgid "Smirking"
+msgstr "Sonrisa pícara"
+
+#: internal/emoji/catalog.go:91
+msgid "Snowman"
+msgstr "Muñeco de nieve"
+
+#: internal/config/config.go:95
+msgid "Sound"
+msgstr "Sonido"
+
+#: internal/config/config.go:118
+msgid "Sound enabled"
+msgstr "Sonido activado"
+
+#: internal/emoji/catalog.go:139
+msgid "South Africa"
+msgstr "Sudáfrica"
+
+#: internal/emoji/catalog.go:140
+msgid "South Korea"
+msgstr "Corea del Sur"
+
+#: internal/emoji/catalog.go:141
+msgid "Spain"
+msgstr "España"
+
+#: internal/emoji/catalog.go:112
+msgid "Sparkles"
+msgstr "Destellos"
+
+#: internal/config/config.go:94
+msgid "Speech"
+msgstr "Voz"
+
+#: internal/speech/drivers.go:44
+msgid "Speech Dispatcher"
+msgstr "Speech Dispatcher"
+
+#: internal/config/config.go:130
+msgid "Speech Dispatcher module"
+msgstr "Módulo de Speech Dispatcher"
+
+#: internal/config/config.go:125
+msgid "Speech enabled"
+msgstr "Voz activada"
+
+#: internal/config/config.go:131
+msgid "Speech language"
+msgstr "Idioma de la voz"
+
+#: internal/app/screen_updates.go:72
+msgid "Speech restored"
+msgstr "Voz restablecida"
+
+#: internal/config/config.go:132
+msgid "Speech voice"
+msgstr "Voz de síntesis"
+
+#: internal/app/spellcheck_menu.go:81
+msgid "Spell checking is unavailable"
+msgstr "La revisión ortográfica no está disponible"
+
+#: internal/app/spellcheck_menu.go:180
+msgid "Spell checking is unavailable: {0}"
+msgstr "La revisión ortográfica no está disponible: {0}"
+
+#: internal/command/descriptions.go:54
+msgid "Spellcheck Menu"
+msgstr "Menú de ortografía"
+
+#: internal/command/descriptions.go:24
+msgid "Spells the current word"
+msgstr "Deletrea la palabra actual"
+
+#: internal/emoji/catalog.go:92
+msgid "Spider"
+msgstr "Araña"
+
+#: internal/emoji/catalog.go:113
+msgid "Star"
+msgstr "Estrella"
+
+#: internal/app/screen_updates.go:39
+msgid "Start Fenrir"
+msgstr "Iniciando fenrir"
+
+#: internal/emoji/catalog.go:72
+msgid "Strawberry"
+msgstr "Fresa"
+
+#: internal/app/spellcheck_menu.go:45 internal/app/spellcheck_menu.go:47
+msgid "Suggestions"
+msgstr "Sugerencias"
+
+#: internal/emoji/catalog.go:58
+msgid "Sun"
+msgstr "Sol"
+
+#: internal/emoji/catalog.go:59
+msgid "Sunflower"
+msgstr "Girasol"
+
+#: internal/emoji/catalog.go:142
+msgid "Sweden"
+msgstr "Suecia"
+
+#: internal/emoji/catalog.go:143
+msgid "Switzerland"
+msgstr "Suiza"
+
+#: internal/emoji/catalog.go:114
+msgid "Sword"
+msgstr "Espada"
+
+#: internal/emoji/catalog.go
+msgid "Symbols"
+msgstr "Símbolos"
+
+#: internal/emoji/catalog.go:73
+msgid "Taco"
+msgstr "Taco"
+
+#: internal/preferences/settings.go:72
+msgid "Test synthesizer"
+msgstr "Probar sintetizador"
+
+#: internal/app/fenrir_menu.go:139
+msgid "Testing voice"
+msgstr "Probando la voz"
+
+#: internal/emoji/catalog.go:47
+msgid "Thumbs up"
+msgstr "Pulgar arriba"
+
+#: internal/config/config.go:97
+msgid "Time and date"
+msgstr "Hora y fecha"
+
+#: internal/config/config.go:101
+msgid "Time format"
+msgstr "Formato de hora"
+
+#: internal/command/descriptions.go:67
+msgid "Toggle progress bar monitoring with ascending tones"
+msgstr "Alternar el seguimiento del progreso con tonos ascendentes"
+
+#: internal/review/top.go:29
+msgid "Top"
+msgstr "Fin"
+
+#: internal/config/config.go:147
+msgid "Tracking mode"
+msgstr "Modo de seguimiento"
+
+#: internal/emoji/catalog.go:60
+msgid "Tree"
+msgstr "Árbol"
+
+#: internal/emoji/catalog.go:144 internal/emoji/catalog.go:93
+msgid "Turkey"
+msgstr "Pavo"
+
+#: internal/command/descriptions.go:73
+msgid "Turn off window mode"
+msgstr "Desactivar el modo de ventana"
+
+#: internal/emoji/catalog.go:145
+msgid "Ukraine"
+msgstr "Ucrania"
+
+#: internal/app/tutorial.go:23
+msgid ""
+"Unable to exit tutorial mode because exclusive keyboard capture could not be "
+"released. Press Fenrir+F1 or Escape to try again."
+msgstr ""
+"No se puede salir del modo de aprendizaje porque no se pudo liberar la "
+"captura exclusiva del teclado. Pulse Fenrir+F1 o Escape para reintentarlo."
+
+#: internal/app/tutorial.go
+msgid "Unbound actions"
+msgstr "Acciones sin asignar"
+
+#: internal/app/spellcheck_menu.go:53
+msgid "Undo"
+msgstr "Deshacer"
+
+#: internal/emoji/catalog.go:146
+msgid "United Kingdom"
+msgstr "Reino Unido"
+
+#: internal/emoji/catalog.go:147
+msgid "United States"
+msgstr "Estados Unidos"
+
+#: internal/emoji/catalog.go:94
+msgid "Vampire"
+msgstr "Vampiro"
+
+#: internal/app/quick_settings.go:191 internal/app/synthesizer_preview.go:60
+msgid "Voice test failed"
+msgstr "La prueba de voz falló"
+
+#: internal/app/synthesizer_preview.go:23
+msgid "Voice test: The quick brown fox jumps over the lazy dog."
+msgstr "Prueba de voz: El veloz zorro marrón salta sobre el perro perezoso."
+
+#: internal/config/config.go:119 internal/config/config.go:134
+msgid "Volume"
+msgstr "Volumen"
+
+#: internal/punctuation/emoticons.go:32
+msgid "WTF?"
+msgstr "¿Pero qué demonios?"
+
+#: internal/app/tutorial.go:24
+msgid ""
+"Warning: full keyboard capture is unavailable. Unbound keys may reach the "
+"active application."
+msgstr ""
+"Advertencia: la captura completa del teclado no está disponible. Las teclas "
+"sin asignar pueden llegar a la aplicación activa."
+
+#: internal/emoji/catalog.go:95
+msgid "Web"
+msgstr "Telaraña"
+
+#: internal/reader/regions.go:225
+msgid "Window Mode off for terminal {0}"
+msgstr "Modo de ventana desactivado para el terminal {0}"
+
+#: internal/reader/regions.go:219
+msgid "Window Mode on for terminal {0}"
+msgstr "Modo de ventana activado para el terminal {0}"
+
+#: internal/emoji/catalog.go:48
+msgid "Winking"
+msgstr "Guiñando un ojo"
+
+#: internal/emoji/catalog.go:96
+msgid "Witch"
+msgstr "Bruja"
+
+#: internal/emoji/catalog.go:61
+msgid "Wolf"
+msgstr "Lobo"
+
+#: internal/app/spellcheck_menu.go:46 internal/app/spellcheck_menu.go:50
+msgid "Word"
+msgstr "Palabra"
+
+#: internal/config/config.go:141
+msgid "Word echo"
+msgstr "Eco de palabras"
+
+#: internal/emoji/catalog.go:97
+msgid "Zombie"
+msgstr "Zombi"
+
+#: internal/punctuation/profile.go
+msgid "all"
+msgstr "todos"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "and"
+msgstr "y"
+
+#: internal/punctuation/emoticons.go:17
+msgid "angry"
+msgstr "enfadado"
+
+#: internal/reader/attributes.go:36
+msgid "announcement of attributes disabled"
+msgstr "Anuncio de atributos desactivado"
+
+#: internal/reader/attributes.go:33
+msgid "announcement of attributes enabled"
+msgstr "Anuncio de atributos activado"
+
+#: internal/punctuation/emoticons.go:26
+msgid "annoyed"
+msgstr "molesto"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "apostrophe"
+msgstr "apóstrofo"
+
+#: internal/punctuation/emoticons.go:39
+msgid "arrow left"
+msgstr "flecha izquierda"
+
+#: internal/punctuation/emoticons.go:38
+msgid "arrow right"
+msgstr "flecha derecha"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "at"
+msgstr "arroba"
+
+#: internal/reader/reader.go:197
+msgid "autoread disabled"
+msgstr "Lectura automática desactivada"
+
+#: internal/reader/reader.go:195
+msgid "autoread enabled"
+msgstr "Lectura automática activada"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "backslash"
+msgstr "barra inversa"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "bang"
+msgstr "exclamación"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "bar"
+msgstr "barra vertical"
+
+#: internal/config/definitions.go:206
+msgid "beeps"
+msgstr "pitidos"
+
+#: internal/review/line_start.go:28
+msgid "beginning of line"
+msgstr "principio de línea"
+
+#: internal/punctuation/emoticons.go:12
+msgid "big grin"
+msgstr "sonrisa amplia"
+
+#: internal/presentation/attributes.go
+msgid "black"
+msgstr "negro"
+
+#: internal/app/clipboard.go:281 internal/presentation/text.go:35
+#: internal/reader/regions.go:191 internal/review/line_start.go:31
+#: internal/review/screen_range.go:39 internal/review/spelling.go:44
+#: internal/review/table.go:124 internal/review/table.go:205
+#: internal/review/vertical_character.go:31 internal/review/word.go:64
+msgid "blank"
+msgstr "en blanco"
+
+#: internal/presentation/attributes.go
+msgid "blink"
+msgstr "parpadeo"
+
+#: internal/presentation/attributes.go
+msgid "blue"
+msgstr "azul"
+
+#: internal/presentation/attributes.go
+msgid "bold"
+msgstr "negrita"
+
+#: internal/punctuation/emoticons.go:31
+msgid "broken heart"
+msgstr "corazón roto"
+
+#: internal/presentation/attributes.go
+msgid "brown/yellow"
+msgstr "marrón/amarillo"
+
+#: internal/punctuation/emoticons.go:34
+msgid "bugged"
+msgstr "fastidiado"
+
+#: internal/app/clipboard.go:93 internal/app/review_spelling.go:27
+msgid "cap"
+msgstr "mayúscula"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "carrot"
+msgstr "acento circunflejo"
+
+#: internal/presentation/text.go:68
+msgid "character {0}"
+msgstr "carácter {0}"
+
+#: internal/interaction/presentation.go
+msgid "checked"
+msgstr "marcado"
+
+#: internal/command/descriptions.go:108
+msgid "clears the currently selected clipboard"
+msgstr "Vacía el portapapeles seleccionado"
+
+#: internal/app/clipboard.go:299
+msgid "clipboard cleared"
+msgstr "Portapapeles vacío"
+
+#: internal/app/clipboard.go:302 internal/app/clipboard.go:337
+msgid "clipboard empty"
+msgstr "Portapapeles vacío"
+
+#: internal/app/clipboard.go:395
+msgid "clipboard exported to file"
+msgstr "portapapeles exportado a un archivo"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "colon"
+msgstr "dos puntos"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "comma"
+msgstr "coma"
+
+#: internal/punctuation/emoticons.go:27
+msgid "confused"
+msgstr "confundido"
+
+#: internal/punctuation/emoticons.go:20
+msgid "cool"
+msgstr "genial"
+
+#: internal/command/descriptions.go:102
+msgid "copies last presented text to the clipboard"
+msgstr "copia el último texto presentado al portapapeles"
+
+#: internal/command/descriptions.go:101
+msgid "copies marked text to the currently selected clipboard"
+msgstr "Copia el texto marcado al portapapeles en uso"
+
+#: internal/app/spellcheck_menu.go
+msgid "correct"
+msgstr "Correcto"
+
+#: internal/review/table.go:132
+msgid "could not set header row"
+msgstr "no se pudo definir la fila de encabezado"
+
+#: internal/punctuation/emoticons.go:18
+msgid "crying"
+msgstr "llorando"
+
+#: internal/command/descriptions.go:17
+msgid "current line"
+msgstr "línea actual"
+
+#: internal/command/descriptions.go:20
+msgid "current word."
+msgstr "Palabra actual."
+
+#: internal/config/definitions.go:225 internal/reader/reader.go:190
+msgid "cursor tracking"
+msgstr "Seguimiento del cursor"
+
+#: internal/presentation/attributes.go
+msgid "cyan"
+msgstr "cian"
+
+#: internal/presentation/attributes.go
+msgid "dark gray"
+msgstr "gris oscuro"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "dash"
+msgstr "guion"
+
+#: internal/app/quick_settings.go:185 internal/app/quick_settings.go:234
+#: internal/config/definitions.go:237 internal/preferences/discovery.go:45
+#: internal/preferences/discovery.go:55 internal/preferences/discovery.go:81
+#: internal/presentation/attributes.go:18
+#: internal/presentation/attributes.go:44
+msgid "default"
+msgstr "predeterminado"
+
+#: internal/command/descriptions.go:66
+msgid "disables speech until next keypress"
+msgstr "Desactiva el habla hasta la siguiente pulsación de teclas"
+
+#: internal/command/descriptions.go:43
+msgid "displays the position of the review cursor"
+msgstr "Indica la posición del cursor de revisión"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "dollar"
+msgstr "dólar"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "dot"
+msgstr "punto"
+
+#: internal/command/descriptions.go:68
+msgid "enables or disables automatic reading of new text as it appears"
+msgstr ""
+"Activa o desactiva la lectura de texto cuando hay nuevo contenido en la "
+"pantalla"
+
+#: internal/command/descriptions.go:65
+msgid "enables or disables speech"
+msgstr "Activa o desactiva el habla"
+
+#: internal/command/descriptions.go:41
+msgid "enables or disables the announcement of attributes"
+msgstr "activa o desactiva el anuncio de atributos"
+
+#: internal/command/descriptions.go:69
+msgid "enables or disables tracking of highlighted text"
+msgstr "activa o desactiva el seguimiento del texto resaltado"
+
+#: internal/review/table.go:218
+msgid "end of cell"
+msgstr "fin de celda"
+
+#: internal/review/line_end.go:24 internal/review/table.go:175
+msgid "end of line"
+msgstr "Fin de línea"
+
+#: internal/review/navigation.go:17
+msgid "end of screen"
+msgstr "Fin de pantalla"
+
+#: internal/punctuation/emoticons.go:37
+msgid "enjoy smile"
+msgstr "sonrisa de satisfacción"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "equals"
+msgstr "igual"
+
+#: internal/punctuation/emoticons.go:36
+msgid "evil smile"
+msgstr "sonrisa malvada"
+
+#: internal/command/descriptions.go:71
+msgid "exits Fenrir"
+msgstr "Sale de Fenrir"
+
+#: internal/command/descriptions.go:50
+msgid "exits review mode"
+msgstr "Sale del modo de revisión"
+
+#: internal/command/descriptions.go:111
+msgid "export the current fenrir clipboard to a file"
+msgstr "exporta el portapapeles actual de Fenrir a un archivo"
+
+#: internal/app/clipboard.go:391
+msgid "exported to the X session."
+msgstr "exportado a la sesión X."
+
+#: internal/app/clipboard.go:372
+msgid "failed to export to X clipboard. No available display found."
+msgstr ""
+"no se pudo exportar al portapapeles de X. No se encontró ninguna pantalla "
+"disponible."
+
+#: internal/review/table.go:190
+msgid "first cell"
+msgstr "primera celda"
+
+#: internal/review/table.go:224
+msgid "first character in cell {0}"
+msgstr "primer carácter de la celda {0}"
+
+#: internal/review/first_text.go:35
+msgid "first character in line indent {0}"
+msgstr "primer carácter de la línea, sangría {0}"
+
+#: internal/review/screen_first_character.go:13
+msgid "first character in screen"
+msgstr "primer carácter de la pantalla"
+
+#: internal/punctuation/emoticons.go:11
+msgid "frown"
+msgstr "ceño fruncido"
+
+#: internal/punctuation/emoticons.go:28
+msgid "frustrated"
+msgstr "frustrado"
+
+#: internal/command/descriptions.go:58
+msgid "get current quick menu entry"
+msgstr "anunciar la entrada actual del menú rápido"
+
+#: internal/command/descriptions.go:59
+msgid "get current quick menu value"
+msgstr "anunciar el valor actual del menú rápido"
+
+#: internal/command/descriptions.go:56
+msgid "get next quick menu category"
+msgstr "seleccionar la siguiente categoría del menú rápido"
+
+#: internal/command/descriptions.go:60
+msgid "get next quick menu entry"
+msgstr "seleccionar la siguiente entrada del menú rápido"
+
+#: internal/command/descriptions.go:62
+msgid "get next quick menu value"
+msgstr "seleccionar el siguiente valor del menú rápido"
+
+#: internal/command/descriptions.go:57
+msgid "get previous quick menu category"
+msgstr "seleccionar la categoría anterior del menú rápido"
+
+#: internal/command/descriptions.go:61
+msgid "get previous quick menu entry"
+msgstr "seleccionar la entrada anterior del menú rápido"
+
+#: internal/command/descriptions.go:63
+msgid "get previous quick menu value"
+msgstr "seleccionar el valor anterior del menú rápido"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "grave"
+msgstr "acento grave"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "greater"
+msgstr "mayor que"
+
+#: internal/presentation/attributes.go
+msgid "green"
+msgstr "verde"
+
+#: internal/punctuation/emoticons.go:25
+msgid "happy"
+msgstr "feliz"
+
+#: internal/presentation/attributes.go:65
+msgid "has attribute"
+msgstr "tiene atributos"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "hash"
+msgstr "almohadilla"
+
+#: internal/review/table.go:138
+msgid "header row set"
+msgstr "fila de encabezado definida"
+
+#: internal/punctuation/emoticons.go:30
+msgid "heart"
+msgstr "corazón"
+
+#: internal/config/definitions.go:225 internal/reader/reader.go:187
+msgid "highlight tracking"
+msgstr "Seguimiento del texto resaltado"
+
+#: internal/punctuation/emoticons.go:29
+msgid "hurray"
+msgstr "hurra"
+
+#: internal/command/descriptions.go:110
+msgid "imports text from clipboard file to the clipboard"
+msgstr "importa texto del archivo del portapapeles al portapapeles"
+
+#: internal/command/descriptions.go:112
+msgid "imports the graphical clipboard to Fenrir's clipboard"
+msgstr "importa el portapapeles gráfico al portapapeles de Fenrir"
+
+#: internal/presentation/indentation.go:32
+msgid "indented "
+msgstr "sangría "
+
+#: internal/presentation/attributes.go
+msgid "italic"
+msgstr "cursiva"
+
+#: internal/punctuation/emoticons.go:22
+msgid "knocked out"
+msgstr "inconsciente"
+
+#: internal/review/table.go:192
+msgid "last cell"
+msgstr "última celda"
+
+#: internal/review/table.go:227
+msgid "last character in cell {0}"
+msgstr "último carácter de la celda {0}"
+
+#: internal/review/last_text.go:34
+msgid "last character in line"
+msgstr "último carácter de la línea"
+
+#: internal/review/screen_last_character.go:13
+msgid "last character in screen"
+msgstr "último carácter de la pantalla"
+
+#: internal/punctuation/emoticons.go:35
+msgid "laughing"
+msgstr "riendo"
+
+#: internal/punctuation/emoticons.go:24
+msgid "laughing hard"
+msgstr "carcajada"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "left brace"
+msgstr "llave izquierda"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "left bracket"
+msgstr "corchete izquierdo"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "left paren"
+msgstr "paréntesis izquierdo"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "less"
+msgstr "menor que"
+
+#: internal/presentation/attributes.go
+msgid "light blue"
+msgstr "azul claro"
+
+#: internal/presentation/attributes.go
+msgid "light cyan"
+msgstr "cian claro"
+
+#: internal/presentation/attributes.go
+msgid "light gray"
+msgstr "gris claro"
+
+#: internal/presentation/attributes.go
+msgid "light green"
+msgstr "verde claro"
+
+#: internal/presentation/attributes.go
+msgid "light magenta"
+msgstr "magenta claro"
+
+#: internal/presentation/attributes.go
+msgid "light red"
+msgstr "rojo claro"
+
+#: internal/presentation/attributes.go
+msgid "light yellow"
+msgstr "amarillo claro"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "line"
+msgstr "guion bajo"
+
+#: internal/review/navigation.go:25
+msgid "line break"
+msgstr "Nueva línea"
+
+#: internal/review/first_text.go:29 internal/review/last_text.go:28
+msgid "line is empty"
+msgstr "Línea en blanco"
+
+#: internal/review/position.go:27
+msgid "line {0}, column {1}, Terminal {2}"
+msgstr "línea {0}, columna {1}, terminal {2}"
+
+#: internal/punctuation/emoticons.go:23
+msgid "lips sealed"
+msgstr "labios sellados"
+
+#: internal/presentation/attributes.go
+msgid "magenta"
+msgstr "magenta"
+
+#: internal/app/spellcheck.go:22 internal/app/spellcheck_menu.go
+msgid "misspelled"
+msgstr "mal escrito"
+
+#: internal/punctuation/profile.go
+msgid "most"
+msgstr "la mayoría"
+
+#: internal/command/descriptions.go:32
+msgid "move review to top of screen"
+msgstr "ir al final de la pantalla"
+
+#: internal/command/descriptions.go:19
+msgid "moves review focus to the previous word "
+msgstr "mueve el cursor de revisión a la palabra anterior "
+
+#: internal/command/descriptions.go:18
+msgid "moves review to the next line "
+msgstr "mueve el cursor de revisión a la línea siguiente "
+
+#: internal/command/descriptions.go:21
+msgid "moves review to the next word "
+msgstr "mueve el cursor de revisión a la palabra siguiente "
+
+#: internal/command/descriptions.go:22
+msgid "moves review to the previous character"
+msgstr "mueve el cursor de revisión al carácter anterior"
+
+#: internal/command/descriptions.go:16
+msgid "moves review to the previous line "
+msgstr "mueve el cursor de revisión a la línea anterior "
+
+#: internal/punctuation/emoticons.go:19
+msgid "neutral"
+msgstr "neutral"
+
+#: internal/command/descriptions.go internal/command/descriptions.go:26
+#: internal/command/descriptions.go:27
+msgid "no description available"
+msgstr "sin descripción disponible"
+
+#: internal/review/marks.go:30
+msgid "no review cursor"
+msgstr "No hay cursor de revisión"
+
+#: internal/review/spelling.go:19 internal/review/table.go:150
+#: internal/review/table.go:158 internal/review/vertical_character.go:26
+#: internal/review/vertical_character.go:34
+msgid "no table data"
+msgstr "sin datos de tabla"
+
+#: internal/reader/regions.go:173 internal/review/review.go:135
+msgid "no text console"
+msgstr "sin consola de texto"
+
+#: internal/config/definitions.go:206 internal/punctuation/profile.go
+msgid "none"
+msgstr "ninguno"
+
+#: internal/punctuation/text_processing.go
+msgid "number"
+msgstr "número"
+
+#: internal/app/clipboard.go:344 internal/app/clipboard.go:399
+msgid "paste clipboard"
+msgstr "pegar portapapeles"
+
+#: internal/command/descriptions.go:109
+msgid "pastes the text from the currently selected clipboard"
+msgstr "Pega el texto del portapapeles en uso"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "percent"
+msgstr "por ciento"
+
+#: internal/command/descriptions.go:98
+msgid "places marks to select text to copy to the clipboard"
+msgstr ""
+"Establece marcas para seleccionar texto que será copiado al portapapeles"
+
+#: internal/app/clipboard.go:271
+msgid "please set begin and endmark"
+msgstr "Establece una marca de principio y otra para el final de la selección."
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "plus"
+msgstr "más"
+
+#: internal/command/descriptions.go:23
+msgid "presents the current character."
+msgstr "Lee el carácter actual"
+
+#: internal/command/descriptions.go:15
+msgid "presents the date"
+msgstr "Lee la fecha"
+
+#: internal/command/descriptions.go:14
+msgid "presents the time"
+msgstr "Lee la hora"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "question?"
+msgstr "interrogación"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "quote"
+msgstr "comillas"
+
+#: internal/command/descriptions.go:46
+msgid ""
+"read line to cursor pos, use review cursor if you are in review mode, "
+"otherwhise use text cursor"
+msgstr ""
+"leer la línea hasta el cursor; usar el cursor de revisión en modo de "
+"revisión y el cursor de texto en los demás casos"
+
+#: internal/command/descriptions.go:47
+msgid ""
+"read to end of line, use review cursor if you are in review mode, otherwhise "
+"use text cursor"
+msgstr ""
+"Leer hasta el fin de línea, utiliza el cursor de revisión cuando el modo de "
+"revisión está activo, de lo contrario utiliza el cursor de texto."
+
+#: internal/command/descriptions.go:40
+msgid "reads from the cursor to the bottom of the screen"
+msgstr "Lee desde el cursor hasta el final de la pantalla"
+
+#: internal/command/descriptions.go:38
+msgid "reads the contents of the current screen"
+msgstr "Lee el contenido de la pantalla actual"
+
+#: internal/presentation/attributes.go
+msgid "red"
+msgstr "rojo"
+
+#: internal/presentation/attributes.go
+msgid "reverse"
+msgstr "inverso"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "right brace"
+msgstr "llave derecha"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "right bracket"
+msgstr "corchete derecho"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "right paren"
+msgstr "paréntesis derecho"
+
+#: internal/reader/regions.go:259
+msgid "row {0}, column {1} to end of line"
+msgstr "fila {0}, columna {1} hasta el final de la línea"
+
+#: internal/reader/regions.go:261
+msgid "row {0}, column {1} to row {2}, column {3}"
+msgstr "fila {0}, columna {1} hasta fila {2}, columna {3}"
+
+#: internal/review/read_screen.go:34
+msgid "screen is empty"
+msgstr "La pantalla está vacía"
+
+#: internal/reader/reader.go:132
+msgid "screen {0}"
+msgstr "pantalla {0}"
+
+#: internal/interaction/entry.go:31
+msgid "selected"
+msgstr "seleccionado"
+
+#: internal/command/descriptions.go:106
+msgid "selects the first clipboard"
+msgstr "Selecciona el primer portapapeles"
+
+#: internal/command/descriptions.go:107
+msgid "selects the last clipboard"
+msgstr "Selecciona el último portapapeles"
+
+#: internal/command/descriptions.go:105
+msgid "selects the next clipboard"
+msgstr "Selecciona el siguiente portapapeles"
+
+#: internal/command/descriptions.go:104
+msgid "selects the previous clipboard"
+msgstr "Selecciona el portapapeles anterior"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "semicolon"
+msgstr "punto y coma"
+
+#: internal/command/descriptions.go:70
+msgid "sends the following keypress to the terminal or application"
+msgstr "envía la siguiente pulsación al terminal o a la aplicación"
+
+#: internal/command/descriptions.go:72
+msgid "set Window Mode, needs 2 marks "
+msgstr "se necesitan dos marcas para establecer el modo ventana "
+
+#: internal/review/marks.go:43
+msgid "set mark"
+msgstr "Marcar"
+
+#: internal/command/descriptions.go:28
+msgid "set review and phonetically presents the current character"
+msgstr "Lee fonéticamente el último carácter"
+
+#: internal/command/descriptions.go:34
+msgid "set review cursor to begin of current line and display the content"
+msgstr "lee la línea actual desde el principio"
+
+#: internal/punctuation/emoticons.go:16
+msgid "skeptical"
+msgstr "escéptico"
+
+#: internal/punctuation/emoticons.go:21
+msgid "skull and crossbones"
+msgstr "calavera con huesos cruzados"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "slash"
+msgstr "barra"
+
+#: internal/punctuation/emoticons.go:10
+msgid "smile"
+msgstr "sonrisa"
+
+#: internal/punctuation/profile.go
+msgid "some"
+msgstr "algunos"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "space"
+msgstr "espacio"
+
+#: internal/command/descriptions.go:103
+msgid "speaks the contents of the currently selected clipboard"
+msgstr "Habla el contenido del portapapeles seleccionado"
+
+#: internal/config/definitions.go:206
+msgid "speech"
+msgstr "voz"
+
+#: internal/config/definitions.go:206
+msgid "speech and beeps"
+msgstr "voz y pitidos"
+
+#: internal/app/commands.go:59 internal/app/feedback.go:45
+msgid "speech enabled"
+msgstr "Habla activada"
+
+#: internal/config/config.go:131
+msgid "speech language"
+msgstr "idioma de la voz"
+
+#: internal/config/config.go:133
+msgid "speech pitch"
+msgstr "tono de voz"
+
+#: internal/config/config.go:126
+msgid "speech rate"
+msgstr "velocidad de voz"
+
+#: internal/app/commands.go:121
+msgid "speech temporary disabled"
+msgstr "Habla desactivada temporalmente"
+
+#: internal/config/config.go:132
+msgid "speech voice"
+msgstr "voz de síntesis"
+
+#: internal/config/config.go:134
+msgid "speech volume"
+msgstr "volumen de voz"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "star"
+msgstr "asterisco"
+
+#: internal/review/table.go:212
+msgid "start of cell"
+msgstr "inicio de celda"
+
+#: internal/review/table.go:168
+msgid "start of line"
+msgstr "inicio de línea"
+
+#: internal/review/navigation.go:20
+msgid "start of screen"
+msgstr "inicio de pantalla"
+
+#: internal/presentation/attributes.go
+msgid "strikethrough"
+msgstr "tachado"
+
+#: internal/punctuation/emoticons.go:15
+msgid "surprised"
+msgstr "sorprendido"
+
+#: internal/presentation/text.go
+msgid "tab"
+msgstr "tabulación"
+
+#: internal/config/definitions.go:225 internal/reader/reader.go:184
+msgid "table mode"
+msgstr "modo de tabla"
+
+#: config/punctuation/default.toml config/punctuation/en.toml
+#: config/punctuation/rhvoice-en.toml
+msgid "tilde"
+msgstr "tilde"
+
+#: internal/command/descriptions.go:51
+msgid "toggles the tutorial mode"
+msgstr "alterna el modo de aprendizaje"
+
+#: internal/punctuation/emoticons.go:14
+msgid "tongue out"
+msgstr "lengua fuera"
+
+#: internal/interaction/presentation.go:62
+msgid "unavailable"
+msgstr "no disponible"
+
+#: internal/app/tutorial.go:107 internal/app/tutorial.go:161
+#: internal/reader/reader.go:199 internal/review/review.go:140
+msgid "unbound"
+msgstr "sin asignar"
+
+#: internal/interaction/presentation.go
+msgid "unchecked"
+msgstr "no marcado"
+
+#: internal/presentation/attributes.go
+msgid "underline"
+msgstr "subrayado"
+
+#: internal/presentation/attributes.go internal/presentation/attributes.go:27
+msgid "white"
+msgstr "blanco"
+
+#: internal/punctuation/emoticons.go:13
+msgid "wink"
+msgstr "guiño"
+
+#: internal/app/spellcheck_menu.go
+msgid "{0} added to dictionary"
+msgstr "{0} añadido al diccionario"
+
+#: internal/interaction/presentation.go:53
+msgid "{0} button"
+msgstr "{0} botón"
+
+#: internal/app/internal_ui.go:122
+msgid "{0} closed"
+msgstr "{0} cerrado"
+
+#: internal/interaction/presentation.go:51
+msgid "{0} combo box {1}"
+msgstr "{0} cuadro combinado {1}"
+
+#: internal/interaction/presentation.go:45
+msgid "{0} entry {1}"
+msgstr "{0} campo de texto {1}"
+
+#: internal/interaction/presentation.go:49
+msgid "{0} grid. {1}"
+msgstr "{0} cuadrícula. {1}"
+
+#: internal/app/spellcheck_menu.go:134
+msgid "{0} is already in dictionary"
+msgstr "{0} ya está en el diccionario"
+
+#: internal/app/spellcheck_menu.go
+msgid "{0} removed"
+msgstr "se ha eliminado {0}"
+
+#: internal/interaction/presentation.go:31
+msgid "{0} tab"
+msgstr "{0} pestaña"
+
+#: internal/punctuation/text_processing.go:69
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
+#: internal/interaction/grid.go:39
+msgid "{0}. row {1}, column {2}. {3} of {4}"
+msgstr "{0}. fila {1}, columna {2}. {3} de {4}"
+
+#: internal/app/tutorial.go:25
+msgid ""
+"{command_name}, Shortcuts {command_shortcuts}, Description "
+"{command_description}"
+msgstr ""
+"{command_name}, Atajos {command_shortcuts}, Descripción {command_description}"
+
+#: internal/app/tutorial.go internal/app/tutorial.go:66
+msgid "{} times "
+msgstr "{} veces "

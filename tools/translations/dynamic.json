@@ -1,0 +1,73 @@
+{
+  "internal/interaction/presentation.go": [
+    "checked",
+    "unchecked"
+  ],
+  "internal/app/tutorial.go": [
+    "Active actions",
+    "Unbound actions",
+    "Plugins",
+    "{} times "
+  ],
+  "internal/app/spellcheck_menu.go": [
+    "{0} added to dictionary",
+    "{0} removed",
+    "correct",
+    "misspelled",
+    "No word"
+  ],
+  "internal/app/scripts.go": [
+    "Script file not found",
+    "Script source is not a valid file",
+    "Script file is not executable",
+    "Script failed"
+  ],
+  "internal/presentation/attributes.go": [
+    "black",
+    "red",
+    "green",
+    "brown/yellow",
+    "blue",
+    "magenta",
+    "cyan",
+    "light gray",
+    "dark gray",
+    "light red",
+    "light green",
+    "light yellow",
+    "light blue",
+    "light magenta",
+    "light cyan",
+    "white",
+    "bold",
+    "italic",
+    "underline",
+    "strikethrough",
+    "reverse",
+    "blink"
+  ],
+  "internal/command/descriptions.go": [
+    "no description available"
+  ],
+  "internal/punctuation/profile.go": [
+    "none",
+    "some",
+    "most",
+    "all"
+  ],
+  "internal/emoji/catalog.go": [
+    "People",
+    "Nature",
+    "Food",
+    "Holidays",
+    "Symbols",
+    "Flags",
+    "All"
+  ],
+  "internal/punctuation/text_processing.go": [
+    "number"
+  ],
+  "internal/presentation/text.go": [
+    "tab"
+  ]
+}
