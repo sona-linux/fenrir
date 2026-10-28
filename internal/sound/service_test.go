@@ -20,6 +20,8 @@ package sound
 import (
 	"context"
 	"errors"
+	"fmt"
+	"os"
 	"runtime"
 	"slices"
 	"sync"
@@ -264,16 +266,25 @@ func TestPlayReportsUnavailableCues(t *testing.T) {
 }
 
 func TestSoundServerFollowsExplicitAndSudoSession(t *testing.T) {
+	t.Setenv("XDG_RUNTIME_DIR", "/run/user/2000")
 	if got := Server("unix:/tmp/example-pulse", "1000"); got != "unix:/tmp/example-pulse" {
 		t.Fatal(got)
 	}
-	if got := Server("", "1000"); got != "unix:/run/user/1000/pulse/native" {
+	if got := Server("", "1000"); got != "unix:/run/user/1000/pulse/native unix:/run/pulse/native" {
 		t.Fatal(got)
 	}
 	for _, uid := range []string{"", "invalid", "../other"} {
-		if got := Server("", uid); got != "" {
+		if got := Server("", uid); got != "unix:/run/user/2000/pulse/native unix:/run/pulse/native" {
 			t.Fatal(got)
 		}
+	}
+}
+
+func TestSoundServerWithoutRuntimeDirectoryUsesCurrentUserAndSystemFallback(t *testing.T) {
+	t.Setenv("XDG_RUNTIME_DIR", "")
+	want := fmt.Sprintf("unix:/run/user/%d/pulse/native unix:/run/pulse/native", os.Getuid())
+	if got := Server("", ""); got != want {
+		t.Fatalf("Server() = %q, want %q", got, want)
 	}
 }
 

@@ -23,6 +23,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os"
+	"path/filepath"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -84,14 +86,20 @@ func (s *Service) Set_volume(volume float64) {
 	s.volume.Store(math.Float32bits(float32(volume)))
 }
 
+// Server returns PulseAudio protocol addresses in connection order. PipeWire's
+// PulseAudio service can expose the system-wide /run/pulse/native socket.
+// The client library tries each address, including after authentication errors.
 func Server(explicit, sudoUID string) string {
 	if explicit != "" {
 		return explicit
 	}
+	runtimeDir := os.Getenv("XDG_RUNTIME_DIR")
 	if uid, err := strconv.ParseUint(sudoUID, 10, 32); err == nil {
-		return fmt.Sprintf("unix:/run/user/%d/pulse/native", uid)
+		runtimeDir = fmt.Sprintf("/run/user/%d", uid)
+	} else if runtimeDir == "" {
+		runtimeDir = fmt.Sprintf("/run/user/%d", os.Getuid())
 	}
-	return ""
+	return "unix:" + filepath.Join(runtimeDir, "pulse/native") + " unix:/run/pulse/native"
 }
 
 // Play only replaces a mailbox pointer. Startup has its own slot so initial

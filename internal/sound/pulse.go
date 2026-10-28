@@ -29,11 +29,9 @@ import (
 
 func open_pulse(s *Service, _ string) error {
 	options := []pulse.ClientOption{pulse.ClientApplicationName("Fenrir sounds"), pulse.ClientTimeout(500 * time.Millisecond)}
-	// Match the invoking user's session when sudo strips XDG_RUNTIME_DIR.
-	// An explicit PULSE_SERVER continues to take precedence.
-	if server := Server(os.Getenv("PULSE_SERVER"), os.Getenv("SUDO_UID")); server != "" {
-		options = append(options, pulse.ClientServerString(server))
-	}
+	// Try the invoking user's session, then the system-wide service, unless
+	// PULSE_SERVER explicitly selects a server.
+	options = append(options, pulse.ClientServerString(Server(os.Getenv("PULSE_SERVER"), os.Getenv("SUDO_UID"))))
 	client, err := pulse.NewClient(options...)
 	if err != nil {
 		return fmt.Errorf("connect sound server: %w", err)

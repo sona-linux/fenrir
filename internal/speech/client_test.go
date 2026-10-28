@@ -25,7 +25,26 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 )
+
+func TestSpeechAcknowledgementWaitsForBusyDispatcher(t *testing.T) {
+	server := new_fake_server(t, true)
+	client, err := Open(Options{Socket: server.path})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	result := make(chan error, 1)
+	go func() { result <- client.Say("startup") }()
+	wait_event(t, server.events, "say:startup")
+	// Voice catalog requests can occupy the dispatcher for more than 750 ms.
+	time.Sleep(time.Second)
+	close(server.ack)
+	if err := <-result; err != nil {
+		t.Fatalf("speech failed while dispatcher was busy: %v", err)
+	}
+}
 
 type fakeServer struct {
 	path        string

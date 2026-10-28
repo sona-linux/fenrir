@@ -34,7 +34,10 @@ import (
 	"git.stormux.org/storm/fenrir/internal/diagnostic"
 )
 
-const commandTimeout = 750 * time.Millisecond
+// Speech Dispatcher serializes some module queries with speech commands.
+// Large voice catalogs can delay acknowledgements beyond a fraction of a second.
+// Keep the wait bounded while allowing those queries to finish.
+const commandTimeout = 5 * time.Second
 
 type Rejection struct{ Code string }
 
