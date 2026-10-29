@@ -27,7 +27,8 @@ See the [user manual](docs/user.md) for detailed usage documentation.
 
 Build requirements:
 
-- Linux and Go 1.27.2 or newer (see [go.mod](go.mod)).
+- Linux. The build script obtains the Go version required by [go.mod](go.mod)
+  if a suitable version is not installed.
 - A C compiler and `pkg-config`.
 - Development headers and libraries for libevdev, X11, libvterm, and ALSA.
   Their pkg-config names are `libevdev`, `x11`, `vterm`, and `alsa`.
@@ -45,12 +46,76 @@ Runtime requirements depend on the features you use:
 From the checkout root:
 
 ```bash
-go build -o fenrir ./cmd/fenrir
+./build-fenrir.sh
 ./fenrir --config config/settings/settings.toml --check-config
 ```
 
+The script uses Go's automatic toolchain selection with an installed Go 1.21 or
+newer. With older Go or no Go installed, it downloads the required official Go
+archive using `curl` and `tar` and caches it under
+`${XDG_CACHE_HOME:-$HOME/.cache}/fenrir/toolchains/`. Downloads require internet
+access. It does not replace the system Go or install native dependencies.
+By default, the resulting binary is `fenrir` in the checkout root, even when the
+script is invoked from another directory. Use `--output PATH` (or `-o PATH`)
+to select a different filename; relative paths are resolved from the caller's
+working directory and missing parent directories are created. To build manually
+with a suitable Go installation, use `go build -o fenrir ./cmd/fenrir`.
+
 Keep the binary beside the `config/` directory when running from the checkout;
 keyboard layouts, punctuation profiles, and sound themes are runtime resources.
+
+### Building for packages
+
+The script can help build on distributions with older system Go versions,
+including Debian and Slint, provided the required Go toolchain supports the
+system and compatible native development libraries are available. Build in the
+target distribution's environment so the binary links against its libraries;
+a binary built on a newer distribution may require newer libraries at runtime.
+Compatibility with a particular distribution release still needs testing.
+
+Choose an output file and pass Go build flags after `--`:
+
+```bash
+./build-fenrir.sh --output build/fenrir -- -trimpath -mod=readonly
+```
+
+The script builds from its own checkout. It inherits `GOFLAGS`, `GOCACHE`,
+`GOMODCACHE`, `GOTMPDIR`, and CGO compiler/linker settings. Output selection
+controls the final binary; use those Go variables to relocate caches and
+temporary compilation files. `GOTMPDIR` must already exist.
+
+For example, an Arch recipe can build under `$srcdir` and stage the binary
+under `$pkgdir` in its separate packaging step:
+
+```bash
+# In build(), from the extracted source checkout:
+GOMODCACHE="$srcdir/go-mod" GOCACHE="$srcdir/go-build" \
+    ./build-fenrir.sh --output "$srcdir/build/fenrir" -- \
+    -trimpath -mod=readonly -modcacherw -buildmode=pie
+
+# In package():
+install -Dm755 "$srcdir/build/fenrir" "$pkgdir/usr/bin/fenrir"
+```
+
+For a Slint `SLKBUILD` using `$SRC` and `$PKG`, the corresponding binary steps
+inside `build()` are:
+
+```bash
+cd "$SRC/fenrir" || return 1
+./build-fenrir.sh --output "$SRC/build/fenrir" -- -trimpath -mod=readonly
+install -Dm755 "$SRC/build/fenrir" "$PKG/usr/bin/fenrir"
+```
+
+`-modcacherw` keeps the module cache writable for packaging cleanup. Other
+packaging systems can use their own build and staging directories in the same
+way. The recipe must also install the TOML configuration, keyboard layouts,
+punctuation profiles, sounds, scripts, and appropriate service integration.
+The build helper does not install or stage those resources.
+
+The helper enables automatic Go toolchain downloads. Package builds that forbid
+network access should provision a suitable Go toolchain and dependencies in
+advance and invoke `GOTOOLCHAIN=local go build` directly with the recipe's flags
+and output path. This also avoids the helper's bootstrap download path.
 
 ### Linux console
 
