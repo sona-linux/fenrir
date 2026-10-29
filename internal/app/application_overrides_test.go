@@ -5,6 +5,7 @@ package app
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -146,6 +147,45 @@ func TestExitWaitsForPendingSpeechChangeAndRestoresBeforeShellOutput(t *testing.
 	override_read(t, a, override_screen(1, "[Username@host directory] $"))
 	if a.overrides[1] != nil || a.overrideCurrent != nil || a.engine.Tracking_mode() != "cursor" {
 		t.Fatal("async exit missed")
+	}
+}
+
+func TestCodexShellExitWithoutBridgeClosure(t *testing.T) {
+	for _, pendingSpeech := range []bool{false, true} {
+		t.Run(fmt.Sprint(pendingSpeech), func(t *testing.T) {
+			a, voice, _ := selection_application(t, true)
+			a.prepareSpeech = func(config.Speech) (speech.Transport, error) { return &preparedVoice{}, nil }
+			composer := override_screen(1, "› hello")
+			composer.X = 7
+			override_read(t, a, composer)
+			a.select_override("codex")
+			override_read(t, a, composer)
+			baseline := a.overrideCurrent.underlying.settings.live
+			if pendingSpeech {
+				if response := request_selection(t, a, "SET speech#voice=Temporary;speech#module=fixture"); response != "" {
+					t.Fatal(response)
+				}
+			}
+			shell := override_screen(1, "[Username@host directory] $")
+			copy(shell.Line(20), []rune("› previous composer"))
+			shell.X = len([]rune(shell.Text(23))) + 1
+			override_read(t, a, shell)
+			if pendingSpeech {
+				finish_selection(t, a)
+				override_read(t, a, shell)
+			}
+			if a.overrideCurrent != nil || a.overrides[1] != nil || !reflect.DeepEqual(a.settings.live, baseline) {
+				t.Fatal("shell retained Codex settings without a bridge close event")
+			}
+			next := shell
+			next.X--
+			start := len(voice.messages)
+			a.engine.Note_input(true, false, false)
+			override_read(t, a, next)
+			if len(voice.messages) == start {
+				t.Fatal("shell arrow navigation remained silent")
+			}
+		})
 	}
 }
 
