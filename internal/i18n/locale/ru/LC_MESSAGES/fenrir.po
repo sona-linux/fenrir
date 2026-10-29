@@ -69,11 +69,11 @@ msgstr "Злость"
 msgid "Apple"
 msgstr "Яблоко"
 
-#: internal/app/application_overrides.go:328
+#: internal/app/application_overrides.go:331
 msgid "Application"
 msgstr "Приложение"
 
-#: internal/app/application_overrides.go:327
+#: internal/app/application_overrides.go:330
 msgid "Applications"
 msgstr "Приложения"
 
@@ -170,7 +170,7 @@ msgstr "Бабочка"
 msgid "Canada"
 msgstr "Канада"
 
-#: internal/app/application_overrides.go:329
+#: internal/app/application_overrides.go:332
 #: internal/preferences/settings.go:93
 msgid "Cancel"
 msgstr "Отмена"
@@ -272,6 +272,43 @@ msgstr "Не удалось импортировать буфер обмена"
 msgid "Clipboard sync"
 msgstr "Синхронизация буфера обмена"
 
+#: internal/app/application_overrides.go:324
+msgid "Codex"
+msgstr "Codex"
+
+#: internal/applicationoverrides/codex/codex.go:164
+msgid "Codex bridge error"
+msgstr "Ошибка моста Codex"
+
+#: internal/applicationoverrides/codex/codex.go:160
+msgid "Codex finished"
+msgstr "Codex завершил работу"
+
+#: internal/applicationoverrides/codex/codex.go:162
+msgid "Codex interrupted"
+msgstr "Codex прерван"
+
+#: internal/applicationoverrides/codex/codex.go:152
+msgid "Codex ready"
+msgstr "Codex готов"
+
+#: internal/applicationoverrides/codex/codex.go:146
+msgid "Codex regions: 1 to 9 recent messages, newest first; 0 status"
+msgstr ""
+"Области Codex: от 1 до 9 последние сообщения, сначала новые; 0 состояние"
+
+#: internal/applicationoverrides/codex/codex.go:158
+msgid "Codex waiting for an answer"
+msgstr "Codex ждёт ответа"
+
+#: internal/applicationoverrides/codex/codex.go:156
+msgid "Codex waiting for approval"
+msgstr "Codex ждёт подтверждения"
+
+#: internal/applicationoverrides/codex/codex.go:154
+msgid "Codex working"
+msgstr "Codex работает"
+
 #: internal/emoji/catalog.go:68
 msgid "Coffee"
 msgstr "Кофе"
@@ -296,13 +333,13 @@ msgstr "Круто"
 msgid "Could not check spelling: {0}"
 msgstr "Не удалось проверить правописание: {0}"
 
-#: internal/app/application_overrides.go:281
-#: internal/app/application_overrides.go:84
+#: internal/app/application_overrides.go:284
+#: internal/app/application_overrides.go:85
 msgid "Could not load application settings: {0}"
 msgstr "Не удалось загрузить настройки приложения: {0}"
 
-#: internal/app/application_overrides.go:332
-#: internal/app/application_overrides.go:336
+#: internal/app/application_overrides.go:335
+#: internal/app/application_overrides.go:339
 msgid "Could not open Applications: {0}"
 msgstr "Не удалось открыть меню приложений: {0}"
 
@@ -319,8 +356,8 @@ msgstr "Не удалось открыть меню Fenrir: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Не удалось открыть меню проверки правописания: {0}"
 
-#: internal/app/application_overrides.go:162
-#: internal/app/application_overrides.go:299
+#: internal/app/application_overrides.go:163
+#: internal/app/application_overrides.go:302
 msgid "Could not restore application settings: {0}"
 msgstr "Не удалось восстановить настройки приложения: {0}"
 
@@ -349,12 +386,12 @@ msgstr "Кинжал"
 msgid "Date format"
 msgstr "Формат даты"
 
-#: internal/app/application_overrides.go:321
+#: internal/app/application_overrides.go:324
 msgid "Default"
 msgstr "По умолчанию"
 
-#: internal/app/application_overrides.go:187
-#: internal/app/application_overrides.go:245
+#: internal/app/application_overrides.go:188
+#: internal/app/application_overrides.go:248
 msgid "Default settings restored"
 msgstr "Настройки по умолчанию восстановлены"
 
@@ -780,7 +817,7 @@ msgstr "Тошнота"
 msgid "Netherlands"
 msgstr "Нидерланды"
 
-#: internal/app/application_overrides.go:321
+#: internal/app/application_overrides.go:324
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
@@ -788,7 +825,7 @@ msgstr "NetworkManager"
 msgid "New channel"
 msgstr "Новый канал"
 
-#: internal/app/application_overrides.go:321
+#: internal/app/application_overrides.go:324
 msgid "Ninjam"
 msgstr "Ninjam"
 
@@ -803,6 +840,10 @@ msgid ""
 msgstr ""
 "Области Ninjam: 1 последнее сообщение чата; 2 выбранный канал или элемент "
 "управления; 3 соединение, темп и интервал"
+
+#: internal/applicationoverrides/codex/codex.go:139
+msgid "No Codex message received"
+msgstr "Сообщений от Codex не получено"
 
 #: internal/applicationoverrides/ninjam/ninjam.go:79
 msgid "No chat message received"
@@ -1059,7 +1100,7 @@ msgstr "Кольцо"
 msgid "Rock on"
 msgstr "Рокерский жест"
 
-#: internal/app/application_overrides.go:321
+#: internal/app/application_overrides.go:324
 msgid "Rogue"
 msgstr "Rogue"
 
@@ -1159,8 +1200,8 @@ msgstr "Задать динамическую область по одной и�
 msgid "Set window begin and end marks"
 msgstr "Установка начала и конца окна"
 
-#: internal/app/application_overrides.go:172
-#: internal/app/application_overrides.go:318 internal/app/commands.go:84
+#: internal/app/application_overrides.go:173
+#: internal/app/application_overrides.go:321 internal/app/commands.go:84
 msgid "Settings are busy"
 msgstr "Настройки заняты"
 
@@ -1438,6 +1479,10 @@ msgstr "Громкость и панорама {0}"
 msgid "WTF?"
 msgstr "Какого чёрта?"
 
+#: internal/applicationoverrides/codex/codex.go:149
+msgid "Waiting for Codex bridge"
+msgstr "Ожидание моста Codex"
+
 #: internal/applicationoverrides/rogue/rogue.go:258
 msgid "Wall"
 msgstr "Стена"
@@ -1537,11 +1582,11 @@ msgstr "стрелка вправо"
 msgid "at"
 msgstr "собака"
 
-#: internal/reader/reader.go:247
+#: internal/reader/reader.go:259
 msgid "autoread disabled"
 msgstr "Автоматическое чтение нового текста выключено"
 
-#: internal/reader/reader.go:245
+#: internal/reader/reader.go:257
 msgid "autoread enabled"
 msgstr "Автоматическое чтение нового текста включено"
 
@@ -1691,7 +1736,7 @@ msgstr "Текущая строка."
 msgid "current word."
 msgstr "Текущее слово."
 
-#: internal/config/definitions.go:225 internal/reader/reader.go:240
+#: internal/config/definitions.go:225 internal/reader/reader.go:252
 msgid "cursor tracking"
 msgstr "Отслеживание курсора"
 
@@ -1890,7 +1935,7 @@ msgstr "строка заголовков задана"
 msgid "heart"
 msgstr "сердце"
 
-#: internal/config/definitions.go:225 internal/reader/reader.go:237
+#: internal/config/definitions.go:225 internal/reader/reader.go:249
 msgid "highlight tracking"
 msgstr "Отслеживание выделения"
 
@@ -2213,7 +2258,7 @@ msgstr "от строки {0}, столбца {1} до строки {2}, сто�
 msgid "screen is empty"
 msgstr "Экран пустой."
 
-#: internal/reader/reader.go:155
+#: internal/reader/reader.go:158
 msgid "screen {0}"
 msgstr "Экран {0}"
 
@@ -2362,7 +2407,7 @@ msgstr "удивление"
 msgid "tab"
 msgstr "табуляция"
 
-#: internal/config/definitions.go:225 internal/reader/reader.go:234
+#: internal/config/definitions.go:225 internal/reader/reader.go:246
 msgid "table mode"
 msgstr "режим таблицы"
 
@@ -2388,7 +2433,7 @@ msgid "unavailable"
 msgstr "недоступно"
 
 #: internal/app/tutorial.go:107 internal/app/tutorial.go:161
-#: internal/reader/reader.go:249 internal/review/review.go:140
+#: internal/reader/reader.go:261 internal/review/review.go:140
 msgid "unbound"
 msgstr "не назначено"
 
@@ -2420,7 +2465,7 @@ msgstr "подмигивание"
 msgid "{0} added to dictionary"
 msgstr "{0} добавлено в словарь"
 
-#: internal/app/application_overrides.go:210
+#: internal/app/application_overrides.go:213
 msgid "{0} application override selected"
 msgstr "Выбраны настройки приложения {0}"
 

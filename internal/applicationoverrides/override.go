@@ -39,6 +39,9 @@ type Frame struct {
 	Regions                                    []Region
 	// Input limits typing/deletion echo to an application's actual input field.
 	Input *screen.Region
+	// InputCursor preserves navigation feedback inside Input while automatic
+	// terminal diffs remain suppressed. Activity is indeterminate working state.
+	InputCursor, Activity bool
 }
 
 type Adapter interface {

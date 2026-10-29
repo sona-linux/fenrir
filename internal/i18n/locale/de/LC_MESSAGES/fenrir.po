@@ -71,11 +71,11 @@ msgstr "Wütend"
 msgid "Apple"
 msgstr "Apfel"
 
-#: internal/app/application_overrides.go:328
+#: internal/app/application_overrides.go:331
 msgid "Application"
 msgstr "Anwendung"
 
-#: internal/app/application_overrides.go:327
+#: internal/app/application_overrides.go:330
 msgid "Applications"
 msgstr "Anwendungen"
 
@@ -172,7 +172,7 @@ msgstr "Schmetterling"
 msgid "Canada"
 msgstr "Kanada"
 
-#: internal/app/application_overrides.go:329
+#: internal/app/application_overrides.go:332
 #: internal/preferences/settings.go:93
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -274,6 +274,42 @@ msgstr "Import aus der Zwischenablage fehlgeschlagen"
 msgid "Clipboard sync"
 msgstr "Zwischenablage synchronisieren"
 
+#: internal/app/application_overrides.go:324
+msgid "Codex"
+msgstr "Codex"
+
+#: internal/applicationoverrides/codex/codex.go:164
+msgid "Codex bridge error"
+msgstr "Fehler der Codex-Brücke"
+
+#: internal/applicationoverrides/codex/codex.go:160
+msgid "Codex finished"
+msgstr "Codex fertig"
+
+#: internal/applicationoverrides/codex/codex.go:162
+msgid "Codex interrupted"
+msgstr "Codex unterbrochen"
+
+#: internal/applicationoverrides/codex/codex.go:152
+msgid "Codex ready"
+msgstr "Codex bereit"
+
+#: internal/applicationoverrides/codex/codex.go:146
+msgid "Codex regions: 1 to 9 recent messages, newest first; 0 status"
+msgstr "Codex-Bereiche: 1 bis 9 letzte Nachrichten, neueste zuerst; 0 Status"
+
+#: internal/applicationoverrides/codex/codex.go:158
+msgid "Codex waiting for an answer"
+msgstr "Codex wartet auf eine Antwort"
+
+#: internal/applicationoverrides/codex/codex.go:156
+msgid "Codex waiting for approval"
+msgstr "Codex wartet auf Genehmigung"
+
+#: internal/applicationoverrides/codex/codex.go:154
+msgid "Codex working"
+msgstr "Codex arbeitet"
+
 #: internal/emoji/catalog.go:68
 msgid "Coffee"
 msgstr "Kaffee"
@@ -298,13 +334,13 @@ msgstr "Cool"
 msgid "Could not check spelling: {0}"
 msgstr "Rechtschreibung konnte nicht geprüft werden: {0}"
 
-#: internal/app/application_overrides.go:281
-#: internal/app/application_overrides.go:84
+#: internal/app/application_overrides.go:284
+#: internal/app/application_overrides.go:85
 msgid "Could not load application settings: {0}"
 msgstr "Anwendungseinstellungen konnten nicht geladen werden: {0}"
 
-#: internal/app/application_overrides.go:332
-#: internal/app/application_overrides.go:336
+#: internal/app/application_overrides.go:335
+#: internal/app/application_overrides.go:339
 msgid "Could not open Applications: {0}"
 msgstr "Anwendungen konnten nicht geöffnet werden: {0}"
 
@@ -321,8 +357,8 @@ msgstr "Fenrir-Menü konnte nicht geöffnet werden: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Rechtschreibmenü konnte nicht geöffnet werden: {0}"
 
-#: internal/app/application_overrides.go:162
-#: internal/app/application_overrides.go:299
+#: internal/app/application_overrides.go:163
+#: internal/app/application_overrides.go:302
 msgid "Could not restore application settings: {0}"
 msgstr "Anwendungseinstellungen konnten nicht wiederhergestellt werden: {0}"
 
@@ -351,12 +387,12 @@ msgstr "Dolch"
 msgid "Date format"
 msgstr "Datumsformat"
 
-#: internal/app/application_overrides.go:321
+#: internal/app/application_overrides.go:324
 msgid "Default"
 msgstr "Standard"
 
-#: internal/app/application_overrides.go:187
-#: internal/app/application_overrides.go:245
+#: internal/app/application_overrides.go:188
+#: internal/app/application_overrides.go:248
 msgid "Default settings restored"
 msgstr "Standardeinstellungen wiederhergestellt"
 
@@ -781,7 +817,7 @@ msgstr "Übelkeit"
 msgid "Netherlands"
 msgstr "Niederlande"
 
-#: internal/app/application_overrides.go:321
+#: internal/app/application_overrides.go:324
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
@@ -789,7 +825,7 @@ msgstr "NetworkManager"
 msgid "New channel"
 msgstr "Neuer Kanal"
 
-#: internal/app/application_overrides.go:321
+#: internal/app/application_overrides.go:324
 msgid "Ninjam"
 msgstr "Ninjam"
 
@@ -804,6 +840,10 @@ msgid ""
 msgstr ""
 "Ninjam-Bereiche: 1 letzte Chatnachricht; 2 ausgewählter Kanal oder "
 "Bedienelement; 3 Verbindung, Tempo und Intervall"
+
+#: internal/applicationoverrides/codex/codex.go:139
+msgid "No Codex message received"
+msgstr "Keine Codex-Nachricht empfangen"
 
 #: internal/applicationoverrides/ninjam/ninjam.go:79
 msgid "No chat message received"
@@ -1061,7 +1101,7 @@ msgstr "Ring"
 msgid "Rock on"
 msgstr "Rock-Geste"
 
-#: internal/app/application_overrides.go:321
+#: internal/app/application_overrides.go:324
 msgid "Rogue"
 msgstr "Rogue"
 
@@ -1161,8 +1201,8 @@ msgstr "Live-Bereich aus einer oder zwei Markierungen festlegen"
 msgid "Set window begin and end marks"
 msgstr "Setze Fensteranfangs- und -endmarken"
 
-#: internal/app/application_overrides.go:172
-#: internal/app/application_overrides.go:318 internal/app/commands.go:84
+#: internal/app/application_overrides.go:173
+#: internal/app/application_overrides.go:321 internal/app/commands.go:84
 msgid "Settings are busy"
 msgstr "Einstellungen sind beschäftigt"
 
@@ -1440,6 +1480,10 @@ msgstr "Lautstärke und Panorama {0}"
 msgid "WTF?"
 msgstr "Was zum Teufel?"
 
+#: internal/applicationoverrides/codex/codex.go:149
+msgid "Waiting for Codex bridge"
+msgstr "Warten auf die Codex-Brücke"
+
 #: internal/applicationoverrides/rogue/rogue.go:258
 msgid "Wall"
 msgstr "Wand"
@@ -1539,11 +1583,11 @@ msgstr "Pfeil rechts"
 msgid "at"
 msgstr "At-Zeichen"
 
-#: internal/reader/reader.go:247
+#: internal/reader/reader.go:259
 msgid "autoread disabled"
 msgstr "Automatisches Vorlesen ausgeschaltet"
 
-#: internal/reader/reader.go:245
+#: internal/reader/reader.go:257
 msgid "autoread enabled"
 msgstr "Automatisches Vorlesen eingeschaltet"
 
@@ -1693,7 +1737,7 @@ msgstr "Aktuelle Zeile"
 msgid "current word."
 msgstr "Aktuelles Wort."
 
-#: internal/config/definitions.go:225 internal/reader/reader.go:240
+#: internal/config/definitions.go:225 internal/reader/reader.go:252
 msgid "cursor tracking"
 msgstr "Cursor-Verfolgung"
 
@@ -1894,7 +1938,7 @@ msgstr "Kopfzeile festgelegt"
 msgid "heart"
 msgstr "Herz"
 
-#: internal/config/definitions.go:225 internal/reader/reader.go:237
+#: internal/config/definitions.go:225 internal/reader/reader.go:249
 msgid "highlight tracking"
 msgstr "Hervorhebungen verfolgen"
 
@@ -2217,7 +2261,7 @@ msgstr "Zeile {0}, Spalte {1} bis Zeile {2}, Spalte {3}"
 msgid "screen is empty"
 msgstr "Bildschirm ist leer"
 
-#: internal/reader/reader.go:155
+#: internal/reader/reader.go:158
 msgid "screen {0}"
 msgstr "Bildschirm {0}"
 
@@ -2367,7 +2411,7 @@ msgstr "überrascht"
 msgid "tab"
 msgstr "Tabulator"
 
-#: internal/config/definitions.go:225 internal/reader/reader.go:234
+#: internal/config/definitions.go:225 internal/reader/reader.go:246
 msgid "table mode"
 msgstr "Tabellenmodus"
 
@@ -2393,7 +2437,7 @@ msgid "unavailable"
 msgstr "nicht verfügbar"
 
 #: internal/app/tutorial.go:107 internal/app/tutorial.go:161
-#: internal/reader/reader.go:249 internal/review/review.go:140
+#: internal/reader/reader.go:261 internal/review/review.go:140
 msgid "unbound"
 msgstr "unbelegt"
 
@@ -2425,7 +2469,7 @@ msgstr "Zwinkern"
 msgid "{0} added to dictionary"
 msgstr "{0} zum Wörterbuch hinzugefügt"
 
-#: internal/app/application_overrides.go:210
+#: internal/app/application_overrides.go:213
 msgid "{0} application override selected"
 msgstr "Anwendungseinstellungen für {0} ausgewählt"
 
