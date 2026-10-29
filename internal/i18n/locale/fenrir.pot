@@ -681,7 +681,7 @@ msgstr ""
 msgid "Could not open Emoji Menu: {0}"
 msgstr ""
 
-#: internal/app/fenrir_menu.go:40 internal/app/fenrir_menu.go:69 internal/app/fenrir_menu.go:92 internal/app/runtime_settings.go:134
+#: internal/app/fenrir_menu.go:40 internal/app/fenrir_menu.go:69 internal/app/fenrir_menu.go:92 internal/app/runtime_settings.go:164
 msgid "Could not open Fenrir Menu: {0}"
 msgstr ""
 
@@ -697,7 +697,7 @@ msgstr ""
 msgid "Could not save exceptions: {0}"
 msgstr ""
 
-#: internal/app/fenrir_menu.go:203 internal/app/fenrir_menu.go:209 internal/app/runtime_settings.go:177 internal/app/runtime_settings.go:205
+#: internal/app/fenrir_menu.go:203 internal/app/fenrir_menu.go:209 internal/app/runtime_settings.go:207 internal/app/runtime_settings.go:235
 msgid "Could not save settings: {0}"
 msgstr ""
 
@@ -997,7 +997,7 @@ msgstr ""
 msgid "Face with symbols"
 msgstr ""
 
-#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:160
+#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:190
 msgid "Failed to save settings."
 msgstr ""
 
@@ -2309,7 +2309,7 @@ msgstr ""
 msgid "Santa"
 msgstr ""
 
-#: internal/app/runtime_settings.go:156 internal/app/runtime_settings.go:173
+#: internal/app/runtime_settings.go:186 internal/app/runtime_settings.go:203
 msgid "Save unavailable."
 msgstr ""
 
@@ -2411,6 +2411,10 @@ msgstr ""
 
 #: internal/app/application_overrides.go:183 internal/app/application_overrides.go:348 internal/app/commands.go:84
 msgid "Settings are busy"
+msgstr ""
+
+#: internal/app/runtime_settings.go:142
+msgid "Settings saved, but key changes could not be applied: {0}. Previous keys remain active."
 msgstr ""
 
 #: internal/app/quick_settings.go:298

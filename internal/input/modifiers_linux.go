@@ -149,6 +149,7 @@ func (r *Router) Configure_modifiers(fenrirKeys, scriptKeys []string) error {
 	if err := candidate.Configure_scripts(scriptKeys, nil); err != nil {
 		return err
 	}
+	candidate.scriptBindings = r.scriptBindings
 	*r = candidate
 	return nil
 }

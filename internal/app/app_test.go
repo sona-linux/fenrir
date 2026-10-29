@@ -475,12 +475,13 @@ func (f *fakeSource) Read() (screen.Snapshot, error) {
 }
 
 type fakeKeys struct {
-	poll           func(bool, func(input.Decision)) error
-	closed, passed bool
-	events         chan error
-	captures       []bool
-	captureErr     error
-	onCapture      func(bool)
+	updateModifiers func([]string, []string) (bool, error)
+	poll            func(bool, func(input.Decision)) error
+	closed, passed  bool
+	events          chan error
+	captures        []bool
+	captureErr      error
+	onCapture       func(bool)
 }
 
 func (f *fakeKeys) Events() <-chan error { return f.events }
@@ -495,6 +496,12 @@ func (f *fakeKeys) Capture(enabled bool) error {
 		f.onCapture(enabled)
 	}
 	return f.captureErr
+}
+func (f *fakeKeys) Update_modifiers(reader, script []string) (bool, error) {
+	if f.updateModifiers != nil {
+		return f.updateModifiers(reader, script)
+	}
+	return true, nil
 }
 func (f *fakeKeys) Pass_next()   { f.passed = true }
 func (f *fakeKeys) Close() error { f.closed = true; return nil }

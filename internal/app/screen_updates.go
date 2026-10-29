@@ -128,6 +128,7 @@ func (a *application) poll_input(inputReady bool) error {
 			return err
 		}
 	}
+	a.apply_pending_modifiers()
 	return nil
 }
 

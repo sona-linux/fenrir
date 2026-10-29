@@ -45,6 +45,7 @@ type Keyboards interface {
 	Scan() error
 	Pass_next()
 	Capture(bool) error
+	Update_modifiers([]string, []string) (bool, error)
 	Close() error
 }
 

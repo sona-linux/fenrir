@@ -231,6 +231,20 @@ class KeyboardFixture:
             for name in reversed(keys):
                 self.event(name, False)
 
+    def grab_key(self, window, name):
+        self.x11.XGrabKey.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_uint, ctypes.c_ulong, ctypes.c_int, ctypes.c_int, ctypes.c_int]
+        symbol = self.x11.XStringToKeysym(name.encode())
+        code = self.x11.XKeysymToKeycode(self.display, symbol)
+        self.x11.XGrabKey(self.display, code, 1 << 15, int(window), False, 1, 1)
+        self.x11.XSync(self.display, 0)
+
+    def ungrab_key(self, window, name):
+        self.x11.XUngrabKey.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_uint, ctypes.c_ulong]
+        symbol = self.x11.XStringToKeysym(name.encode())
+        code = self.x11.XKeysymToKeycode(self.display, symbol)
+        self.x11.XUngrabKey(self.display, code, 1 << 15, int(window))
+        self.x11.XSync(self.display, 0)
+
     def transient_focus(self, count):
         # Another client can destroy its focused window while Fenrir walks
         # that window's parent chain. Use real X requests to exercise the race.
@@ -437,17 +451,53 @@ def main():
                 spoken("cannot be both a Fenrir key and a script key", start)
                 assert (root / "settings.toml").read_bytes() == originalSettings
                 key("Shift_L+Tab", "Shift_L+Tab", "space")  # Remove Script Super.
+                keyboard.grab_key(window, "Super_L")
+                start = len(server.events)
                 save_menu()
+                spoken("Previous keys remain active", start)
+                start = len(server.events)
+                key("Caps_Lock+i")
+                spoken("prompt", start)
+                key("Multi_key+z")
+                spoken("script modifier works", start)
+                keyboard.grab_key(window, "Super_R")  # No partially added grab leaked.
+                keyboard.ungrab_key(window, "Super_R")
+                keyboard.ungrab_key(window, "Super_L")
+                # Retry the same saved choices, while holding the closing key
+                # and old modifier across the asynchronous save completion.
+                key("Caps_Lock+f", "Right")
+                for _ in range(32):
+                    before = len(server.events)
+                    key("Tab")
+                    text = wait_for(lambda: next((item for item in reversed(server.events[before:]) if item != "CANCEL"), None), "retry next control")
+                    if text == "OK button":
+                        break
+                else:
+                    raise AssertionError("Retry did not reach OK")
+                start = len(server.events)
+                keyboard.event("Caps_Lock", True)
+                keyboard.event("Return", True)
+                spoken("Fenrir Menu closed", start)
+                time.sleep(0.15)
+                keyboard.event("Return", False)
+                start = len(server.events)
+                key("i")  # Old Caps modifier still owns its held chord.
+                spoken("prompt", start)
+                keyboard.event("Caps_Lock", False)
+                time.sleep(0.1)
                 saved = tomllib.loads((root / "settings.toml").read_text())
                 readerKeys = saved["keyboard"]["fenrir_keys"]
                 scriptKeys = saved["general"]["script_keys"]
                 assert "KEY_CAPSLOCK" not in readerKeys and "KEY_META" in readerKeys, saved
                 assert "KEY_CAPSLOCK" in scriptKeys and "KEY_META" not in scriptKeys, saved
                 start = len(server.events)
-                key("Caps_Lock+i")  # Saving must not change the running modifiers.
+                key("Super_L+i")  # New assignments work without a restart.
                 spoken("prompt", start)
+                start = len(server.events)
+                key("Caps_Lock+z")
+                spoken("script modifier works", start)
                 assert recorded() == b"", recorded()
-                key("Caps_Lock+q")
+                key("Super_L+q")
                 wait_for(lambda: (root / "finished").exists(), "modifier first session quit")
                 assert json.loads((root / "finished").read_text())["status"] == 0
                 for name in ["started", "finished", "size", "input", "shell-pid"]:
@@ -470,7 +520,7 @@ def main():
                 key("Super_L+q")
                 wait_for(lambda: (root / "finished").exists(), "modifier second session quit")
                 assert json.loads((root / "finished").read_text()) == {"status": 0, "restored": True, "flagsRestored": True}
-                print("PASS: modifier checkbox announcements, rejected overlap without saving, key role changes saved for next launch, restarted Super review, Caps Lock script dispatch, Shift Caps toggle and ordinary typing")
+                print("PASS: modifier checkbox announcements, rejected overlap without saving, passive grab conflict rollback, retry after held-key release, immediate key role changes, restarted Super review, Caps Lock script dispatch, Shift Caps toggle and ordinary typing")
                 return
 
             if os.environ.get("FENRIR_CAPS_TEST_ONLY") == "1":

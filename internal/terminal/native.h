@@ -29,6 +29,7 @@ TerminalX *terminal_x_open(unsigned long window, int *error);
 int terminal_x_caps_lock(TerminalX *x, int enabled);
 int terminal_x_toggle_caps(TerminalX *x);
 int terminal_x_script_keys(TerminalX *x, const int *keys, int count);
+int terminal_x_update_keys(TerminalX *x, const int *keys, int count);
 void terminal_x_close(TerminalX *x);
 int terminal_x_fd(TerminalX *x);
 int terminal_x_down(TerminalX *x, int code);
