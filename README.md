@@ -235,11 +235,19 @@ using the standard socket:
 ```bash
 echo "command say Hello" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "command interrupt" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
+echo "command application ninjam" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
+echo "command application default" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "setting set reading#mode=highlight" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 ```
 
 Set `remote.enabled = false` to disable remote control. Command and settings
 requests can also be enabled separately in the `[remote]` section.
+
+`command application ID` selects an override for the reader's active terminal,
+like Fenrir+A. IDs are `default`, `networkmanager`, `ninjam`, `rogue`, and `codex`.
+In Fenrir+A, select an application and Tab to **Copy alias to clipboard** to
+copy a Bash alias that selects its override before launching the program.
+The program still launches if Fenrir or `socat` is unavailable.
 
 ## Command-line help
 

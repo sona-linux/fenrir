@@ -226,6 +226,9 @@ func (a *application) remote_request(request control.Request) {
 				a.clipboards.add(parameter, true)
 			case "EXPORTCLIPBOARD":
 				a.clipboards.command(command.ExportClipboard)
+			case "APPLICATION":
+				a.remote_application(parameter, request)
+				deferred = true
 			default:
 				response = "Unsupported remote command: " + verb
 			}

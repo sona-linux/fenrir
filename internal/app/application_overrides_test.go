@@ -213,6 +213,7 @@ func TestApplicationsMenuActivatesOnlyOnEnterAndReleasesCapture(t *testing.T) {
 		t.Fatal("active item not selected")
 	}
 	a.ui.handle(interaction.Key{Name: "tab"})
+	a.ui.handle(interaction.Key{Name: "tab"}) // Skip Copy alias to reach Cancel.
 	a.ui.handle(interaction.Key{Name: "enter"})
 	if a.ui.active || a.overrides[1] == nil {
 		t.Fatal("Cancel button changed selection")

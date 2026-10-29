@@ -69,11 +69,15 @@ msgstr "Злость"
 msgid "Apple"
 msgstr "Яблоко"
 
-#: internal/app/application_overrides.go:331
+#: internal/app/application_overrides.go:356
 msgid "Application"
 msgstr "Приложение"
 
-#: internal/app/application_overrides.go:330
+#: internal/app/application_overrides.go:388
+msgid "Application alias copied to clipboard"
+msgstr "Псевдоним приложения скопирован в буфер обмена"
+
+#: internal/app/application_overrides.go:355
 msgid "Applications"
 msgstr "Приложения"
 
@@ -170,7 +174,7 @@ msgstr "Бабочка"
 msgid "Canada"
 msgstr "Канада"
 
-#: internal/app/application_overrides.go:332
+#: internal/app/application_overrides.go:358
 #: internal/preferences/settings.go:93
 msgid "Cancel"
 msgstr "Отмена"
@@ -272,7 +276,7 @@ msgstr "Не удалось импортировать буфер обмена"
 msgid "Clipboard sync"
 msgstr "Синхронизация буфера обмена"
 
-#: internal/app/application_overrides.go:324
+#: internal/app/application_overrides.go:349
 msgid "Codex"
 msgstr "Codex"
 
@@ -329,17 +333,21 @@ msgstr "Соединение, темп и интервал"
 msgid "Cool"
 msgstr "Круто"
 
+#: internal/app/application_overrides.go:357
+msgid "Copy alias to clipboard"
+msgstr "Копировать псевдоним в буфер обмена"
+
 #: internal/app/spellcheck_menu.go:175
 msgid "Could not check spelling: {0}"
 msgstr "Не удалось проверить правописание: {0}"
 
-#: internal/app/application_overrides.go:284
-#: internal/app/application_overrides.go:85
+#: internal/app/application_overrides.go:309
+#: internal/app/application_overrides.go:86
 msgid "Could not load application settings: {0}"
 msgstr "Не удалось загрузить настройки приложения: {0}"
 
-#: internal/app/application_overrides.go:335
-#: internal/app/application_overrides.go:339
+#: internal/app/application_overrides.go:361
+#: internal/app/application_overrides.go:365
 msgid "Could not open Applications: {0}"
 msgstr "Не удалось открыть меню приложений: {0}"
 
@@ -356,8 +364,8 @@ msgstr "Не удалось открыть меню Fenrir: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Не удалось открыть меню проверки правописания: {0}"
 
-#: internal/app/application_overrides.go:163
-#: internal/app/application_overrides.go:302
+#: internal/app/application_overrides.go:172
+#: internal/app/application_overrides.go:327
 msgid "Could not restore application settings: {0}"
 msgstr "Не удалось восстановить настройки приложения: {0}"
 
@@ -386,12 +394,16 @@ msgstr "Кинжал"
 msgid "Date format"
 msgstr "Формат даты"
 
-#: internal/app/application_overrides.go:324
+#: internal/app/application_overrides.go:349
 msgid "Default"
 msgstr "По умолчанию"
 
-#: internal/app/application_overrides.go:188
-#: internal/app/application_overrides.go:248
+#: internal/app/application_overrides.go:384
+msgid "Default has no application alias"
+msgstr "Для настроек по умолчанию нет псевдонима приложения"
+
+#: internal/app/application_overrides.go:211
+#: internal/app/application_overrides.go:273
 msgid "Default settings restored"
 msgstr "Настройки по умолчанию восстановлены"
 
@@ -817,7 +829,7 @@ msgstr "Тошнота"
 msgid "Netherlands"
 msgstr "Нидерланды"
 
-#: internal/app/application_overrides.go:324
+#: internal/app/application_overrides.go:349
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
@@ -825,7 +837,7 @@ msgstr "NetworkManager"
 msgid "New channel"
 msgstr "Новый канал"
 
-#: internal/app/application_overrides.go:324
+#: internal/app/application_overrides.go:349
 msgid "Ninjam"
 msgstr "Ninjam"
 
@@ -1100,7 +1112,7 @@ msgstr "Кольцо"
 msgid "Rock on"
 msgstr "Рокерский жест"
 
-#: internal/app/application_overrides.go:324
+#: internal/app/application_overrides.go:349
 msgid "Rogue"
 msgstr "Rogue"
 
@@ -1200,8 +1212,8 @@ msgstr "Задать динамическую область по одной и�
 msgid "Set window begin and end marks"
 msgstr "Установка начала и конца окна"
 
-#: internal/app/application_overrides.go:173
-#: internal/app/application_overrides.go:321 internal/app/commands.go:84
+#: internal/app/application_overrides.go:183
+#: internal/app/application_overrides.go:346 internal/app/commands.go:84
 msgid "Settings are busy"
 msgstr "Настройки заняты"
 
@@ -2465,7 +2477,7 @@ msgstr "подмигивание"
 msgid "{0} added to dictionary"
 msgstr "{0} добавлено в словарь"
 
-#: internal/app/application_overrides.go:213
+#: internal/app/application_overrides.go:237
 msgid "{0} application override selected"
 msgstr "Выбраны настройки приложения {0}"
 

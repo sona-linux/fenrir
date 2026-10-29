@@ -72,11 +72,15 @@ msgstr "Złość"
 msgid "Apple"
 msgstr "Jabłko"
 
-#: internal/app/application_overrides.go:331
+#: internal/app/application_overrides.go:356
 msgid "Application"
 msgstr "Aplikacja"
 
-#: internal/app/application_overrides.go:330
+#: internal/app/application_overrides.go:388
+msgid "Application alias copied to clipboard"
+msgstr "Alias aplikacji skopiowany do schowka"
+
+#: internal/app/application_overrides.go:355
 msgid "Applications"
 msgstr "Aplikacje"
 
@@ -173,7 +177,7 @@ msgstr "Motyl"
 msgid "Canada"
 msgstr "Kanada"
 
-#: internal/app/application_overrides.go:332
+#: internal/app/application_overrides.go:358
 #: internal/preferences/settings.go:93
 msgid "Cancel"
 msgstr "Anuluj"
@@ -275,7 +279,7 @@ msgstr "Importowanie schowka nie powiodło się"
 msgid "Clipboard sync"
 msgstr "Synchronizacja schowka"
 
-#: internal/app/application_overrides.go:324
+#: internal/app/application_overrides.go:349
 msgid "Codex"
 msgstr "Codex"
 
@@ -332,17 +336,21 @@ msgstr "Połączenie, tempo i interwał"
 msgid "Cool"
 msgstr "Wyluzowanie"
 
+#: internal/app/application_overrides.go:357
+msgid "Copy alias to clipboard"
+msgstr "Kopiuj alias do schowka"
+
 #: internal/app/spellcheck_menu.go:175
 msgid "Could not check spelling: {0}"
 msgstr "Nie można sprawdzić pisowni: {0}"
 
-#: internal/app/application_overrides.go:284
-#: internal/app/application_overrides.go:85
+#: internal/app/application_overrides.go:309
+#: internal/app/application_overrides.go:86
 msgid "Could not load application settings: {0}"
 msgstr "Nie można wczytać ustawień aplikacji: {0}"
 
-#: internal/app/application_overrides.go:335
-#: internal/app/application_overrides.go:339
+#: internal/app/application_overrides.go:361
+#: internal/app/application_overrides.go:365
 msgid "Could not open Applications: {0}"
 msgstr "Nie można otworzyć menu aplikacji: {0}"
 
@@ -359,8 +367,8 @@ msgstr "Nie można otworzyć menu Fenrira: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Nie można otworzyć menu sprawdzania pisowni: {0}"
 
-#: internal/app/application_overrides.go:163
-#: internal/app/application_overrides.go:302
+#: internal/app/application_overrides.go:172
+#: internal/app/application_overrides.go:327
 msgid "Could not restore application settings: {0}"
 msgstr "Nie można przywrócić ustawień aplikacji: {0}"
 
@@ -389,12 +397,16 @@ msgstr "Sztylet"
 msgid "Date format"
 msgstr "Format daty"
 
-#: internal/app/application_overrides.go:324
+#: internal/app/application_overrides.go:349
 msgid "Default"
 msgstr "Domyślne"
 
-#: internal/app/application_overrides.go:188
-#: internal/app/application_overrides.go:248
+#: internal/app/application_overrides.go:384
+msgid "Default has no application alias"
+msgstr "Ustawienia domyślne nie mają aliasu aplikacji"
+
+#: internal/app/application_overrides.go:211
+#: internal/app/application_overrides.go:273
 msgid "Default settings restored"
 msgstr "Przywrócono ustawienia domyślne"
 
@@ -822,7 +834,7 @@ msgstr "Nudności"
 msgid "Netherlands"
 msgstr "Holandia"
 
-#: internal/app/application_overrides.go:324
+#: internal/app/application_overrides.go:349
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
@@ -830,7 +842,7 @@ msgstr "NetworkManager"
 msgid "New channel"
 msgstr "Nowy kanał"
 
-#: internal/app/application_overrides.go:324
+#: internal/app/application_overrides.go:349
 msgid "Ninjam"
 msgstr "Ninjam"
 
@@ -1104,7 +1116,7 @@ msgstr "Pierścień"
 msgid "Rock on"
 msgstr "Gest rockowy"
 
-#: internal/app/application_overrides.go:324
+#: internal/app/application_overrides.go:349
 msgid "Rogue"
 msgstr "Rogue"
 
@@ -1204,8 +1216,8 @@ msgstr "Ustaw obszar dynamiczny za pomocą jednego lub dwóch znaczników"
 msgid "Set window begin and end marks"
 msgstr "Ustaw początek i koniec okna."
 
-#: internal/app/application_overrides.go:173
-#: internal/app/application_overrides.go:321 internal/app/commands.go:84
+#: internal/app/application_overrides.go:183
+#: internal/app/application_overrides.go:346 internal/app/commands.go:84
 msgid "Settings are busy"
 msgstr "Ustawienia są zajęte"
 
@@ -2468,7 +2480,7 @@ msgstr "mrugnięcie"
 msgid "{0} added to dictionary"
 msgstr "Dodano {0} do słownika"
 
-#: internal/app/application_overrides.go:213
+#: internal/app/application_overrides.go:237
 msgid "{0} application override selected"
 msgstr "Wybrano ustawienia aplikacji {0}"
 
