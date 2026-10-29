@@ -75,7 +75,8 @@ punctuation_profile = "default"
 punctuation_level = "some"
 # Whole whitespace-delimited emoticons, matching Python's names/boundaries.
 emoticons = true
-# Optional summaries for whole repeated-symbol tokens, e.g. ##### -> 5 number.
+# Optional summaries for repeated-symbol tokens, e.g. ##### -> 5 number.
+# Matching brackets around a run are allowed, e.g. [#####].
 # Only symbols named at the selected punctuation level are summarized.
 repeated_symbols = false
 # Minimum run length, 2–10000; default 4 means more than three repeats.

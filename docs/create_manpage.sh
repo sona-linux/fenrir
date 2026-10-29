@@ -14,15 +14,13 @@ trap 'rm -rf -- "$tempDir"' EXIT
 # Generate every format successfully before replacing any existing output.
 pandoc "$docsDir/user.md" --from markdown --to plain --wrap=auto \
     | sed 's/[[:blank:]]*$//' > "$tempDir/user.txt"
-pandoc "$docsDir/user.md" --from markdown --to asciidoc --wrap=auto \
-    --output "$tempDir/fenrir.adoc"
 pandoc "$docsDir/user.md" --from markdown --to man --standalone \
     --lua-filter "$docsDir/man_tables.lua" \
     --metadata title=fenrir --metadata section=1 \
     --metadata header="Fenrir User Manual" \
     --output "$tempDir/fenrir.1"
 
-for manualFile in user.txt fenrir.adoc fenrir.1; do
+for manualFile in user.txt fenrir.1; do
     mv -- "$tempDir/$manualFile" "$docsDir/$manualFile"
 done
 
