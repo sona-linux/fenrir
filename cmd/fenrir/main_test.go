@@ -213,3 +213,23 @@ func TestStartupPreservesExplicitHome(t *testing.T) {
 		t.Fatalf("HOME=%q, want explicit home %q", got, home)
 	}
 }
+
+func TestCheckConfigValidatesEffectiveModifierRoles(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.toml")
+	for _, trial := range []struct {
+		reader string
+		want   int
+	}{
+		{"", 0}, {"fenrir_keys=['KEY_INSERT']", 0}, {"fenrir_keys=['KEY_META']", 2},
+	} {
+		data := "version=3\n[keyboard]\n" + trial.reader + "\n[general]\nscript_keys=['KEY_RIGHTMETA']\n"
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		var stdout, stderr bytes.Buffer
+		status := run([]string{"--config", path, "--keyboard-layout", "../../config/keyboard/desktop.toml", "--punctuation-profile", "../../config/punctuation/default.toml", "--check-config"}, &stdout, &stderr)
+		if status != trial.want {
+			t.Fatal(trial, status, stdout.String(), stderr.String())
+		}
+	}
+}

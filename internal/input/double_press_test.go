@@ -95,7 +95,7 @@ func TestTimeDateDoublePress(t *testing.T) {
 
 func TestDoubleCommandValidationAndRemapping(t *testing.T) {
 	for _, doubleCommand := range []command.ID{command.Date, "unknown"} {
-		router, err := New_router([]Binding{{Name: "Clock", Keys: []string{"FENRIR", "G"}, Command: command.Time, DoubleCommand: doubleCommand}})
+		router, err := New_router(Layout{Bindings: []Binding{{Name: "Clock", Keys: []string{"FENRIR", "G"}, Command: command.Time, DoubleCommand: doubleCommand}}})
 		if doubleCommand == "unknown" {
 			if err == nil {
 				t.Fatal("unknown double command accepted")

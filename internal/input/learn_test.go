@@ -12,7 +12,7 @@ import (
 
 func TestCapturedKeysDescribeActualBindingsWithoutDispatch(t *testing.T) {
 	bindings := []Binding{{Name: "Custom", Keys: []string{"FENRIR", "Z"}, Command: command.Time, DoubleCommand: command.Date, TripleCommand: command.Quit}}
-	router, err := New_router(bindings)
+	router, err := New_router(Layout{Bindings: bindings, FenrirKeys: []string{"INSERT", "KP0"}})
 	if err != nil {
 		t.Fatal(err)
 	}

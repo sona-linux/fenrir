@@ -17,7 +17,7 @@ func TestRegionChordsInBothLayoutsConsumeRepeatsAndEitherReleaseOrder(t *testing
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, binding := range bindings {
+		for _, binding := range bindings.Bindings {
 			if binding.Command != command.SetWindow && binding.Command != command.SetLiveRegion && binding.Command != command.ListReadingRegions && binding.Command != command.ClearLiveRegions && binding.Command != command.ClearReadingRegions &&
 				!strings.HasPrefix(string(binding.Command), "read_live_region_") && !strings.HasPrefix(string(binding.Command), "clear_live_region_") {
 				continue

@@ -78,6 +78,9 @@ func new_session(settings config.Settings, order []string, title string, applica
 					return err
 				}
 			}
+			if section.ID == "keyboard" && !application {
+				tab.Controls = append(tab.Controls, modifier_controls(settings)...)
+			}
 			if section.ID == "presentation.speech" {
 				driver, _ := speech.Find_driver(settings.Presentation.Speech.Driver)
 				tab.Controls = append(tab.Controls, interaction.Control{ID: "speech.test", Label: "Test synthesizer", Group: "Speech", Kind: interaction.Button, Action: "test-synthesizer", Hidden: !driver.Hardware})
@@ -216,6 +219,11 @@ func settings_values(session *interaction.Session, base config.Settings, applica
 			}
 		}
 		if err := definition.Set(&base, value); err != nil {
+			return config.Settings{}, err
+		}
+	}
+	if !application {
+		if err := modifier_settings(values, &base); err != nil {
 			return config.Settings{}, err
 		}
 	}

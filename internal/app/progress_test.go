@@ -212,7 +212,7 @@ func TestProgressLoopFlushesFinalValueWithoutAnotherScreenEvent(t *testing.T) {
 }
 
 func TestBackspaceThroughSharedRouterDoesNotBeep(t *testing.T) {
-	router, err := input.New_router([]input.Binding{{Name: "Quit", Keys: []string{"FENRIR", "Q"}, Command: command.Quit}})
+	router, err := input.New_router(input.Layout{Bindings: []input.Binding{{Name: "Quit", Keys: []string{"FENRIR", "Q"}, Command: command.Quit}}})
 	if err != nil {
 		t.Fatal(err)
 	}

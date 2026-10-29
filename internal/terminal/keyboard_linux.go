@@ -156,6 +156,30 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 			}
 		}
 		decision := s.router.Key(0, key, value, numLock, false)
+		if key == input.KeyCapsLock && s.router.Caps_modifier() {
+			if value == 1 {
+				s.capsConsumed = !decision.Forward
+				s.capsRestore = uint32(event.state)&2 != 0
+			}
+			if s.capsConsumed && value != 2 {
+				// XKB locks on press and can unlock on release, even for grabbed keys.
+				enabled := C.int(0)
+				if s.capsRestore {
+					enabled = 1
+				}
+				if err := native_error(C.terminal_x_caps_lock(s.x, enabled)); err != nil {
+					return err
+				}
+			}
+			if value == 0 {
+				s.capsConsumed = false
+			}
+		}
+		if decision.ToggleCapsLock {
+			if err := native_error(C.terminal_x_toggle_caps(s.x)); err != nil {
+				return err
+			}
+		}
 		// Acquire before dispatch: a failed capture must not execute a command
 		// or open a form from a partial, stale chord.
 		if event.value == 1 && !decision.Forward && !s.grabbed {

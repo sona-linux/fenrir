@@ -164,6 +164,12 @@ func (d Definition) Available(settings Settings) bool {
 
 func (d Definition) Choices(settings Settings) []Choice {
 	switch d.ChoiceSource {
+	case "keyboard-layout":
+		choices := []Choice{{ID: "desktop", Label: "Desktop"}, {ID: "laptop", Label: "Laptop"}}
+		if settings.Keyboard.Layout != "desktop" && settings.Keyboard.Layout != "laptop" {
+			choices = append(choices, Choice{ID: settings.Keyboard.Layout, Label: settings.Keyboard.Layout})
+		}
+		return choices
 	case "sound-driver":
 		var result []Choice
 		for _, driver := range sound.Drivers() {

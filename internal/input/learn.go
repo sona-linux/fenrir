@@ -34,7 +34,7 @@ func (r *Router) learn_key(device int, key uint16, numLock bool) *LearnKey {
 	if !scriptChord {
 		id = r.binding(key, numLock)
 	}
-	if !pure_modifier(key) && !reader_modifier(key, numLock) {
+	if !pure_modifier(key) && !r.reader_modifier(key, numLock) {
 		id = r.multi_press(device, r.binding_chord(key, numLock), id, scriptChord)
 	}
 	pressed.Command = id

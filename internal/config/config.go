@@ -142,7 +142,8 @@ type Speech struct {
 type Keyboard struct {
 	MultiPressTimeoutMS int      `toml:"multi_press_timeout_ms"`
 	Devices             []string `toml:"devices" label:"Devices"`
-	Layout              string   `toml:"layout" label:"Layout"`
+	FenrirKeys          []string `toml:"fenrir_keys,omitempty"`
+	Layout              string   `toml:"layout" label:"Layout" choices:"keyboard-layout"`
 	CharacterEcho       bool     `toml:"character_echo" label:"Character echo" quick:"Character echo"`
 	WordEcho            bool     `toml:"word_echo" label:"Word echo" quick:"Word echo"`
 	EchoOnCapsLock      bool     `toml:"echo_on_capslock" label:"Echo on CapsLock" quick:"Echo on CapsLock"`
@@ -197,6 +198,11 @@ func (s Settings) Validate() error {
 	}
 	if s.Scripts.Workers < 1 || s.Scripts.Workers > 32 || s.Scripts.QueueLimit < 1 || s.Scripts.QueueLimit > 1024 || s.Scripts.OutputBytes < 1 || s.Scripts.OutputBytes > 4<<20 || s.Scripts.TimeoutSeconds < 0 || s.Scripts.TimeoutSeconds > 86400 {
 		return fmt.Errorf("invalid script execution limits")
+	}
+	if s.Keyboard.FenrirKeys != nil {
+		if err := input.Validate_modifier_keys(s.Keyboard.FenrirKeys, s.General.ScriptKeys); err != nil {
+			return err
+		}
 	}
 	for _, key := range s.General.ScriptKeys {
 		if _, ok := input.Key_code(key); !ok {

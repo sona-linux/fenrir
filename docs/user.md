@@ -47,13 +47,19 @@ on text consoles selected in `screen.ignored_vts`.
 
 ## Keyboard layouts and help
 
-The **Fenrir key** is Insert, Super/Windows, or keypad 0 with NumLock off.
+The **Fenrir key** is Insert, Super/Windows, or keypad 0 with NumLock off in
+the desktop layout. The laptop layout uses Caps Lock instead of Super/Windows;
+Insert and NumLock-off keypad 0 also work. Press Shift+Caps Lock on its own
+to toggle capitalization in the laptop layout. Shifted Fenrir shortcuts do
+not toggle capitalization.
 Hold it while pressing the other keys in a shortcut. Bare keypad review keys
 also require NumLock off.
 
 The desktop layout uses the numeric keypad. The laptop layout uses Fenrir
 chords on the main keyboard. Select a layout with `--keyboard-layout desktop`
-or `--keyboard-layout laptop`, or set `keyboard.layout` in the settings file.
+or `--keyboard-layout laptop`, choose Desktop or Laptop in the Keyboard tab
+of the Fenrir Menu, or set `keyboard.layout` in the settings file. Menu layout
+changes take effect on the next launch.
 
 Press **Fenrir+H** or **Fenrir+F1** to enter the tutorial. Command shortcuts are
 announced and described instead of executed. Up and Down browse commands;
@@ -587,6 +593,19 @@ bundled `config/scripts/` beside the binary. Earlier directories take priority.
 
 A filename such as `example__-__key_y.sh` assigns the script key plus Y.
 The script key defaults to Compose and is configured by `general.script_keys`.
+The Keyboard tab of the Fenrir Menu has separate **Fenrir keys** and **Script
+keys** checkbox groups for keypad Insert, Insert, Caps Lock, and Super; Compose
+is also available for scripts. Uncheck a key in one group before assigning it
+to the other. A physical key cannot serve both roles, including through an
+alias such as `KEY_META` and `KEY_RIGHTMETA`. At least one Fenrir key must remain
+selected. Changes take effect on the next launch.
+
+The Fenrir-key checkboxes save `keyboard.fenrir_keys`, which overrides the
+layout's defaults. When that setting is omitted, the layout supplies defaults
+and explicitly configured script keys are excluded from them. Existing custom
+script keys remain unchanged when editing the checkboxes. Keypad Insert acts
+as a modifier only with NumLock off. Shift+Caps Lock toggles capitalization
+when Caps Lock serves either role.
 Scripts must be executable to run. Fenrir invokes them directly and passes the
 current account name as the first argument. Commands appear in the tutorial's
 script list.

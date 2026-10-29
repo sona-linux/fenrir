@@ -69,6 +69,9 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 			ui.post(uiUpdate{generation: generation, close: true, speech: i18n.Format("Could not open Fenrir Menu: {0}", err.Error())})
 			return
 		}
+		if doc.Settings.Keyboard.FenrirKeys == nil && settings.Keyboard.FenrirKeys != nil {
+			doc.Settings.Keyboard.FenrirKeys = append([]string(nil), settings.Keyboard.FenrirKeys...)
+		}
 		if len(liveQuick) != 0 {
 			copy_quick_settings(&doc.Settings, liveQuick[0])
 		}

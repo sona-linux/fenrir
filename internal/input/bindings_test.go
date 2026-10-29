@@ -105,7 +105,7 @@ func TestBothLayoutsProvideAllClipboardCommands(t *testing.T) {
 			t.Fatal(err)
 		}
 		counts := make(map[command.ID]int)
-		for _, binding := range bindings {
+		for _, binding := range bindings.Bindings {
 			counts[binding.Command]++
 		}
 		for _, id := range want {
@@ -242,7 +242,7 @@ func TestQuickSettingsChordsInBothLayouts(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, binding := range bindings {
+		for _, binding := range bindings.Bindings {
 			if binding.Command == command.CurrentQuickValue {
 				t.Fatal("bundled layout retains the redundant value-only shortcut", layout, binding)
 			}

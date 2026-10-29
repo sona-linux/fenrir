@@ -54,7 +54,7 @@ func TestScriptChordsModifiersRepeatsAndReleaseOrders(t *testing.T) {
 
 func new_script_router(t *testing.T, keys []string, bindings []ScriptBinding) Router {
 	t.Helper()
-	router, err := New_router([]Binding{{Name: "Quit", Keys: []string{"FENRIR", "Q"}, Command: command.Quit}})
+	router, err := New_router(Layout{Bindings: []Binding{{Name: "Quit", Keys: []string{"FENRIR", "Q"}, Command: command.Quit}}})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -24,11 +24,11 @@ func TestTriplePressSequences(t *testing.T) {
 					primary = 37
 					target = command.CurrentWord
 				}
-				for index := range bindings {
-					if bindings[index].Command == target {
-						bindings[index].Command = command.CurrentWord
-						bindings[index].DoubleCommand = command.CurrentChar
-						bindings[index].TripleCommand = command.CurrentLine
+				for index := range bindings.Bindings {
+					if bindings.Bindings[index].Command == target {
+						bindings.Bindings[index].Command = command.CurrentWord
+						bindings.Bindings[index].DoubleCommand = command.CurrentChar
+						bindings.Bindings[index].TripleCommand = command.CurrentLine
 					}
 				}
 				router, err := New_router(bindings)
@@ -77,7 +77,7 @@ func TestTriplePressSequences(t *testing.T) {
 func TestTriplePressBoundariesAndInvalidation(t *testing.T) {
 	for _, scenario := range []string{"inside", "at boundary", "outside", "backward clock", "other chord", "typing", "numlock", "reset", "capture", "drop", "repair", "unchanged repair", "other device", "pass next", "reconfigure"} {
 		t.Run(scenario, func(t *testing.T) {
-			router, err := New_router([]Binding{{Name: "Review", Keys: []string{"KP5"}, Command: command.CurrentWord, DoubleCommand: command.CurrentChar, TripleCommand: command.CurrentLine}, {Name: "Other", Keys: []string{"FENRIR", "KP5"}, Command: command.Time, DoubleCommand: command.Date}})
+			router, err := New_router(Layout{Bindings: []Binding{{Name: "Review", Keys: []string{"KP5"}, Command: command.CurrentWord, DoubleCommand: command.CurrentChar, TripleCommand: command.CurrentLine}, {Name: "Other", Keys: []string{"FENRIR", "KP5"}, Command: command.Time, DoubleCommand: command.Date}}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -177,7 +177,7 @@ func TestRetainedFeatureKeyNames(t *testing.T) {
 			if bare {
 				keys = keys[1:]
 			}
-			_, err := New_router([]Binding{{Name: "Retained key", Keys: keys, Command: command.Help}})
+			_, err := New_router(Layout{Bindings: []Binding{{Name: "Retained key", Keys: keys, Command: command.Help}}})
 			wantValid := !bare || key == "KPMINUS" || key == "KPSLASH"
 			if (err == nil) != wantValid {
 				t.Fatal(key, bare, err)

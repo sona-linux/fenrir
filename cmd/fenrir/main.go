@@ -127,6 +127,14 @@ func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error)
 		fmt.Fprintln(stderr, "fenrir: keyboard layout:", bindingPath, err)
 		return 2
 	}
+	modifierRouter, modifierErr := input.New_router(bindings)
+	if modifierErr == nil {
+		modifierErr = modifierRouter.Configure_modifiers(settings.Keyboard.FenrirKeys, settings.General.ScriptKeys)
+	}
+	if modifierErr != nil {
+		fmt.Fprintln(stderr, "fenrir: keyboard modifiers:", modifierErr)
+		return 2
+	}
 	if *checkConfig {
 		if _, profilePath, err := punctuation.Open(settings.Reading.PunctuationProfile); err != nil {
 			fmt.Fprintln(stderr, "fenrir: punctuation profile:", profilePath, err)
@@ -203,19 +211,19 @@ func termination_context() (context.Context, func()) {
 	}
 }
 
-func load_keyboard(layout string) ([]input.Binding, string, error) {
+func load_keyboard(layout string) (input.Layout, string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return nil, "", err
+		return input.Layout{}, "", err
 	}
 	executable, err := os.Executable()
 	if err != nil {
-		return nil, "", err
+		return input.Layout{}, "", err
 	}
 	bundledDirectory := filepath.Join(filepath.Dir(executable), "config", "keyboard")
 	paths, err := input.Layout_paths(layout, home, os.Geteuid(), bundledDirectory)
 	if err != nil {
-		return nil, "", err
+		return input.Layout{}, "", err
 	}
 	return input.Load_bindings(paths)
 }

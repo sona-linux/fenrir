@@ -26,6 +26,8 @@ typedef struct { uint32_t foreground, background, style; } TerminalAttribute;
 void terminal_cells(VTerm *vt, uint32_t *cells, TerminalAttribute *attributes, int count, int *x, int *y);
 int terminal_key(VTerm *vt, const TerminalEvent *event, char *bytes, int size);
 TerminalX *terminal_x_open(unsigned long window, int *error);
+int terminal_x_caps_lock(TerminalX *x, int enabled);
+int terminal_x_toggle_caps(TerminalX *x);
 int terminal_x_script_keys(TerminalX *x, const int *keys, int count);
 void terminal_x_close(TerminalX *x);
 int terminal_x_fd(TerminalX *x);

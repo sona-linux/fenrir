@@ -327,6 +327,8 @@ def main():
             tutorialAlias = '\n[[bindings]]\nname = "Tutorial"\nkeys = ["FENRIR", "F1"]\ncommand = "help"\n'
             layoutPath.write_text(layoutPath.read_text().replace(tutorialAlias, "").replace(
                 '\n[[bindings]]\nname = "Attributes"\nkeys = ["KPMINUS"]\ncommand = "attribute_cursor"\n', '\n[[bindings]]\nname = "Attributes"\nkeys = ["FENRIR", "SHIFT", "A"]\ncommand = "attribute_cursor"\n') + multiPressBindings)
+        if os.environ.get("FENRIR_CAPS_TEST_ONLY") == "1" or os.environ.get("FENRIR_MODIFIERS_TEST_ONLY") == "1":
+            (root / "mode").write_text("laptop")
         server = SpeechServer(root / "speech.sock")
         (root / "settings.toml").write_text(
             'version=3\n[presentation.sound]\nenabled=false\n'
@@ -338,6 +340,10 @@ def main():
         )
         (root / "scripts").mkdir()
         (root / "home").mkdir()
+        if os.environ.get("FENRIR_MODIFIERS_TEST_ONLY") == "1":
+            modifierScript = root / "scripts/modifiertest__-__KEY_Z.sh"
+            modifierScript.write_text("#!/bin/sh\necho script modifier works\n")
+            modifierScript.chmod(0o700)
         controller = root / "scripts/musicplayer__-__KEY_SHIFT__+__KEY_U.sh"
         controller.write_text('#!/bin/sh\necho "$1"\n')
         controller.chmod(0o700)
@@ -407,6 +413,111 @@ def main():
 
             xdo("windowfocus", "--sync", window)
             spoken("prompt")
+
+            if os.environ.get("FENRIR_MODIFIERS_TEST_ONLY") == "1":
+                originalSettings = (root / "settings.toml").read_bytes()
+                start = len(server.events)
+                key("Caps_Lock+f", "Right")
+                spoken("Keyboard tab", start)
+                for expected in ["Devices entry", "Layout combo box", "Character echo", "Word echo", "Echo on CapsLock", "Fenrir keys. Keypad Insert checked", "Insert checked", "Caps Lock checked"]:
+                    start = len(server.events)
+                    key("Tab")
+                    spoken(expected, start)
+                key("space")  # Caps Lock will become a script key on next launch.
+                start = len(server.events)
+                key("Tab", "space")  # Fenrir Super on.
+                spoken("Super checked", start)
+                for expected in ["Script keys. Keypad Insert unchecked", "Insert unchecked", "Caps Lock unchecked"]:
+                    start = len(server.events)
+                    key("Tab")
+                    spoken(expected, start)
+                key("space", "Tab", "space")  # Script Caps Lock and Super on.
+                start = len(server.events)
+                key("Tab", "Tab", "Return")
+                spoken("cannot be both a Fenrir key and a script key", start)
+                assert (root / "settings.toml").read_bytes() == originalSettings
+                key("Shift_L+Tab", "Shift_L+Tab", "space")  # Remove Script Super.
+                save_menu()
+                saved = tomllib.loads((root / "settings.toml").read_text())
+                readerKeys = saved["keyboard"]["fenrir_keys"]
+                scriptKeys = saved["general"]["script_keys"]
+                assert "KEY_CAPSLOCK" not in readerKeys and "KEY_META" in readerKeys, saved
+                assert "KEY_CAPSLOCK" in scriptKeys and "KEY_META" not in scriptKeys, saved
+                start = len(server.events)
+                key("Caps_Lock+i")  # Saving must not change the running modifiers.
+                spoken("prompt", start)
+                assert recorded() == b"", recorded()
+                key("Caps_Lock+q")
+                wait_for(lambda: (root / "finished").exists(), "modifier first session quit")
+                assert json.loads((root / "finished").read_text())["status"] == 0
+                for name in ["started", "finished", "size", "input", "shell-pid"]:
+                    (root / name).unlink(missing_ok=True)
+                start = len(server.events)
+                terminal = subprocess.Popen(["xterm", "-geometry", "80x25", "-T", "FenrirModifiersFixture", "-e", sys.executable, script, "--outer", str(root)], env=environment)
+                processes.append(terminal)
+                wait_for(lambda: (root / "started").exists(), "modifier second session launch")
+                state = json.loads((root / "started").read_text())
+                xdo("windowfocus", "--sync", state["window"])
+                spoken("prompt", start)
+                start = len(server.events)
+                key("Super_L+i")
+                spoken("prompt", start)
+                start = len(server.events)
+                key("Caps_Lock+z")
+                spoken("script modifier works", start)
+                key("a", "Shift_L+Caps_Lock", "b", "Shift_R+Caps_Lock", "c")
+                wait_for(lambda: recorded() == b"aBc", "script Caps Lock preserves typing and Shift toggle")
+                key("Super_L+q")
+                wait_for(lambda: (root / "finished").exists(), "modifier second session quit")
+                assert json.loads((root / "finished").read_text()) == {"status": 0, "restored": True, "flagsRestored": True}
+                print("PASS: modifier checkbox announcements, rejected overlap without saving, key role changes saved for next launch, restarted Super review, Caps Lock script dispatch, Shift Caps toggle and ordinary typing")
+                return
+
+            if os.environ.get("FENRIR_CAPS_TEST_ONLY") == "1":
+                start = len(server.events)
+                key("Caps_Lock+i")
+                spoken("prompt", start)
+                assert recorded() == b"", recorded()
+                key("a")
+                wait_for(lambda: recorded() == b"a", "Caps modifier leaves lowercase typing")
+                key("Shift_L+Caps_Lock", "b")
+                wait_for(lambda: recorded() == b"aB", "Shift Caps turns capitalization on")
+                start = len(server.events)
+                key("Caps_Lock+i")
+                spoken("prompt", start)
+                key("c")
+                wait_for(lambda: recorded() == b"aBC", "reader chord preserves Caps on")
+                key("Caps_Lock+Shift_R", "d")
+                wait_for(lambda: recorded() == b"aBCd", "Caps then Shift turns capitalization off")
+                start = len(server.events)
+                key("Caps_Lock+Shift_L+u")
+                spoken("Top", start)
+                key("e")
+                wait_for(lambda: recorded() == b"aBCde", "shifted reader command preserves capitalization")
+                key("Super_L+z")
+                wait_for(lambda: recorded() == b"aBCdez", "Super passes through laptop mode")
+                start = len(server.events)
+                key("Caps_Lock+f")
+                spoken("Fenrir Menu", start)
+                key("Right")
+                spoken("Keyboard tab", start)
+                key("Tab", "Tab", "Home")
+                spoken("Layout combo box Desktop", start)
+                key("Down")
+                spoken("Laptop", start)
+                save_menu()
+                assert tomllib.loads((root / "settings.toml").read_text())["keyboard"]["layout"] == "laptop"
+                start = len(server.events)
+                key("Caps_Lock+f", "Right", "Tab", "Tab")
+                spoken("Layout combo box Laptop", start)
+                key("Home", "Escape", "f")
+                assert tomllib.loads((root / "settings.toml").read_text())["keyboard"]["layout"] == "laptop"
+                wait_for(lambda: recorded() == b"aBCdezf", "typing after modal capture")
+                key("Caps_Lock+q")
+                wait_for(lambda: (root / "finished").exists(), "caps fixture quit")
+                assert json.loads((root / "finished").read_text()) == {"status": 0, "restored": True, "flagsRestored": True}
+                print("PASS: laptop Caps Lock review, both Shift Caps orders, shifted commands, capitalization preservation, Super passthrough, layout combo save/cancel, modal capture and cleanup")
+                return
 
             # A delayed reader-modifier press can predate a desktop client's
             # keyboard grab. Previously its old timestamp caused fatal EBUSY.

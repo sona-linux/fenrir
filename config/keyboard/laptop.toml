@@ -1,6 +1,8 @@
 # Laptop layout for currently implemented reader commands.
-# FENRIR is Insert, Super, or NumLock-off keypad 0.
+# FENRIR is Caps Lock, Insert, or NumLock-off keypad 0.
+# Shift+Caps Lock toggles capitalization.
 version = 1
+fenrir_keys = ["CAPSLOCK", "INSERT", "KP0"]
 
 [[bindings]]
 name = "Tracking mode"

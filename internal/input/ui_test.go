@@ -104,7 +104,7 @@ func TestCapturedModifiersRepeatAndSync(t *testing.T) {
 
 func TestDesktopTOMLValidated(t *testing.T) {
 	bindings, err := Decode_bindings(desktop_data(t))
-	if err != nil || len(bindings) == 0 {
+	if err != nil || len(bindings.Bindings) == 0 {
 		t.Fatal(bindings, err)
 	}
 	for _, replacement := range []struct{ old, new string }{

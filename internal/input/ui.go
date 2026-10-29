@@ -28,6 +28,7 @@ import (
 func (r *Router) Capture(enabled bool) {
 	r.lastPress = time.Time{}
 	r.captured = enabled
+	r.capsUsed = true
 	r.passArmed, r.passing = false, false
 	for _, held := range r.keys {
 		for code, state := range held {

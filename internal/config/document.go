@@ -24,6 +24,7 @@ import (
 	"io"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"syscall"
 
@@ -171,7 +172,11 @@ func (d *Document) Save(settings Settings) error {
 			fields := make(map[string]any)
 			for index := range value.NumField() {
 				if value.Field(index).Kind() != reflect.Struct {
-					fields[value.Type().Field(index).Tag.Get("toml")] = value.Field(index).Interface()
+					tag := strings.Split(value.Type().Field(index).Tag.Get("toml"), ",")
+					if slices.Contains(tag[1:], "omitempty") && value.Field(index).IsZero() {
+						continue
+					}
+					fields[tag[0]] = value.Field(index).Interface()
 				}
 			}
 			if len(fields) > 0 {

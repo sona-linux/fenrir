@@ -125,7 +125,7 @@ func TestTutorialDispatcherBlocksActionsAndRestoresTyping(t *testing.T) {
 		return nil
 	}
 	source := &fakeSource{snapshot: screen.Snapshot{Terminal: 1, Active: true}}
-	if err := run(context.Background(), source, keys, voice, nil, RunOptions{Bindings: bindings, Settings: config.Defaults()}); err != nil {
+	if err := run(context.Background(), source, keys, voice, nil, RunOptions{Bindings: bindings.Bindings, Settings: config.Defaults()}); err != nil {
 		t.Fatal(err)
 	}
 	if voice.muted || keys.passed || !keys.closed || !reflect.DeepEqual(keys.captures, []bool{true, false}) || !reflect.DeepEqual(forwarded, []uint16{30}) {
