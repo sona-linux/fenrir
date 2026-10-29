@@ -58,6 +58,7 @@ func (h *spellcheckMenu) open(word string) {
 		ui.failed("Could not open Spellcheck Menu: {0}", err)
 		return
 	}
+	ui.configure_session(session)
 	ui.session, ui.action = session, h.action
 	ui.changed = func(session *interaction.Session) {
 		source := session.Values()["suggestions.word"].Text

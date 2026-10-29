@@ -32,12 +32,23 @@ func (c *Control) filter_grid() {
 	}
 }
 
-func describe_grid(c Control) string {
+func (s *Session) describe_grid(c Control) string {
 	matches := c.grid_matches()
 	for position, index := range matches {
 		if index == c.Selected {
-			return i18n.Format("{0}. row {1}, column {2}. {3} of {4}",
-				choice_label(c.Choices[index]), strconv.Itoa(position/c.Columns+1), strconv.Itoa(position%c.Columns+1), strconv.Itoa(position+1), strconv.Itoa(len(matches)))
+			label := choice_label(c.Choices[index])
+			row, column := strconv.Itoa(position/c.Columns+1), strconv.Itoa(position%c.Columns+1)
+			item, total := strconv.Itoa(position+1), strconv.Itoa(len(matches))
+			switch {
+			case s.announceGridCoordinates && s.announceItemPosition:
+				return i18n.Format("{0}. row {1}, column {2}. {3} of {4}", label, row, column, item, total)
+			case s.announceGridCoordinates:
+				return i18n.Format("{0}. row {1}, column {2}", label, row, column)
+			case s.announceItemPosition:
+				return i18n.Format("{0}. {1} of {2}", label, item, total)
+			default:
+				return label
+			}
 		}
 	}
 	return i18n.T("No matches")
@@ -72,7 +83,7 @@ func (s *Session) grid(c *Control, key Key) Result {
 		if c.Text != "" {
 			query = i18n.Format("Search {0}", c.Text)
 		}
-		return Result{Speech: query + ". " + describe_grid(*c)}
+		return Result{Speech: query + ". " + s.describe_grid(*c)}
 	}
 	matches := c.grid_matches()
 	if len(matches) == 0 {
@@ -113,5 +124,5 @@ func (s *Session) grid(c *Control, key Key) Result {
 		return Result{}
 	}
 	c.Selected = matches[position]
-	return Result{Speech: describe_grid(*c)}
+	return Result{Speech: s.describe_grid(*c)}
 }

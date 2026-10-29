@@ -67,7 +67,7 @@ msgstr "Aktivität"
 msgid "Add"
 msgstr "Hinzufügen"
 
-#: internal/app/emoji_menu.go:34 internal/app/spellcheck_menu.go:107
+#: internal/app/emoji_menu.go:35 internal/app/spellcheck_menu.go:108
 msgid "Added {0} to clipboard"
 msgstr "{0} zur Zwischenablage hinzugefügt"
 
@@ -115,6 +115,14 @@ msgstr "Anker"
 msgid "Angry"
 msgstr "Wütend"
 
+#: internal/config/config.go:51
+msgid "Announce grid row and column"
+msgstr "Zeile und Spalte im Raster ansagen"
+
+#: internal/config/config.go:52
+msgid "Announce item position"
+msgstr "Elementposition ansagen"
+
 #: internal/emoji/catalog.go:201
 msgid "Ant"
 msgstr "Ameise"
@@ -148,11 +156,11 @@ msgstr "Rüstung"
 msgid "Astronaut"
 msgstr "Astronaut"
 
-#: internal/config/config.go:155
+#: internal/config/config.go:161
 msgid "Attribute format"
 msgstr "Attributformat"
 
-#: internal/config/config.go:154
+#: internal/config/config.go:160
 msgid "Attributes"
 msgstr "Attribute"
 
@@ -164,11 +172,11 @@ msgstr "Australien"
 msgid "Auto Rickshaw"
 msgstr "Autorikscha"
 
-#: internal/config/config.go:145
+#: internal/config/config.go:151
 msgid "Automatic reading"
 msgstr "Automatisches Lesen"
 
-#: internal/config/config.go:156
+#: internal/config/config.go:162
 msgid "Automatic spell checking"
 msgstr "Automatische Rechtschreibprüfung"
 
@@ -244,7 +252,7 @@ msgstr "Fledermaus"
 msgid "Battery"
 msgstr "Batterie"
 
-#: internal/config/config.go:129
+#: internal/config/config.go:135
 msgid "Baud rate"
 msgstr "Baudrate"
 
@@ -264,7 +272,7 @@ msgstr "Biber"
 msgid "Bee"
 msgstr "Biene"
 
-#: internal/config/config.go:151
+#: internal/config/config.go:157
 msgid "Beep for capital letters"
 msgstr "Signalton bei Großbuchstaben"
 
@@ -441,7 +449,7 @@ msgstr "Ketten"
 msgid "Channel name {0}"
 msgstr "Kanalname {0}"
 
-#: internal/config/config.go:140
+#: internal/config/config.go:146
 msgid "Character echo"
 msgstr "Zeichenansage"
 
@@ -545,16 +553,16 @@ msgstr "Live-Bereich 9 löschen"
 msgid "Clinking Glasses"
 msgstr "Sektgläser"
 
-#: internal/config/config.go:57
+#: internal/config/config.go:63
 msgid "Clipboard"
 msgstr "Zwischenablage"
 
-#: internal/app/application.go:144 internal/app/application.go:147
+#: internal/app/application.go:145 internal/app/application.go:148
 #: internal/app/clipboard.go:218 internal/app/clipboard.go:374
 msgid "Clipboard import failed"
 msgstr "Import aus der Zwischenablage fehlgeschlagen"
 
-#: internal/config/config.go:106
+#: internal/config/config.go:112
 msgid "Clipboard sync"
 msgstr "Zwischenablage synchronisieren"
 
@@ -662,7 +670,7 @@ msgstr "Alias in die Zwischenablage kopieren"
 msgid "Corn"
 msgstr "Mais"
 
-#: internal/app/spellcheck_menu.go:175
+#: internal/app/spellcheck_menu.go:176
 msgid "Could not check spelling: {0}"
 msgstr "Rechtschreibung konnte nicht geprüft werden: {0}"
 
@@ -681,7 +689,7 @@ msgid "Could not open Emoji Menu: {0}"
 msgstr "Emoji-Menü konnte nicht geöffnet werden: {0}"
 
 #: internal/app/fenrir_menu.go:40 internal/app/fenrir_menu.go:69
-#: internal/app/fenrir_menu.go:89 internal/app/runtime_settings.go:133
+#: internal/app/fenrir_menu.go:89 internal/app/runtime_settings.go:134
 msgid "Could not open Fenrir Menu: {0}"
 msgstr "Fenrir-Menü konnte nicht geöffnet werden: {0}"
 
@@ -694,12 +702,12 @@ msgstr "Rechtschreibmenü konnte nicht geöffnet werden: {0}"
 msgid "Could not restore application settings: {0}"
 msgstr "Anwendungseinstellungen konnten nicht wiederhergestellt werden: {0}"
 
-#: internal/app/spellcheck_menu.go:155
+#: internal/app/spellcheck_menu.go:156
 msgid "Could not save exceptions: {0}"
 msgstr "Ausnahmen konnten nicht gespeichert werden: {0}"
 
 #: internal/app/fenrir_menu.go:200 internal/app/fenrir_menu.go:206
-#: internal/app/runtime_settings.go:176 internal/app/runtime_settings.go:204
+#: internal/app/runtime_settings.go:177 internal/app/runtime_settings.go:205
 msgid "Could not save settings: {0}"
 msgstr "Einstellungen konnten nicht gespeichert werden: {0}"
 
@@ -759,7 +767,7 @@ msgstr "Curlingstein"
 msgid "Curry Rice"
 msgstr "Reis mit curry"
 
-#: internal/config/config.go:146
+#: internal/config/config.go:152
 msgid "Cursor echo"
 msgstr "Cursoransage"
 
@@ -775,7 +783,7 @@ msgstr "Dolch"
 msgid "Dango"
 msgstr "Dango"
 
-#: internal/config/config.go:102
+#: internal/config/config.go:108
 msgid "Date format"
 msgstr "Datumsformat"
 
@@ -808,7 +816,7 @@ msgstr "Dänemark"
 msgid "Desktop computer"
 msgstr "Desktop-Computer"
 
-#: internal/config/config.go:138
+#: internal/config/config.go:144
 msgid "Devices"
 msgstr "Geräte"
 
@@ -816,7 +824,7 @@ msgstr "Geräte"
 msgid "Devil"
 msgstr "Teufel"
 
-#: internal/app/spellcheck_menu.go:191
+#: internal/app/spellcheck_menu.go:192
 msgid "Dictionary {0}. {1}. {2}"
 msgstr "Wörterbuch {0}. {1}. {2}"
 
@@ -864,7 +872,7 @@ msgstr "Drache"
 msgid "Dragon Face"
 msgstr "Drachengesicht"
 
-#: internal/config/config.go:120 internal/config/config.go:127
+#: internal/config/config.go:126 internal/config/config.go:133
 msgid "Driver"
 msgstr "Treiber"
 
@@ -900,7 +908,7 @@ msgstr "Adler"
 msgid "Ear"
 msgstr "Ohr"
 
-#: internal/config/config.go:142
+#: internal/config/config.go:148
 msgid "Echo on CapsLock"
 msgstr "Zeichenansage bei Feststelltaste"
 
@@ -932,11 +940,11 @@ msgstr "Emoji"
 msgid "Emoji Menu"
 msgstr "Emoji-Menü"
 
-#: internal/config/config.go:160
+#: internal/config/config.go:166
 msgid "Emoticons"
 msgstr "Emoticons"
 
-#: internal/config/config.go:107
+#: internal/config/config.go:113
 msgid "Enable Persistent Clipboard"
 msgstr "Dauerhafte Zwischenablage aktivieren"
 
@@ -1007,7 +1015,7 @@ msgstr "Gesicht mit herausgestreckter zunge"
 msgid "Face with symbols"
 msgstr "Gesicht mit Symbolen"
 
-#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:159
+#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:160
 msgid "Failed to save settings."
 msgstr "Einstellungen konnten nicht gespeichert werden."
 
@@ -1319,7 +1327,7 @@ msgstr "Wanderstiefel"
 msgid "Hippopotamus"
 msgstr "Nilpferd"
 
-#: internal/config/config.go:109
+#: internal/config/config.go:115
 msgid "History items"
 msgstr "Einträge im Verlauf"
 
@@ -1359,7 +1367,7 @@ msgstr "Kobold"
 msgid "Import to Clipboard"
 msgstr "In Zwischenablage importieren"
 
-#: internal/config/config.go:153
+#: internal/config/config.go:159
 msgid "Indentation"
 msgstr "Einrückung"
 
@@ -1374,6 +1382,10 @@ msgstr "Information nicht verfügbar"
 #: internal/applicationoverrides/ninjam/ninjam.go:276
 msgid "Input {0}"
 msgstr "Eingang {0}"
+
+#: internal/config/config.go:60
+msgid "Internal UI"
+msgstr "Interne Benutzeroberfläche"
 
 #: internal/applicationoverrides/ninjam/ninjam.go:155
 msgid "Interval position {0} of {1}"
@@ -1407,7 +1419,7 @@ msgstr "Jeans"
 msgid "Kangaroo"
 msgstr "Känguru"
 
-#: internal/config/config.go:53 internal/emoji/catalog.go:401
+#: internal/config/config.go:58 internal/emoji/catalog.go:401
 msgid "Keyboard"
 msgstr "Tastatur"
 
@@ -1459,7 +1471,7 @@ msgstr "Letzte Nachricht"
 msgid "Laughing"
 msgstr "Lachend"
 
-#: internal/config/config.go:139
+#: internal/config/config.go:145
 msgid "Layout"
 msgstr "Tastaturbelegung"
 
@@ -1616,7 +1628,7 @@ msgstr "Mikrofon"
 msgid "Minibus"
 msgstr "Kleinbus"
 
-#: internal/config/config.go:159
+#: internal/config/config.go:165
 msgid "Misspelling sound"
 msgstr "Signalton bei Rechtschreibfehlern"
 
@@ -1769,7 +1781,7 @@ msgstr "Keine Codex-Nachricht empfangen"
 msgid "No chat message received"
 msgstr "Keine Chatnachricht empfangen"
 
-#: internal/interaction/grid.go:43 internal/interaction/grid.go:79
+#: internal/interaction/grid.go:54 internal/interaction/grid.go:90
 #: internal/interaction/list.go:46
 msgid "No matches"
 msgstr "Keine Treffer"
@@ -1970,7 +1982,7 @@ msgstr "Ananas"
 msgid "Pink Heart"
 msgstr "Pinkes herz"
 
-#: internal/config/config.go:133
+#: internal/config/config.go:139
 msgid "Pitch"
 msgstr "Tonhöhe"
 
@@ -2030,7 +2042,7 @@ msgstr "Trank"
 msgid "Present the version of Fenrir currently in use."
 msgstr "Verwendete Fenrir-Version ansagen."
 
-#: internal/config/config.go:52
+#: internal/config/config.go:57
 msgid "Presentation"
 msgstr "Ausgabe"
 
@@ -2061,11 +2073,11 @@ msgstr "Fortschrittsüberwachung aktiviert"
 msgid "PulseAudio"
 msgstr "PulseAudio"
 
-#: internal/config/config.go:149
+#: internal/config/config.go:155
 msgid "Punctuation level"
 msgstr "Satzzeichenstufe"
 
-#: internal/config/config.go:148
+#: internal/config/config.go:154
 msgid "Punctuation profile"
 msgstr "Satzzeichenprofil"
 
@@ -2097,7 +2109,7 @@ msgstr "Eisenbahnwagen"
 msgid "Rainbow"
 msgstr "Regenbogen"
 
-#: internal/config/config.go:150
+#: internal/config/config.go:156
 msgid "Raise pitch for capital letters"
 msgstr "Tonhöhe bei Großbuchstaben anheben"
 
@@ -2121,7 +2133,7 @@ msgstr "Widder"
 msgid "Rat"
 msgstr "Ratte"
 
-#: internal/config/config.go:126
+#: internal/config/config.go:132
 msgid "Rate"
 msgstr "Geschwindigkeit"
 
@@ -2169,11 +2181,11 @@ msgstr "Live-Bereich 8 lesen"
 msgid "Read live region 9"
 msgstr "Live-Bereich 9 lesen"
 
-#: internal/config/config.go:157
+#: internal/config/config.go:163
 msgid "Read misspelled word"
 msgstr "Falsch geschriebenes Wort vorlesen"
 
-#: internal/config/config.go:54
+#: internal/config/config.go:59
 msgid "Reading"
 msgstr "Lesen"
 
@@ -2209,11 +2221,11 @@ msgstr "Entfernt die Markierungen des ausgewählten Textes"
 msgid "Rename channel"
 msgstr "Kanal umbenennen"
 
-#: internal/config/config.go:161
+#: internal/config/config.go:167
 msgid "Repeated symbols"
 msgstr "Wiederholte Symbole"
 
-#: internal/config/config.go:162
+#: internal/config/config.go:168
 msgid "Repeated symbols minimum length"
 msgstr "Mindestanzahl wiederholter Symbole"
 
@@ -2313,7 +2325,7 @@ msgstr "Salutierendes Gesicht"
 msgid "Santa"
 msgstr "Weihnachtsmann"
 
-#: internal/app/runtime_settings.go:155 internal/app/runtime_settings.go:172
+#: internal/app/runtime_settings.go:156 internal/app/runtime_settings.go:173
 msgid "Save unavailable."
 msgstr "Speichern nicht verfügbar."
 
@@ -2329,11 +2341,11 @@ msgstr "Essen genießend"
 msgid "Saxophone"
 msgstr "Saxofon"
 
-#: internal/config/config.go:152
+#: internal/config/config.go:158
 msgid "Say “cap” before capital letters"
 msgstr "„Groß“ vor Großbuchstaben ansagen"
 
-#: internal/config/config.go:158
+#: internal/config/config.go:164
 msgid "Say “misspelled”"
 msgstr "„Falsch geschrieben“ ansagen"
 
@@ -2369,11 +2381,11 @@ msgstr "Skriptquelle ist keine gültige Datei"
 msgid "Scroll"
 msgstr "Schriftrolle"
 
-#: internal/interaction/grid.go:71
+#: internal/interaction/grid.go:82
 msgid "Search cleared"
 msgstr "Suche gelöscht"
 
-#: internal/interaction/grid.go:73
+#: internal/interaction/grid.go:84
 msgid "Search {0}"
 msgstr "Suche {0}"
 
@@ -2385,7 +2397,7 @@ msgstr "Spross"
 msgid "Select a temporary application override"
 msgstr "Temporäre Anwendungseinstellungen auswählen"
 
-#: internal/config/config.go:121
+#: internal/config/config.go:127
 msgid "Select sound theme"
 msgstr "Klangthema auswählen"
 
@@ -2393,7 +2405,7 @@ msgstr "Klangthema auswählen"
 msgid "Selected channel or control"
 msgstr "Ausgewählter Kanal oder Bedienelement"
 
-#: internal/config/config.go:128
+#: internal/config/config.go:134
 msgid "Serial port"
 msgstr "Serielle Schnittstelle"
 
@@ -2538,11 +2550,11 @@ msgstr "Fußball"
 msgid "Socks"
 msgstr "Socken"
 
-#: internal/config/config.go:95
+#: internal/config/config.go:101
 msgid "Sound"
 msgstr "Klang"
 
-#: internal/config/config.go:118
+#: internal/config/config.go:124
 msgid "Sound enabled"
 msgstr "Klang aktiviert"
 
@@ -2566,7 +2578,7 @@ msgstr "Spanien"
 msgid "Sparkles"
 msgstr "Funkeln"
 
-#: internal/config/config.go:94
+#: internal/config/config.go:100
 msgid "Speech"
 msgstr "Sprache"
 
@@ -2574,15 +2586,15 @@ msgstr "Sprache"
 msgid "Speech Dispatcher"
 msgstr "Speech Dispatcher"
 
-#: internal/config/config.go:130
+#: internal/config/config.go:136
 msgid "Speech Dispatcher module"
 msgstr "Speech-Dispatcher-Modul"
 
-#: internal/config/config.go:125
+#: internal/config/config.go:131
 msgid "Speech enabled"
 msgstr "Sprachausgabe aktiviert"
 
-#: internal/config/config.go:131
+#: internal/config/config.go:137
 msgid "Speech language"
 msgstr "Ausgabesprache"
 
@@ -2590,7 +2602,7 @@ msgstr "Ausgabesprache"
 msgid "Speech restored"
 msgstr "Sprachausgabe wiederhergestellt"
 
-#: internal/config/config.go:132
+#: internal/config/config.go:138
 msgid "Speech voice"
 msgstr "Stimme"
 
@@ -2598,11 +2610,11 @@ msgstr "Stimme"
 msgid "Speedboat"
 msgstr "Schnellboot"
 
-#: internal/app/spellcheck_menu.go:81
+#: internal/app/spellcheck_menu.go:82
 msgid "Spell checking is unavailable"
 msgstr "Rechtschreibprüfung nicht verfügbar"
 
-#: internal/app/spellcheck_menu.go:180
+#: internal/app/spellcheck_menu.go:181
 msgid "Spell checking is unavailable: {0}"
 msgstr "Rechtschreibprüfung nicht verfügbar: {0}"
 
@@ -2778,11 +2790,11 @@ msgstr "Daumen hoch"
 msgid "Tiger Face"
 msgstr "Tigergesicht"
 
-#: internal/config/config.go:97
+#: internal/config/config.go:103
 msgid "Time and date"
 msgstr "Uhrzeit und Datum"
 
-#: internal/config/config.go:101
+#: internal/config/config.go:107
 msgid "Time format"
 msgstr "Zeitformat"
 
@@ -2806,7 +2818,7 @@ msgstr "Oben"
 msgid "Tornado"
 msgstr "Wirbelsturm"
 
-#: internal/config/config.go:147
+#: internal/config/config.go:153
 msgid "Tracking mode"
 msgstr "Verfolgungsmodus"
 
@@ -2952,7 +2964,7 @@ msgstr ""
 msgid "Volleyball"
 msgstr "Volleyball"
 
-#: internal/config/config.go:119 internal/config/config.go:134
+#: internal/config/config.go:125 internal/config/config.go:140
 msgid "Volume"
 msgstr "Lautstärke"
 
@@ -3072,7 +3084,7 @@ msgstr "Wolf"
 msgid "Word"
 msgstr "Wort"
 
-#: internal/config/config.go:141
+#: internal/config/config.go:147
 msgid "Word echo"
 msgstr "Wortansage"
 
@@ -3914,15 +3926,15 @@ msgstr "Sprache und Signaltöne"
 msgid "speech enabled"
 msgstr "Sprachausgabe eingeschaltet"
 
-#: internal/config/config.go:131
+#: internal/config/config.go:137
 msgid "speech language"
 msgstr "Ausgabesprache"
 
-#: internal/config/config.go:133
+#: internal/config/config.go:139
 msgid "speech pitch"
 msgstr "Tonhöhe"
 
-#: internal/config/config.go:126
+#: internal/config/config.go:132
 msgid "speech rate"
 msgstr "Sprechgeschwindigkeit"
 
@@ -3930,11 +3942,11 @@ msgstr "Sprechgeschwindigkeit"
 msgid "speech temporary disabled"
 msgstr "Sprachausgabe vorübergehend ausgeschaltet"
 
-#: internal/config/config.go:132
+#: internal/config/config.go:138
 msgid "speech voice"
 msgstr "Stimme"
 
-#: internal/config/config.go:134
+#: internal/config/config.go:140
 msgid "speech volume"
 msgstr "Sprachlautstärke"
 
@@ -4041,7 +4053,7 @@ msgstr "Anwendungseinstellungen für {0} gespeichert."
 msgid "{0} button"
 msgstr "{0} Schaltfläche"
 
-#: internal/app/internal_ui.go:122
+#: internal/app/internal_ui.go:123
 msgid "{0} closed"
 msgstr "{0} geschlossen"
 
@@ -4057,7 +4069,7 @@ msgstr "{0} Eingabefeld {1}"
 msgid "{0} grid. {1}"
 msgstr "{0} Raster. {1}"
 
-#: internal/app/spellcheck_menu.go:134
+#: internal/app/spellcheck_menu.go:135
 msgid "{0} is already in dictionary"
 msgstr "{0} ist bereits im Wörterbuch"
 
@@ -4089,9 +4101,17 @@ msgstr "{0} {1}"
 msgid "{0}, {1}"
 msgstr "{0}, {1}"
 
-#: internal/interaction/grid.go:39
+#: internal/interaction/grid.go:46
+msgid "{0}. row {1}, column {2}"
+msgstr "{0}. Zeile {1}, Spalte {2}"
+
+#: internal/interaction/grid.go:44
 msgid "{0}. row {1}, column {2}. {3} of {4}"
 msgstr "{0}. Zeile {1}, Spalte {2}. {3} von {4}"
+
+#: internal/interaction/grid.go:48
+msgid "{0}. {1} of {2}"
+msgstr "{0}. {1} von {2}"
 
 #: internal/applicationoverrides/override.go:30
 msgid "{0}: {1}"

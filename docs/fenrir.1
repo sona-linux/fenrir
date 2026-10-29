@@ -224,7 +224,7 @@ feedback, and attribute feedback are configurable in Reading.
 .SS Fenrir Menu and quick settings
 Press \f[B]Fenrir+F\f[R] to open the Fenrir Menu.
 It contains settings tabs for presentation, speech, sound, reading,
-keyboard, clipboard, and other options.
+keyboard, internal UI, clipboard, and other options.
 The form captures its navigation keys until it closes.
 .IP \(bu 2
 At the tab selector, use arrows to choose a tab.
@@ -243,6 +243,25 @@ For speech rate, Up and Down change the value by 10; Left and Right change it by
 Sound volume is between 0.0 and 1.0.
 Backend, device, keyboard layout, sound theme, and other launch\-only
 settings take effect on the next start.
+.PP
+The \f[B]Internal UI\f[R] tab controls speech in Fenrir\(cqs own menus
+and dialogs.
+\f[B]Announce grid row and column\f[R] and \f[B]Announce item
+position\f[R] are independent checkboxes, both enabled by default.
+Disable coordinates to omit \(lqrow 1, column 2\(rq; disable item
+position to omit \(lq2 of 20\(rq.
+Item names and grid navigation remain available with both disabled.
+Saved changes apply immediately to Emoji and Spellcheck grids and
+persist across launches.
+These are global settings, so this tab is omitted from application
+settings.
+The TOML keys are \f[CR]internal_ui.announce_grid_coordinates\f[R] and
+\f[CR]internal_ui.announce_item_position\f[R].
+.PP
+Settings saves use mode \f[CR]644\f[R] for the standard system settings
+file at \f[CR]/etc/fenrirscreenreader/settings/settings.toml\f[R], so
+other users can read it as a startup fallback.
+Personal settings and application profiles use mode \f[CR]600\f[R].
 .PP
 Quick settings work without opening the form:
 .IP \(bu 2

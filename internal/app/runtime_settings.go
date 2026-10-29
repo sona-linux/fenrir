@@ -79,6 +79,7 @@ func (a *application) apply_saved_settings(saved config.Settings, speechApplied 
 	}
 	a.settings.saveDraft = saved
 	a.settings.resetBase = saved
+	a.settings.live.InternalUI = saved.InternalUI
 	a.settings.live.Screen = saved.Screen
 	a.configure_screen()
 	a.preview_spelling(saved.Reading)

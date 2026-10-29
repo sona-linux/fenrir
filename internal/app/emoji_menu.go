@@ -21,6 +21,7 @@ func (ui *internalUI) open_emoji(clipboards *clipboardHost) {
 		ui.failed("Could not open Emoji Menu: {0}", err)
 		return
 	}
+	ui.configure_session(session)
 	ui.session = session
 	ui.action = func(action string, session *interaction.Session) {
 		if action != "copy_emoji" {

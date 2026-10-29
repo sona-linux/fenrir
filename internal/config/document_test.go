@@ -46,7 +46,7 @@ func TestDocumentPreservesSectionOrderAndPrivateAtomicSave(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if loaded.Settings.Presentation.Speech.Rate != 41 || !reflect.DeepEqual(loaded.Order, []string{"presentation", "presentation.speech", "presentation.sound", "presentation.progress", "presentation.time_and_date", "reading", "keyboard", "review", "screen", "clipboard", "general", "scripts", "remote", "prompt"}) {
+	if loaded.Settings.Presentation.Speech.Rate != 41 || !reflect.DeepEqual(loaded.Order, []string{"presentation", "presentation.speech", "presentation.sound", "presentation.progress", "presentation.time_and_date", "reading", "keyboard", "internal_ui", "review", "screen", "clipboard", "general", "scripts", "remote", "prompt"}) {
 		t.Fatal(loaded)
 	}
 	info, err := os.Stat(path)

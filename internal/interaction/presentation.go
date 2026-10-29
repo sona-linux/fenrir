@@ -46,7 +46,7 @@ func (s *Session) Describe() string {
 	case List:
 		return label + " " + control.Items[control.Selected]
 	case Grid:
-		return i18n.Format("{0} grid. {1}", label, describe_grid(control))
+		return i18n.Format("{0} grid. {1}", label, s.describe_grid(control))
 	case ComboBox:
 		return i18n.Format("{0} combo box {1}", label, describe_choice(control))
 	case Button:

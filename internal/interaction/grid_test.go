@@ -91,3 +91,38 @@ func TestGridValidation(t *testing.T) {
 		t.Fatal("duplicate values accepted")
 	}
 }
+
+func TestGridSpeechDetailOptions(t *testing.T) {
+	for _, trial := range []struct {
+		coordinates, position bool
+		want, filtered        string
+	}{
+		{true, true, "Bat. row 1, column 2. 2 of 7", "Japan. row 1, column 2. 2 of 2"},
+		{true, false, "Bat. row 1, column 2", "Japan. row 1, column 2"},
+		{false, true, "Bat. 2 of 7", "Japan. 2 of 2"},
+		{false, false, "Bat", "Japan"},
+	} {
+		session, err := New_session(grid_form())
+		if err != nil {
+			t.Fatal(err)
+		}
+		session.Configure_grid(trial.coordinates, trial.position)
+		session.Handle(Key{Name: "tab"})
+		if got := session.Handle(Key{Name: "right"}).Speech; got != trial.want {
+			t.Fatalf("%+v: %q", trial, got)
+		}
+		if got := session.Describe(); got != "Items grid. "+trial.want {
+			t.Fatal(got)
+		}
+		session.Handle(Key{Text: "j"})
+		if got := session.Handle(Key{Name: "right"}).Speech; got != trial.filtered {
+			t.Fatal(got)
+		}
+		if got := session.Handle(Key{Name: "enter"}).Action; got != "choose" {
+			t.Fatal(got)
+		}
+		if got := session.Handle(Key{Text: "zzz"}).Speech; got != "Search jzzz. No matches" {
+			t.Fatal(got)
+		}
+	}
+}

@@ -190,3 +190,69 @@ func TestClipboardPersistenceDefaultsAndSavedHistoryLimit(t *testing.T) {
 		t.Fatal(loaded.Clipboard, err)
 	}
 }
+
+func TestInternalUIDefaultsAndPersistence(t *testing.T) {
+	for _, data := range []string{"", "version=3\n[internal_ui]\nannounce_grid_coordinates=false\n"} {
+		settings, err := Decode([]byte(data))
+		if err != nil || settings.InternalUI.AnnounceGridCoordinates != (data == "") || !settings.InternalUI.AnnounceItemPosition {
+			t.Fatal("omitted options lost defaults", settings.InternalUI, err)
+		}
+	}
+	for _, coordinates := range []bool{false, true} {
+		for _, position := range []bool{false, true} {
+			settings := Defaults()
+			settings.InternalUI = InternalUI{AnnounceGridCoordinates: coordinates, AnnounceItemPosition: position}
+			path := filepath.Join(t.TempDir(), "settings.toml")
+			if err := Save(path, settings); err != nil {
+				t.Fatal(err)
+			}
+			loaded, _, err := Load(path, nil)
+			if err != nil || loaded.InternalUI != settings.InternalUI {
+				t.Fatal(loaded.InternalUI, err)
+			}
+		}
+	}
+}
+
+func TestAtomicSavePermissionsForSystemAndPersonalSettings(t *testing.T) {
+	for _, system := range []bool{false, true} {
+		name := "personal"
+		fileMode, dirMode := os.FileMode(0600), os.FileMode(0700)
+		if system {
+			name, fileMode, dirMode = "system", 0644, 0755
+		}
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "settings", "settings.toml")
+			save := func(data []byte) error {
+				if system {
+					// Exercise the system writer in a private directory, without
+					// writing to the installed configuration or requiring root.
+					return save_data_with_permissions(path, data, fileMode, dirMode)
+				}
+				return save_data(path, data)
+			}
+			for _, data := range []string{"initial", "replacement"} {
+				if err := save([]byte(data)); err != nil {
+					t.Fatal(err)
+				}
+				info, err := os.Stat(path)
+				if err != nil || info.Mode().Perm() != fileMode {
+					t.Fatal("file permissions", info, err)
+				}
+				info, err = os.Stat(filepath.Dir(path))
+				if err != nil || info.Mode().Perm() != dirMode {
+					t.Fatal("directory permissions", info, err)
+				}
+				content, err := os.ReadFile(path)
+				if err != nil || string(content) != data {
+					t.Fatal("contents", string(content), err)
+				}
+				// Simulate the permissions left by an older save (or an
+				// overly permissive personal file) before replacing it again.
+				if err := os.Chmod(path, fileMode^0044); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
+	}
+}

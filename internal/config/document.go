@@ -140,7 +140,7 @@ func Open_document(path string, fallback Settings) (*Document, error) {
 }
 
 // Save checks for external edits made since the menu opened before writing.
-// Atomic replacement still uses the same private file permissions as Save.
+// Atomic replacement uses the same system/private permissions policy as Save.
 func (d *Document) Save(settings Settings) error {
 	data, err := read_document(d.path)
 	if d.existed {

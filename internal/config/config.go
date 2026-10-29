@@ -47,11 +47,17 @@ type Review struct {
 	LeaveReviewOnScreenChange bool `toml:"leave_review_on_screen_change"`
 }
 
+type InternalUI struct {
+	AnnounceGridCoordinates bool `toml:"announce_grid_coordinates" label:"Announce grid row and column"`
+	AnnounceItemPosition    bool `toml:"announce_item_position" label:"Announce item position"`
+}
+
 type Settings struct {
 	Version      int          `toml:"version"`
 	Presentation Presentation `toml:"presentation" label:"Presentation"`
 	Keyboard     Keyboard     `toml:"keyboard" label:"Keyboard"`
 	Reading      Reading      `toml:"reading" label:"Reading"`
+	InternalUI   InternalUI   `toml:"internal_ui" label:"Internal UI"`
 	Review       Review       `toml:"review"`
 	Screen       Screen       `toml:"screen"`
 	Clipboard    Clipboard    `toml:"clipboard" label:"Clipboard"`
@@ -163,7 +169,7 @@ type Reading struct {
 }
 
 func Defaults() Settings {
-	return Settings{Screen: Screen{IgnoredVTs: []int{}}, Review: Review{LineBreak: true, EndOfScreen: true, LeaveReviewOnCursorChange: true, LeaveReviewOnScreenChange: true}, Prompt: Prompt{ExactMatches: []string{}, CustomPatterns: []string{}}, Version: 3, Presentation: Presentation{DateTime: DateTime{TimeFormat: "locale", DateFormat: "locale"}, Progress: Progress{Enabled: true}, Sound: Sound{Enabled: true, Volume: 0.7, Driver: "pulse", Theme: "default", Device: "default"}, Speech: Speech{Enabled: true, Rate: 0, Volume: 100, Driver: "speech-dispatcher"}}, Keyboard: Keyboard{MultiPressTimeoutMS: int(input.DefaultMultiPressTimeout / time.Millisecond), Layout: "desktop", CharacterEcho: true}, Reading: Reading{Emoticons: true, RepeatedSymbolsMin: 4, Spellcheck: true, SpellcheckSound: true, Attributes: "none", AttributeFormat: presentation.Default_attribute_format, Indentation: "none", RaisePitchForCapitals: true, Automatic: true, CursorEcho: true, Mode: "cursor", PunctuationProfile: "default", PunctuationLevel: "some"}, Clipboard: Clipboard{NumberOfClipboards: 200, ExportPath: "/tmp/fenrirClipboard"}, General: General{ScriptPath: "/usr/share/fenrirscreenreader/scripts", ScriptKeys: []string{"KEY_COMPOSE"}}, Scripts: Scripts{Workers: 2, QueueLimit: 16, OutputBytes: 1 << 20}, Remote: Remote{Enabled: true, EnableCommandRemote: true, EnableSettingsRemote: true}}
+	return Settings{InternalUI: InternalUI{AnnounceGridCoordinates: true, AnnounceItemPosition: true}, Screen: Screen{IgnoredVTs: []int{}}, Review: Review{LineBreak: true, EndOfScreen: true, LeaveReviewOnCursorChange: true, LeaveReviewOnScreenChange: true}, Prompt: Prompt{ExactMatches: []string{}, CustomPatterns: []string{}}, Version: 3, Presentation: Presentation{DateTime: DateTime{TimeFormat: "locale", DateFormat: "locale"}, Progress: Progress{Enabled: true}, Sound: Sound{Enabled: true, Volume: 0.7, Driver: "pulse", Theme: "default", Device: "default"}, Speech: Speech{Enabled: true, Rate: 0, Volume: 100, Driver: "speech-dispatcher"}}, Keyboard: Keyboard{MultiPressTimeoutMS: int(input.DefaultMultiPressTimeout / time.Millisecond), Layout: "desktop", CharacterEcho: true}, Reading: Reading{Emoticons: true, RepeatedSymbolsMin: 4, Spellcheck: true, SpellcheckSound: true, Attributes: "none", AttributeFormat: presentation.Default_attribute_format, Indentation: "none", RaisePitchForCapitals: true, Automatic: true, CursorEcho: true, Mode: "cursor", PunctuationProfile: "default", PunctuationLevel: "some"}, Clipboard: Clipboard{NumberOfClipboards: 200, ExportPath: "/tmp/fenrirClipboard"}, General: General{ScriptPath: "/usr/share/fenrirscreenreader/scripts", ScriptKeys: []string{"KEY_COMPOSE"}}, Scripts: Scripts{Workers: 2, QueueLimit: 16, OutputBytes: 1 << 20}, Remote: Remote{Enabled: true, EnableCommandRemote: true, EnableSettingsRemote: true}}
 }
 
 func (s Settings) Validate() error {
@@ -317,8 +323,20 @@ func Save(path string, settings Settings) error {
 }
 
 func save_data(path string, data []byte) error {
+	absolutePath, err := filepath.Abs(path)
+	if err != nil {
+		return err
+	}
+	if absolutePath == SystemPath {
+		// System settings also seed unprivileged users' first launch.
+		return save_data_with_permissions(path, data, 0644, 0755)
+	}
+	return save_data_with_permissions(path, data, 0600, 0700)
+}
+
+func save_data_with_permissions(path string, data []byte, fileMode, dirMode os.FileMode) error {
 	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, 0700); err != nil {
+	if err := os.MkdirAll(dir, dirMode); err != nil {
 		return err
 	}
 	file, err := os.CreateTemp(dir, ".settings-*.toml")
@@ -327,6 +345,12 @@ func save_data(path string, data []byte) error {
 	}
 	defer os.Remove(file.Name())
 	if _, err := file.Write(data); err != nil {
+		file.Close()
+		return err
+	}
+	// Keep the temporary file private until its contents are complete. Apply
+	// permissions before syncing and atomically replacing the destination.
+	if err := file.Chmod(fileMode); err != nil {
 		file.Close()
 		return err
 	}

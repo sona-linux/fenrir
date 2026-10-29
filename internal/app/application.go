@@ -97,6 +97,7 @@ func new_application(ctx context.Context, source Source, keyboards Keyboards, vo
 	a.voice.punctuation, a.voice.punctuationLevel = options.Punctuation, options.Settings.Reading.PunctuationLevel
 	a.voice.settings, a.voice.play = &a.settings.live, a.play
 	a.ui = new_internal_ui(ctx, keyboards, a.voice)
+	a.ui.gridSettings = func() config.InternalUI { return a.settings.live.InternalUI }
 	a.ui.previewSpelling = a.preview_spelling
 	a.ui.discoverChoices, a.ui.saveSettings = options.SettingsChoices, a.save_menu_settings
 	a.speechResults = make(chan speechChangeResult, 1)

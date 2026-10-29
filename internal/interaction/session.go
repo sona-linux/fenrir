@@ -25,9 +25,10 @@ import (
 )
 
 type Session struct {
-	form               Form
-	tab, focus, cursor int // focus -1 is the tab strip.
-	selectAll          bool
+	form                                          Form
+	tab, focus, cursor                            int // focus -1 is the tab strip.
+	announceGridCoordinates, announceItemPosition bool
+	selectAll                                     bool
 }
 
 func New_session(form Form) (*Session, error) {
@@ -90,7 +91,12 @@ func New_session(form Form) (*Session, error) {
 			}
 		}
 	}
-	return &Session{form: form, focus: -1}, nil
+	return &Session{form: form, focus: -1, announceGridCoordinates: true, announceItemPosition: true}, nil
+}
+
+// Configure_grid controls spoken detail without changing grid navigation or filtering.
+func (s *Session) Configure_grid(coordinates, position bool) {
+	s.announceGridCoordinates, s.announceItemPosition = coordinates, position
 }
 
 // Values returns a copy suitable for validation or submission by the host.

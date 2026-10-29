@@ -54,6 +54,11 @@ word_echo = false
 # Enables character echo while CapsLock is on, even if character_echo is false.
 echo_on_capslock = false
 
+[internal_ui]
+# Spoken detail in Fenrir-owned grids, such as Emoji and Spellcheck.
+announce_grid_coordinates = true
+announce_item_position = true
+
 [reading]
 # Automatic completed-word checking uses the session language and PATH.
 spellcheck = true
