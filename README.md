@@ -229,6 +229,14 @@ Fenrir accepts remote commands through Unix sockets. The standard socket is
 echo "ls" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 ```
 
+The standard socket routes reader descendants to their ancestor reader. For
+reattached terminal sessions or detached helpers, it matches the caller's
+`WINDOWID` and `DISPLAY` to a unique terminal reader owned by the same user.
+Requests from a Linux virtual console reach the console reader, subject to
+its usual authorization. Missing or ambiguous identity produces a routing
+error; a sole unrelated reader is never selected as a default. Instance
+listing remains available even when routing is ambiguous.
+
 Send commands to a private socket when targeting a particular reader. Examples
 using the standard socket:
 

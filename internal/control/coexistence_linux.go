@@ -5,9 +5,13 @@ package control
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
+	"strings"
+	"syscall"
 )
 
 func (s *Server) endpoint_snapshot() []endpoint {
@@ -53,9 +57,9 @@ func (s *Server) private_path(data instance) string {
 	return ""
 }
 
-// Select a terminal only when it is an ancestor of the caller. Outside a
-// terminal instance, prefer TTY; a single same-user terminal is unambiguous.
-// Never silently send a command to an arbitrary terminal in a multi-reader session.
+// Ancestry identifies ordinary PTY children. Reattached Screen sessions and
+// detached helpers can lose that ancestry, so also use the caller's own X11
+// identity. Neither a single terminal nor a console is a safe default.
 func (s *Server) route_target(pid, uid int) (string, error) {
 	instances := s.instances()
 	var terminals, consoles []instance
@@ -83,17 +87,81 @@ func (s *Server) route_target(pid, uid int) (string, error) {
 			}
 		}
 	}
-	if len(consoles) == 1 {
-		return s.destination(consoles[0])
+	identity := process_identity(pid, uid)
+	return s.route_identity(identity, uid, terminals, consoles)
+}
+
+type processIdentity struct {
+	window, display string
+	console         bool
+}
+
+// Read only identity fields from the credentialed process, never a supplied PID
+// or environment in the request text. Environment is a routing hint, not an
+// authorization grant; the destination still checks the original SO_PEERCRED.
+func process_identity(pid, uid int) processIdentity {
+	var identity processIdentity
+	info, err := os.Stat(fmt.Sprintf("/proc/%d", pid))
+	if err != nil {
+		return identity
 	}
-	if len(consoles) == 0 && len(terminals) == 1 {
-		return s.destination(terminals[0])
+	if stat, ok := info.Sys().(*syscall.Stat_t); !ok || int(stat.Uid) != uid {
+		return identity
 	}
-	if len(consoles) == 0 && len(terminals) == 0 {
-		// The application applies its normal authorization to the shared owner.
-		return "", nil
+	if data, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid)); err == nil {
+		end := strings.LastIndexByte(string(data), ')')
+		if end >= 0 {
+			fields := strings.Fields(string(data[end+1:]))
+			if len(fields) > 4 {
+				tty, _ := strconv.ParseInt(fields[4], 10, 64)
+				device := uint32(tty)
+				major := (device >> 8) & 0xfff
+				minor := (device & 0xff) | ((device >> 12) & 0xfff00)
+				identity.console = major == 4 && minor >= 1 && minor <= 63
+			}
+		}
 	}
-	return "", fmt.Errorf("caller does not identify a unique reader; use its private socket")
+	file, err := os.Open(fmt.Sprintf("/proc/%d/environ", pid))
+	if err != nil {
+		return identity
+	}
+	defer file.Close()
+	data, err := io.ReadAll(io.LimitReader(file, 1<<20))
+	if err != nil {
+		return identity
+	}
+	for _, entry := range strings.Split(string(data), "\x00") {
+		key, value, _ := strings.Cut(entry, "=")
+		switch key {
+		case "WINDOWID":
+			identity.window = value
+		case "DISPLAY":
+			identity.display = value
+		}
+	}
+	return identity
+}
+
+func (s *Server) route_identity(identity processIdentity, uid int, terminals, consoles []instance) (string, error) {
+	var matches []instance
+	if identity.console {
+		// A real controlling VT takes precedence over inherited X11 variables.
+		matches = consoles
+	} else if identity.window != "" && identity.display != "" {
+		for _, data := range terminals {
+			if data.uid != uid || data.WindowID != identity.window {
+				continue
+			}
+			target := process_identity(data.PID, data.uid)
+			if target.display == identity.display {
+				matches = append(matches, data)
+			}
+		}
+	}
+	if len(matches) == 1 {
+		return s.destination(matches[0])
+	}
+	return "", fmt.Errorf("caller does not identify a unique reader; run inside its managed terminal or use its private socket")
 }
 
 func (s *Server) destination(data instance) (string, error) {
