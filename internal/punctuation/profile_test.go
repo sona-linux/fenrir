@@ -98,6 +98,52 @@ func TestEmbeddedPunctuation(t *testing.T) {
 	}
 }
 
+func TestNumericPercentSpeech(t *testing.T) {
+	processor, _, err := Load([]string{"../../config/punctuation/default.toml"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, trial := range []struct{ text, want string }{
+		{"100%", "100 percent"},
+		{"0%", "0 percent"},
+		{"12.5%", "12.5 percent"},
+		{"-5%", "dash 5 percent"},
+		{"(100%)", "100 percent"},
+		{"100%, done", "100 percent , done"},
+		{"１００%", "１００ percent"},
+		{"%", ""},
+		{"text%", "text"},
+		{"100 %", "100"},
+		{"don't 3.14 1,000 12:30", "don't 3.14 1,000 12:30"},
+	} {
+		for _, options := range []TextOptions{{}, {Emoticons: true, RepeatedSymbols: true, RepeatedSymbolsMin: 4}} {
+			if got := strings.Join(strings.Fields(processor.Process_text(trial.text, "some", options)), " "); got != trial.want {
+				t.Errorf("%q, options %+v: got %q, want %q", trial.text, options, got, trial.want)
+			}
+		}
+	}
+	for _, level := range Levels() {
+		want := "100 percent"
+		if level == "none" {
+			want = "100"
+		}
+		if got := strings.Join(strings.Fields(processor.Text("100%", level)), " "); got != want {
+			t.Errorf("level %s: got %q, want %q", level, got, want)
+		}
+	}
+	data, err := os.ReadFile("../../config/punctuation/default.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	custom, err := Decode([]byte(strings.Replace(string(data), `"%" = "percent"`, `"%" = "per/cent"`, 1)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := custom.Text("100%", "some"); got != "100 per/cent " {
+		t.Fatal("percent suffix lost or reprocessed profile name", got)
+	}
+}
+
 func TestCustomNamesAndInvalidProfiles(t *testing.T) {
 	data, err := os.ReadFile("../../config/punctuation/default.toml")
 	if err != nil {

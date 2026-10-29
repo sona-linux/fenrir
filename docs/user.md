@@ -119,7 +119,10 @@ Punctuation levels are `none`, `some`, `most`, and `all`. At `some` and `most`,
 punctuation inside words, URLs, email addresses, and filenames is also named.
 Apostrophes within words and single numeric separators such as those in `3.14`,
 `1,000`, and `12:30` follow the selected level. Sentence punctuation follows the
-selected level too. Character review always names punctuation.
+selected level too. A percent sign immediately after a digit is named at `some`
+and `most`, so `100%` is read as "100 percent". Character review always names
+punctuation. Repeated-symbol summaries also handle multiple runs inside matching
+brackets, such as `[#####-----]`.
 Capital indicators, emoticons, repeated-symbol summaries,
 indentation feedback, and attribute feedback are configurable in Reading.
 
