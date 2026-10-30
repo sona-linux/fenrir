@@ -5,8 +5,8 @@
 package version
 
 // Keep editable release metadata here, following Cthulhu's version package.
-const Version = "2026.10.28"
-const Channel = "testing"
+const Version = "2026.10.31"
+const Channel = "master"
 
 func Label() string {
 	return Version + "-" + Channel
