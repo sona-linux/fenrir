@@ -21,7 +21,7 @@ func (r *Review) vertical_character(direction int) string {
 	// clamp the column. Table review also retains the selected cell: an
 	// absolute column outside it must not read a neighbouring cell instead.
 	if r.tableMode {
-		cells := table_cells(r.screen.Line(r.y))
+		cells := r.current_table_cells()
 		if r.tableColumn >= len(cells) {
 			return i18n.T("no table data")
 		}

@@ -43,7 +43,15 @@ func (r *Review) Set_mark() presentation.Message {
 	return presentation.Message{Text: i18n.T("set mark"), Cue: cue}
 }
 
-func (r *Review) Clear_marks() { r.markCount = 0 }
+func (r *Review) Clear_marks() {
+	r.markCount = 0
+	if r.tableMode {
+		r.tableHeaders = nil
+		r.tableLayout = tableLayout{}
+		r.tableManual = false
+		r.tableAutoDisabled = true
+	}
+}
 
 // Marked_region is rectangular, unlike clipboard selection. A single mark
 // optionally selects the rest of its physical row. Table header marks never
