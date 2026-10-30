@@ -1,0 +1,13 @@
+// Copyright (c) 2026 Storm Dragon
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Package version supplies the version and release channel for CLI and speech.
+package version
+
+// Keep editable release metadata here, following Cthulhu's version package.
+const Version = "2026.10.28"
+const Channel = "testing"
+
+func Label() string {
+	return Version + "-" + Channel
+}

@@ -1,1329 +1,778 @@
-====== Fenrir User Manual ======
-
-Fenrir is a modern command line screen reader written in Python3. 
- 
-It has a modular structure, a flexible based driver model, is highly configurable and easy to customize and extend ([[fenrir_development_manual|see Developer Manual]]).
- 
-Please see the following pages for the [[fenrir_current_version|current]] and [[fenrir_git_version|Git]] version of Fenrir. 
-
- 
-====== Support and Requirements ======
- 
-Fenrir requires several drivers to interact with the operating system.
- 
-===== Speech Drivers =====
- 
-A speech driver is for communication with the text to speech system like [[#SpeechDispatcher|Speech-Dispatcher]] or [[http://espeak.sourceforge.net|Espeak]]. \\
-See section [[#Speech|Speech]] in ''settings.conf'' for more information.
-
- 
-==== SpeechDispatcher ====
- 
-This driver is used by default.
-It uses Speech-dispatcher as its backend. 
- 
-Dependencies:
- 
-  * Speech-dispatcher (installed and configured, [[https://devel.freebsoft.org/speechd#sec2|Documentation]])
-  * Python-speechd
-
-==== Espeak ====
- 
-Uses Espeak via Python bindings.
- 
-Dependencies:
-  * Espeak or Espeak-ng
-  * [[https://launchpad.net/python-espeak|python-espeak]]
- 
-==== Generic ====
- 
-This invokes speech via a sub-process. This is almost the same as using the commandline. The performance depends on the overhead of the speech synthesis application but it is really flexible.
- 
-Dependencies:
-  * Espeak or Espeak-ng
- 
-The Requirements are flexible, they depend on the configuration in settings.conf. 
- 
-==== Dummy ====
- 
-this is just for debugging, logs are output to the screen and logged as well.
-
-===== Sound Drivers =====
- 
-To play sound icons and similar.\\
-See section [[#Sound|Sound]] in ''settings.conf'' for more information.
- 
-==== Generic ====
- 
-This driver is used by default.
- 
-Dependencies:
- 
-  * [[http://sox.sourceforge.net/|Sox]] with opus support
-The Requirements are flexible, they depend on the configuration in settings.conf. 
- 
-==== Gstreamer ====
-
-if you prefer to use Gstreamer for sound output.
- 
-Dependencies:
-  * Gstreamer >= 1.x
-  * Glibc
- 
-==== Dummy ====
- 
-this is just for debugging, logs are output to the screen and logged as well.
- 
-===== Input Drivers =====
- 
-Input drivers are to capture keyboard shortcuts issued to the screen reader \
-See section [[#Keyboard|Keyboard]] in ''settings.conf'' for more information.
- 
-==== Evdev ====
- 
-This driver is used by default.
- 
-Evdev is the low level input device framework for Linux.
- 
-Dependencies:
- 
-  * python-evdev >=0.6.3
-  * pyudev
-  * loaded uinput kernel module
-  * exclusive access to the input devices
-Read permission to the following files and services:
-  * /dev/input
-  * /dev/uinput
- 
-===== Screen Drivers =====
- 
-The job of a screen driver is to get the information of current screen content.\\
-See section [[#Screen|Screen]] in ''settings.conf'' for more information.
- 
-==== VCSA ====
- 
-This driver is used by default.
-For Linux VCSA devices. These exist on any current standard installation of Linux.
- 
-Dependencie
-s:
- 
-  * python-dbus
-Read permission to the following files and services (or run as root):
-  * /sys/devices/virtual/tty/tty0/active
-  * /dev/tty[1 - 64] 
-  * /dev/vcsa[1 - 64] ([[https://linux.die.net/man/4/vcsa|VCSA manpage]])
-  * read Logind DBUS
- 
-===== Braille Drivers =====
-This is for Braille support.
-Braille is currently a work in progress and is planned for the Fenrir 2.0 release.\\
-See section [[#Braille|Braille]] in ''settings.conf'' for more information.
-
- 
-==== BRLTTY ====
- 
-This driver is used by default.
-It uses [[brltty|BrlTTY]] to communicate with with a Braille device.
- 
-Dependencies:
- 
-  * BrlTTY (configured and running, [[http://mielke.cc/brltty/doc/Manual-BRLTTY/English/BRLTTY.html|Documentation]])
-  * python-brlapi (configured, [[http://mielke.cc/brltty/doc/Manual-BrlAPI/English/BrlAPI.html|Documentation]])
-===== Currently supported platforms =====
- 
-Currently Fenrir  completely supports the following Platforms:
-  * Linux TTY
-Support for further Systems are planned.
- 
-====== Installation ======
- 
-Fenrir can run without installation. It just requires the dependencies are installed first.
- 
-We recommend to try it out before installation to be sure everything works and prevent yourself from experiencing a non-talking environment.
- 
-===== Try Out =====
-Fenrir does not require installation. You can try it and make sure everything works before you decide to install. In this way you can be sure that your system doesnt break or stop talking.
-for that you can just grab the code and run as root ''src/fenrir/fenrir'' (in foreground) or ''src/fenrir/fenrir-daemon'' (in background, used by systemd for autostart)
-
-===== Install it =====
-
-==== Documented operating systems ==== 
- 
-==== Arch Linux ====
- 
-For Arch there are PKGBUILDs in the AUR:
-  * [[https://aur.archlinux.org/packages/fenrir/|fenrir]]
-  * [[https://aur.archlinux.org/packages/fenrir-git/|fenrir-git]]
- 
-==== Manual ====
- 
-  - Download the latest stable version from the [[https://linux-a11y.org/index.php?page=fenrir-screenreader|Fenrir-Project]] site.
-  - Unpack the archive
-  - Check the needed Dependencys by running [[https://git.stormux.org/storm/fenrir/src/branch/master/check-dependencies.py|check-dependencys.py]] script
-  - install the missing dependencies an standard installation requires the following:
-    * python3 >= 3.3 (and all the following is needed for python3 )
-    * python3-speechd (screen)
-    * python3-dbus (screen)
-    * python3-evdev >= 0.6.4(input)
-    * python3-daemonize (background service)
-    * python3-brlapi (braille)
-    * python3-pyenchant (spellchecker)
-    * your language for aspell (aspell-<lang>) (spellchecker)
-    * sox (sound)
-    * For an individual installation see [[#Support and Requirements|Support and Requirements]] or consult the [[https://git.stormux.org/storm/fenrir/src/branch/master/README.md|Readme]])
-  - run "install.sh" as root
-
-this installs Fenrir as the following
-    * Application:''/opt/fenrir''
-    * Settings:''/etc/fenrir''
-    * Sound Icons:''/usr/share/fenrirscreenreader/''
- 
-to remove Fenrir just run uninstall.sh as root
- 
-==== Git ====
- 
-if you want to get the latest code you can use git to get a development snapshot:
- 
-  git clone https://git.stormux.org/storm/fenrir.git
- 
-===== Auto Start =====
- 
-To start Fenrir once:
-  systemctl start fenrir
- 
-To enable auto start on system boot:
-  systemctl enable fenrir
- 
-====== First Steps ======
- 
-If you are using Fenrir for the first time you may want to take a look at these resources:
-  * [[#Keybindings|Keybindings]]
-  * [[#Tutorial Mode|Tutorial Mode]]
- 
-====== Features ======
- 
-===== Commands =====
- 
-==== Keybindings ====
- 
-Normal commands can be invoked in two ways:
-  - Using a Metakey ([[#Fenrir Key|FenrirKey]])
-  - Shortcuts with a single key
-
-See section [[#Keyboard|Keyboard]] in ''settings.conf'' for more information. 
-=== Fenrir Key ===
-The Fenrir Key is for invoking screen reader commands. Fenrir can utilize more than one FenrirKey at the same time.
-By default the following keys are used:
-  - Insert
-  - KeyPad Insert
-  - Meta (Super, Windows) 
- 
-=== Script Key ===
-To invoke "Scripts" the Script Key is mandatory. The shortcut is encoded in the filename of the script. See [[#Scripting|Scripting]]
-=== Desktop Layout ===
-^Shortcut   ^Command    ^
-|FenrirKey + H|[[#Tutorial Mode|toggle tutorial mode]]|
-|CTRL|[[#shut up|shut up (interrupts speech)]]|
-|FenrirKey + KeyPad 9|[[#review bottom|reviews bottom]]|
-|FenrirKey + KeyPad 7|[[#review top|reviews top]]|
-|KeyPad 8|[[#review current line|reviews current line]]|
-|KeyPad 7|[[#review previous line|reviews previous line]]|
-|KeyPad 9|[[#review next line|reviews next line]]|
-|FenrirKey + KeyPad 4|[[#review line beginning|reviews line beginning]]|
-|FenrirKey + KeyPad 6|[[#review line ending|reviews line ending]]|
-|FenrirKey + KeyPad 1|[[#review line first character|reviews line first character]]|
-|FenrirKey + KeyPad 3|[[#review line last character|reviews line last character]]|
-|FenrirKey + Alt + 1|[[#present first line|presents first line]]|
-|FenrirKey + Alt + 2|[[#present last line|presents last line]]|
-|KeyPad 5|[[#review current word|reviews current word]]|
-|KeyPad 4|[[#review previous word|reviews previous word]]|
-|KeyPad 6|[[#review next word|reviews next word]]|
-|FenrirKey + Shift + KeyPad 5|[[#review current word phonetic|reviews current word phonetic]]|
-|FenrirKey + Shift + KeyPad 4|[[#review previous word phonetic|reviews previous word phonetic]]|
-|FenrirKey + Shift + KeyPad 6|[[#review next word phonetic|reviews next word phonetic]]|
-|KeyPad 2|[[#review current character|reviews current char]]|
-|KeyPad 1|[[#review previous character|reviews previous char]]|
-|KeyPad 3|[[#review next character|reviews next char]]|
-|FenrirKey + Shift + KeyPad 2|[[#review current character phonetic|reviews current character phonetic]]|
-|FenrirKey + Shift + KeyPad 1|[[#review previous character phonetic|reviews previous character phonetic]]|
-|FenrirKey + Shift + KeyPad 3|[[#review next character phonetic|reviews next character phonetic]]|
-|FenrirKey + CTRL + KeyPad 8|[[#review up|reviews up]]|
-|FenrirKey + CTRL + KeyPad 2|[[#review down|reviews down]]|
-|FenrirKey + KeyPad dot|[[#exit review|exit review]]|
-|KeyPad dot|[[#cursor position|cursor position]]|
-|FenrirKey + I|[[#indent current line|indent curr line]]|
-|FenrirKey + KeyPad 5|[[#current screen|current screen]]|
-|FenrirKey + KeyPad 8|[[#current screen before cursor|current screen before cursor]]|
-|FenrirKey + KeyPad 2|[[#current screen after cursor|current screen after cursor]]|
-|<Unbound>|[[#cursor read to end of line|cursor read to end of line]]|
-|<Unbound>|[[#cursor column|cursor column]]|
-|<Unbound>|[[#cursor line number|cursor line number]]|
-|<Unbound>|[[#braille flush|Braille flush]]|
-|<Unbound>|[[#braille pan left|Braille pan left]]|
-|<Unbound>|[[#braille pan right|Braille pan right]]|
-|<Unbound>|[[#braille return to cursor|Braille return to cursor]]|
-|FenrirKey + CTRL + 1|[[#clear Bookmark X|clear bookmark 1]]|
-|FenrirKey + Shift + 1|[[#set Bookmark X|set bookmark 1]]|
-|FenrirKey + 1|[[#read Bookmark X|bookmark 1]]|
-|FenrirKey + CTRL + 2|[[#clear Bookmark X|clear bookmark 2]]|
-|FenrirKey + Shift + 2|[[#set Bookmark X|set bookmark 2]]|
-|FenrirKey + 2|[[#read Bookmark X|bookmark 2]]|
-|FenrirKey + CTRL + 3|[[#clear Bookmark X|clear bookmark 3]]|
-|FenrirKey + Shift + 3|[[#set Bookmark X|set bookmark 3]]|
-|FenrirKey + 3|[[#read Bookmark X|bookmark 3]]|
-|FenrirKey + CTRL + 4|[[#clear Bookmark X|clear bookmark 4]]|
-|FenrirKey + Shift + 4|[[#set Bookmark X|set bookmark 4]]|
-|FenrirKey + 4|[[#read Bookmark X|bookmark 4]]|
-|FenrirKey + CTRL + 5|[[#clear Bookmark X|clear bookmark 5]]|
-|FenrirKey + Shift + 5|[[#set Bookmark X|set bookmark 5]]|
-|FenrirKey + 5|[[#read Bookmark X|bookmark 5]]|
-|FenrirKey + CTRL + 6|[[#clear Bookmark X|clear bookmark 6]]|
-|FenrirKey + Shift + 6|[[#set Bookmark X|set bookmark 6]]|
-|FenrirKey + 6|[[#read Bookmark X|bookmark 6]]|
-|FenrirKey + CTRL + 7|[[#clear Bookmark X|clear bookmark 7]]|
-|FenrirKey + Shift + 7|[[#set Bookmark X|set bookmark 7]]|
-|FenrirKey + 7|[[#read Bookmark X|bookmark 7]]|
-|FenrirKey + CTRL + 8|[[#clear Bookmark X|clear bookmark 8]]|
-|FenrirKey + Shift + 8|[[#set Bookmark X|set bookmark 8]]|
-|FenrirKey + 8|[[#read Bookmark X|bookmark 8]]|
-|FenrirKey + CTRL + 9|[[#clear Bookmark X|clear bookmark 9]]|
-|FenrirKey + Shift + 9|[[#set Bookmark X|set bookmark 9]]|
-|FenrirKey + 9|[[#read Bookmark X|bookmark 9]]|
-|FenrirKey + CTRL + 0|[[#clear Bookmark X|clear bookmark 10]]|
-|FenrirKey + Shift + 0|[[#set Bookmark X|set bookmark 10]]|
-|FenrirKey + 0|[[#read Bookmark X|bookmark 10]]|
-|FenrirKey + KeyPad Slash|[[#Create Window|set window application]]|
-|2 * FenrirKey + KeyPad Slash|[[#Remove Window|clear window application]]|
-|KeyPad Plus|[[#last incoming|read last incoming]]|
-|FenrirKey + F2|[[#toggle braille|toggles braille]]|
-|FenrirKey + F3|[[#toggle sound|toggles sound]]|
-|FenrirKey + F4|[[#toggle speech|toggles speech]]|
-|KeyPad Enter|[[#disable speech temporarily|temporarily disables speech]]|
-|FenrirKey + CTRL + P|[[#toggle punctuation level|toggles punctuation level]]|
-|FenrirKey + RightBrace|[[#toggle auto spell check|toggle auto spell check]]|
-|FenrirKey + Backslash|[[#toggle output|toggles output]]|
-|FenrirKey + CTRL + E|[[#toggle emoticons|toggles emoticons]]|
-|FenrirKey + KeyPad Enter|[[#toggle auto read|toggles auto read]]|
-|FenrirKey + CTRL + T|[[#toggle auto time|toggles auto time]]|
-|FenrirKey + KeyPad ASTERISK|[[#toggle highlight tracking|toggles highlight tracking]]|
-|FenrirKey + Q|[[#quit Fenrir|quits fenrir]]|
-|FenrirKey + T|[[#Time|Announce time]]|
-|2 * FenrirKey + T|[[#Date|Announce date]]|
-|FenrirKey + S|[[#spell check|spell check]]|
-|2 * FenrirKey + S|[[#add word to spell check|add word to spell check]]|
-|FenrirKey + Shift + S|[[#removes word from spell check|removes word from spell check]]|
-|FenrirKey + Backspace|[[#forward keypress|forward keypress]]|
-|FenrirKey + Up|[[#increase speech volume|increase speech volume]]|
-|FenrirKey + Down|[[#decrease speech volume|decrease speech volume]]|
-|FenrirKey + Right|[[#increase speech rate|increase speech rate]]|
-|FenrirKey + Left|[[#decrease speech rate|decrease speech rate]]|
-|FenrirKey + Alt + Right|[[#increase speech pitch|increase speech pitch]]|
-|FenrirKey + Alt + Left|[[#decrease speech pitch|decrease speech pitch]]|
-|FenrirKey + Alt + Up|[[#increase sound volume|increase sound volume]]|
-|FenrirKey + Alt + Down|[[#decrease sound volume|decrease sound volume]]|
-|FenrirKey + CTRL + Shift + C|[[#clear clipboard|clears clipboard]]|
-|FenrirKey + Home|[[#first clipboard|first clipboard]]|
-|FenrirKey + End|[[#last clipboard|last clipboard]]|
-|FenrirKey + PageUp|[[#previous clipboard|previous clipboard]]|
-|FenrirKey + PageDown|[[#next clipboard|next clipboard]]|
-|FenrirKey + Shift + C|[[#read current clipboard|current clipboard]]|
-|FenrirKey + C|[[#copy marked to clipboard|copy marked text to clipboard]]|
-|FenrirKey + V|[[#paste clipboard|paste clipboard contents]]|
-|FenrirKey + P|[[#import clipboard from file|import clipboard from file]]|
-|FenrirKey + Alt + Shift +C|[[#export clipboard to file|export clipboard to file]]|
-|FenrirKey + CTRL + Shift + X|[[#Remove Marks|remove marks]]|
-|FenrirKey + X|[[#Set mark|set mark]]|
-|FenrirKey + Shift + X|[[#Get text between marks|announce marked text]]|
-^Linux specific    ^
-|<Unbound>|export clipboard to X|
-|FenrirKey + CTRL + Up|include Alsa volume|
-|FenrirKey + CTRL + Down|decrease Alsa volume|
-
-=== Laptop Layout ===
-^Shortcut   ^Command    ^
-|FenrirKey + H|[[#Tutorial Mode|toggle tutorial mode]]|
-|CTRL|[[#shut up|shut up (interrupts speech)]]|
-|FenrirKey + Shift + O|[[#review bottom|reviews bottom]]|
-|FenrirKey + Shift + U|[[#review top|reviews top]]|
-|FenrirKey + I|[[#review current line|reviews current line]]|
-|FenrirKey + U|[[#review previous line|reviews previous line]]|
-|FenrirKey + O|[[#review next line|reviews next line]]|
-|FenrirKey + Shift + J|[[#review line beginning|reviews line beginning]]|
-|FenrirKey + Shift + L|[[#review line ending|reviews line ending]]|
-|FenrirKey + CTRL + J|[[#review line first character|reviews line first character]]|
-|FenrirKey + CTRL + L|[[#review line last character|reviews line last character]]|
-|FenrirKey + Alt + 1|[[#present first line|presents first line]]|
-|FenrirKey + Alt + 2|[[#present last line|presents last line]]|
-|FenrirKey + K|[[#review current word|reviews current word]]|
-|FenrirKey + J|[[#review previous word|reviews previous word]]|
-|FenrirKey + L|[[#review next word|reviews next word]]|
-|FenrirKey + CTRL + ALT + K|[[#review current word phonetic|reviews current word phonetic]]|
-|FenrirKey + CTRL + ALT + J|[[#review previous word phonetic|reviews previous word phonetic]]|
-|FenrirKey + CTRL + ALT + L|[[#review next word phonetic|reviews next word phonetic]]|
-|FenrirKey + comma|[[#review current character|reviews current character]]|
-|FenrirKey + M|[[#review previous character|reviews previous character]]|
-|FenrirKey + dot|[[#review next character|reviews next character]]|
-|FenrirKey + CTRL + ALT + comma|[[#review current character phonetic|reviews current character phonetic]]|
-|FenrirKey + CTRL + ALT + M|[[#review previous character phonetic|reviews previous character phonetic]]|
-|FenrirKey + CTRL + ALT + dot|[[#review next character phonetic|reviews next character phonetic]]|
-|FenrirKey + CTRL + I|[[#review up|reviews up]]|
-|FenrirKey + CTRL + comma|[[#review down|reviews down]]|
-|FenrirKey + Slash|[[#exit review|exit review]]|
-|FenrirKey + Shift + dot|[[#cursor position|cursor position]]|
-|2 * FenrirKey + I|[[#indent current line|indent curr line]]|
-|FenrirKey + Shift + K|[[#current screen|current screen]]|
-|FenrirKey + Shift + I|[[#current screen before cursor|current screen before cursor]]|
-|FenrirKey + Shift + comma|[[#current screen after cursor|current screen after cursor]]|
-|<Unbound>|[[#cursor read to end of line|cursor read to end of line]]|
-|<Unbound>|[[#cursor column|cursor column]]|
-|<Unbound>|[[#cursor line number|cursor line number]]|
-|<Unbound>|[[#braille flush|Braille flush]]|
-|<Unbound>|[[#braille pan left|Braille pan left]]|
-|<Unbound>|[[#braille pan right|Braille pan right]]|
-|<Unbound>|[[#braille return to cursor|Braille return to cursor]]|
-|FenrirKey + CTRL + 1|[[#clear Bookmark X|clear bookmark 1]]|
-|FenrirKey + Shift + 1|[[#set Bookmark X|set bookmark 1]]|
-|FenrirKey + 1|[[#read Bookmark X|bookmark 1]]|
-|FenrirKey + CTRL + 2|[[#clear Bookmark X|clear bookmark 2]]|
-|FenrirKey + Shift + 2|[[#set Bookmark X|set bookmark 2]]|
-|FenrirKey + 2|[[#read Bookmark X|bookmark 2]]|
-|FenrirKey + CTRL + 3|[[#clear Bookmark X|clear bookmark 3]]|
-|FenrirKey + Shift + 3|[[#set Bookmark X|set bookmark 3]]|
-|FenrirKey + 3|[[#read Bookmark X|bookmark 3]]|
-|FenrirKey + CTRL + 4|[[#clear Bookmark X|clear bookmark 4]]|
-|FenrirKey + Shift + 4|[[#set Bookmark X|set bookmark 4]]|
-|FenrirKey + 4|[[#read Bookmark X|bookmark 4]]|
-|FenrirKey + CTRL + 5|[[#clear Bookmark X|clear bookmark 5]]|
-|FenrirKey + Shift + 5|[[#set Bookmark X|set bookmark 5]]|
-|FenrirKey + 5|[[#read Bookmark X|bookmark 5]]|
-|FenrirKey + CTRL + 6|[[#clear Bookmark X|clear bookmark 6]]|
-|FenrirKey + Shift + 6|[[#set Bookmark X|set bookmark 6]]|
-|FenrirKey + 6|[[#read Bookmark X|bookmark 6]]|
-|FenrirKey + CTRL + 7|[[#clear Bookmark X|clear bookmark 7]]|
-|FenrirKey + Shift + 7|[[#set Bookmark X|set bookmark 7]]|
-|FenrirKey + 7|[[#read Bookmark X|bookmark 7]]|
-|FenrirKey + CTRL + 8|[[#clear Bookmark X|clear bookmark 8]]|
-|FenrirKey + Shift + 8|[[#set Bookmark X|set bookmark 8]]|
-|FenrirKey + 8|[[#read Bookmark X|bookmark 8]]|
-|FenrirKey + CTRL + 9|[[#clear Bookmark X|clear bookmark 9]]|
-|FenrirKey + Shift + 9|[[#set Bookmark X|set bookmark 9]]|
-|FenrirKey + 9|[[#read Bookmark X|bookmark 9]]|
-|FenrirKey + CTRL + 0|[[#clear Bookmark X|clear bookmark 10]]|
-|FenrirKey + Shift + 0|[[#set Bookmark X|set bookmark 10]]|
-|FenrirKey + 0|[[#read Bookmark X|bookmark 10]]|
-|FenrirKey + CTRL + 8|[[#Create Window|set window application]]|
-|2 * FenrirKey + CTRL + 8|[[#Remove Window|clear window application]]|
-|FenrirKey + Semicolon|[[#last incoming|read last incoming]]|
-|FenrirKey + F2|[[#toggle braille|toggles braille]]|
-|FenrirKey + F3|[[#toggle sound|toggles sound]]|
-|FenrirKey + F4|[[#toggle speech|toggles speech]]|
-|FenrirKey + Enter|[[#disable speech temporarily|temporarily disables speech]]|
-|FenrirKey + Shift + CTRL + P|[[#toggle punctuation level|toggles punctuation level]]|
-|FenrirKey + RightBrace|[[#toggle auto spell check|toggle auto spell check]]|
-|FenrirKey + Shift + Enter|[[#toggle output|toggles output]]|
-|FenrirKey + Shift + E|[[#toggle emoticons|toggles emoticons]]|
-|FenrirKey + Enter|[[#toggle auto read|toggles auto read]]|
-|FenrirKey + CTRL + T|[[#toggle auto time|toggles auto time]]|
-|FenrirKey + Y|[[#toggle highlight tracking|toggles highlight tracking]]|
-|FenrirKey + Q|[[#quit Fenrir|quits fenrir]]|
-|FenrirKey + T|[[#Time|Announce time]]|
-|2 * FenrirKey + T|[[#Date|Announce date]]|
-|FenrirKey + S|[[#spell check|spell check]]|
-|2 * FenrirKey + S|[[#add word to spell check|add word to spell check]]|
-|FenrirKey + Shift + S|[[#removes word from spell check|removes word from spell check]]|
-|FenrirKey + Backspace|[[#forward keypress|forward keypress]]|
-|FenrirKey + Up|[[#increase speech volume|increase speech volume]]|
-|FenrirKey + Down|[[#decrease speech volume|decrease speech volume]]|
-|FenrirKey + Right|[[#increase speech rate|increase speech rate]]|
-|FenrirKey + Left|[[#decrease speech rate|decrease speech rate]]|
-|FenrirKey + Alt + Right|[[#increase speech pitch|increase speech pitch]]|
-|FenrirKey + Alt + Left|[[#decrease speech pitch|decrease speech pitch]]|
-|FenrirKey + Alt + Up|[[#increase sound volume|increase sound volume]]|
-|FenrirKey + Alt + Down|[[#decrease sound volume|decrease sound volume]]|
-|FenrirKey + CTRL + Shift + C|[[#clear clipboard|clears clipboard]]|
-|FenrirKey + Home|[[#first clipboard|first clipboard]]|
-|FenrirKey + End|[[#last clipboard|last clipboard]]|
-|FenrirKey + PageUp|[[#previous clipboard|previous clipboard]]|
-|FenrirKey + PageDown|[[#next clipboard|next clipboard]]|
-|FenrirKey + Shift + C|[[#read current clipboard|current clipboard]]|
-|FenrirKey + C|[[#copy marked to clipboard|copy marked text to clipboard]]|
-|FenrirKey + V|[[#paste clipboard|paste clipboard contents]]|
-|FenrirKey + F5|[[#import clipboard from file|import clipboard from file]]|
-|FenrirKey + Alt + Shift +C|[[#export clipboard to file|export clipboard to file]]|
-|FenrirKey + CTRL + Shift + X|[[#Remove Marks|remove marks]]|
-|FenrirKey + X|[[#Set mark|set mark]]|
-|FenrirKey + Shift + X|[[#Get text between marks|announce marked text]]|
-^Linux specific    ^
-|<Unbound>|export clipboard to X|
-|FenrirKey + CTRL + Up|increases Alsa volume|
-|FenrirKey + CTRL + Down|decreases Alsa volume|
-==== General ====
-=== quit Fenrir ===
-Just stops fenrir.
-=== shut up ===
-Interrupt the current spoken.
-==== Review Modes ====
-Fenrir provides a virtual cursor, with it you can navigate all over the screen without changing the text cursor. 
- 
-Using the review feature will open the review mode automatically. 
- 
-The review cursor always starts from the text cursor.  Attention: after using the review mode, the review cursor will stay open until you use the ''exit review'' shortcut. 
- 
-Think when using clipboard operations and similar. The review cursor is always prefered over the text cursor.
-
-Fenrir sounds a bell sound if the used review command jumps to another line or end of screen.
-=== exit review ===
-You can leave the review mode by pressing the ''exit review'' shortcut.
-=== review bottom ===
-Set the review cursor to first column in the last line.
-=== review top ===
-Set the review cursor to the first column in the first line
-=== review current line ===
-Set the review cursor to the beginn of the the current line and review it.
-=== review previous line ===
-Set the review cursor to the previous line and review it.
-=== review next line ===
-Set the review cursor to the next line and review it.
-=== review line beginning ===
-Set the review cursor to the begin of the current line
-=== review line ending ===
-Set the review cursor to the end of the current line
-=== review line first character ===
-Set the review cursor the first char (that is not space) in the current line and review it.
-=== review line last character ===
-Set the review cursor the last char (that is not space) in the current line and review it.
-=== review current word ===
-Sets the review cursor to the beginning of the current word and review it.
-=== review previous word ===
-Sets the review cursor to the beginning of the previous word and review it.
-=== review next word ===
-Sets the review cursor to the beginning of the next word and review it.
-=== review current word phonetic ===
-Sets the review cursor to the beginning of the current word and spell it phonetic.
-=== review previous word phonetic ===
-Sets the review cursor to the beginning of the previous word and spell it phonetic.
-=== review next word phonetic ===
-Sets the review cursor to the beginning of the next word and spell it phonetic.
-=== review current character ===
-Does not change the review cursor. Just announce the current char.
-=== review previous character ===
-Sets review cursor to the previous column and review it
-=== review next character ===
-Sets review cursor to the next column and review it
-=== review current character phonetic ===
-Does not change the review cursor. Just announce the current char phonetic.
-=== review previous character phonetic ===
-Sets review cursor to the previous column and announce the char phonetic.
-=== review next character phonetic ===
-Sets review cursor to the next column and announce the char phonetic.
-=== review up ===
-Set the review cursor in the same column one line above the current one and review it.
-=== review down ===
-Set the review cursor in the same column one line below the current one and review it.
-==== Handling marking ====
-A mark defines a point of origin or end to prepare to copy or paste a block of text.
-\\
-Examples where you need marks are:
-  * copy to clipboard
-  * set window application
-  * set bookmark 1 - X
-=== Set mark ===
-How to set a mark:
-  - navigate with review or textcursor to the position you want to set the mark. Attention: if a review cursor is set, that is the prefered. If you want to use text cursor, be sure that you are not in review mode.
-  - press shortcut for ''set mark''
-you can set two marks (begin and end). Some commands allow some simpler usecases just using the whole line if only one mark is set. you may want to try this out.
-=== Get text between marks ===
-To get the text that is currently between your marks press shortcut for ''marked text''.\\
-=== Remove Marks ===
-You can remove all current marks by pressing the shortcut for ''remove marks''.
-Changing the screen also removes the marks.
-==== Screen Interaction ====
-Fenrir provides several methods to interact with the current screen.
-=== forward keypress ===
-This just forwards the next shortcut to the screen Fenrir shortcut or not. This is useful if the currently pressed shortcut is also in use by Fenrir.
-=== Clipboard ===
-Fenrir provides a clipboard with multible items represented by a list. You navigate throught the list and paste the selected clipboard.
-== copy marked to clipboard ==
-To copy something to the clipboard you need to set one or two marks. if you set one mark, the text between the mark and your current cursor is copied to clipboard. Setting two marks just copies the text between the marks into the clipboard. If you copy something it is always placed as the first item on your clipboard.
-== clear clipboard ==
-You can remove all items from the current clipboard by ''clear clipboard'' functionality.
-== first clipboard ==
-This moves quick to the first item of the clipboard.
-== last clipboard ==
-This moves quick to the last item of the clipboard.
-== previous clipboard ==
-Go to previous item in the clipboard.
-== next clipboard ==
-Go to next item on the clipboard. 
-== read current clipboard ==
-Read the content of the current item of the clipboard.
-== paste clipboard ==
-Pass whatever item is currently selected by first, last, prev or next clipboard commands.
-if no special clipboard is selected the (last copied) is used.
-== export clipboard to file ==
-This allows you to export the current clipboard to a configurable filepath. This is useful to share the clipboard with a graphical desktop.
-== import clipboard from file ==
-Import a clipboard from a configurable file. This is useful to share the clipboard with a graphical desktop.
-==== Quick Settings ====
-Fenrir provides shortcuts to change settings temporarily and on the fly without the need to permanently change the ''settings.conf'' file.
-=== toggle braille ===
-Enables and disables Braille. This is not persistent stored in your ''settings.conf'' but during run time.
-=== toggle sound ===
-Enables and disables sound. This is not persistent stored in your ''settings.conf'' but during run time.
-=== toggle speech ===
-Enables and disables speech. This is not persistent stored in your ''settings.conf'' but during run time.
-=== disable speech temporarily ===
-Disables the speech until next key press. it might be useful if you want to listen to music or similar. As soon as a key is pressed it is going to be enabled again.
-=== toggle punctuation level ===
-Cycle between all available punctuation levels. This is not persistent stored in your ''settings.conf'' but during run time.
-=== toggle auto spell check ===
-Enables and disables automatic spellchecker (when typing). This is not persistent stored in your ''settings.conf'' but during run time.
-=== toggle emoticons ===
-Enables and disables emoticons. This is not persistent stored in your ''settings.conf'' but during runtime.
-=== toggle output ===
-Enables and disables all output at once (sound, Braille, speech). This is not persistent stored in your ''settings.conf'' but during run time.
-=== toggle auto read ===
-Enables and disables what is automatically spoken. This is not persistent stored in your ''settings.conf'' but during run time.
-=== toggle auto time ===
-Enables and disables auto time functionality. This is not persistent stored in your ''settings.conf'' but during run time.
-=== toggle highlight tracking ===
-Enables and disables highlight tracking. This is not persistent stored in your ''settings.conf'' but during run time.
-=== increase speech volume ===
-Increase the volume of the speech. This is not persistent stored in your ''settings.conf'' but during runtime.
-=== decrease speech volume ===
-Decrease the volume of the speech. This is not persistent stored in your ''settings.conf'' but during runtime.
-=== increase speech rate ===
-Increase the rate of the speech. This is not persistent stored in your ''settings.conf'' but during runtime.
-=== decrease speech rate ===
-Decrease the rate of the speech. This is not persistent stored in your ''settings.conf'' but during runtime.
-=== increase speech pitch ===
-Increase the pitch of the speech. This is not persistent stored in your ''settings.conf'' but during runtime.
-=== decrease speech pitch ===
-Decrease the pitch of the speech. This is not persistent stored in your ''settings.conf'' but during runtime.
-=== increase sound volume ===
-Increase the volume of the sound. This is not persistent stored in your ''settings.conf'' but during runtime.
-=== decrease sound volume ===
-Decrease the volume of the sound. This is not persistent stored in your ''settings.conf'' but during runtime.
-==== Window Mode ====
-Fenrir supports window mode, a window is a partial area of the screen.
-=== Create Window ===
-To create a window you need to do the following:
-  - set a beginning mark (as the start of the window)
-  - set an end mark (where the window should end)
-  - press ''set window application'' shortcut. 
-Now Fenrir ignores anything outside of the window.\\
-=== Remove Window ===
-You can remove the window by pressing ''the clear window application'' shortcut.
-Now Fenrir will read everything on the screen again.
-==== Tracking Modes ====
-Different types of tracking are currently supported
-See section [[#Focus|Focus]] in ''settings.conf'' for more information.
-=== Cursor Tracking === 
-This follows the text cursor. This is the typical way an application works. This is used by:
-  * almost any shell such as (Bash, Zsh, sh)
-  * vim
-  * nano
-  * emacs
-  * mutt
-  * tintin++
-=== Highlight Tracking ===
-In some applications there are no text cursors. In those applications cursor changes are represented by different colors or attributes (underlined or bold). This mode tracks and announces these changes for you. This is used by: 
-    * wifi-menu
-    * dialog
-    * alpine
-==== Tutorial Mode ====
-Fenrir provides a Tutorial mode. 
-When you enter tutorial mode, screen reader commands are intercepted  and explained instead of executing them. ''Arrow up'' and ''Arrow Down'' let you navigate through a list of all available commands with shortcuts and description. Pressing escape leaves the tutorial mode. 
-
-==== Information ====
-=== Time ===
-Announces the current Time.
-=== Date ===
-Announces the current Date.
-=== Bookmarks ===
-Bookmarks provide quick access to part of the screen without the need to navigate to the area.
-By default Fenrir provides 10 bookmarks. Those can be set and accessed via shortcut.
-This is useful for status lines or other information where the position does not change.
-== set Bookmark X ==
-You need to set the bookmark first. For that you have to set one or two lines for use.
-  - Set marks (one or two)
-  - press shortcut for ''set bookmark X''. X represents the number 1 - 10.
-== read Bookmark X ==
-If a bookmark is set you can access the area just by pressing the ''bookmark X'' shortcut. X represents the number 1 - 10. Bookmarks are dynamic. That means the content changes with the screen. 
-== clear Bookmark X ==
-to remove a bookmark just press the ''clear bookmark X'' shortcut.  X represents the number 1 - 10.
-Afterward the bookmark is no longer available.
-=== cursor position ===
-You can get information about the current cursor and its position by using the "cursor position" functionality.
-=== indent current line ===
-Announce the current indent level of the current line. It represents the number of trailing spaces of the line.
-=== current screen ===
-Reads all the current screen from the beginning to the end.
-=== current screen  before cursor ===
-Reads current screen from the beginning of the screen to the current cursor position.
-=== current screen after cursor ===
-Read anything after current cursor position to the end.
-=== cursor read to end of line ===
-Read from the current cursor position to the end of the current line.
-=== cursor column ===
-Read the current X position of a cursor (column of the current line).
-=== cursor line number ===
-Read the current Y position of a cursor (line number).
-=== present first line ===
-Reads just the first line. this is maybe useful for status information.
-=== present last line ===
-Presets the last line. This is maybe useful for status information.
-=== last incoming ===
-Repeat the last automatically incoming text.
-===== Input =====
-==== Echo ====
-Fenrir provides different methods of echoing content:
-  * Word: Will speak each word after you push space
-  * Character: speak any letter you type on the screen
-  * Delete Character: speaks the character prior to the cursor when you push backspace
-==== Silence on Key press ====
-==== Spellchecker ====
-Fenrir has a built-in spellchecker, it can invoke automatically while typing or be called by a shortcut.
-Commands to add or remove the current word to the dictionary are included. 
-As using the spellchecker is enhanced usage. You will need dictionary aspell-<language>.
-See section [[#General|General]] in ''settings.conf'' for more information.
-=== spell check ===
-Invokes the spellcheck on the word that contains the Review or text cursor. 
-=== add word to spell check ===
-Adds the word under the Review or Text cursor to the dictionary.
-=== removes word from spell check ===
-Removes the word under the Review or Text cursor from the dictionary.
-===== Announcements =====
-==== Emoticons ====
-If you want to replace ":)" emoticons with "smile" in speech you can use this feature.
-It can be toggled on or off.
-You can define emoticons in a dictionary, please see Emoticon Dictionary.
-See section [[#General|General]] in ''settings.conf'' to see how to enable or disable this feature.
-
-==== Time ====
-Announce the time at periodical increments, To track the time easily.
-You can define 2 different ways of time announcements.
-  - periodic
-  - on fix minutes
-
-Example periodic, every 20 minutes "delaySec=20":
-
-  [time]
-  enabled=True
-  presentTime=True
-  presentDate=True
-  delaySec=20
-  onMinutes=
-  announce=True
-  interrupt=False    
-
-Example on fix minutes in an hour. example every quarter "delaySec=0" and "onMinutes=00,15,30,45":
-
-  [time]
-  enabled=True
-  presentTime=True
-  presentDate=True
-  #delaySec is repected bevore onMinutes so it need to be set to 0
-  delaySec=0 
-  onMinutes=00,15,30,45
-  announce=True
-  interrupt=False      
-==== Punctuation ====
-Fenrir handles punctuation levels and names for you with several provided dictionaries.
-
-See levelDict
-See punctuationDict
-===== Braille =====
-Fenrir provides Braille support in Version >= 2.0.
-See section [[#Braille|Braille]] in ''settings.conf'' for more information.
-==== braille flush ====
-If a message appears on the Braille device you can flush it to get back to the review- or system cursor
-==== Braille pan left ====
-If a line is longer than your Braille devices you can move the view (called panning) to the left.
-So you can read stuff without the need to move the review- or system cursor.
-==== Braille pan right ====
-If a line is longer than your Braille devices you can move the view (called panning) to the right.
-So you can read stuff without the need to move the review- or system cursor.
-==== braille return to cursor ====
-When you have finished reading the line on the Braille device using panning, the focus can be returned to the current used cursor by using "return to cursor" command.
-===== Dictionary =====
-You can make use of different kinds of built-in dictionary's.
-A dictionary has a name and list of keys and values separated by :===:
-Example:
-  [customDict]
-  Chrys:===:Chrys is cool
-  lollipop:===:lolli
-that means that every instance "chrys" is displayed, speech will say Chrys is cool.
-"lollipop" is spoken as "lolli".
-Before making changes to a dictionary we recommend  making a backup of your current dictionary in case future updates overwrite your local changes.
-==== Punctuation ====
-=== Level ===
-The punctuation level dict contains lists with "what punctuation is spoken in what level".
-the default one looks like this:
-  [levelDict]
-  none:===:
-  some:===:.-$~+*-/\@
-  most:===:.,:-$~+*-/\@!#%^&*()[]}{<>;
-  all:===:!"#$%& \'()*+,-./:;<=>?@[\\]^_`{|}~
-the level "none" has no values. so it should not speak any punctuation (sadly this is not respected by every TTS system)
-if "some" is the current level the following are spoken: dot dash dollar tilde plus star slash backslash at.
-same for most and all, you can add new levels. if you cycle punctuation levels they are recognized. the default punctuation level is set in settings.conf. The default is "some".
-=== Punctuation ===
-The punctuation dictionary "[punctDict]" contains how the punctuation is spoken. 
-Example:
-  [punctDict]
-  _:===:line  
-speaks an _ as "line".  
-  [punctDict]
-  _:===:underscore
-speaks an _ as underscore.
-for question mark an ? is appended to the word that the TTS system can announce the question correctly.    
-==== Custom ====
-The dict "[customDict]" is just for your own use, it just replace the key with the value without any special functionality. This might be used to fix incorrectly spoken words, make words more common, shorter or just for fun. :)
-==== Emoticons ====
-The Emoticons dictionary "[emoticonDict]" by default contains some emoticons. it can replace ":)" with "smile" or "XD" with "loool" Making chat more colorful.
-A nice feature with this dictionary  is that you can toggle the substitution on or off during run time or in settings.conf. This is useful because while doing programming or other serious work you want to hear colons and perryns not smiles.
-====== Configuration ======
-You can configure Fenrir in the following places (ordered by priority):
-  - Commandline Parameters ''-o'' see [[#Set settings coption|Set settings coption]]
-  - /etc/fenrir/settings/settings.conf see [[#Settings|Settigns]]
-  - <sourceTree>/config/settings/settings.conf see [[#Settings|Settigns]]
-  - hard coded defaults
-===== Commandline Arguments =====
-==== Set settings option ====
-You can specify options that overwrite the setting.conf.
-This is done with ''-o <list of options>'' parameter.
-The list of options have the following syntax
-  fenrir -o "section#setting=value;section#setting=value"
-
-For example changing the sound driver to gstreamer and disabling Braille  
-  fenrir -o "sound#driver=gstreamerDriver;braille#enabled=False=False"
-or change the debug level to verbose
-  fenrir -o "general#debugLevel=3"
-You can find the available sections and variables here [[#Settings]]
-See Syntax [[#settings.conf syntax]]
-==== settings.conf syntax ====
-the syntax of the [[#Settings|settings.conf]] is quite simple and similar to a "*.ini" file, there are 4 different elements. 
-  - Sections
-  - Settings
-  - Values
-  - Comments
-
-A comment starts with a # and is ignored by Fenrir.
-  # this is a comment
-To group settings we have sections.
-A section can look like this:
-  [Section]
-A setting looks like this:
-  settingName=Value
-
-Example:
-  [sound]
-  # Turn sound on or off:
-  enabled=True
-  # Select the driver used to play sounds, choices are genericDriver and gstreamerDriver.
-  # Sox is default.
-  driver=genericDriver
-    
-===== Settings =====
-==== Sound ====
-The sound is configured in section ''[sound]''. 
-
-Turn sound on or off:
-  enabled=True
-Values: on=''True'', off=''False''
-
-Select the driver used to play sounds.
-The genericDriver using Sox is the default.
-
-  driver=genericDriver
-
-Available Drivers:
-  * ''genericDriver'' using the generic driver, for Fenrir <1.5 just use ''generic''
-  * ''gstreamerDriver'' using the gstreamer, for Fenrir <1.5 just use ''gstreamer''
-
-These are the pack of sounds used for sound icons.
-  theme=default
-By default we ship two sound packs.
-  - ''default'' opus encoded, for newer Sox versions
-  - ''default-wav'' wav encoded, just for compatibility
-Sound packs are located at /usr/share/sounds/fenrirscreenreader/
-
-Sound volume controls how loud the sounds for your selected sound pack are.
-  volume=1.0
-Values: ''0.0'' is quietest, ''1.0'' is loudest.
-
-=== Generic Driver ===
-The generic sound driver uses shell commands for play sound and frequencies.
-
-''generic_play_file_command'' defines the command that is used to play a sound file.
-  generic_play_file_command=<your command for playing a file>
-''generic_frequency_command'' defines the command that is used playing frequencies.
-  generic_frequency_command=<your command for playing a frequence>
- 
-The following variables are substituted in ''generic_play_file_command'' and ''generic_frequency_command'':
-  * ''fenrir_volume'' = the current volume setting
-  * ''fenrir_sound_file'' = the sound file for an sound icon
-  * ''fenrir_frequency'' = the frequency to play
-  * ''fenrir_duration'' = the duration of the frequency
-
-Example generic_play_file_command (default)
-  generic_play_file_command=play -q -v fenrir_volume fenrir_sound_file
-Example generic_frequency_command (default)
-  generic_frequency_command=play -q -v fenrir_volume -n -c1 synth fenrir_duration sine fenrir_frequency
-==== Speech ====
-Speech is configured in section ''[speech]''.
-Turn speech on or off:
-  enabled=True
-Values: on=''True'', off=''False''
-
-# Select speech driver, options are speechdDriver (default), genericDriver, dectalkDriver, dectalkUsbDriver, litetalkDriver, doubletalkDriver or tripletalkDriver:
-driver=speechdDriver
-#driver=genericDriver
-#driver=dectalkDriver
-#driver=dectalkUsbDriver
-#driver=litetalkDriver
-#driver=doubletalkDriver
-#driver=tripletalkDriver
-
-Select the driver used to generate speech output.
-
-  driver=speechdDriver
-
-Available Drivers:
-  * ''genericDriver'' using the generic driver, for Fenrir <1.5 this is not available
-  * ''speechdDriver'' using speech-dispatcher, for Fenrir <1.5 just use ''speechd''
-  * ''dectalkDriver'' using DECtalk-compatible serial hardware or RPITalk
-  * ''dectalkUsbDriver'' using the native Access Solutions DECtalk USB
-  * ''litetalkDriver'' using LiteTalk-compatible serial hardware or RPITalk
-  * ''doubletalkDriver'' using DoubleTalk LT-compatible serial hardware
-  * ''tripletalkDriver'' using TripleTalk-compatible serial hardware
-
-The rate selects how fast Fenrir will speak. 
-  rate=0.65
-Values: Range Minimum:''0.0'' is slowest, Maximum:''1.0'' is fastest.
-
-Pitch controls the pitch of the voice.
-   pitch=0.5
-Values: Range Minimum:''0.0'' is lowest, Maximum:''1.0'' is highest.
-
-A Pitch for capital letters can be set.
-  capital_pitch=0.9
-Values: Range Minimum:''0.0'' is lowest, Maximum:''1.0'' is highest.
-
-The Volume controls the loudness of the voice.
-  volume=1.0
-Values: Range Minimum:''0.0'' is quietest, Maximum:''1.0'' is loudest.
-
-Some speech drivers like speechdDriver can support various modules. these can be set here.
-  module=espeak
-Values: Text, Consult speech-dispatcher's configuration to see what modules are available.
-
-Voice selects the varient you want to use, for example, f5 will use the female voice #5 in Espeak,
-or if using the Espeak module in Speech-dispatcher. To find out which voices are available, consult the documentation provided with your selected synthesizer.
-  voice=
-Values: Text, see your TTS synths documentation what is available.
-
-Select the language you want Fenrir to use.
-  language=english-us
-Values: Text, see your TTS synths documentation what is available.
-
-Serial hardware speech drivers use a serial device. Set an explicit path.
-  hardware_device=/dev/ttyACM0
-  hardware_device=/dev/ttyUSB0
-  hardware_device=/dev/ttyS0
-
-Hardware speech drivers use 9600 baud by default.
-  hardware_baud_rate=9600
-
-The doubletalkDriver targets DoubleTalk LT-style serial devices. It does not support the internal DoubleTalk PC ISA card.
-The dectalkUsbDriver autodetects the native Access Solutions DECtalk USB, USB ID 0dd0:2001. It requires PyUSB and a libusb backend and ignores the serial device and baud-rate settings. Other USB hardware speech synthesizers are supported only when Linux exposes them as a serial tty such as /dev/ttyACM0 or /dev/ttyUSB0.
-
-Read new text as it occurs
-auto_read_incoming=True
-Values: on=''True'', off=''False''
-
-=== Generic Driver ===
-The generic speech driver uses shell commands for speech synthisus.
-
-''generic_speech_command'' defines the command that is executed for creating speech
-The following variables are substituted in ''generic_speech_command'':
-  * ''fenrir_text'' = is the text that should be spoken
-  * ''fenrir_module'' = may be the speech module like used in speech-dispatcher, not every TTY needs this
-  * ''fenrir_language'' = the language to speak in
-  * ''fenrir_voice'' = is the current voice that should be used
-  * ''fenrir_volume'' = is replaced with the current volume
-  * ''fenrir_pitch'' = is replaced with the current pitch
-  * ''fenrir_rate'' = is replaced with the current speed (speech rate)
-
-Example generic_speech_command (default):
-  generic_speech_command=espeak -a fenrir_volume -s fenrir_rate -p fenrir_pitch -v fenrir_voice "fenrir_text"
-
-These are the minimum and maximum values of the TTS system used in generic_speech_command. They are needed to calculate the abstract range in volume, rate and pitch 0.0 - 1.0.
-
-  fenrir_min_volume=0
-  fenrir_max_volume=200
-  fenrir_min_pitch=0
-  fenrir_max_pitch=99
-  fenrir_min_rate=80
-  fenrir_max_rate=450
-
-The current volume, pitch and rate is calculated like this
-value = min + [volume,pitch,rate] * (min - max )
-==== Braille ====
-Braille is a WIP and not ready yet.
-Braille support can be configured in section ''[braille]''.
-
-Turn braille on or off:
-  enabled=False
-Values: on=''True'', off=''False''
-
-Select the driver used for communication with a braille device.
-  driver=brlapiDriver
-Values: Text, available Driver
-Available Drivers:
-  * ''brlttyDriver'' using brltty for braille communication, for Fenrir <1.5 just use ''brltty''
-
-The Braille layout can be configured here
-  layout=en
-Values: Text, see braille driver for layouts.
-
-What should the flush timeout relate to 
-  flushMode=word
-Values: Text, an flushMode
-Existing flushModes:
-  * ''word'' = flush after (number of words to display) * seconds
-  * ''char'' = flush after (number of chars to display) * seconds
-  * ''fix'' = flush after X seconds
-  * ''none'' = no automatic flush (manual via shortcut)
-
-Seconds to flush (see flushMode)
-  flushTimeout=3
-Values: Integer, in Seconds or ''-1'' = no automatic flush (manual via shortcut)
-The total flush time calculates in relation to flushMode.
-
-How should the Braille cursor focus be tracked?
-  cursorFocusMode=page
-Values: Text, an existing cursor focus mode
-Available cursor focus modes:
-  * ''page'' = if the cursor crosses the border move to next page and start at begin
-  * ''fixCell'' = ajust the cursor on a special cell where it is always placed. the display scroll here more smooth.
-
-
-Define the cell on the Braille device where Fenrir should scroll and keep the cursor
-  fixCursorOnCell=-1
-Values: Integer
-  * ''0'' = first cell on device,
-  * ''-1'' = last cell on device 
-  * ''>0'' = fix cell number
-
-What cursor should Fenrir show on the Braille device
-  cursorFollowMode=review
-Values: Text, an exsiting cursor following mode.
-Existing cursor following mode:
-  * ''none'' = no automatic toggle command used
-  * ''review'' = priority to review
-  * ''last'' = follow last used cursor
-
-number of cells in panning (horizontal). How many cell should be panned on press the routing key?
-  panSizeHorizontal=0
-Values: Integer,
-  * ''0'' = display size
-  * ''>0'' number of cells
-==== Screen ====
-The settings for screen access are configured in the ''[screen]'' section.
-''vcsaDriver'' is used for Linux TTYs, and ''ptyDriver'' is used by X11 terminal mode.
-
-The driver to get the information from the screen:
-  driver=vcsaDriver
-Available Drivers:
-  * ''vcsaDriver'' using the VCSA driver (for TTYs), for Fenrir <1.5 just use ''vcsa''
-The encoding of the screen
-  encoding=cp850
-Values:''cp850'' is used for Western languages like USA or Europe.
-
-The driver updates Fenrir with changes on the screen.
-  screen_update_delay=0.05
-Values: in Seconds
-
-If you want Fenrir to not be active on any screen for various reasons. Maybe an X server or Wayland is running on that screen. You can make Fenrir ignore it or multiple screens seperated by '','' with:
-  suspendingScreen=
-Values: Depends on driver:
-  * VCSA: the number of the TTY. TTY6 is ''6''.
-Example ignore TTY1 and TTY2:
-  suspendingScreen=1,2
-
-There is also the ability to let Fenrir auto detect screens that are running an X server. So Screens running an GUI can be ignored.
-  autodetectSuspendingScreen=True
-Values: on=''True'', off=''False''
-
-==== Keyboard ====
-The settings for keyboard and input related configuration is located in the section ''[keyboard]'' of the ''settings.conf'' file.
-
-Select the driver used for grabbing keybord input and for recieving shortcuts.
-  driver=evdevDriver
-Values: Text, available Driver
-Available Drivers:
-  * ''evdevDriver'' uses the evdev input system of linux, for Fenrir <1.5 just use ''evdev''
-  
-You can let Fenrir know about what input devices are to be used.
-  device=ALL
-Values: 
-  * ''ALL'' use all devices with key capabilities.
-  * ''NOMICE'' Exclude mices from handling.
-  * ''<Device Name>'' just use the device with the given name.
-  
-Gives Fenrir exclusive access to the keyboard and lets it control keystrokes. This is needed to intercept Fenrir related shortcuts.
-  grab_devices=True
-Values: on=''True'', off=''False''
-
-The following makes sense if you are using a second screenreader and want to have some hooked events. Fenrir ignores all shortcuts then. 
-  ignore_shortcuts=False
-Values: on=''True'', off=''False''
-
-The current keyboard layout used for shortcuts.
-  keyboard_layout=desktop
- Values: An absolute Path to a Keyboard definition file or a Filename without extension located in  ''/etc/fenrir/keyboard''
- 
-Announce characters while typing.
-  charEcho=False
-Values: on=''True'', off=''False''
-
-Announce deleted characters
-  char_delete_echo=True
-Values: on=''True'', off=''False''
-
-Announce word after pressing space
-  word_echo=False
-Values: on=''True'', off=''False''
-
-Interrupt speech on any keypress
-  interrupt_on_key_press=False
-Values: on=''True'', off=''False''
-
-You can filter the keys that speech should interrupt 
-  interrupt_on_key_press_filter=
-Values: (List) empty = all keys, otherwise interrupt with specified keys
-
-The timeout that is used for double tap shortcuts
-  double_tap_timeout=0.2
-Values: Seconds
-==== General ====
-Overall settings can be configured from the section ''[general]''.
-
-Set the current debug level:
-  debugLevel=1
-Values: off=0, error=1, warning=2, info=3
-
-the current punctuation and dict file in use:
-  punctuation_profile=default
-Values: Text, see available profiles in ''/etc/fenrir/punctuation'' or in ''sourceTree/config/punctuation''
-
-The current punctuation level in use:
-  punctuation_level=some
-Values: Text, See available levels in the used punctuation file.  
-
-Respect pause for punctuations:
-  respect_punctuation_pause=True
-Values: on=''True'', off=''False''
-
-Add a pause on Line break:
-  new_line_pause=True
-Values: on=''True'', off=''False''
-
-Specify the path where the clipboard should be exported to.
-See [[#export clipboard to file|export clipboard to file]].
-The variable ''$user'' is replaced by the current logged username.
-  [clipboard]
-  clipboard_export_path=/tmp/fenrirClipboard
-Values: Text, Systemfilepath
-
-The number of available clipboards:
-  [clipboard]
-  number_of_clipboards=10
-Values: Integer, 1 - 999
-
-Replace emoticons like :) or ;) with text insertions:
-  emoticons=True
-Values: on=''True'', off=''False''  
-
-Define the current Fenrir keys:
-  fenrir_keys=KEY_KP0,KEY_META,KEY_INSERT
-Values, Text list, separated by comma.
-
-Define the current script keys: 
-  scriptKey=KEY_COMPOSE
-Values, Text list, separated by comma.
-
-The time format to be used for (time command) output:
-  timeFormat=%H:%M:%P
-Values: see python specification for [[https://docs.python.org/3/library/datetime.html#strftime-and-strptime-behavior|datetime.strftime]]
-
-The date format to be used for (date command) output:
-  dateFormat=%A, %B %d, %Y
-Values: see python specification for [[https://docs.python.org/3/library/datetime.html#strftime-and-strptime-behavior|datetime.strftime]]
-
-Enable or Disable spellcheck whilst typing:
-  auto_spell_check=True
-Values: on=''True'', off=''False''  
-
-The use of the dictionary with spellcheck:
-  spell_check_language=en_US
-Values: Text, see aspell dictionary's.
-
-Folder Path for your scripts "scriptKey" functionality: 
-  scriptPath=/usr/share/fenrirscreenreader/scripts
-Values: Text, Existing path on file system.
-
-Override commands or create new ones without changing the Fenrir defaults:
-  commandPath=/usr/share/fenrirscreenreader/commands
-Values: Text, Existing path on file system.
-Subfolders in commandPath are:
-  * ''commands'' = to create shortcut commands
-  * ''onInput'' = executed while typing
-  * ''onScreenChange'' = executed on change the screen (change from TTY4 to TTY6)
-  * ''onScreenUpdate'' = executed when the screen is captured
-  
-==== Focus ====
-The configuration for basic focus is in the section ''[focus]''.
-Follow the text cursor:
-  cursor=True
-Values: on=''True'', off=''False''
-  
-Follow highlighted text changes (Highlight Tracking):
-  highlight=False
-Values: on=''True'', off=''False''
-==== Review ====
-Configurations for the review mode are in the section ''[review]''.
-
-If "next word/ char" or "prev word/char" create a linebreak, announce it:
-  lineBreak=True
-Values: on=''True'', off=''False''
-
-If "next word/ char" or "prev word/char" cannot be performed because you reached the end of the screen, announce it:
-  endOfScreen=True
-Values: on=''True'', off=''False''
-  
-Leave the review mode when pressing a key:
-  leaveReviewOnKeypress=False
-Values: on=''True'', off=''False''
-
-Leave the review mode when changing the screen (From TTY3 to TTY4):
-  leave_review_on_screen_change=True
-Values: on=''True'', off=''False''
-==== Time ====
-The automated time announcement is configured in the section ''[time]''.
-Time announcement is disabled by default.
-Turn time announcement on or off:
-  enabled=True
-Values: on=''True'', off=''False''
-
-Should the time be announced:
-  presentTime=True
-Values: on=''True'', off=''False''
-
-Should the date be announced (just on date change):
-  presentDate=True
-Values: on=''True'', off=''False''
-
-Announce after a given period of seconds:
-  delaySec=0
-Value: in Seconds, 0 = Deactivated  
-
-Announce after fixed minutes in an hour. if delaySec is >0 onMinutes is ignored:
-  onMinutes=00,30
-Example every 15 minutes: 
-  onMinutes=00,15,30,45
-
-Just play a soundicon, (not interrupting):
-  announce=True
-Values: on=''True'', off=''False''  
-
-Interrupt current speech for time announcement:
-  interrupt=False
-Values: on=''True'', off=''False''
-====== Customization ======
-===== Scripting =====
-Scripts can be in any language, bash, python, sh or others. Place your scripts in the directory /usr/share/fenrirscreenreader/scripts/ (the path is configurable in settings.conf).
-The script key is the applications key. Usually this key can be found on the keyboard located just left of the right most control key.
-When you name a script, the key name appears in the script seperated by the sequence __-__. So, for example, if you have a python weather script you want assigned to the script key plus the letter w you would name the script /usr/share/fenrirscreenreader/scripts/weather__-__key_w.py
-Then, to access the script, simply press the script key and the letter w.
-Scripts must be executable. So, make sure to chmod 755 your script when you place it in the scripts directory.
-The script gets some parameters from fenrir when it is executed. So that information is available in your script then.
-
-==== Parameterlist ====
-^Parameter ^Content ^
-|$1|Username of the current logged in user|
-
-==== Examples ====
-Script that just speaks the current username when pressing ScriptKey + H.\\
-File: ''/usr/share/fenrirscreenreader/scripts/helloWorld__-__key_h.sh'':
-  #!/bin/bash
-  echo $1
-
-
-===== Commands =====
-You can place your own commands in "/usr/share/fenrirscreenreader/commands" (path is configurable in settings.conf).
-Commands are python files with a special scheme. You can assign them to a shortcut using the filename without an extension or place them in a hook trigger like OnInput or OnScreenChange. For further information see developer guide.
-Good Examples: [[https://git.stormux.org/storm/fenrir/src/branch/master/src/fenrirscreenreader/commands/commands/date.py|"date.py"]] (announce the Date), [[https://git.stormux.org/storm/fenrir/src/branch/master/src/fenrirscreenreader/commands/commands/shut_up.py|"shut_up.py"]] (interrupt output)
-the basic scheme for a command is as follows:
-
-  from core import debug
-  
-  class command():
-      def __init__(self):
-          pass
-      def initialize(self, environment):
-          self.env = environment
-      def shutdown(self):
-          pass
-      def getDescription(self):
-          return _('No description found')
-      def run(self):
-          pass
-      def setCallback(self, callback):
-          pass
-
-  * [[https://git.stormux.org/storm/fenrir/src/branch/master/src/fenrirscreenreader/commands/command_template.py|Template lives here]]
-  * The class needs to have the name "command".
-  * "initialize" is running once whilst loading the command.
-  * "shutdown" is running on unload like the command (quit fenrir)
-  * "getDescriptsion" just returns an string. That String is used in Tutorial Mode.
-  * "run" is executed when the command is invoked. (shortcut is pressed, or trigger isn't running)
-  * setCAllback is currently not used. and has no functionality yet.
-
-
-====== Troubleshooting ======
-===== Fenrir does not start =====
-  - Have you installed all the dependencies [[#Support and Requirements|Support and Requirements]]
-  - Try using master, a lot of changes take place there to make Fenrir compatible with more systems
-===== Fenrir does not utilize the shortcuts =====
-  - Make sure you have python3-evdev installed
-  - Use the latest Fenrir version
-  - Make sure that Fenrir has permission to /dev/input/* and /dev/uinput (or run it as root)
-===== No sound at all =====
-  - Run the script to configure Pulseaudio once as root and once as your user. This will setup Pulseaudio but require a restart of Pulseaudio. The script is located in ''tools/configure_pulse.sh''
-  - Use ALSA
-  - [[https://www.freedesktop.org/wiki/Software/PulseAudio/Documentation/User/SystemWide/|Configure Pulse system wide]] (Not recommended)
-  - Use gstreamerDriver: change ''settings.conf'' in the section ''sound'' the line ''driver=genericDriver'' to ''driver=gstreamerDriver''
-  - Use wave sound-icons: change ''settings.conf'' in the section ''sound'' the line ''theme=default'' to ''theme=default-wav''
-  - Use most current version of [[http://sox.sourceforge.net/|sox]] with opus support
-  - Try [[https://github.com/i-rinat/apulse|apulse]] (not tested by myself but might work). Please give me feedback if you try it out.
-===== You get sound-icons but no speech =====
-  - If you are using speech-dispatcher run "spd-conf" once as user and as root.
-  - You can test if speech-dispatcher works by invoking it as root\\  ''sudo spd-say "hello world"''
-===== Bugreports and feature requests =====
-Please report Bugs and feature requests to:
-[[https://git.stormux.org/storm/fenrir/issues|https://git.stormux.org/storm/fenrir/issues]]
-
-for bugs please provide a [[#Howto create a debug file|debug]] file that shows the issue.
-==== How-to create a debug file ====
-  - Start fenrir in debug mode\\ ''sudo fenrir -d''
-  - Do your stuff to reproduce the problem
-  - Stop fenrir (''fenrirKey + q'')
-the debug file is located in ''/tmp/fenrir.log''. If another Fenrir debug
-instance is already using it, check ''/tmp/fenrir2.log'',
-''/tmp/fenrir3.log'', etc.
-
-Please be as precise as possible to make it easy to solve the problem.
+Fenrir User Manual
+
+Fenrir is a Linux console screen reader written in Go. It reads Linux
+text consoles and can run in an X11 terminal as a regular user.
+
+Current maintainer: Storm Dragon
+Original creator: Chrys (see CREDITS)
+
+For build requirements and setup, see the README.
+
+Starting and stopping
+
+Run these commands from the checkout root after building fenrir:
+
+    # Linux text console, with console and keyboard device access
+    sudo ./fenrir
+
+    # Linux console in the foreground (also use -f with service managers)
+    sudo ./fenrir -f
+
+    # X11 terminal, as your regular user
+    ./fenrir -x
+
+    # Either mode can select the laptop layout
+    ./fenrir -x --keyboard-layout laptop
+
+Console mode starts in the background by default. Add -f to keep it in
+the foreground, including under a service manager. The launcher returns
+after the reader initializes and reports startup failures in the
+launching terminal. Use --debug-file PATH to retain diagnostics after
+detaching. Help, version, and configuration-only commands always run in
+the foreground.
+
+X11 mode (-x) always stays in the foreground because it owns the
+terminal and its child shell. Press Fenrir+Q to quit either mode. Run
+only one reader on a given Linux console. Separate X11 terminal
+instances can run at once.
+
+X11 mode starts a shell in a new PTY. The launching terminal must supply
+valid DISPLAY and WINDOWID environment variables. Keyboard interception
+is scoped to that terminal window; a desktop screen reader can handle
+other windows.
+
+Console mode needs access to console devices, keyboard event devices,
+and /dev/uinput. It releases keyboard input on graphical virtual
+terminals and on text consoles selected in screen.ignored_vts.
+
+Keyboard layouts and help
+
+The Fenrir key is Insert, Super/Windows, or keypad 0 with NumLock off.
+Hold it while pressing the other keys in a shortcut. Bare keypad review
+keys also require NumLock off.
+
+The desktop layout uses the numeric keypad. The laptop layout uses
+Fenrir chords on the main keyboard. Select a layout with
+--keyboard-layout desktop or --keyboard-layout laptop, or set
+keyboard.layout in the settings file.
+
+Press Fenrir+H or Fenrir+F1 to enter the tutorial. Command shortcuts are
+announced and described instead of executed. Up and Down browse
+commands; Left and Right switch between active actions, unbound actions,
+and scripts. Space repeats the current item. Escape or Fenrir+F1 exits.
+
+The complete layouts are desktop.toml and laptop.toml.
+
+Screen review
+
+Review moves Fenrir’s reading position without moving the application’s
+cursor. Return to the application cursor with the Follow cursor
+shortcut. By default, application cursor movement or a screen change
+also leaves review.
+
+  -----------------------------------------------------------------------
+  Action                  Desktop                 Laptop
+  ----------------------- ----------------------- -----------------------
+  Previous / current /    Keypad 7 / 8 / 9        Fenrir+U / I / O
+  next line
+
+  Previous / current /    Keypad 4 / 5 / 6        Fenrir+J / K / L
+  next word
+
+  Previous / current /    Keypad 1 / 2 / 3        Fenrir+M / Comma /
+  next character                                  Period
+
+  Top / bottom of screen  Fenrir+Keypad 7 / 9     Fenrir+Shift+U / O
+
+  Line start / end        Fenrir+Keypad 4 / 6     Fenrir+Shift+J / L
+
+  First / last text on    Fenrir+Keypad 1 / 3     Fenrir+Control+J / L
+  line
+
+  Read screen             Fenrir+Keypad 5         Fenrir+Shift+K
+
+  Screen before / after   Fenrir+Keypad 8 / 2     Fenrir+Shift+I / Comma
+  cursor
+
+  Character above / below Fenrir+Control+Keypad 8 Fenrir+Control+I /
+                          / 2                     Comma
+
+  Follow cursor           Fenrir+Keypad Period    Fenrir+Slash
+
+  Review position         Keypad Period           Fenrir+Shift+Period
+  -----------------------------------------------------------------------
+
+Press the current-line or current-word shortcut twice quickly to spell
+the text, or three times for phonetic reading. Press the
+current-character shortcut twice for its phonetic name. The default
+interval between presses is 200 ms; keyboard.multi_press_timeout_ms
+changes it at launch.
+
+Tracking modes
+
+Cycle through cursor, table, and highlight with Fenrir+Keypad Asterisk
+on desktop or Fenrir+Y on laptop. The startup selection is reading.mode.
+
+- Cursor: follows application cursor movement.
+- Table: treats delimited or space-aligned text as cells.
+- Highlight: follows changes to highlighted text, such as menu
+  selections.
+
+In table mode, word navigation moves between cells, line start/end moves
+to the first/last cell, and first/last text moves to the first/last
+character in the current cell. Place review on a header row and press
+Fenrir+X to use its cells as column headers. Outside table mode,
+Fenrir+X places a text-selection mark.
+
+Speech and automatic reading
+
+- Control interrupts speech.
+- Fenrir+F4 toggles mute.
+- Keypad Enter on desktop temporarily silences speech. Speech can return
+  on the next keypress or a newly recognized prompt or completion.
+- Fenrir+Keypad Enter on desktop, or Fenrir+Enter on laptop, toggles
+  automatic reading of new text.
+- Fenrir+Backspace passes the next key through to the application.
+
+Character echo, word echo, and cursor echo can be configured separately.
+Punctuation levels are none, some, most, and all. At some and most,
+punctuation inside words, URLs, email addresses, and filenames is also
+named. Apostrophes within words and single numeric separators such as
+those in 3.14, 1,000, and 12:30 follow the selected level. Sentence
+punctuation follows the selected level too. Character review always
+names punctuation. Capital indicators, emoticons, repeated-symbol
+summaries, indentation feedback, and attribute feedback are configurable
+in Reading.
+
+Fenrir+T announces the time; press twice quickly for the date.
+Fenrir+Shift+V announces the Fenrir version.
+
+Fenrir Menu and quick settings
+
+Press Fenrir+F to open the Fenrir Menu. It contains settings tabs for
+presentation, speech, sound, reading, keyboard, internal UI, clipboard,
+and other options. The form captures its navigation keys until it
+closes.
+
+- At the tab selector, use arrows to choose a tab.
+- Tab and Shift+Tab move between controls and the tab selector.
+- Space or Enter toggles a checkbox.
+- Arrows change list selections and numeric values.
+- Activate OK to save, or Cancel or Escape to discard the form’s
+  changes.
+
+Speech rate, pitch, and volume use a scale from -100 to 100. For speech
+rate, Up and Down change the value by 10; Left and Right change it by 1.
+Sound volume is between 0.0 and 1.0. Backend, device, keyboard layout,
+sound theme, and other launch-only settings take effect on the next
+start.
+
+The Internal UI tab controls speech in Fenrir’s own menus and dialogs.
+Announce grid row and column and Announce item position are independent
+checkboxes, both enabled by default. Disable coordinates to omit “row 1,
+column 2”; disable item position to omit “2 of 20”. Item names and grid
+navigation remain available with both disabled. Saved changes apply
+immediately to Emoji and Spellcheck grids and persist across launches.
+These are global settings, so this tab is omitted from application
+settings. The TOML keys are internal_ui.announce_grid_coordinates and
+internal_ui.announce_item_position.
+
+Settings saves use mode 644 for the standard system settings file at
+/etc/fenrirscreenreader/settings/settings.toml, so other users can read
+it as a startup fallback. Personal settings and application profiles use
+mode 600.
+
+Quick settings work without opening the form:
+
+  Shortcut                      Action
+  ----------------------------- --------------------------
+  Fenrir+Space                  Announce current setting
+  Fenrir+Left / Right           Previous / next setting
+  Fenrir+Control+Left / Right   Previous / next category
+  Fenrir+Up / Down              Change value
+  Fenrir+Control+S              Save settings
+
+Quick changes apply to the current session. Save to retain them for
+future launches. Session controls such as mute and temporary silence are
+separate from saved startup preferences.
+
+Application overrides
+
+Press Fenrir+A to open Applications. Up and Down select an item; Enter
+activates it and closes the menu. Escape or the Cancel button closes the
+menu without changing the selection. Tab and Shift+Tab move between the
+list, Copy alias to clipboard, Cancel, and the tab selector. The active
+override is initially selected.
+
+Type the start of a name to jump to it: n selects NetworkManager, then i
+selects Ninjam. Searching ignores letter case and does not activate the
+item. Backspace removes a search character; Control+Backspace clears the
+search. Up, Down, or moving focus away from the list also clears the
+search. Unmatched characters announce No matches and leave the last
+matching search intact.
+
+Start the application normally, then select its override. This menu does
+not launch programs. Choose Default to restore the settings and reading
+regions that were in effect before the override. Overrides are built
+into Fenrir and are never selected automatically or remembered across
+restarts.
+
+To launch a program with its override, select its name in this list,
+then Tab to Copy alias to clipboard and press Enter. This copies a Bash
+alias into Fenrir’s clipboard without selecting the override or closing
+the menu. Paste it into your Bash configuration, such as ~/.bashrc, and
+load that configuration in a new shell. The aliases use the executable
+names cninjam, nmtui, rogue, and codex; Default has no alias. Existing
+aliases with those names are replaced when you load the definition.
+
+The alias requests the override through socat, then launches the real
+program with the arguments you supplied. Errors remain visible, and the
+program still launches if the request fails, remote control is disabled,
+or Fenrir or socat is missing. Socket inactivity is limited to two
+seconds. It uses the standard socket, or your configured
+remote.socket_file, rather than a process-specific socket that changes
+at restart. Paste with Fenrir’s clipboard command; desktop clipboard
+synchronization follows your normal clipboard settings.
+
+While an override is active, Fenrir+F opens its application settings,
+with the application name in the title. OK, Fenrir+Control+S, and remote
+SETTING SAVE save that application’s preferences. Quick and remote
+changes remain temporary until saved. Default settings are kept
+separately, including any unsaved adjustments made before activating the
+override.
+
+Profiles live in an applications/ subdirectory of the ordinary settings
+save directory. For example:
+
+- System settings:
+  /etc/fenrirscreenreader/settings/applications/ninjam.toml.
+- Personal settings:
+  ~/.local/share/stormux/fenrirscreenreader/settings/applications/ninjam.toml.
+- With --config /path/settings.toml: /path/applications/ninjam.toml.
+
+NetworkManager uses networkmanager.toml; Rogue uses rogue.toml; Codex
+uses codex.toml. The directory and file are created on the first
+successful save. Files contain only customized settings; omitted values
+inherit ordinary settings followed by the built-in application defaults.
+A customized voice selection saves module, language, and voice together
+so a later change to the ordinary voice does not break that selection.
+Profiles are loaded when their override first recognizes the
+application; restarting Fenrir still starts with Default. Reselect the
+application to reload an edited file.
+
+Application settings include voice, rate, pitch, volume, reading
+behavior, sound enablement/volume, and typing echo. Startup settings
+such as speech driver, serial device, keyboard layout, and sound theme
+remain in the default menu; clipboard storage and console routing also
+remain global. Session mute and the temporary automatic-reading toggle
+are not implicitly saved. Remote SAVEAS and screen#ignore_screen are
+unavailable while an application is active. Saving is blocked during
+context transitions or failed voice restoration. A malformed profile or
+unavailable voice leaves ordinary settings in effect and reports an
+error. Select the application again after correcting the file.
+
+For example, a rate-only profile contains current TOML setting names,
+with no top-level version field:
+
+    [presentation.speech]
+    rate = 40
+
+To make a saved value inherit again, remove that setting from the
+application file and reselect the override. Removing the file restores
+complete inheritance.
+
+An override belongs to its terminal. Switching VTs or leaving the
+terminal suspends its effects; returning resumes it when the application
+screen is recognized. Unrecognized screens use ordinary reading. A fresh
+shell prompt on the cursor row, with the application interface absent,
+clears the selection and announces Default settings restored. This works
+from screen contents, so it does not require access to remote processes
+over SSH or inside GNU Screen. Unusual prompts may require selecting
+Default manually. Password prompts, confirmation questions, and old
+shell prompts in scrollback do not clear it. Split windows, heavily
+customized application colors, and localized or unfamiliar layouts may
+prevent recognition; Default is always available.
+
+NetworkManager targets nmtui and temporarily selects highlight tracking.
+
+Ninjam targets the cninjam curses client. It announces selected controls
+with master, metronome, or channel context; mute, transmit, and receive
+controls are spoken as states. While adjusting a volume/pan control,
+Left/Right announces only the pan percentage and direction, or center;
+Up/Down announces only the volume, with minus and plus spoken
+explicitly. Peak meters and the interval bar remain quiet. Navigating
+the application’s controls after manual review resumes tracking; passive
+updates leave review in place. Incoming chat is announced independently
+of control changes. The following shortcuts temporarily replace numbered
+region reads:
+
+  Shortcut   Ninjam information
+  ---------- ---------------------------------------------------
+  Fenrir+1   Latest new chat message received since activation
+  Fenrir+2   Selected channel or control
+  Fenrir+3   Connection, tempo, and interval position
+
+Fenrir+Shift+B lists these application assignments. Existing user
+regions are preserved and restored when the override ends. Review, Read
+Screen, and copying continue to expose the actual terminal text,
+including its literal X marks. Chat history is baselined on activation,
+resize, buffer changes, and history paging to avoid announcing old
+messages as new. Messages that appear and disappear between screen
+captures cannot be recovered reliably.
+
+The laptop shortcut for reading attributes is Fenrir+Shift+A; Fenrir+A
+opens Applications in both layouts.
+
+Rogue targets the classic English Rogue 5.4 terminal game, including the
+5.4.4 package. Start rogue, then select Rogue with Fenrir+A (type r,
+then Enter). The override announces messages and prompts, including
+More; press Space, changes in health, hunger, dungeon level, strength,
+armor, and experience level, and newly visible monsters, objects, doors,
+stairs, and traps. Ordinary map redraws stay quiet. Moving monsters are
+compared by letter and count to reduce repeated announcements. Their
+current positions remain available on request. Appearing and
+disappearing messages between captures, or one monster replacing another
+of the same letter without a count change, cannot reliably be
+distinguished from the visible display alone.
+
+  Shortcut   Rogue information
+  ---------- --------------------------------------------------------
+  Fenrir+1   Health, for example “Health: 12 of 12”
+  Fenrir+2   Full status line
+  Fenrir+3   Latest message or prompt
+  Fenrir+4   Eight neighboring cells, clockwise from north
+  Fenrir+5   Visible monsters and their positions relative to you
+  Fenrir+6   Visible objects and landmarks, with relative positions
+
+These explicit reads include their region names. Names are supported by
+the shared application-region API, so other overrides can use them as
+needed. Fenrir+Shift+B lists the assignments. Slots 7 through 10 remain
+available for manual regions. Existing user regions are preserved while
+the override is active and restored when it ends, as with Ninjam.
+
+Directions give cell offsets, for example “bat, north 2, east 3.”
+Descriptions use only displayed symbols; they do not reveal hidden
+monsters, secret doors, or unidentified items. Blank cells are described
+as unseen, and hallucination or disguised monsters can make the
+displayed symbols misleading. The playfield uses the first 24 rows and
+80 columns even in a larger terminal, with status on row 24. Inventory,
+help, and options pages use ordinary reading and review; map regions
+report information unavailable on those pages. Slow inventory uses the
+ordinary message region. Read Screen, review, and copying retain the
+actual terminal text. Unrecognized screens return to ordinary reading.
+
+Developers can exercise an installed classic Rogue in private PTYs
+without touching the active reader:
+
+    FENRIR_ROGUE_TEST_BINARY=/usr/bin/rogue go test ./internal/terminal -run TestRogueLiveOverride -v
+
+Codex CLI
+
+The Codex override replaces automatic terminal diffs with completed
+assistant messages. It suppresses tool output, streaming fragments, and
+redraws. Manual screen review remains available, and typing echo is
+limited to the composer. Messages are retained in memory even while
+speech is muted or automatic reading is disabled. Existing lifecycle
+alerts remain separate from reply reading. Left/Right navigation retains
+character feedback inside the composer. While Codex is working, the
+existing activity tone sounds once every four seconds without requiring
+redraws. It stops for approval/question waits and completion, respects
+the sound and progress toggles, and remains independent of speech mute.
+
+  -----------------------------------------------------------------------
+  Shortcut                            Codex information
+  ----------------------------------- -----------------------------------
+  Fenrir+1 through Fenrir+9           Recent completed assistant
+                                      messages, newest first
+
+  Fenrir+0                            Working, ready, waiting for
+                                      approval or an answer, finished, or
+                                      interrupted
+  -----------------------------------------------------------------------
+
+Select Codex with Fenrir+A, type c, then Enter. Select Default to leave
+the override. Without its bridge, the override suppresses automatic
+screen changes and the status shortcut says Waiting for Codex bridge.
+
+The optional bridge requires Python 3 and Fenrir remote command control
+enabled. Merge a command hook invoking
+python3 /absolute/path/to/fenrir/tools/codex_bridge.py into each of
+these events in ~/.codex/hooks.json: SessionStart, UserPromptSubmit,
+PermissionRequest, PostToolUse, Stop, Interrupt, and SessionEnd. For
+example, one event entry is:
+
+    {
+      "hooks": {
+        "SessionStart": [{"hooks": [{"type": "command", "command": "python3 /absolute/path/to/fenrir/tools/codex_bridge.py", "timeout": 3}]}]
+      }
+    }
+
+Preserve existing hooks. Review and trust the added hooks through
+Codex’s /hooks interface; restart or resume Codex if required by the
+installed version. Starting or resuming a conversation starts a detached
+bridge follower; submitting a prompt also restarts it if necessary. The
+bridge never speaks or answers approvals.
+
+The follower reads only the transcript path supplied by that
+conversation’s hook and verifies its session identifier. It accepts
+completed assistant events, never tool results, reasoning, or streamed
+deltas. It keeps the nine latest replies in memory and writes only
+status, conversation identifiers, and lock files to a private runtime
+directory. Switching conversations replaces the terminal binding;
+packets from an older conversation cannot overwrite the new history.
+Existing history is loaded silently on attachment or bridge restart.
+Long replies are transported in chunks and announced only after
+assembly; the current per-message limit is 1 MiB. The worker stops when
+Codex exits or a SessionEnd hook runs.
+
+X11 routing requires the same WINDOWID as the Fenrir instance; Linux
+console routing uses Codex’s controlling VT and the reader’s existing
+authorization. Other windows and consoles do not receive the replies.
+This local bridge does not forward SSH audio or attach a remote Codex
+server to a local terminal.
+
+The transcript parser was checked against Codex CLI 0.165.0. It uses
+Codex’s local completed-event records, rather than a public subscription
+API; a changed record format may require an update. Status comes from
+hooks and recorded turn events, not the terminal’s animated activity
+label. Check Fenrir+0 after resuming.
+
+For a private protocol and keyboard test without live speech or Codex
+requests:
+
+    go build -o fenrir ./cmd/fenrir
+    python3 -m unittest discover -s tests -p test_codex_bridge.py
+    xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 tests/native_codex.py
+
+Real acceptance still needs a Codex reply spoken once after completion,
+working status on demand, history review, composer typing,
+approval/question handling, and returning to ordinary reading after
+choosing Default or exiting Codex.
+
+Clipboard
+
+Use review navigation to place two marks around text with Fenrir+X, then
+press Fenrir+C to copy it. In table mode Fenrir+X sets headers instead.
+
+  Shortcut                   Action
+  -------------------------- -------------------------------------
+  Fenrir+Shift+X             Read marked text
+  Fenrir+Control+Shift+X     Remove marks
+  Fenrir+C                   Copy marked text
+  Fenrir+Control+C           Copy last presented text
+  Fenrir+Shift+C             Read selected clipboard
+  Fenrir+Control+Shift+C     Clear selected clipboard
+  Fenrir+Home / End          First / last clipboard
+  Fenrir+PageUp / PageDown   Previous / next clipboard
+  Fenrir+V                   Paste selected clipboard
+  Fenrir+F5 / F6             Import from / export to file
+  Fenrir+F7 / F8             Import from / export to X clipboard
+
+clipboard.number_of_clipboards limits history; the default is 200.
+clipboard.export_path selects the import/export file, initially
+/tmp/fenrirClipboard. clipboard.sync enables automatic X clipboard
+synchronization, which requires xclip and access to the X display.
+
+Persistent history is optional and off by default. Set
+clipboard.persistent to retain unencrypted history across launches.
+Terminal sessions use ~/.local/state/fenrir/clipboard/terminal.json;
+console sessions use /var/lib/fenrir/clipboard/tty.json. Same-user
+readers of the same mode share persistent history.
+
+Spell checking and emoji
+
+Automatic spell checking uses Enchant 2 and a dictionary matching the
+session language. Reading settings control word repetition, spoken
+misspelling feedback, and misspelling sounds.
+
+Press Fenrir+S to open the Spellcheck Menu for the current word. The
+Suggestions tab lets you edit the word and choose a suggested spelling.
+The Exceptions tab lets you add words, remove selected entries with
+Delete, and undo a removal. Selecting a suggestion copies it to Fenrir’s
+clipboard; paste it with Fenrir+V.
+
+Press Fenrir+Control+E to open the Emoji Menu. Choose a category at the
+tab selector, then Tab to the emoji grid. Arrows navigate, typing
+filters by name prefix, and Control+Backspace clears the filter. Enter
+copies the selected emoji to Fenrir’s clipboard. Escape closes the menu.
+
+Reading windows and live regions
+
+Reading regions belong to the current terminal and last for the reader
+session. A reading window restricts automatic reading to a rectangle.
+Live regions exclude changing areas from automatic speech while allowing
+explicit reading and progress monitoring.
+
+Outside table mode, place two marks with Fenrir+X to define opposite
+corners. Press Fenrir+Keypad Slash on desktop or Fenrir+Control+8 on
+laptop to set a reading window. Press the shortcut twice quickly to
+clear it.
+
+To create a live region, place one mark for the rest of that line, or
+two marks for a rectangle, then press Fenrir+B. Fenrir assigns the first
+free slot, up to ten. Region creation clears the marks.
+
+- Fenrir+1 through Fenrir+0 read live regions 1 through 10.
+- Fenrir+Shift+1 through Fenrir+Shift+0 clear individual live regions.
+- Fenrir+Shift+B lists the current reading regions.
+- Fenrir+Control+B clears all live regions.
+- Fenrir+Control+Shift+B clears both the reading window and live
+  regions.
+
+Sound and progress
+
+Sound output uses pulse for PulseAudio or PipeWire’s PulseAudio service,
+or alsa for an ALSA PCM device. Select the driver and theme in Sound
+settings. The ALSA device name is set with presentation.sound.device in
+the file.
+
+Speech Dispatcher has its own synthesis and audio configuration,
+separate from Fenrir’s sound cues. For an X11 terminal session, run
+./fenrir -x as your regular user. With sudo, Fenrir uses SUDO_UID to
+locate the invoking user’s PulseAudio socket. The default sound driver
+tries the user session, then /tmp/pulse.sock, then /run/pulse/native.
+Set PULSE_SERVER to select an explicit server; the sound driver does not
+read PulseAudio’s client.conf. The sound service must already be running
+and accessible to the reader. See Speech synthesizers for Speech
+Dispatcher addresses and autostart behavior.
+
+If root sound needs additional configuration, the checkout includes
+configure_pulse.sh for PulseAudio and configure_pipewire.sh for
+PipeWire. Read the appropriate script before running it. Each has a
+regular-user part and a root part, and writes audio configuration files.
+The PulseAudio script replaces the user’s default.pa and configures an
+anonymously accessible socket at /tmp/pulse.sock. The PipeWire script
+also changes WirePlumber settings. These scripts change system audio
+configuration and are only needed when the existing audio setup does not
+provide the required access.
+
+For ALSA, select driver = "alsa" under [presentation.sound] in
+settings.toml and set device to the desired PCM name, such as "default".
+Driver and device changes apply at the next launch.
+
+Personal themes are searched under ~/.local/stormux/fenrir/sounds/
+before bundled and system themes. A theme contains WAV files and
+soundicons.toml.
+
+Progress tones are controlled separately from speech and automatic
+reading. Press Keypad Plus on desktop or Fenrir+Shift+P on laptop to
+toggle them. Fenrir recognizes percentages, fractions, progress bars,
+and activity indicators; tones rise with progress. Startup behavior is
+set by presentation.progress.enabled.
+
+Configuration files
+
+Settings are TOML. The annotated settings.toml lists all available
+options. Fenrir loads one settings file rather than merging files.
+
+- Regular users: first
+  ~/.local/share/stormux/fenrirscreenreader/settings/settings.toml, then
+  /etc/fenrirscreenreader/settings/settings.toml.
+- Root: /etc/fenrirscreenreader/settings/settings.toml.
+- --config PATH: use that file explicitly.
+
+If default files are absent, Fenrir uses built-in defaults. Python
+settings.conf files are ignored. Regular users save to their personal
+TOML file, including when startup loaded system defaults; root saves to
+the system file. --config PATH explicitly selects both the load and save
+path, and that file must exist at startup.
+
+Create a personal settings file and validate it without opening devices:
+
+    ./fenrir --write-config ~/.local/share/stormux/fenrirscreenreader/settings/settings.toml
+    ./fenrir --config ~/.local/share/stormux/fenrirscreenreader/settings/settings.toml --check-config
+
+Named keyboard layouts are searched in the regular user’s
+~/.local/share/stormux/fenrirscreenreader/keyboard/, then
+/etc/fenrirscreenreader/keyboard/, then config/keyboard/ beside the
+binary. Root searches the system and bundled locations. An explicit TOML
+path selects one file. Custom layouts replace the complete layout; they
+are not overlays. See the keyboard guide for an example.
+
+Speech synthesizers
+
+The default driver is speech-dispatcher. Select its module, language,
+and voice in Speech settings; empty values use server defaults.
+
+Fenrir uses SPEECHD_ADDRESS when set: unix_socket:/absolute/path selects
+a Unix socket, and inet_socket:HOST:PORT selects TCP (default host
+127.0.0.1, port 6560). Invalid addresses report an error. Otherwise,
+SPEECHD_SOCKET selects a Unix socket. Without either variable, Fenrir
+uses $XDG_RUNTIME_DIR/speech-dispatcher/speechd.sock, falling back to
+$XDG_CACHE_HOME/speech-dispatcher/speechd.sock or
+~/.cache/speech-dispatcher/speechd.sock when the runtime directory is
+unset. With sudo, the default remains
+/run/user/$SUDO_UID/speech-dispatcher/speechd.sock. Sudo may remove
+address variables; preserve them explicitly if needed.
+
+When opening speech, Fenrir first tries the selected server. If its
+socket is missing or refuses connections, Fenrir requests
+speech-dispatcher --spawn and briefly retries. The daemon’s
+configuration controls whether spawning is allowed. SPEECHD_CMD can
+select another executable. Autostart is limited to Unix sockets and
+local loopback TCP servers. When sudo changes the account, start Speech
+Dispatcher as the invoking user first; Fenrir will not launch a
+root-owned daemon for that user. Settings discovery never starts a
+daemon or interrupts the active speaking client.
+
+Hardware driver IDs are dectalk, dectalk-usb, litetalk, doubletalk, and
+tripletalk. Serial drivers require presentation.speech.hardware_device,
+for example /dev/ttyUSB0, and default to 9600 baud when
+hardware_baud_rate = 0. DoubleTalk support targets the external LT
+device. TripleTalk USB devices need to expose a serial tty.
+
+Native dectalk-usb uses libusb 1.0 and ignores serial settings. The
+process needs access to the device. The Speech form’s Test synthesizer
+button previews hardware choices before saving. Driver and port changes
+apply at launch.
+
+Script shortcuts
+
+Fenrir searches ~/.local/stormux/fenrir/, the configured
+general.script_path (default /usr/share/fenrirscreenreader/scripts), and
+the bundled config/scripts/ beside the binary. Earlier directories take
+priority.
+
+A filename such as example__-__key_y.sh assigns the script key plus Y.
+The script key defaults to Compose and is configured by
+general.script_keys. Scripts must be executable to run. Fenrir invokes
+them directly and passes the current account name as the first argument.
+Commands appear in the tutorial’s script list.
+
+Remote control
+
+Unix socket remote control is enabled by default. The standard socket is
+/tmp/fenrirscreenreader-daemon.sock, and instances also have private
+sockets /tmp/fenrirscreenreader-<pid>.sock. Set remote.socket_file for a
+custom socket.
+
+Use ls to discover instances. Use a private socket to address one
+reader:
+
+    echo "ls" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
+    echo "command say Hello" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
+    echo "command interrupt" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
+    echo "setting set reading#mode=highlight" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
+
+Remote requests use section#setting=value syntax independently of TOML.
+Remote speech rate, pitch, and volume use 0.0 to 1.0, mapped to the -100
+to 100 scale used in settings files and menus. For example,
+speech#rate=0.8 selects rate 60.
+
+Other supported operations include:
+
+- command tempdisablespeech: temporarily silence speech.
+- command clipboard TEXT: add text to the clipboard.
+- command exportclipboard: export the selected clipboard.
+- command application ID: select default, networkmanager, ninjam, rogue,
+  or codex for this reader’s active terminal, like Fenrir+A. This
+  requires command remote control. An empty reply means selection
+  succeeded; invalid IDs, busy settings, and restoration failures return
+  an error. Application recognition and profile loading happen later,
+  when the application appears; this command does not launch it. default
+  restores ordinary settings. Use a private socket when targeting a
+  particular reader.
+- command window X1 Y1 X2 Y2: set a reading window, using zero-based,
+  inclusive coordinates.
+- command resetwindow: clear the window.
+- setting save: save settings.
+- setting reset: clear quick and remote overrides back to the last
+  loaded or successfully saved settings.
+- command quitapplication: quit Fenrir.
+
+Set remote.enabled = false to disable the service. Command and setting
+requests have separate switches, enable_command_remote and
+enable_settings_remote. Requests are authorized against the caller’s
+account; console self-voicing also allows an account logged into the
+active console.
+
+Command-line options
+
+Fenrir runs as fenrir [options]. Use --help for the built-in reference.
+
+  ------------------------------------------------------------------------
+  Option                               Purpose
+  ------------------------------------ -----------------------------------
+  --help                               Show usage and options
+
+  --version                            Print version and release channel
+
+  -f                                   Keep console mode in the foreground
+                                       (always enabled with -x)
+
+  -x                                   Start a shell inside this X11
+                                       terminal
+
+  --config PATH                        Load a specific TOML settings file
+
+  --keyboard-layout NAME_OR_PATH       Select a named layout or TOML file
+
+  --punctuation-profile NAME_OR_PATH   Select a punctuation profile
+
+  --check-config                       Validate settings, layout, and
+                                       punctuation without opening devices
+
+  --write-config PATH                  Write effective settings to a file
+                                       and exit
+
+  --speech-driver ID                   Override the configured speech
+                                       driver
+
+  --speech-rate NUMBER                 Override rate, from -100 to 100
+
+  --speech-module NAME                 Select a Speech Dispatcher module
+
+  --input-device PATH                  Select a console keyboard event
+                                       device; may be repeated
+
+  --debug-file PATH                    Append timing and reader-decision
+                                       diagnostics
+  ------------------------------------------------------------------------
+
+Troubleshooting
+
+Speech or sound is missing
+
+Check that speech and sound are enabled, and that the selected backend
+is available. Speech Dispatcher needs a configured synthesizer. Pulse
+output needs access to a running PulseAudio service, including
+PipeWire’s PulseAudio service; ALSA needs access to its selected PCM
+device. Root console sessions may need separate audio configuration; see
+the README’s setup section.
+
+For hardware speech, check the driver, device path, device permissions,
+and serial baud rate. Use Test synthesizer before saving a new hardware
+selection.
+
+Keyboard input or X11 mode fails
+
+In console mode, check access to keyboard event devices and /dev/uinput.
+In X11 mode, check DISPLAY, WINDOWID, and competing grabs on the
+terminal. Use NumLock off for bare keypad review. A configured
+keyboard.devices list or --input-device applies to console mode and
+cannot be used with -x.
+
+Check configuration and collect diagnostics
+
+Validate an edited settings file with --config PATH --check-config. For
+reader diagnostics, add --debug-file /tmp/fenrir-debug.log to the launch
+command. This appends timing and reader decisions without screen text or
+key values. ./fenrir --version identifies the build when reporting a
+problem.
+
+Documentation maintenance and support
+
+docs/user.md is the shared manual source. With Pandoc installed, run
+./docs/create_manpage.sh to regenerate docs/user.txt and docs/fenrir.1.
+The script can run from any working directory. Edit the Markdown source
+rather than the generated files. The bundled docs/man_tables.lua filter
+renders man-page tables as labeled lists for narrow terminals.
+
+Please review documentation and test instructions for the affected
+workflow before submitting a change, as described in the README’s
+contribution policy.
+
+- Project repository and issue tracker
+- Fenrir Wiki
+- Email list: stormux+subscribe@groups.io, with the subject subscribe.
+- IRC: irc.stormux.org, channel #stormux.

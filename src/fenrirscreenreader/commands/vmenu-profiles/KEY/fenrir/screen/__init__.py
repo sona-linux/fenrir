@@ -1,1 +1,0 @@
-# Fenrir screen configuration

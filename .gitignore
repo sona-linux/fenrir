@@ -1,9 +1,9 @@
 __pycache__/
-*\.pyc
-fenrir.egg-info/
-fenrir_screenreader.egg-info/
-dist/
-build/
+*.pyc
+.pytest_cache/
+/fenrir
+/fenrir.sh
+/coverage.out
 *.kate-swp
 .directory
 CLAUDE.md

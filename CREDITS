@@ -6,25 +6,9 @@
 * **Storm Dragon** - Project leader and maintainer
 
 
-## Current Contributors
-
-* **Jeremiah** - Developer
-
-
-## Previous Developers
-
-* **Chrys** - Original creator and main developer
-
-
 ## Special Thanks
 
-* **F123 Consulting** - Suggestions, funding, and extensive testing
-* **Stormux Community** - Continuation of the project and ongoing support
-* **All contributors** - Bug reports, feature requests, and community support
-
-
-## Community
-
-* IRC: irc.stormux.org #stormux
-* Email list: stormux+subscribe@groups.io  
-* Wiki: https://git.stormux.org/storm/fenrir/wiki
+Special thanks to **Chrys**, without whom this project would not exist in the
+first place. He wrote Fenrir from scratch when I desperately needed a console
+screen reader. His hard work and dedication to accessibility are always
+appreciated.

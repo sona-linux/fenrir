@@ -1,9 +1,0 @@
-daemonize
-dbus-python
-evdev
-pyenchant
-pyperclip
-pyte
-pyudev
-pyxdg
-setproctitle

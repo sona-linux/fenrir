@@ -1,0 +1,45 @@
+# Punctuation names and levels from Python Fenrir (LGPL-3.0-or-later).
+# Pronunciation dictionaries and emoticons are separate from punctuation.
+version = 1
+translate = true
+
+[levels]
+"none" = ""
+"some" = "-$~+*-/\\@_"
+"most" = ".,:-$~+*-/\\@!#%^&*()[]}{<>;"
+"all" = "!\"#$%& \\'()*+,-./:;<=>?@[\\\\]^_`{|}~"
+
+[symbols]
+" " = "space"
+"&" = "and"
+"'" = "apostrophe"
+"@" = "at"
+"\\" = "backslash"
+"|" = "bar"
+"!" = "bang"
+"^" = "carrot"
+":" = "colon"
+"," = "comma"
+"-" = "dash"
+"$" = "dollar"
+"." = "dot"
+">" = "greater"
+"`" = "grave"
+"#" = "hash"
+"{" = "left brace"
+"[" = "left bracket"
+"(" = "left paren"
+"<" = "less"
+"%" = "percent"
+"+" = "plus"
+"?" = "question?"
+"\"" = "quote"
+")" = "right paren"
+"}" = "right brace"
+"]" = "right bracket"
+";" = "semicolon"
+"/" = "slash"
+"*" = "star"
+"~" = "tilde"
+"_" = "line"
+"=" = "equals"
