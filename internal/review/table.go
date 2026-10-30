@@ -19,7 +19,6 @@ package review
 
 import (
 	"strconv"
-	"strings"
 	"unicode"
 
 	"git.stormux.org/storm/fenrir/internal/command"
@@ -42,13 +41,7 @@ func table_cells(line []rune) []TableCell {
 	if end == 0 {
 		return nil
 	}
-	var separator rune
-	for _, candidate := range []rune{',', '|', ';', '\t'} {
-		if strings.ContainsRune(string(line[:end]), candidate) {
-			separator = candidate
-			break
-		}
-	}
+	separator := table_separator(line[:end])
 	var cells []TableCell
 	appendCell := func(start, end int) {
 		for start < end && unicode.IsSpace(line[start]) {
@@ -93,13 +86,15 @@ func (r *Review) Set_table_mode(enabled bool) {
 	}
 	r.tableMode = enabled
 	r.tableHeaders = nil
+	r.tableLayout = tableLayout{}
+	r.tableManual, r.tableAutoDisabled = false, false
 	if enabled && r.ready {
 		r.sync_table_column()
 	}
 }
 
 func (r *Review) sync_table_column() {
-	cells := table_cells(r.screen.Line(r.y))
+	cells := r.current_table_cells()
 	r.tableColumn = 0
 	for index, cell := range cells {
 		if r.x < cell.start {
@@ -127,11 +122,13 @@ func (r *Review) table_cell_text(cells []TableCell) string {
 }
 
 func (r *Review) set_table_headers() presentation.Message {
-	cells := table_cells(r.screen.Line(r.y))
+	layout := r.layout_at(r.y)
+	cells := layout.cells(r.screen.Line(r.y))
 	if len(cells) == 0 {
 		return presentation.Message{Text: i18n.T("could not set header row")}
 	}
 	r.tableHeaders = nil
+	r.tableLayout, r.tableManual = layout, true
 	for _, cell := range cells {
 		r.tableHeaders = append(r.tableHeaders, string(r.screen.Line(r.y)[cell.start:cell.end]))
 	}
@@ -145,7 +142,7 @@ func (r *Review) table_command(id command.ID) (string, bool) {
 	default:
 		return "", false
 	}
-	cells := table_cells(r.screen.Line(r.y))
+	cells := r.current_table_cells()
 	if len(cells) == 0 {
 		return i18n.T("no table data"), true
 	}

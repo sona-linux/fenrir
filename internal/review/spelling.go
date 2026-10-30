@@ -14,7 +14,7 @@ import (
 func (r *Review) spelling_text(scope command.ID, phonetic bool) string {
 	var text string
 	if r.tableMode && scope != command.CurrentLine {
-		cells := table_cells(r.screen.Line(r.y))
+		cells := r.current_table_cells()
 		if len(cells) == 0 || r.tableColumn >= len(cells) {
 			return i18n.T("no table data")
 		}
