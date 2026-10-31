@@ -2457,7 +2457,9 @@ msgstr "Настройки заняты"
 msgid ""
 "Settings saved, but key changes could not be applied: {0}. Previous keys "
 "remain active."
-msgstr "Настройки сохранены, но изменения клавиш не удалось применить: {0}. Прежние клавиши остаются активными."
+msgstr ""
+"Настройки сохранены, но изменения клавиш не удалось применить: {0}. Прежние "
+"клавиши остаются активными."
 
 #: internal/app/quick_settings.go:298
 msgid "Settings saved."
@@ -3230,7 +3232,7 @@ msgstr "черный"
 #: internal/app/clipboard.go:281 internal/presentation/text.go:35
 #: internal/reader/regions.go:191 internal/review/line_start.go:31
 #: internal/review/screen_range.go:39 internal/review/spelling.go:44
-#: internal/review/table.go:124 internal/review/table.go:205
+#: internal/review/table.go:119 internal/review/table.go:202
 #: internal/review/vertical_character.go:31 internal/review/word.go:64
 msgid "blank"
 msgstr "пусто"
@@ -3326,7 +3328,7 @@ msgstr "Копирует помеченный текст в выбранный �
 msgid "correct"
 msgstr "Правильно"
 
-#: internal/review/table.go:132
+#: internal/review/table.go:128
 msgid "could not set header row"
 msgstr "не удалось задать строку заголовков"
 
@@ -3405,11 +3407,11 @@ msgstr "Включение или отключение чтения атрибу
 msgid "enables or disables tracking of highlighted text"
 msgstr "Включает или отключает отслеживание выделенного текста"
 
-#: internal/review/table.go:218
+#: internal/review/table.go:215
 msgid "end of cell"
 msgstr "конец ячейки"
 
-#: internal/review/line_end.go:24 internal/review/table.go:175
+#: internal/review/line_end.go:24 internal/review/table.go:172
 msgid "end of line"
 msgstr "Конец строки"
 
@@ -3450,11 +3452,11 @@ msgstr "экспортировано в сеанс X."
 msgid "failed to export to X clipboard. No available display found."
 msgstr "не удалось экспортировать в буфер X. Доступный дисплей не найден."
 
-#: internal/review/table.go:190
+#: internal/review/table.go:187
 msgid "first cell"
 msgstr "первая ячейка"
 
-#: internal/review/table.go:224
+#: internal/review/table.go:221
 msgid "first character in cell {0}"
 msgstr "первый символ в ячейке {0}"
 
@@ -3533,7 +3535,7 @@ msgstr "есть атрибут"
 msgid "hash"
 msgstr "решётка"
 
-#: internal/review/table.go:138
+#: internal/review/table.go:135
 msgid "header row set"
 msgstr "строка заголовков задана"
 
@@ -3569,11 +3571,11 @@ msgstr "Курсивный"
 msgid "knocked out"
 msgstr "без сознания"
 
-#: internal/review/table.go:192
+#: internal/review/table.go:189
 msgid "last cell"
 msgstr "последняя ячейка"
 
-#: internal/review/table.go:227
+#: internal/review/table.go:224
 msgid "last character in cell {0}"
 msgstr "последний символ в ячейке {0}"
 
@@ -3719,13 +3721,13 @@ msgstr "описание недоступно"
 msgid "no review cursor"
 msgstr "Нет курсора просмотра"
 
-#: internal/review/spelling.go:19 internal/review/table.go:150
-#: internal/review/table.go:158 internal/review/vertical_character.go:26
+#: internal/review/spelling.go:19 internal/review/table.go:147
+#: internal/review/table.go:155 internal/review/vertical_character.go:26
 #: internal/review/vertical_character.go:34
 msgid "no table data"
 msgstr "нет данных таблицы"
 
-#: internal/reader/regions.go:173 internal/review/review.go:135
+#: internal/reader/regions.go:173 internal/review/review.go:140
 msgid "no text console"
 msgstr "нет текстовой консоли"
 
@@ -3989,11 +3991,11 @@ msgstr "громкость речи"
 msgid "star"
 msgstr "звёздочка"
 
-#: internal/review/table.go:212
+#: internal/review/table.go:209
 msgid "start of cell"
 msgstr "начало ячейки"
 
-#: internal/review/table.go:168
+#: internal/review/table.go:165
 msgid "start of line"
 msgstr "начало строки"
 
@@ -4039,7 +4041,7 @@ msgid "unavailable"
 msgstr "недоступно"
 
 #: internal/app/tutorial.go:107 internal/app/tutorial.go:161
-#: internal/reader/reader.go:261 internal/review/review.go:140
+#: internal/reader/reader.go:261 internal/review/review.go:145
 msgid "unbound"
 msgstr "не назначено"
 

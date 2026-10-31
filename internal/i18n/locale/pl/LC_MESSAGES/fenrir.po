@@ -2461,7 +2461,9 @@ msgstr "Ustawienia są zajęte"
 msgid ""
 "Settings saved, but key changes could not be applied: {0}. Previous keys "
 "remain active."
-msgstr "Ustawienia zapisano, ale nie udało się zastosować zmian klawiszy: {0}. Poprzednie klawisze pozostają aktywne."
+msgstr ""
+"Ustawienia zapisano, ale nie udało się zastosować zmian klawiszy: {0}. "
+"Poprzednie klawisze pozostają aktywne."
 
 #: internal/app/quick_settings.go:298
 msgid "Settings saved."
@@ -3233,7 +3235,7 @@ msgstr "Czarny"
 #: internal/app/clipboard.go:281 internal/presentation/text.go:35
 #: internal/reader/regions.go:191 internal/review/line_start.go:31
 #: internal/review/screen_range.go:39 internal/review/spelling.go:44
-#: internal/review/table.go:124 internal/review/table.go:205
+#: internal/review/table.go:119 internal/review/table.go:202
 #: internal/review/vertical_character.go:31 internal/review/word.go:64
 msgid "blank"
 msgstr "Pusta"
@@ -3329,7 +3331,7 @@ msgstr "Kopiuje zaznaczony tekst do aktualnie wybranego schowka."
 msgid "correct"
 msgstr "Poprawny"
 
-#: internal/review/table.go:132
+#: internal/review/table.go:128
 msgid "could not set header row"
 msgstr "nie można ustawić wiersza nagłówka"
 
@@ -3408,11 +3410,11 @@ msgstr "włącza lub wyłącza odczytywanie atrybutów"
 msgid "enables or disables tracking of highlighted text"
 msgstr "Włącza lub wyłącza śledzenie podświetlonego tekstu."
 
-#: internal/review/table.go:218
+#: internal/review/table.go:215
 msgid "end of cell"
 msgstr "koniec komórki"
 
-#: internal/review/line_end.go:24 internal/review/table.go:175
+#: internal/review/line_end.go:24 internal/review/table.go:172
 msgid "end of line"
 msgstr "Koniec linii."
 
@@ -3454,11 +3456,11 @@ msgid "failed to export to X clipboard. No available display found."
 msgstr ""
 "nie udało się wyeksportować do schowka X. Nie znaleziono dostępnego ekranu."
 
-#: internal/review/table.go:190
+#: internal/review/table.go:187
 msgid "first cell"
 msgstr "pierwsza komórka"
 
-#: internal/review/table.go:224
+#: internal/review/table.go:221
 msgid "first character in cell {0}"
 msgstr "pierwszy znak w komórce {0}"
 
@@ -3537,7 +3539,7 @@ msgstr "ma atrybut"
 msgid "hash"
 msgstr "kratka"
 
-#: internal/review/table.go:138
+#: internal/review/table.go:135
 msgid "header row set"
 msgstr "ustawiono wiersz nagłówka"
 
@@ -3573,11 +3575,11 @@ msgstr "kursywa"
 msgid "knocked out"
 msgstr "znokautowanie"
 
-#: internal/review/table.go:192
+#: internal/review/table.go:189
 msgid "last cell"
 msgstr "ostatnia komórka"
 
-#: internal/review/table.go:227
+#: internal/review/table.go:224
 msgid "last character in cell {0}"
 msgstr "ostatni znak w komórce {0}"
 
@@ -3723,13 +3725,13 @@ msgstr "brak opisu"
 msgid "no review cursor"
 msgstr "Brak kursora przeglądu."
 
-#: internal/review/spelling.go:19 internal/review/table.go:150
-#: internal/review/table.go:158 internal/review/vertical_character.go:26
+#: internal/review/spelling.go:19 internal/review/table.go:147
+#: internal/review/table.go:155 internal/review/vertical_character.go:26
 #: internal/review/vertical_character.go:34
 msgid "no table data"
 msgstr "brak danych tabeli"
 
-#: internal/reader/regions.go:173 internal/review/review.go:135
+#: internal/reader/regions.go:173 internal/review/review.go:140
 msgid "no text console"
 msgstr "brak konsoli tekstowej"
 
@@ -3992,11 +3994,11 @@ msgstr "głośność mowy"
 msgid "star"
 msgstr "gwiazdka"
 
-#: internal/review/table.go:212
+#: internal/review/table.go:209
 msgid "start of cell"
 msgstr "początek komórki"
 
-#: internal/review/table.go:168
+#: internal/review/table.go:165
 msgid "start of line"
 msgstr "początek wiersza"
 
@@ -4042,7 +4044,7 @@ msgid "unavailable"
 msgstr "niedostępne"
 
 #: internal/app/tutorial.go:107 internal/app/tutorial.go:161
-#: internal/reader/reader.go:261 internal/review/review.go:140
+#: internal/reader/reader.go:261 internal/review/review.go:145
 msgid "unbound"
 msgstr "nieprzypisane"
 

@@ -2467,7 +2467,9 @@ msgstr "La configuración está ocupada"
 msgid ""
 "Settings saved, but key changes could not be applied: {0}. Previous keys "
 "remain active."
-msgstr "Ajustes guardados, pero no se pudieron aplicar los cambios de teclas: {0}. Las teclas anteriores siguen activas."
+msgstr ""
+"Ajustes guardados, pero no se pudieron aplicar los cambios de teclas: {0}. "
+"Las teclas anteriores siguen activas."
 
 #: internal/app/quick_settings.go:298
 msgid "Settings saved."
@@ -3238,7 +3240,7 @@ msgstr "negro"
 #: internal/app/clipboard.go:281 internal/presentation/text.go:35
 #: internal/reader/regions.go:191 internal/review/line_start.go:31
 #: internal/review/screen_range.go:39 internal/review/spelling.go:44
-#: internal/review/table.go:124 internal/review/table.go:205
+#: internal/review/table.go:119 internal/review/table.go:202
 #: internal/review/vertical_character.go:31 internal/review/word.go:64
 msgid "blank"
 msgstr "en blanco"
@@ -3334,7 +3336,7 @@ msgstr "Copia el texto marcado al portapapeles en uso"
 msgid "correct"
 msgstr "Correcto"
 
-#: internal/review/table.go:132
+#: internal/review/table.go:128
 msgid "could not set header row"
 msgstr "no se pudo definir la fila de encabezado"
 
@@ -3415,11 +3417,11 @@ msgstr "activa o desactiva el anuncio de atributos"
 msgid "enables or disables tracking of highlighted text"
 msgstr "activa o desactiva el seguimiento del texto resaltado"
 
-#: internal/review/table.go:218
+#: internal/review/table.go:215
 msgid "end of cell"
 msgstr "fin de celda"
 
-#: internal/review/line_end.go:24 internal/review/table.go:175
+#: internal/review/line_end.go:24 internal/review/table.go:172
 msgid "end of line"
 msgstr "Fin de línea"
 
@@ -3462,11 +3464,11 @@ msgstr ""
 "no se pudo exportar al portapapeles de X. No se encontró ninguna pantalla "
 "disponible."
 
-#: internal/review/table.go:190
+#: internal/review/table.go:187
 msgid "first cell"
 msgstr "primera celda"
 
-#: internal/review/table.go:224
+#: internal/review/table.go:221
 msgid "first character in cell {0}"
 msgstr "primer carácter de la celda {0}"
 
@@ -3545,7 +3547,7 @@ msgstr "tiene atributos"
 msgid "hash"
 msgstr "almohadilla"
 
-#: internal/review/table.go:138
+#: internal/review/table.go:135
 msgid "header row set"
 msgstr "fila de encabezado definida"
 
@@ -3581,11 +3583,11 @@ msgstr "cursiva"
 msgid "knocked out"
 msgstr "inconsciente"
 
-#: internal/review/table.go:192
+#: internal/review/table.go:189
 msgid "last cell"
 msgstr "última celda"
 
-#: internal/review/table.go:227
+#: internal/review/table.go:224
 msgid "last character in cell {0}"
 msgstr "último carácter de la celda {0}"
 
@@ -3731,13 +3733,13 @@ msgstr "sin descripción disponible"
 msgid "no review cursor"
 msgstr "No hay cursor de revisión"
 
-#: internal/review/spelling.go:19 internal/review/table.go:150
-#: internal/review/table.go:158 internal/review/vertical_character.go:26
+#: internal/review/spelling.go:19 internal/review/table.go:147
+#: internal/review/table.go:155 internal/review/vertical_character.go:26
 #: internal/review/vertical_character.go:34
 msgid "no table data"
 msgstr "sin datos de tabla"
 
-#: internal/reader/regions.go:173 internal/review/review.go:135
+#: internal/reader/regions.go:173 internal/review/review.go:140
 msgid "no text console"
 msgstr "sin consola de texto"
 
@@ -4001,11 +4003,11 @@ msgstr "volumen de voz"
 msgid "star"
 msgstr "asterisco"
 
-#: internal/review/table.go:212
+#: internal/review/table.go:209
 msgid "start of cell"
 msgstr "inicio de celda"
 
-#: internal/review/table.go:168
+#: internal/review/table.go:165
 msgid "start of line"
 msgstr "inicio de línea"
 
@@ -4051,7 +4053,7 @@ msgid "unavailable"
 msgstr "no disponible"
 
 #: internal/app/tutorial.go:107 internal/app/tutorial.go:161
-#: internal/reader/reader.go:261 internal/review/review.go:140
+#: internal/reader/reader.go:261 internal/review/review.go:145
 msgid "unbound"
 msgstr "sin asignar"
 
