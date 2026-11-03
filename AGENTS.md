@@ -1,5 +1,14 @@
 # Repository Guidelines
 
+## CRITICAL: Init-System Independence
+
+Fenrir must never depend on a specific Linux init system or service manager.
+This applies to the reader, helper processes, process supervision, installation,
+packaging, and required tests. Do not require systemd, `systemd-run`, `systemctl`,
+or a systemd user manager. Use init-independent Linux interfaces and detect the
+capabilities actually available. Fenrir must work on non-systemd distributions,
+including Artix.
+
 ## Project Structure & Module Organization
 
 Fenrir is a Linux console screen reader with an X11 terminal mode. This checkout

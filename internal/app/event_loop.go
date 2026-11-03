@@ -42,11 +42,20 @@ func Run(ctx context.Context, source Source, keyboards Keyboards, voices Speaker
 }
 
 func run(ctx context.Context, source Source, keyboards Keyboards, voices Speaker, ticks <-chan time.Time, options ...RunOptions) (result error) {
+	keysClosed := false
+	var keyboardCloseError error
+	releaseKeyboards := func() {
+		if !keysClosed {
+			keysClosed = true
+			keyboardCloseError = keyboards.Close()
+		}
+	}
 	defer func() {
 		if errors.Is(result, terminal.ErrClosed) {
 			result = nil
 		}
-		result = errors.Join(result, keyboards.Close())
+		releaseKeyboards()
+		result = errors.Join(result, keyboardCloseError)
 	}()
 	opts := RunOptions{Settings: config.Defaults()}
 	if len(options) > 0 {
@@ -62,6 +71,8 @@ func run(ctx context.Context, source Source, keyboards Keyboards, voices Speaker
 			selected.adapter.Close()
 		}
 	}()
+	// Release grabs before waiting for UI tasks, adapters or audio shutdown.
+	defer releaseKeyboards()
 	return a.loop(ticks)
 }
 

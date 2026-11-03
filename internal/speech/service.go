@@ -18,7 +18,11 @@
 package speech
 
 import (
+	"context"
 	"errors"
+	"log/slog"
+
+	"git.stormux.org/storm/fenrir/internal/audio"
 	"strings"
 	"sync"
 	"time"
@@ -39,6 +43,11 @@ type Transport interface {
 type Service struct {
 	transport            Transport
 	transportMu          sync.RWMutex
+	transportEpoch       uint64
+	faults               chan transportFailure
+	recoveryContext      context.Context
+	stopRecovery         context.CancelFunc
+	recovering           bool
 	replacements         []replacement
 	mu                   sync.Mutex
 	dispatch             sync.Mutex
@@ -50,6 +59,11 @@ type Service struct {
 	done                 chan struct{}
 	errors               chan error
 	workers              sync.WaitGroup
+}
+
+type transportFailure struct {
+	epoch uint64
+	err   error
 }
 
 type replacement struct {
@@ -82,7 +96,8 @@ type utterance struct {
 }
 
 func New(transport Transport) *Service {
-	s := &Service{transport: transport, wake: make(chan struct{}, 1), cancelWake: make(chan struct{}, 1), done: make(chan struct{}), errors: make(chan error, 1)}
+	ctx, cancel := context.WithCancel(context.Background())
+	s := &Service{recoveryContext: ctx, stopRecovery: cancel, faults: make(chan transportFailure, 1), transport: transport, wake: make(chan struct{}, 1), cancelWake: make(chan struct{}, 1), done: make(chan struct{}), errors: make(chan error, 1)}
 	s.workers.Add(2)
 	go s.deliver()
 	go s.cancel()
@@ -143,7 +158,7 @@ func (s *Service) enqueue(item utterance) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.closed || s.muted {
+	if s.closed || s.muted || s.recovering {
 		return
 	}
 	item.queuedAt = time.Now()
@@ -189,6 +204,72 @@ func (s *Service) fail(err error) {
 	}
 }
 
+// Recovery belongs to the delivery worker. Admission and cancellation never
+// wait for a new daemon, and speech from the outage is never replayed.
+func (s *Service) recover_transport(problem error, parameters *Parameters) bool {
+	reopener, ok := s.transport.(interface {
+		Reopen(context.Context) (Transport, error)
+	})
+	if !ok || !audio.Temporary(problem) {
+		s.fail(problem)
+		return false
+	}
+	s.dispatch.Lock()
+	defer s.dispatch.Unlock()
+	s.mu.Lock()
+	s.recovering = true
+	s.queue = nil
+	s.mu.Unlock()
+	s.transportMu.Lock()
+	old := s.transport
+	s.transport = nil
+	s.transportEpoch++
+	s.transportMu.Unlock()
+	old.Close()
+	slog.Warn("speech connection lost; reconnecting", "error", problem, "at", time.Now())
+	ctx, cancel := context.WithTimeout(s.recoveryContext, audio.RecoveryTimeout)
+	defer cancel()
+	var candidate Transport
+	err := audio.Retry(ctx, func(ctx context.Context) error {
+		var err error
+		candidate, err = reopener.Reopen(ctx)
+		if err == nil && parameters != nil {
+			if client, ok := candidate.(*Client); ok {
+				stop := context.AfterFunc(ctx, client.abort)
+				err = candidate.Configure(*parameters)
+				stop()
+			} else {
+				err = candidate.Configure(*parameters)
+			}
+		}
+		if err != nil && candidate != nil {
+			candidate.Close()
+			candidate = nil
+		}
+		return err
+	}, audio.Temporary)
+	err = errors.Join(err, ctx.Err())
+	s.mu.Lock()
+	if err != nil || s.closed || ctx.Err() != nil {
+		closed := s.closed
+		s.mu.Unlock()
+		if candidate != nil {
+			candidate.Close()
+		}
+		if err != nil && !closed {
+			s.fail(errors.Join(errors.New("speech recovery failed"), err))
+		}
+		return false
+	}
+	s.transportMu.Lock()
+	s.transport = candidate
+	s.transportMu.Unlock()
+	s.recovering = false
+	s.mu.Unlock()
+	slog.Info("speech connection restored", "at", time.Now())
+	return true
+}
+
 func (s *Service) deliver() {
 	defer s.workers.Done()
 	normalPitch := 0
@@ -198,6 +279,10 @@ func (s *Service) deliver() {
 		case <-s.done:
 			return
 		case <-s.wake:
+		case fault := <-s.faults:
+			if fault.epoch == s.transportEpoch && !s.recover_transport(fault.err, currentParameters) {
+				return
+			}
 		}
 		for {
 			s.mu.Lock()
@@ -211,8 +296,9 @@ func (s *Service) deliver() {
 				err := s.transport.Configure(parameters)
 				s.dispatch.Unlock()
 				if err != nil {
-					s.fail(err)
-					return
+					if !s.recover_transport(err, currentParameters) {
+						return
+					}
 				}
 				continue
 			}
@@ -233,6 +319,7 @@ func (s *Service) deliver() {
 					s.transportMu.Lock()
 					old := s.transport
 					s.transport = request.transport
+					s.transportEpoch++
 					s.transportMu.Unlock()
 					s.mu.Unlock()
 					old.Close()
@@ -262,8 +349,9 @@ func (s *Service) deliver() {
 			diagnostic.Timing("speech send", started, "generation", generation)
 			s.dispatch.Unlock()
 			if err != nil {
-				s.fail(err)
-				return
+				if !s.recover_transport(err, currentParameters) {
+					return
+				}
 			}
 		}
 	}
@@ -293,7 +381,17 @@ func (s *Service) say(item utterance, normalPitch int, normalParameters *Paramet
 func (s *Service) cancel_transport() error {
 	s.transportMu.RLock()
 	defer s.transportMu.RUnlock()
-	return s.transport.Cancel()
+	if s.transport == nil {
+		return nil
+	}
+	err := s.transport.Cancel()
+	if err != nil {
+		select {
+		case s.faults <- transportFailure{epoch: s.transportEpoch, err: err}:
+		default:
+		}
+	}
+	return err
 }
 
 func (s *Service) cancel() {
@@ -320,21 +418,13 @@ func (s *Service) cancel() {
 			if !s.dispatch.TryLock() {
 				// Stop audible speech even while a stale send is blocked. A
 				// second cancel after that send finishes closes the late-send race.
-				if err := s.cancel_transport(); err != nil {
-					s.fail(err)
-					return
-				}
+				_ = s.cancel_transport()
 				s.dispatch.Lock()
 			}
 			// With dispatch held, no send can race this cancel. The usual
 			// idle-send path needs only this one acknowledgement.
-			err := s.cancel_transport()
+			_ = s.cancel_transport()
 			diagnostic.Timing("speech cancel barrier", started, "generation", generation)
-			if err != nil {
-				s.dispatch.Unlock()
-				s.fail(err)
-				return
-			}
 			s.mu.Lock()
 			// Every intervening interrupt is covered: fresh sends have been
 			// gated throughout. Coalesce them instead of canceling again.
@@ -354,6 +444,7 @@ func (s *Service) Close() {
 		return
 	}
 	s.closed = true
+	s.stopRecovery()
 	s.queue = nil
 	close(s.done)
 	pending := s.replacements
@@ -364,7 +455,9 @@ func (s *Service) Close() {
 		request.done <- errors.New("speech service closed")
 	}
 	s.transportMu.RLock()
-	s.transport.Close()
+	if s.transport != nil {
+		s.transport.Close()
+	}
 	s.transportMu.RUnlock()
 	s.workers.Wait()
 }

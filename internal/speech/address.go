@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"os/user"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -22,8 +23,17 @@ type serverAddress struct {
 // runtime directory selection for console sessions.
 func default_socket_path() string {
 	if uid := os.Getenv("SUDO_UID"); uid != "" {
-		if _, err := strconv.ParseUint(uid, 10, 32); err == nil {
-			return filepath.Join("/run/user", uid, "speech-dispatcher/speechd.sock")
+		if parsed, err := strconv.ParseUint(uid, 10, 32); err == nil {
+			runtimeDirectory := os.Getenv("XDG_RUNTIME_DIR")
+			if !owned_directory(runtimeDirectory, uint32(parsed)) {
+				runtimeDirectory = filepath.Join("/run/user", uid)
+			}
+			if !owned_directory(runtimeDirectory, uint32(parsed)) {
+				if account, err := user.LookupId(uid); err == nil {
+					runtimeDirectory = filepath.Join(account.HomeDir, ".cache")
+				}
+			}
+			return filepath.Join(runtimeDirectory, "speech-dispatcher/speechd.sock")
 		}
 	}
 	runtimeDirectory := os.Getenv("XDG_RUNTIME_DIR")

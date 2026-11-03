@@ -149,7 +149,10 @@ func TestDiscoveryDoesNotSpawn(t *testing.T) {
 	}
 }
 
-func TestSudoDoesNotSpawnAsAnotherUser(t *testing.T) {
+func TestUnprivilegedProcessDoesNotImpersonateSudoUser(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("requires an unprivileged caller")
+	}
 	t.Setenv("SUDO_UID", strconv.Itoa(os.Geteuid()+1))
 	err := spawn_server(context.Background(), serverAddress{"unix", "/tmp/custom.sock"})
 	if err == nil || !strings.Contains(err.Error(), "invoking user") {

@@ -83,10 +83,14 @@ func (a *application) read_screen() error {
 		}
 	}
 	diagnostic.Timing("screen processing", updated)
+	soundAvailable := a.cues != nil
+	if player, ok := a.cues.(interface{ Available() bool }); ok {
+		soundAvailable = player.Available()
+	}
 	diagnostic.Record("reader presentation", "terminal", snapshot.Terminal, "generation", snapshot.Generation,
 		"messages", len(output), "ui_active", a.ui.active, "temporary_silence", a.temporarySilence,
 		"muted", a.muted, "speech_available", a.settings.live.Presentation.Speech.Enabled,
-		"progress_enabled", a.settings.live.Presentation.Progress.Enabled, "sound_enabled", a.settings.live.Presentation.Sound.Enabled, "sound_available", a.cues != nil)
+		"progress_enabled", a.settings.live.Presentation.Progress.Enabled, "sound_enabled", a.settings.live.Presentation.Sound.Enabled, "sound_available", soundAvailable)
 	// VT sounds remain available while automatic reading is disabled.
 	if sessionChanged && snapshot.Active && len(output) == 0 {
 		a.play(presentation.TTYChanged)
