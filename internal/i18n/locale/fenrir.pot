@@ -133,7 +133,7 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: internal/emoji/catalog.go:508
+#: internal/emoji/catalog.go:509
 msgid "Argentina"
 msgstr ""
 
@@ -153,7 +153,7 @@ msgstr ""
 msgid "Attributes"
 msgstr ""
 
-#: internal/emoji/catalog.go:509
+#: internal/emoji/catalog.go:510
 msgid "Australia"
 msgstr ""
 
@@ -213,7 +213,7 @@ msgstr ""
 msgid "Baguette Bread"
 msgstr ""
 
-#: internal/emoji/catalog.go:471
+#: internal/emoji/catalog.go:472
 msgid "Balloon"
 msgstr ""
 
@@ -273,7 +273,7 @@ msgstr ""
 msgid "Beetle"
 msgstr ""
 
-#: internal/emoji/catalog.go:510
+#: internal/emoji/catalog.go:511
 msgid "Belgium"
 msgstr ""
 
@@ -293,7 +293,7 @@ msgstr ""
 msgid "Black cat"
 msgstr ""
 
-#: internal/emoji/catalog.go:501
+#: internal/emoji/catalog.go:502
 msgid "Black heart"
 msgstr ""
 
@@ -309,7 +309,7 @@ msgstr ""
 msgid "Blowing kiss"
 msgstr ""
 
-#: internal/emoji/catalog.go:499
+#: internal/emoji/catalog.go:500
 msgid "Blue heart"
 msgstr ""
 
@@ -321,7 +321,7 @@ msgstr ""
 msgid "Boar"
 msgstr ""
 
-#: internal/emoji/catalog.go:479
+#: internal/emoji/catalog.go:480
 msgid "Bone"
 msgstr ""
 
@@ -337,7 +337,7 @@ msgstr ""
 msgid "Brain"
 msgstr ""
 
-#: internal/emoji/catalog.go:511
+#: internal/emoji/catalog.go:512
 msgid "Brazil"
 msgstr ""
 
@@ -349,11 +349,11 @@ msgstr ""
 msgid "Broccoli"
 msgstr ""
 
-#: internal/emoji/catalog.go:494
+#: internal/emoji/catalog.go:495
 msgid "Broken heart"
 msgstr ""
 
-#: internal/emoji/catalog.go:502
+#: internal/emoji/catalog.go:503
 msgid "Brown heart"
 msgstr ""
 
@@ -401,7 +401,7 @@ msgstr ""
 msgid "Camera With Flash"
 msgstr ""
 
-#: internal/emoji/catalog.go:512
+#: internal/emoji/catalog.go:513
 msgid "Canada"
 msgstr ""
 
@@ -437,7 +437,7 @@ msgstr ""
 msgid "Cat"
 msgstr ""
 
-#: internal/emoji/catalog.go:480
+#: internal/emoji/catalog.go:481
 msgid "Chains"
 msgstr ""
 
@@ -453,7 +453,7 @@ msgstr ""
 msgid "Chat message"
 msgstr ""
 
-#: internal/emoji/catalog.go:481
+#: internal/emoji/catalog.go:482
 msgid "Checkmark"
 msgstr ""
 
@@ -473,7 +473,7 @@ msgstr ""
 msgid "Chestnut"
 msgstr ""
 
-#: internal/emoji/catalog.go:513
+#: internal/emoji/catalog.go:514
 msgid "China"
 msgstr ""
 
@@ -749,7 +749,7 @@ msgstr ""
 msgid "Crying"
 msgstr ""
 
-#: internal/emoji/catalog.go:474
+#: internal/emoji/catalog.go:475
 msgid "Crystal ball"
 msgstr ""
 
@@ -777,7 +777,7 @@ msgstr ""
 msgid "Custard"
 msgstr ""
 
-#: internal/emoji/catalog.go:482
+#: internal/emoji/catalog.go:483
 msgid "Dagger"
 msgstr ""
 
@@ -809,7 +809,7 @@ msgstr ""
 msgid "Delete channel"
 msgstr ""
 
-#: internal/emoji/catalog.go:514
+#: internal/emoji/catalog.go:515
 msgid "Denmark"
 msgstr ""
 
@@ -937,7 +937,7 @@ msgstr ""
 msgid "Elf"
 msgstr ""
 
-#: internal/emoji/catalog.go:553
+#: internal/emoji/catalog.go:554
 msgid "Emoji"
 msgstr ""
 
@@ -1041,11 +1041,11 @@ msgstr ""
 msgid "Film Projector"
 msgstr ""
 
-#: internal/emoji/catalog.go:515
+#: internal/emoji/catalog.go:516
 msgid "Finland"
 msgstr ""
 
-#: internal/emoji/catalog.go:483
+#: internal/emoji/catalog.go:484
 msgid "Fire"
 msgstr ""
 
@@ -1101,7 +1101,7 @@ msgstr ""
 msgid "Flying disc"
 msgstr ""
 
-#: internal/emoji/catalog.go:484
+#: internal/emoji/catalog.go:485
 msgid "Folded hands"
 msgstr ""
 
@@ -1137,7 +1137,7 @@ msgstr ""
 msgid "Fox"
 msgstr ""
 
-#: internal/emoji/catalog.go:516
+#: internal/emoji/catalog.go:517
 msgid "France"
 msgstr ""
 
@@ -1157,7 +1157,7 @@ msgstr ""
 msgid "Genie"
 msgstr ""
 
-#: internal/emoji/catalog.go:517
+#: internal/emoji/catalog.go:518
 msgid "Germany"
 msgstr ""
 
@@ -1213,7 +1213,7 @@ msgstr ""
 msgid "Grapes"
 msgstr ""
 
-#: internal/emoji/catalog.go:518
+#: internal/emoji/catalog.go:519
 msgid "Greece"
 msgstr ""
 
@@ -1225,7 +1225,7 @@ msgstr ""
 msgid "Green Salad"
 msgstr ""
 
-#: internal/emoji/catalog.go:498
+#: internal/emoji/catalog.go:499
 msgid "Green heart"
 msgstr ""
 
@@ -1269,7 +1269,7 @@ msgstr ""
 msgid "Headphone"
 msgstr ""
 
-#: internal/emoji/catalog.go:476
+#: internal/emoji/catalog.go:477
 msgid "Headstone"
 msgstr ""
 
@@ -1277,7 +1277,7 @@ msgstr ""
 msgid "Health"
 msgstr ""
 
-#: internal/emoji/catalog.go:485
+#: internal/emoji/catalog.go:486
 msgid "Heart"
 msgstr ""
 
@@ -1289,7 +1289,7 @@ msgstr ""
 msgid "Heart hands"
 msgstr ""
 
-#: internal/emoji/catalog.go:495
+#: internal/emoji/catalog.go:496
 msgid "Heart on fire"
 msgstr ""
 
@@ -1313,7 +1313,7 @@ msgstr ""
 msgid "Hibiscus"
 msgstr ""
 
-#: internal/emoji/catalog.go:486
+#: internal/emoji/catalog.go:487
 msgid "High voltage"
 msgstr ""
 
@@ -1341,7 +1341,7 @@ msgstr ""
 msgid "Horse face"
 msgstr ""
 
-#: internal/emoji/catalog.go:487
+#: internal/emoji/catalog.go:488
 msgid "Hundred points"
 msgstr ""
 
@@ -1369,7 +1369,7 @@ msgstr ""
 msgid "Indentation"
 msgstr ""
 
-#: internal/emoji/catalog.go:519
+#: internal/emoji/catalog.go:520
 msgid "India"
 msgstr ""
 
@@ -1393,15 +1393,15 @@ msgstr ""
 msgid "Interval position {0} of {1}"
 msgstr ""
 
-#: internal/emoji/catalog.go:520
+#: internal/emoji/catalog.go:521
 msgid "Ireland"
 msgstr ""
 
-#: internal/emoji/catalog.go:521
+#: internal/emoji/catalog.go:522
 msgid "Israel"
 msgstr ""
 
-#: internal/emoji/catalog.go:522
+#: internal/emoji/catalog.go:523
 msgid "Italy"
 msgstr ""
 
@@ -1409,7 +1409,7 @@ msgstr ""
 msgid "Jack o'lantern"
 msgstr ""
 
-#: internal/emoji/catalog.go:523
+#: internal/emoji/catalog.go:524
 msgid "Japan"
 msgstr ""
 
@@ -1577,7 +1577,7 @@ msgstr ""
 msgid "Magic"
 msgstr ""
 
-#: internal/emoji/catalog.go:473
+#: internal/emoji/catalog.go:474
 msgid "Magic wand"
 msgstr ""
 
@@ -1605,7 +1605,7 @@ msgstr ""
 msgid "Melting face"
 msgstr ""
 
-#: internal/emoji/catalog.go:496
+#: internal/emoji/catalog.go:497
 msgid "Mending heart"
 msgstr ""
 
@@ -1617,7 +1617,7 @@ msgstr ""
 msgid "Metronome"
 msgstr ""
 
-#: internal/emoji/catalog.go:524
+#: internal/emoji/catalog.go:525
 msgid "Mexico"
 msgstr ""
 
@@ -1745,7 +1745,7 @@ msgstr ""
 msgid "Nerd Face"
 msgstr ""
 
-#: internal/emoji/catalog.go:525
+#: internal/emoji/catalog.go:526
 msgid "Netherlands"
 msgstr ""
 
@@ -1809,7 +1809,7 @@ msgstr ""
 msgid "None visible"
 msgstr ""
 
-#: internal/emoji/catalog.go:526
+#: internal/emoji/catalog.go:527
 msgid "Norway"
 msgstr ""
 
@@ -1873,7 +1873,7 @@ msgstr ""
 msgid "Optical disk"
 msgstr ""
 
-#: internal/emoji/catalog.go:504
+#: internal/emoji/catalog.go:505
 msgid "Orange Heart"
 msgstr ""
 
@@ -1913,6 +1913,10 @@ msgstr ""
 msgid "Parrot"
 msgstr ""
 
+#: internal/emoji/catalog.go:471
+msgid "Party popper"
+msgstr ""
+
 #: internal/emoji/catalog.go:53
 msgid "Partying face"
 msgstr ""
@@ -1925,7 +1929,7 @@ msgstr ""
 msgid "Paw Prints"
 msgstr ""
 
-#: internal/emoji/catalog.go:488
+#: internal/emoji/catalog.go:489
 msgid "Peace"
 msgstr ""
 
@@ -1985,7 +1989,7 @@ msgstr ""
 msgid "Pineapple"
 msgstr ""
 
-#: internal/emoji/catalog.go:505
+#: internal/emoji/catalog.go:506
 msgid "Pink Heart"
 msgstr ""
 
@@ -1997,7 +2001,7 @@ msgstr ""
 msgid "Pizza"
 msgstr ""
 
-#: internal/emoji/catalog.go:475
+#: internal/emoji/catalog.go:476
 msgid "Piñata"
 msgstr ""
 
@@ -2009,7 +2013,7 @@ msgstr ""
 msgid "Plugins"
 msgstr ""
 
-#: internal/emoji/catalog.go:527
+#: internal/emoji/catalog.go:528
 msgid "Poland"
 msgstr ""
 
@@ -2033,7 +2037,7 @@ msgstr ""
 msgid "Popcorn"
 msgstr ""
 
-#: internal/emoji/catalog.go:528
+#: internal/emoji/catalog.go:529
 msgid "Portugal"
 msgstr ""
 
@@ -2085,7 +2089,7 @@ msgstr ""
 msgid "Punctuation profile"
 msgstr ""
 
-#: internal/emoji/catalog.go:500
+#: internal/emoji/catalog.go:501
 msgid "Purple heart"
 msgstr ""
 
@@ -2241,7 +2245,7 @@ msgstr ""
 msgid "Rhinoceros"
 msgstr ""
 
-#: internal/emoji/catalog.go:472
+#: internal/emoji/catalog.go:473
 msgid "Ribbon"
 msgstr ""
 
@@ -2265,7 +2269,7 @@ msgstr ""
 msgid "Robot"
 msgstr ""
 
-#: internal/emoji/catalog.go:489
+#: internal/emoji/catalog.go:490
 msgid "Rock on"
 msgstr ""
 
@@ -2301,7 +2305,7 @@ msgstr ""
 msgid "Running Shirt"
 msgstr ""
 
-#: internal/emoji/catalog.go:529
+#: internal/emoji/catalog.go:530
 msgid "Russia"
 msgstr ""
 
@@ -2493,7 +2497,7 @@ msgstr ""
 msgid "Skull"
 msgstr ""
 
-#: internal/emoji/catalog.go:490
+#: internal/emoji/catalog.go:491
 msgid "Skull crossbones"
 msgstr ""
 
@@ -2573,11 +2577,11 @@ msgstr ""
 msgid "Sound enabled"
 msgstr ""
 
-#: internal/emoji/catalog.go:530
+#: internal/emoji/catalog.go:531
 msgid "South Africa"
 msgstr ""
 
-#: internal/emoji/catalog.go:531
+#: internal/emoji/catalog.go:532
 msgid "South Korea"
 msgstr ""
 
@@ -2585,11 +2589,11 @@ msgstr ""
 msgid "Spaghetti"
 msgstr ""
 
-#: internal/emoji/catalog.go:532
+#: internal/emoji/catalog.go:533
 msgid "Spain"
 msgstr ""
 
-#: internal/emoji/catalog.go:491
+#: internal/emoji/catalog.go:492
 msgid "Sparkles"
 msgstr ""
 
@@ -2657,7 +2661,7 @@ msgstr ""
 msgid "Stairs"
 msgstr ""
 
-#: internal/emoji/catalog.go:492
+#: internal/emoji/catalog.go:493
 msgid "Star"
 msgstr ""
 
@@ -2733,15 +2737,15 @@ msgstr ""
 msgid "Swan"
 msgstr ""
 
-#: internal/emoji/catalog.go:533
+#: internal/emoji/catalog.go:534
 msgid "Sweden"
 msgstr ""
 
-#: internal/emoji/catalog.go:534
+#: internal/emoji/catalog.go:535
 msgid "Switzerland"
 msgstr ""
 
-#: internal/emoji/catalog.go:493
+#: internal/emoji/catalog.go:494
 msgid "Sword"
 msgstr ""
 
@@ -2889,7 +2893,7 @@ msgstr ""
 msgid "Tumbler Glass"
 msgstr ""
 
-#: internal/emoji/catalog.go:466 internal/emoji/catalog.go:535
+#: internal/emoji/catalog.go:466 internal/emoji/catalog.go:536
 msgid "Turkey"
 msgstr ""
 
@@ -2901,7 +2905,7 @@ msgstr ""
 msgid "Turtle"
 msgstr ""
 
-#: internal/emoji/catalog.go:536
+#: internal/emoji/catalog.go:537
 msgid "Ukraine"
 msgstr ""
 
@@ -2925,11 +2929,11 @@ msgstr ""
 msgid "Unicorn"
 msgstr ""
 
-#: internal/emoji/catalog.go:537
+#: internal/emoji/catalog.go:538
 msgid "United Kingdom"
 msgstr ""
 
-#: internal/emoji/catalog.go:538
+#: internal/emoji/catalog.go:539
 msgid "United States"
 msgstr ""
 
@@ -3053,7 +3057,7 @@ msgstr ""
 msgid "White Flower"
 msgstr ""
 
-#: internal/emoji/catalog.go:503
+#: internal/emoji/catalog.go:504
 msgid "White heart"
 msgstr ""
 
@@ -3101,7 +3105,7 @@ msgstr ""
 msgid "Yawning face"
 msgstr ""
 
-#: internal/emoji/catalog.go:497
+#: internal/emoji/catalog.go:498
 msgid "Yellow heart"
 msgstr ""
 

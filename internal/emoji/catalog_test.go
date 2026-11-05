@@ -107,11 +107,11 @@ func TestExpandedCatalogCategoriesAndUniqueEmojiIDs(t *testing.T) {
 			t.Fatal("missing category", id)
 		}
 	}
-	if len(emojiIDs) != 500 {
+	if len(emojiIDs) != 501 {
 		t.Fatal("expanded catalog has the wrong size", len(emojiIDs))
 	}
-	if !emojiIDs["🐐"] {
-		t.Fatal("goat emoji missing")
+	if !emojiIDs["🐐"] || !emojiIDs["🎉"] {
+		t.Fatal("goat or party popper emoji missing")
 	}
 }
 

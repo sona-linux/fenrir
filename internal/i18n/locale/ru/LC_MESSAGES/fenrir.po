@@ -141,7 +141,7 @@ msgstr "Псевдоним приложения скопирован в буфе
 msgid "Applications"
 msgstr "Приложения"
 
-#: internal/emoji/catalog.go:508
+#: internal/emoji/catalog.go:509
 msgid "Argentina"
 msgstr "Аргентина"
 
@@ -162,7 +162,7 @@ msgstr "Формат атрибутов"
 msgid "Attributes"
 msgstr "Атрибуты"
 
-#: internal/emoji/catalog.go:509
+#: internal/emoji/catalog.go:510
 msgid "Australia"
 msgstr "Австралия"
 
@@ -222,7 +222,7 @@ msgstr "Бублик"
 msgid "Baguette Bread"
 msgstr "Багет"
 
-#: internal/emoji/catalog.go:471
+#: internal/emoji/catalog.go:472
 msgid "Balloon"
 msgstr "Воздушный шар"
 
@@ -282,7 +282,7 @@ msgstr "Пиво"
 msgid "Beetle"
 msgstr "Жук"
 
-#: internal/emoji/catalog.go:510
+#: internal/emoji/catalog.go:511
 msgid "Belgium"
 msgstr "Бельгия"
 
@@ -302,7 +302,7 @@ msgstr "Праздничный торт"
 msgid "Black cat"
 msgstr "Чёрная кошка"
 
-#: internal/emoji/catalog.go:501
+#: internal/emoji/catalog.go:502
 msgid "Black heart"
 msgstr "Чёрное сердце"
 
@@ -318,7 +318,7 @@ msgstr "Рыба еж"
 msgid "Blowing kiss"
 msgstr "Воздушный поцелуй"
 
-#: internal/emoji/catalog.go:499
+#: internal/emoji/catalog.go:500
 msgid "Blue heart"
 msgstr "Синее сердце"
 
@@ -330,7 +330,7 @@ msgstr "Голубика"
 msgid "Boar"
 msgstr "Кабан"
 
-#: internal/emoji/catalog.go:479
+#: internal/emoji/catalog.go:480
 msgid "Bone"
 msgstr "Кость"
 
@@ -346,7 +346,7 @@ msgstr "Букет"
 msgid "Brain"
 msgstr "Мозг"
 
-#: internal/emoji/catalog.go:511
+#: internal/emoji/catalog.go:512
 msgid "Brazil"
 msgstr "Бразилия"
 
@@ -358,11 +358,11 @@ msgstr "Хлеб"
 msgid "Broccoli"
 msgstr "Брокколи"
 
-#: internal/emoji/catalog.go:494
+#: internal/emoji/catalog.go:495
 msgid "Broken heart"
 msgstr "Разбитое сердце"
 
-#: internal/emoji/catalog.go:502
+#: internal/emoji/catalog.go:503
 msgid "Brown heart"
 msgstr "Коричневое сердце"
 
@@ -410,7 +410,7 @@ msgstr "Фотоаппарат"
 msgid "Camera With Flash"
 msgstr "Фотоаппарат со вспышкой"
 
-#: internal/emoji/catalog.go:512
+#: internal/emoji/catalog.go:513
 msgid "Canada"
 msgstr "Канада"
 
@@ -447,7 +447,7 @@ msgstr "Морковь"
 msgid "Cat"
 msgstr "Кошка"
 
-#: internal/emoji/catalog.go:480
+#: internal/emoji/catalog.go:481
 msgid "Chains"
 msgstr "Цепи"
 
@@ -463,7 +463,7 @@ msgstr "Эхо символов"
 msgid "Chat message"
 msgstr "Сообщение чата"
 
-#: internal/emoji/catalog.go:481
+#: internal/emoji/catalog.go:482
 msgid "Checkmark"
 msgstr "Галочка"
 
@@ -483,7 +483,7 @@ msgstr "Цветок сакуры"
 msgid "Chestnut"
 msgstr "Каштан"
 
-#: internal/emoji/catalog.go:513
+#: internal/emoji/catalog.go:514
 msgid "China"
 msgstr "Китай"
 
@@ -766,7 +766,7 @@ msgstr "Скрещенные пальцы"
 msgid "Crying"
 msgstr "Плач"
 
-#: internal/emoji/catalog.go:474
+#: internal/emoji/catalog.go:475
 msgid "Crystal ball"
 msgstr "Хрустальный шар"
 
@@ -794,7 +794,7 @@ msgstr "Озвучивание курсора"
 msgid "Custard"
 msgstr "Пудинг"
 
-#: internal/emoji/catalog.go:482
+#: internal/emoji/catalog.go:483
 msgid "Dagger"
 msgstr "Кинжал"
 
@@ -827,7 +827,7 @@ msgstr "Настройки по умолчанию восстановлены"
 msgid "Delete channel"
 msgstr "Удалить канал"
 
-#: internal/emoji/catalog.go:514
+#: internal/emoji/catalog.go:515
 msgid "Denmark"
 msgstr "Дания"
 
@@ -955,7 +955,7 @@ msgstr "Слон"
 msgid "Elf"
 msgstr "Эльф"
 
-#: internal/emoji/catalog.go:553
+#: internal/emoji/catalog.go:554
 msgid "Emoji"
 msgstr "Эмодзи"
 
@@ -1069,11 +1069,11 @@ msgstr "Файл не существует."
 msgid "Film Projector"
 msgstr "Кинопроектор"
 
-#: internal/emoji/catalog.go:515
+#: internal/emoji/catalog.go:516
 msgid "Finland"
 msgstr "Финляндия"
 
-#: internal/emoji/catalog.go:483
+#: internal/emoji/catalog.go:484
 msgid "Fire"
 msgstr "Огонь"
 
@@ -1129,7 +1129,7 @@ msgstr "Дискета"
 msgid "Flying disc"
 msgstr "Летающий диск"
 
-#: internal/emoji/catalog.go:484
+#: internal/emoji/catalog.go:485
 msgid "Folded hands"
 msgstr "Сложенные ладони"
 
@@ -1165,7 +1165,7 @@ msgstr "Четырехлистный клевер"
 msgid "Fox"
 msgstr "Лиса"
 
-#: internal/emoji/catalog.go:516
+#: internal/emoji/catalog.go:517
 msgid "France"
 msgstr "Франция"
 
@@ -1185,7 +1185,7 @@ msgstr "Полнолуние"
 msgid "Genie"
 msgstr "Джинн"
 
-#: internal/emoji/catalog.go:517
+#: internal/emoji/catalog.go:518
 msgid "Germany"
 msgstr "Германия"
 
@@ -1241,7 +1241,7 @@ msgstr "Горилла"
 msgid "Grapes"
 msgstr "Виноград"
 
-#: internal/emoji/catalog.go:518
+#: internal/emoji/catalog.go:519
 msgid "Greece"
 msgstr "Греция"
 
@@ -1253,7 +1253,7 @@ msgstr "Зеленое яблоко"
 msgid "Green Salad"
 msgstr "Овощной салат"
 
-#: internal/emoji/catalog.go:498
+#: internal/emoji/catalog.go:499
 msgid "Green heart"
 msgstr "Зелёное сердце"
 
@@ -1297,7 +1297,7 @@ msgstr "Рукопожатие"
 msgid "Headphone"
 msgstr "Наушники"
 
-#: internal/emoji/catalog.go:476
+#: internal/emoji/catalog.go:477
 msgid "Headstone"
 msgstr "Надгробие"
 
@@ -1305,7 +1305,7 @@ msgstr "Надгробие"
 msgid "Health"
 msgstr "Здоровье"
 
-#: internal/emoji/catalog.go:485
+#: internal/emoji/catalog.go:486
 msgid "Heart"
 msgstr "Сердце"
 
@@ -1317,7 +1317,7 @@ msgstr "Глаза-сердечки"
 msgid "Heart hands"
 msgstr "Руки сердечком"
 
-#: internal/emoji/catalog.go:495
+#: internal/emoji/catalog.go:496
 msgid "Heart on fire"
 msgstr "Горящее сердце"
 
@@ -1341,7 +1341,7 @@ msgstr "Веточка"
 msgid "Hibiscus"
 msgstr "Гибискус"
 
-#: internal/emoji/catalog.go:486
+#: internal/emoji/catalog.go:487
 msgid "High voltage"
 msgstr "Высокое напряжение"
 
@@ -1369,7 +1369,7 @@ msgstr "Мед"
 msgid "Horse face"
 msgstr "Голова лошади"
 
-#: internal/emoji/catalog.go:487
+#: internal/emoji/catalog.go:488
 msgid "Hundred points"
 msgstr "Сто очков"
 
@@ -1397,7 +1397,7 @@ msgstr "Импортировать в буфер обмена"
 msgid "Indentation"
 msgstr "Отступы"
 
-#: internal/emoji/catalog.go:519
+#: internal/emoji/catalog.go:520
 msgid "India"
 msgstr "Индия"
 
@@ -1421,15 +1421,15 @@ msgstr "Внутренний интерфейс"
 msgid "Interval position {0} of {1}"
 msgstr "Позиция интервала {0} из {1}"
 
-#: internal/emoji/catalog.go:520
+#: internal/emoji/catalog.go:521
 msgid "Ireland"
 msgstr "Ирландия"
 
-#: internal/emoji/catalog.go:521
+#: internal/emoji/catalog.go:522
 msgid "Israel"
 msgstr "Израиль"
 
-#: internal/emoji/catalog.go:522
+#: internal/emoji/catalog.go:523
 msgid "Italy"
 msgstr "Италия"
 
@@ -1437,7 +1437,7 @@ msgstr "Италия"
 msgid "Jack o'lantern"
 msgstr "Тыква на Хэллоуин"
 
-#: internal/emoji/catalog.go:523
+#: internal/emoji/catalog.go:524
 msgid "Japan"
 msgstr "Япония"
 
@@ -1606,7 +1606,7 @@ msgstr "Маг"
 msgid "Magic"
 msgstr "Магия"
 
-#: internal/emoji/catalog.go:473
+#: internal/emoji/catalog.go:474
 msgid "Magic wand"
 msgstr "Волшебная палочка"
 
@@ -1634,7 +1634,7 @@ msgstr "Механическая нога"
 msgid "Melting face"
 msgstr "Тающее лицо"
 
-#: internal/emoji/catalog.go:496
+#: internal/emoji/catalog.go:497
 msgid "Mending heart"
 msgstr "Заживающее сердце"
 
@@ -1646,7 +1646,7 @@ msgstr "Русалка"
 msgid "Metronome"
 msgstr "Метроном"
 
-#: internal/emoji/catalog.go:524
+#: internal/emoji/catalog.go:525
 msgid "Mexico"
 msgstr "Мексика"
 
@@ -1777,7 +1777,7 @@ msgstr "Галстук"
 msgid "Nerd Face"
 msgstr "Очкарик"
 
-#: internal/emoji/catalog.go:525
+#: internal/emoji/catalog.go:526
 msgid "Netherlands"
 msgstr "Нидерланды"
 
@@ -1846,7 +1846,7 @@ msgstr "Нет слова"
 msgid "None visible"
 msgstr "Ничего не видно"
 
-#: internal/emoji/catalog.go:526
+#: internal/emoji/catalog.go:527
 msgid "Norway"
 msgstr "Норвегия"
 
@@ -1911,7 +1911,7 @@ msgstr "Необходимы одна или две ментки."
 msgid "Optical disk"
 msgstr "Оптический диск"
 
-#: internal/emoji/catalog.go:504
+#: internal/emoji/catalog.go:505
 msgid "Orange Heart"
 msgstr "Оранжевое сердце"
 
@@ -1951,6 +1951,10 @@ msgstr "Морда панды"
 msgid "Parrot"
 msgstr "Попугай"
 
+#: internal/emoji/catalog.go:471
+msgid "Party popper"
+msgstr "Хлопушка"
+
 #: internal/emoji/catalog.go:53
 msgid "Partying face"
 msgstr "Лицо на празднике"
@@ -1963,7 +1967,7 @@ msgstr "Проход"
 msgid "Paw Prints"
 msgstr "Следы животного"
 
-#: internal/emoji/catalog.go:488
+#: internal/emoji/catalog.go:489
 msgid "Peace"
 msgstr "Мир"
 
@@ -2023,7 +2027,7 @@ msgstr "Жест «мало»"
 msgid "Pineapple"
 msgstr "Ананас"
 
-#: internal/emoji/catalog.go:505
+#: internal/emoji/catalog.go:506
 msgid "Pink Heart"
 msgstr "Розовое сердце"
 
@@ -2035,7 +2039,7 @@ msgstr "Высота голоса"
 msgid "Pizza"
 msgstr "Пицца"
 
-#: internal/emoji/catalog.go:475
+#: internal/emoji/catalog.go:476
 msgid "Piñata"
 msgstr "Пиньята"
 
@@ -2047,7 +2051,7 @@ msgstr "Умоляющее лицо"
 msgid "Plugins"
 msgstr "Плагины"
 
-#: internal/emoji/catalog.go:527
+#: internal/emoji/catalog.go:528
 msgid "Poland"
 msgstr "Польша"
 
@@ -2071,7 +2075,7 @@ msgstr "Какашка"
 msgid "Popcorn"
 msgstr "Попкорн"
 
-#: internal/emoji/catalog.go:528
+#: internal/emoji/catalog.go:529
 msgid "Portugal"
 msgstr "Португалия"
 
@@ -2125,7 +2129,7 @@ msgstr "Уровень пунктуации"
 msgid "Punctuation profile"
 msgstr "Профиль пунктуации"
 
-#: internal/emoji/catalog.go:500
+#: internal/emoji/catalog.go:501
 msgid "Purple heart"
 msgstr "Фиолетовое сердце"
 
@@ -2281,7 +2285,7 @@ msgstr "Минимальное число повторяющихся симво�
 msgid "Rhinoceros"
 msgstr "Носорог"
 
-#: internal/emoji/catalog.go:472
+#: internal/emoji/catalog.go:473
 msgid "Ribbon"
 msgstr "Лента"
 
@@ -2305,7 +2309,7 @@ msgstr "Печеный сладкий картофель"
 msgid "Robot"
 msgstr "Робот"
 
-#: internal/emoji/catalog.go:489
+#: internal/emoji/catalog.go:490
 msgid "Rock on"
 msgstr "Рокерский жест"
 
@@ -2341,7 +2345,7 @@ msgstr "Регби"
 msgid "Running Shirt"
 msgstr "Футболка для бега"
 
-#: internal/emoji/catalog.go:529
+#: internal/emoji/catalog.go:530
 msgid "Russia"
 msgstr "Россия"
 
@@ -2538,7 +2542,7 @@ msgstr "Лыжи"
 msgid "Skull"
 msgstr "Череп"
 
-#: internal/emoji/catalog.go:490
+#: internal/emoji/catalog.go:491
 msgid "Skull crossbones"
 msgstr "Череп с костями"
 
@@ -2618,11 +2622,11 @@ msgstr "Звук"
 msgid "Sound enabled"
 msgstr "Звук включён"
 
-#: internal/emoji/catalog.go:530
+#: internal/emoji/catalog.go:531
 msgid "South Africa"
 msgstr "Южная Африка"
 
-#: internal/emoji/catalog.go:531
+#: internal/emoji/catalog.go:532
 msgid "South Korea"
 msgstr "Южная Корея"
 
@@ -2630,11 +2634,11 @@ msgstr "Южная Корея"
 msgid "Spaghetti"
 msgstr "Спагетти"
 
-#: internal/emoji/catalog.go:532
+#: internal/emoji/catalog.go:533
 msgid "Spain"
 msgstr "Испания"
 
-#: internal/emoji/catalog.go:491
+#: internal/emoji/catalog.go:492
 msgid "Sparkles"
 msgstr "Искры"
 
@@ -2702,7 +2706,7 @@ msgstr "Кит с фонтаном"
 msgid "Stairs"
 msgstr "Лестница"
 
-#: internal/emoji/catalog.go:492
+#: internal/emoji/catalog.go:493
 msgid "Star"
 msgstr "Звезда"
 
@@ -2778,15 +2782,15 @@ msgstr "Суши"
 msgid "Swan"
 msgstr "Лебедь"
 
-#: internal/emoji/catalog.go:533
+#: internal/emoji/catalog.go:534
 msgid "Sweden"
 msgstr "Швеция"
 
-#: internal/emoji/catalog.go:534
+#: internal/emoji/catalog.go:535
 msgid "Switzerland"
 msgstr "Швейцария"
 
-#: internal/emoji/catalog.go:493
+#: internal/emoji/catalog.go:494
 msgid "Sword"
 msgstr "Меч"
 
@@ -2934,7 +2938,7 @@ msgstr "Тюльпан"
 msgid "Tumbler Glass"
 msgstr "Стакан с виски"
 
-#: internal/emoji/catalog.go:466 internal/emoji/catalog.go:535
+#: internal/emoji/catalog.go:466 internal/emoji/catalog.go:536
 msgid "Turkey"
 msgstr "Индейка"
 
@@ -2946,7 +2950,7 @@ msgstr "Выключить оконный режим"
 msgid "Turtle"
 msgstr "Черепаха"
 
-#: internal/emoji/catalog.go:536
+#: internal/emoji/catalog.go:537
 msgid "Ukraine"
 msgstr "Украина"
 
@@ -2975,11 +2979,11 @@ msgstr "Отменить"
 msgid "Unicorn"
 msgstr "Единорог"
 
-#: internal/emoji/catalog.go:537
+#: internal/emoji/catalog.go:538
 msgid "United Kingdom"
 msgstr "Великобритания"
 
-#: internal/emoji/catalog.go:538
+#: internal/emoji/catalog.go:539
 msgid "United States"
 msgstr "Соединённые Штаты"
 
@@ -3108,7 +3112,7 @@ msgstr "Кит"
 msgid "White Flower"
 msgstr "Белый цветок"
 
-#: internal/emoji/catalog.go:503
+#: internal/emoji/catalog.go:504
 msgid "White heart"
 msgstr "Белое сердце"
 
@@ -3156,7 +3160,7 @@ msgstr "Эхо слов"
 msgid "Yawning face"
 msgstr "Зевающее лицо"
 
-#: internal/emoji/catalog.go:497
+#: internal/emoji/catalog.go:498
 msgid "Yellow heart"
 msgstr "Жёлтое сердце"
 
