@@ -330,8 +330,11 @@ echo "ls" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 ```
 
 The standard socket routes reader descendants to their ancestor reader. For
-reattached terminal sessions or detached helpers, it matches the caller's
-`WINDOWID` and `DISPLAY` to a unique terminal reader owned by the same user.
+GNU Screen sessions, it follows the server's current display terminals and
+their reader ancestry, so reattachment does not depend on Screen's inherited
+`WINDOWID`. Detached sessions and sessions attached to multiple readers return
+a routing error. For other detached helpers, it matches the caller's `WINDOWID`
+and `DISPLAY` to a unique terminal reader owned by the same user.
 Requests from a Linux virtual console reach the console reader, subject to
 its usual authorization. Missing or ambiguous identity produces a routing
 error; a sole unrelated reader is never selected as a default. Instance
@@ -362,8 +365,9 @@ and Escape or the Close button to return to the application. Reopen the list
 to include messages received while it was open.
 
 Detached notifiers must identify the intended reader, using its private socket
-when needed. Check socket replies for routing errors; changing `say` to `notify`
-does not repair an outdated `WINDOWID` in a long-running notifier.
+when needed. Check socket replies for routing errors. GNU Screen callers use
+their current attachment; other long-running notifiers must keep their terminal
+identity current. Both `say` and `notify` use these routing rules.
 
 `command application ID` selects an override for the reader's active terminal,
 like Fenrir+A. IDs are `default`, `networkmanager`, `ninjam`, `rogue`, and `codex`.
