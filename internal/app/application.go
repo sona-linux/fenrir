@@ -50,6 +50,7 @@ type application struct {
 	prompts       *prompt.Detector
 	settings      applicationSettings
 	quick         *quickSettings
+	notifications []notification
 	saver         *settingsSaver
 	speechPending bool
 	speechResults chan speechChangeResult

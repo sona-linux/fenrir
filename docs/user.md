@@ -645,6 +645,23 @@ script list.
 
 ## Remote control
 
+### Notifications
+
+Send `command notify TEXT` to speak and remember a notification. **Fenrir+N**
+repeats the most recent notification. **Fenrir+Control+N** opens a list of the
+latest 100 notifications for this reader session, newest first. Each message
+is followed by its received time, formatted using the current Presentation
+Time and date preference. For example, `Hello world 01:38 PM` with 12-hour time,
+or `Hello world 13:38` with 24-hour time.
+
+Use Up/Down to browse, Enter to repeat the selected entry, and Escape or the
+Close button to leave. Tab and Shift+Tab move between controls. The list is a
+snapshot; reopen it to include new arrivals. History is cleared when the reader
+exits. Notifications received while muted or temporarily silenced are still
+remembered. Self-voicing through `command say TEXT` does not add notifications.
+
+### Socket commands
+
 Unix socket remote control is enabled by default. The standard socket is
 `/tmp/fenrirscreenreader-daemon.sock`, and instances also have private sockets
 `/tmp/fenrirscreenreader-<pid>.sock`. Set `remote.socket_file` for a custom socket.
@@ -654,6 +671,7 @@ Use `ls` to discover instances. Use a private socket to address one reader:
 ```bash
 echo "ls" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "command say Hello" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
+echo "command notify Hello world" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "command interrupt" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "setting set reading#mode=highlight" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 ```
@@ -687,6 +705,12 @@ Set `remote.enabled = false` to disable the service. Command and setting
 requests have separate switches, `enable_command_remote` and
 `enable_settings_remote`. Requests are authorized against the caller's account;
 console self-voicing also allows an account logged into the active console.
+
+Notifications use the same routing and command authorization as self-voicing.
+A detached notifier with an outdated `WINDOWID` may fail to identify a reader.
+Target the intended private socket in that case and check returned errors;
+successful delivery returns an empty reply. Do not select an arbitrary socket
+when several readers are running.
 
 ## Command-line options
 

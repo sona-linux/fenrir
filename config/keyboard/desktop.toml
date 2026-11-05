@@ -4,6 +4,16 @@
 version = 1
 
 [[bindings]]
+name = "Last notification"
+keys = ["FENRIR", "N"]
+command = "last_notification"
+
+[[bindings]]
+name = "Notification history"
+keys = ["FENRIR", "CTRL", "N"]
+command = "notification_history"
+
+[[bindings]]
 name = "Tracking mode"
 keys = ["FENRIR", "KPASTERISK"]
 command = "toggle_highlight_tracking"

@@ -24,6 +24,8 @@ type ID string
 const (
 	Time                  ID = "time"
 	Date                  ID = "date"
+	LastNotification      ID = "last_notification"
+	NotificationHistory   ID = "notification_history"
 	PreviousLine          ID = "previous_line"
 	CurrentLine           ID = "current_line"
 	NextLine              ID = "next_line"
