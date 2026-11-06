@@ -70,12 +70,13 @@ func TestReaderDiagnosticsCursorAndStatusWithoutText(t *testing.T) {
 	next := fixture("PRIVATE first", "PRIVATE second", "2/2 PRIVATE")
 	next.Y = 1
 	r.Note_input(true, false, false)
-	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{{Text: "PRIVATE second"}}) {
+	want := []presentation.Message{presentation.Character_message('2'), {Text: "PRIVATE second"}}
+	if got := r.Update(next); !reflect.DeepEqual(got, want) {
 		t.Fatal("diagnostics changed cursor feedback", got)
 	}
 	check_update_record(t, log, map[string]string{
 		"cursor": "[0,1]", "previous_cursor": "[0,0]", "mode": `"cursor"`,
-		"text_rows": "[2]", "text_cells": "1", "messages": "1", "message_lengths": "[14]",
+		"text_rows": "[2]", "text_cells": "1", "messages": "2", "message_lengths": "[1,14]",
 		"path": `"screen-changes"`, "review": "false", "cursor_echo": "true",
 	})
 	log.Reset()
