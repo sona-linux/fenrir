@@ -647,9 +647,16 @@ script list.
 
 ### Notifications
 
-Send `command notify TEXT` to speak and remember a notification. **Fenrir+N**
-repeats the most recent notification. **Fenrir+Control+N** opens a list of the
-latest 100 notifications for this reader session, newest first. Each message
+Send `command notify TEXT` to speak and remember a notification. When sounds
+are enabled and their volume is above zero, Fenrir plays the theme's
+`notification` cue (`notification.wav` in the default theme), waits for the
+audio output to drain, then speaks the message. Sound playback runs outside
+the input loop. Missing or failed sound output leaves speech available.
+Speech mute or temporary silence keeps the sound and history, with no spoken
+message. Recalling a notification does not replay its sound.
+
+**Fenrir+N** repeats the most recent notification. **Fenrir+Control+N** opens
+a list of the latest 100 notifications for this reader session, newest first. Each message
 is followed by its received time, formatted using the current Presentation
 Time and date preference. For example, `Hello world 01:38 PM` with 12-hour time,
 or `Hello world 13:38` with 24-hour time.

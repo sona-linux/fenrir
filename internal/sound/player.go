@@ -19,6 +19,7 @@ import (
 
 type soundBackend interface {
 	Play(presentation.Cue) bool
+	Play_wait(context.Context, presentation.Cue) error
 	Play_progress(float64) bool
 	Play_indentation(int) bool
 	Discard_progress()
@@ -155,6 +156,13 @@ func (p *Player) Play(cue presentation.Cue) bool {
 		return connection.backend.Play(cue)
 	}
 	return false
+}
+
+func (p *Player) Play_wait(ctx context.Context, cue presentation.Cue) error {
+	if connection := p.connection.Load(); connection != nil {
+		return connection.backend.Play_wait(ctx, cue)
+	}
+	return nil
 }
 
 func (p *Player) Play_progress(value float64) bool {

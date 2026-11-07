@@ -62,6 +62,19 @@ func (s *Service) run_pcm(pcm pcmOutput) error {
 		case <-tick.C:
 		}
 		count, err := s.read_samples(samples)
+		if err == errNotificationDrain {
+			request := s.draining
+			s.draining = nil
+			if err := s.drain_notification(request, func(ctx context.Context) error {
+				if err := s.drain_pcm(ctx, pcm); err != nil {
+					return err
+				}
+				return pcm.prepare()
+			}); err != nil {
+				return err
+			}
+			continue
+		}
 		if err == pulse.EndOfData {
 			ctx, cancel := context.WithTimeout(context.Background(), pcmTimeout)
 			defer cancel()

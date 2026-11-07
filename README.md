@@ -355,8 +355,9 @@ echo "setting set reading#mode=highlight" | socat - UNIX-CLIENT:/tmp/fenrirscree
 Set `remote.enabled = false` to disable remote control. Command and settings
 requests can also be enabled separately in the `[remote]` section.
 
-`command notify TEXT` speaks a notification and retains it for **Fenrir+N** and
-**Fenrir+Control+N**. History holds the latest 100 notifications for this reader
+`command notify TEXT` plays `notification.wav` when sounds are enabled, waits
+for the sound to finish, then speaks the notification. It retains the message
+for **Fenrir+N** and **Fenrir+Control+N**. History holds the latest 100 notifications for this reader
 session, including messages received while speech is muted or temporarily
 silenced. `command say TEXT` remains self-voicing and does not add history.
 Received times use the current time format in Presentation's Time and date

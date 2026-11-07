@@ -55,6 +55,7 @@ type Service struct {
 	parameters           *Parameters
 	generation, canceled uint64
 	muted, closed        bool
+	beforeCancel         context.CancelFunc
 	wake, cancelWake     chan struct{}
 	done                 chan struct{}
 	errors               chan error
@@ -90,6 +91,7 @@ func (s *Service) Replace(transport Transport) error {
 
 type utterance struct {
 	text       string
+	before     func(context.Context)
 	queuedAt   time.Time
 	pitch      *int
 	parameters *Parameters
@@ -130,6 +132,12 @@ func (s *Service) Configure(parameters Parameters) {
 
 func (s *Service) Say(text string) {
 	s.enqueue(utterance{text: text})
+}
+
+// Say_after keeps a cancellable sound prelude and its speech in one FIFO
+// entry. Neither the prelude nor later speech runs on the input dispatcher.
+func (s *Service) Say_after(text string, before func(context.Context)) {
+	s.enqueue(utterance{text: text, before: before})
 }
 
 // Say_with_parameters previews one utterance without changing saved or live
@@ -176,6 +184,9 @@ func (s *Service) Interrupt() {
 }
 
 func (s *Service) interrupt() {
+	if s.beforeCancel != nil {
+		s.beforeCancel()
+	}
 	clear(s.queue)
 	s.queue = nil
 	s.generation++
@@ -342,10 +353,29 @@ func (s *Service) deliver() {
 			// must account for this send even if it hasn't reached the socket.
 			s.dispatch.Lock()
 			generation := s.generation
+			ctx := s.recoveryContext
+			var cancel context.CancelFunc
+			if item.before != nil {
+				ctx, cancel = context.WithCancel(ctx)
+			}
+			s.beforeCancel = cancel
 			s.mu.Unlock()
 			diagnostic.Timing("speech queue wait", item.queuedAt, "generation", generation)
+			if item.before != nil {
+				item.before(ctx)
+			}
+			if ctx.Err() != nil {
+				if cancel != nil {
+					cancel()
+				}
+				s.dispatch.Unlock()
+				continue
+			}
 			started := time.Now()
 			err := s.say(item, normalPitch, currentParameters)
+			if cancel != nil {
+				cancel()
+			}
 			diagnostic.Timing("speech send", started, "generation", generation)
 			s.dispatch.Unlock()
 			if err != nil {

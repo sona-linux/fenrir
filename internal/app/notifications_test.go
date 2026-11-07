@@ -20,7 +20,53 @@ import (
 	"git.stormux.org/storm/fenrir/internal/control"
 	"git.stormux.org/storm/fenrir/internal/input"
 	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/fenrir/internal/presentation"
 )
+
+func TestNotificationCuePrecedesSpeechAndOnlyPlaysForNewNotifications(t *testing.T) {
+	for _, mode := range []string{"enabled", "disabled", "zero volume", "missing cue", "unavailable", "muted", "silenced"} {
+		t.Run(mode, func(t *testing.T) {
+			a, voice := persistence_application(t, true)
+			voice.messages = nil
+			sounds := &fakeSounds{}
+			a.cues = sounds
+			switch mode {
+			case "disabled":
+				a.settings.live.Presentation.Sound.Enabled = false
+			case "zero volume":
+				a.settings.live.Presentation.Sound.Volume = 0
+			case "missing cue":
+				sounds.missing = map[presentation.Cue]bool{presentation.Notification: true}
+			case "unavailable":
+				a.cues = nil
+			case "muted":
+				a.muted, voice.muted = true, true
+			case "silenced":
+				a.temporarySilence = true
+			}
+			wantCue := mode == "enabled" || mode == "muted" || mode == "silenced"
+			voice.onSay = func(string) {
+				if wantCue && !reflect.DeepEqual(sounds.cues, []presentation.Cue{presentation.Notification}) {
+					t.Fatal("speech arrived before notification cue", sounds.cues)
+				}
+			}
+			if reply := runtime_request(a, "command notify Incoming message"); reply != "" {
+				t.Fatal(reply)
+			}
+			if (len(sounds.cues) == 1) != wantCue || len(a.notifications) != 1 {
+				t.Fatal("notification cue or history", sounds.cues, a.notifications)
+			}
+			if (len(voice.messages) == 1) != (mode != "muted" && mode != "silenced") {
+				t.Fatal("notification speech policy", voice.messages)
+			}
+			a.last_notification()
+			runtime_request(a, "command say Self-voice")
+			if (len(sounds.cues) == 1) != wantCue || len(a.notifications) != 1 {
+				t.Fatal("recall or self-voice replayed notification cue", sounds.cues, a.notifications)
+			}
+		})
+	}
+}
 
 func TestNotificationThroughPrivateSocket(t *testing.T) {
 	a, voice := persistence_application(t, true)
