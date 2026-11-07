@@ -5,54 +5,162 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
+	"os"
 	"strings"
+	"sync"
+	"syscall"
 	"time"
 
 	"git.stormux.org/storm/fenrir/internal/datetime"
 	"git.stormux.org/storm/fenrir/internal/diagnostic"
 	"git.stormux.org/storm/fenrir/internal/i18n"
 	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/fenrir/internal/notifications"
 	"git.stormux.org/storm/fenrir/internal/presentation"
 )
 
-const notificationLimit = 100
+const notificationLimit = notifications.Limit
+const notificationSoundInterval = notifications.SoundInterval
+
+// The speech worker and muted notifications on the event loop share this gate.
+// Check at playback admission so queued messages cannot accumulate sound waits.
+type notificationSoundGate struct {
+	mu       sync.Mutex
+	lastPlay time.Time
+}
+
+func (g *notificationSoundGate) allow(now time.Time) bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if !g.lastPlay.IsZero() && now.Sub(g.lastPlay) < notificationSoundInterval {
+		return false
+	}
+	g.lastPlay = now
+	return true
+}
 
 type notification struct {
 	text     string
 	received time.Time
 }
 
-// Notifications belong to this reader session, independently of self-voicing
-// and the last speech echo. Keep them even when speech is silenced or muted.
+// Share only the active console account's history with its terminal readers.
+// On graphical VTs keep the previous account until a text console is active.
+func (a *application) share_notification_history(terminal int, active bool) {
+	if !a.options.SharedNotifications {
+		return
+	}
+	uid := os.Geteuid()
+	if uid == 0 && !a.options.TerminalMode {
+		if !active && a.notificationHistory != nil {
+			return
+		}
+		info, err := os.Stat(fmt.Sprintf("/dev/tty%d", terminal))
+		if err != nil {
+			a.clear_notification_user()
+			return
+		}
+		stat, ok := info.Sys().(*syscall.Stat_t)
+		if !ok {
+			a.clear_notification_user()
+			return
+		}
+		uid = int(stat.Uid)
+	}
+	a.select_notification_user(uid)
+}
+
+func (a *application) select_notification_user(uid int) {
+	if previous := a.notificationHistory; previous != nil && previous.UID == uid {
+		return
+	}
+	a.clear_notification_user()
+	a.notificationHistory = notifications.New(a.ctx, uid, a.options.NotificationNamespace)
+}
+
+func (a *application) clear_notification_user() {
+	if previous := a.notificationHistory; previous != nil {
+		a.voice.Interrupt()
+		a.ui.close()
+		a.notificationClosers.Go(previous.Close)
+	}
+	a.notifications = nil
+	a.notificationHistory = nil
+}
+
+// Snapshot updates are deliberately silent: never call notify, present, or the
+// sound service while incorporating another reader's history.
+func (a *application) refresh_notification_history() {
+	if a.notificationHistory == nil {
+		return
+	}
+	state := a.notificationHistory.Snapshot()
+	a.notifications = make([]notification, 0, len(state.Entries))
+	for _, entry := range state.Entries {
+		a.notifications = append(a.notifications, notification{text: entry.Text, received: entry.Received.In(time.Local)})
+	}
+}
+
+// Only a targeted notification calls this method. Shared snapshots update
+// history separately, without automatic speech or sound.
 func (a *application) notify(text string, received time.Time) {
 	text = strings.TrimSpace(text)
 	if text == "" {
 		return
 	}
-	if len(a.notifications) == notificationLimit {
-		copy(a.notifications, a.notifications[1:])
-		a.notifications = a.notifications[:notificationLimit-1]
+	a.share_notification_history(a.lastTerminal, a.lastActive)
+	if a.notificationHistory != nil {
+		a.notificationHistory.Publish(text, received)
+		a.refresh_notification_history()
+	} else {
+		if len(a.notifications) == notificationLimit {
+			copy(a.notifications, a.notifications[1:])
+			a.notifications = a.notifications[:notificationLimit-1]
+		}
+		a.notifications = append(a.notifications, notification{text: text, received: received})
 	}
-	a.notifications = append(a.notifications, notification{text: text, received: received})
 	diagnostic.Record("notification received", "length", len(text), "retained", len(a.notifications))
 	if a.settings.live.Presentation.Sound.Enabled && a.settings.live.Presentation.Sound.Volume > 0 && a.cues != nil {
+		cues := a.cues
+		history := a.notificationHistory
 		if a.temporarySilence || a.muted {
-			a.play(presentation.Notification)
+			if history != nil {
+				history.Sound(func(ctx context.Context) { play_notification(ctx, cues) })
+			} else if a.notificationSound.allow(time.Now()) {
+				a.play(presentation.Notification)
+			}
 			return
 		}
-		cues := a.cues
+		gate := &a.notificationSound
 		a.voice.Say_after(text, func(ctx context.Context) {
-			if err := cues.Play_wait(ctx, presentation.Notification); err != nil && ctx.Err() == nil {
-				slog.Warn("notification sound incomplete", "error", err, "at", time.Now())
+			if ctx.Err() != nil {
+				return
 			}
+			if history != nil {
+				if !history.Claim_sound(ctx) {
+					return
+				}
+			} else if !gate.allow(time.Now()) {
+				return
+			}
+			play_notification(ctx, cues)
 		})
 		return
 	}
 	a.present(text, "")
 }
 
+func play_notification(ctx context.Context, cues SoundPlayer) {
+	if err := cues.Play_wait(ctx, presentation.Notification); err != nil && ctx.Err() == nil {
+		slog.Warn("notification sound incomplete", "error", err, "at", time.Now())
+	}
+}
+
 func (a *application) last_notification() {
+	a.share_notification_history(a.lastTerminal, a.lastActive)
+	a.refresh_notification_history()
 	if len(a.notifications) == 0 {
 		a.present(i18n.T("No notifications"), "")
 		return
@@ -61,6 +169,8 @@ func (a *application) last_notification() {
 }
 
 func (a *application) open_notifications() {
+	a.share_notification_history(a.lastTerminal, a.lastActive)
+	a.refresh_notification_history()
 	if len(a.notifications) == 0 {
 		a.present(i18n.T("No notifications"), "")
 		return

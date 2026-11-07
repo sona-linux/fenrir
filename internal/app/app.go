@@ -90,4 +90,7 @@ type RunOptions struct {
 	Remote           *control.Server
 	TerminalMode     bool
 	Spellcheck       *spellcheck.Service
+
+	SharedNotifications   bool
+	NotificationNamespace string // Private IPC namespace for native fixtures.
 }

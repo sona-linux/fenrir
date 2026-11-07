@@ -20,10 +20,12 @@ package app
 import (
 	"context"
 	"log/slog"
+	"sync"
 	"time"
 
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/i18n"
+	"git.stormux.org/storm/fenrir/internal/notifications"
 	"git.stormux.org/storm/fenrir/internal/preferences"
 	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/fenrir/internal/prompt"
@@ -57,6 +59,10 @@ type application struct {
 	overrideLoads chan func()
 	speechChoices chan preferences.Discovery
 	prepareSpeech func(config.Speech) (speech.Transport, error)
+
+	notificationSound   notificationSoundGate
+	notificationHistory *notifications.Client
+	notificationClosers sync.WaitGroup
 
 	muted, temporarySilence bool
 	quitting, quitAfterSave bool

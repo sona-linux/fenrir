@@ -34,6 +34,7 @@ func (a *application) read_screen() error {
 	if err != nil {
 		return err
 	}
+	a.share_notification_history(snapshot.Terminal, snapshot.Active)
 	if a.lastTerminal == 0 {
 		if snapshot.Active {
 			a.present(i18n.T("Start Fenrir"), presentation.Ready)
