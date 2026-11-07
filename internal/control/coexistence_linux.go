@@ -94,7 +94,13 @@ ancestry:
 		}
 	}
 	readers := append(slices.Clone(terminals), consoles...)
-	if reader, handled, err := attached_screen_reader("/proc", ancestors, uid, readers); handled {
+	lookup := s.screenReader
+	if lookup == nil {
+		lookup = func(ancestors []int, uid int, readers []instance) (instance, bool, error) {
+			return attached_screen_reader("/proc", ancestors, uid, readers)
+		}
+	}
+	if reader, handled, err := lookup(ancestors, uid, readers); handled {
 		if err != nil {
 			return "", err
 		}

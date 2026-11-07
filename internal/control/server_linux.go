@@ -59,6 +59,8 @@ type endpoint struct {
 	info     os.FileInfo
 }
 
+type screenLookup func(ancestors []int, uid int, readers []instance) (instance, bool, error)
+
 type Server struct {
 	ctx          context.Context
 	cancel       context.CancelFunc
@@ -69,6 +71,7 @@ type Server struct {
 	workers      sync.WaitGroup
 	clients      chan struct{}
 	registryPath string
+	screenReader screenLookup
 	stopOnce     sync.Once
 	done         chan struct{}
 }
@@ -81,8 +84,14 @@ func (s *Server) main_path() string {
 }
 
 func Open(ctx context.Context, options Options) (*Server, error) {
+	return open_server(ctx, options, nil)
+}
+
+// Keep process inspection injectable so fixture readers can exclude the host's
+// terminal ancestry while retaining real sockets, credentials and handoffs.
+func open_server(ctx context.Context, options Options, lookup screenLookup) (*Server, error) {
 	ctx, cancel := context.WithCancel(ctx)
-	s := &Server{ctx: ctx, cancel: cancel, options: options, requests: make(chan Request, 32), clients: make(chan struct{}, 8), done: make(chan struct{})}
+	s := &Server{ctx: ctx, cancel: cancel, options: options, screenReader: lookup, requests: make(chan Request, 32), clients: make(chan struct{}, 8), done: make(chan struct{})}
 	paths := []string{filepath.Join(filepath.Dir(s.main_path()), fmt.Sprintf("fenrirscreenreader-%d.sock", os.Getpid())), s.main_path()}
 	if options.SocketFile != "" {
 		paths = []string{options.SocketFile}
