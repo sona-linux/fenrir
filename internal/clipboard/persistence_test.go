@@ -225,3 +225,57 @@ func TestClearRemovesTemporaryHistoryLeftByInterruptedWrite(t *testing.T) {
 		t.Fatal("clear removed another history's file", err)
 	}
 }
+
+func TestPersistenceRetriesAfterHistoryLockTimeout(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "private", "terminal.json")
+	lock, err := acquire_history(path, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer lock.Close()
+	if err := save_history(path, Snapshot{Version: 1, Entries: []string{"shared"}}); err != nil {
+		t.Fatal(err)
+	}
+	store := New_persistence(path, true)
+	defer store.Close()
+	if !errors.Is(store.LoadErr, syscall.EWOULDBLOCK) {
+		t.Fatalf("expected startup lock contention, got %v", store.LoadErr)
+	}
+	select {
+	case err := <-store.Errors():
+		if !errors.Is(err, syscall.EWOULDBLOCK) {
+			t.Fatal(err)
+		}
+	case <-time.After(4 * time.Second):
+		t.Fatal("refresh did not time out on held lock")
+	}
+	if err := lock.Close(); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case update := <-store.Updates():
+		if !reflect.DeepEqual(update.State.Entries, []string{"shared"}) {
+			t.Fatal(update)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("history did not recover after lock release")
+	}
+	if err := store.Close(); err != nil {
+		t.Fatalf("recovered lock failure persisted at close: %v", err)
+	}
+}
+
+func TestEnableMergePreservesSavedSelection(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "private", "terminal.json")
+	state := Snapshot{Version: 1, Entries: []string{"newer", "selected"}, Selected: 1}
+	if err := save_history(path, state); err != nil {
+		t.Fatal(err)
+	}
+	update, err := apply_history(path, historyJob{action: "enable", state: Snapshot{Version: 1, Entries: []string{"retained"}}, limit: 10})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := update.State.Entries[update.State.Selected]; got != "selected" {
+		t.Fatalf("saved selection moved to %q", got)
+	}
+}

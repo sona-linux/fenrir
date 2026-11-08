@@ -19,6 +19,8 @@
 package app
 
 import (
+	"context"
+
 	"git.stormux.org/storm/fenrir/internal/clipboard"
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
@@ -51,6 +53,7 @@ type Keyboards interface {
 
 type Speaker interface {
 	Say(string)
+	Say_after(string, func(context.Context))
 	Say_with_pitch(text string, pitch int)
 	Configure(speech.Parameters)
 	Interrupt()
@@ -62,6 +65,7 @@ type Speaker interface {
 type SoundPlayer interface {
 	// Play reports whether the cue was accepted, so unavailable cues use speech.
 	Play(presentation.Cue) bool
+	Play_wait(context.Context, presentation.Cue) error
 	Play_progress(float64) bool
 	Play_indentation(int) bool
 	Discard_progress()
@@ -86,4 +90,7 @@ type RunOptions struct {
 	Remote           *control.Server
 	TerminalMode     bool
 	Spellcheck       *spellcheck.Service
+
+	SharedNotifications   bool
+	NotificationNamespace string // Private IPC namespace for native fixtures.
 }

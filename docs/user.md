@@ -645,6 +645,47 @@ script list.
 
 ## Remote control
 
+### Notifications
+
+Send `command notify TEXT` to speak and remember a notification. When sounds
+are enabled and their volume is above zero, Fenrir plays the theme's
+`notification` cue (`notification.wav` in the default theme), waits for the
+audio output to drain, then speaks the message. Sound playback runs outside
+the input loop. Missing or failed sound output leaves speech available.
+The cue plays at most once every 30 seconds across readers for the same user.
+Notifications during this cooldown are spoken without another sound or sound
+wait; skipped cues are not queued for later. Speech mute or temporary silence
+keeps history and allows the sound under the same cooldown, with no spoken message. Recalling
+a notification does not replay its sound.
+
+**Fenrir+N** repeats the most recent notification. **Fenrir+Control+N** opens
+a list of the latest 100 shared notifications, newest first. Each message
+is followed by its received time, formatted using the current Presentation
+Time and date preference. For example, `Hello world 01:38 PM` with 12-hour time,
+or `Hello world 13:38` with 24-hour time.
+
+Use Up/Down to browse, Enter to repeat the selected entry, and Escape or the
+Close button to leave. Tab and Shift+Tab move between controls. The list is a
+snapshot; reopen it to include new arrivals. Notifications received while muted
+or temporarily silenced are still remembered. Self-voicing through
+`command say TEXT` does not add notifications.
+
+History is shared across running readers for the same account on this machine.
+Only the targeted reader speaks and plays an eligible cue; the other readers
+receive silent history updates. You can recall those messages from any reader.
+The root console reader shares the owner of the active text console's history.
+Switching console users switches histories and closes the previous user's
+notification dialog. While a graphical VT is active, it keeps the last selected
+console account. A newly started reader loads existing history silently.
+
+Notification text stays in memory; sharing needs no additional daemon or init
+system service. A surviving reader takes over when the coordinating reader
+exits. History clears after the last reader for that account exits. A crash
+can lose the most recent updates if other readers have not received them yet.
+All participating copies must run a build with shared notification history.
+
+### Socket commands
+
 Unix socket remote control is enabled by default. The standard socket is
 `/tmp/fenrirscreenreader-daemon.sock`, and instances also have private sockets
 `/tmp/fenrirscreenreader-<pid>.sock`. Set `remote.socket_file` for a custom socket.
@@ -654,6 +695,7 @@ Use `ls` to discover instances. Use a private socket to address one reader:
 ```bash
 echo "ls" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "command say Hello" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
+echo "command notify Hello world" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "command interrupt" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "setting set reading#mode=highlight" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 ```
@@ -687,6 +729,16 @@ Set `remote.enabled = false` to disable the service. Command and setting
 requests have separate switches, `enable_command_remote` and
 `enable_settings_remote`. Requests are authorized against the caller's account;
 console self-voicing also allows an account logged into the active console.
+
+Notifications use the same routing and command authorization as self-voicing.
+For GNU Screen callers, Fenrir finds the session's current attached reader
+instead of relying on the server's original `WINDOWID`. Detached Screen sessions
+and sessions attached to multiple readers return a routing error. This requires
+the updated Fenrir binary in the instance owning the shared socket too.
+Other detached notifiers with outdated terminal identities may still fail to
+identify a reader. Target the intended private socket and check returned errors;
+successful delivery returns an empty reply. Do not select an arbitrary socket
+when several readers are running.
 
 ## Command-line options
 

@@ -110,6 +110,11 @@ type fakeSounds struct {
 
 func (f *fakeSounds) Set_volume(volume float64) { f.volume = volume }
 
+func (f *fakeSounds) Play_wait(_ context.Context, cue presentation.Cue) error {
+	f.Play(cue)
+	return nil
+}
+
 func (f *fakeSounds) Play(cue presentation.Cue) bool {
 	if f.missing[cue] {
 		return false
@@ -521,6 +526,13 @@ func (f *fakeVoice) Configure(parameters speech.Parameters) {
 
 func (f *fakeVoice) Say_with_pitch(text string, pitch int) {
 	f.Say(text)
+}
+
+func (f *fakeVoice) Say_after(text string, before func(context.Context)) {
+	if !f.muted {
+		before(context.Background())
+		f.Say(text)
+	}
 }
 
 func (f *fakeVoice) Say(text string) {

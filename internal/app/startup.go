@@ -26,6 +26,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"git.stormux.org/storm/fenrir/internal/audio"
 	"git.stormux.org/storm/fenrir/internal/clipboard"
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
@@ -44,13 +45,14 @@ import (
 // disabledVoice allows sound-only operation without opening a speech driver.
 type disabledVoice struct{}
 
-func (disabledVoice) Say(string)                  {}
-func (disabledVoice) Say_with_pitch(string, int)  {}
-func (disabledVoice) Configure(speech.Parameters) {}
-func (disabledVoice) Interrupt()                  {}
-func (disabledVoice) Toggle_mute() bool           { return true }
-func (disabledVoice) Errors() <-chan error        { return nil }
-func (disabledVoice) Close()                      {}
+func (disabledVoice) Say(string)                              {}
+func (disabledVoice) Say_after(string, func(context.Context)) {}
+func (disabledVoice) Say_with_pitch(string, int)              {}
+func (disabledVoice) Configure(speech.Parameters)             {}
+func (disabledVoice) Interrupt()                              {}
+func (disabledVoice) Toggle_mute() bool                       { return true }
+func (disabledVoice) Errors() <-chan error                    { return nil }
+func (disabledVoice) Close()                                  {}
 
 func Start(ctx context.Context, settings config.Settings, configPath string, bindings input.Layout) error {
 	return Start_with_ready(ctx, settings, configPath, bindings, nil)
@@ -126,26 +128,39 @@ func start(ctx context.Context, settings config.Settings, terminalMode bool, con
 	var voices Speaker = disabledVoice{}
 	var effectiveSpeech *config.Speech
 	if settings.Presentation.Speech.Enabled {
-		client, selected, err := open_speech(settings.Presentation.Speech)
+		var client speech.Transport
+		var selected config.Speech
+		waitingForSpeech := false
+		retryContext, cancel := context.WithTimeout(ctx, audio.RecoveryTimeout)
+		err := audio.Retry(retryContext, func(ctx context.Context) error {
+			var err error
+			client, selected, err = open_speech(ctx, settings.Presentation.Speech)
+			if err != nil && !waitingForSpeech && audio.Temporary(err) {
+				waitingForSpeech = true
+				slog.Warn("speech unavailable; waiting before acquiring keyboards", "error", err, "at", time.Now())
+			}
+			return err
+		}, audio.Temporary)
+		cancel()
 		effectiveSpeech = &selected
 		if err != nil {
 			return err
+		}
+		if waitingForSpeech {
+			slog.Info("speech connection ready", "at", time.Now())
 		}
 		voices = speech.New(client)
 		voices.Configure(speech_parameters(settings))
 	}
 	defer voices.Close()
 	var cues SoundPlayer
-	var player *sound.Service
+	var player *sound.Player
 	if settings.Presentation.Sound.Enabled {
 		home, err := os.UserHomeDir()
 		if err != nil {
 			return err
 		}
-		player, err = sound.Open(sound.Theme_paths(home, settings.Presentation.Sound.Theme), sound.Options{Driver: settings.Presentation.Sound.Driver, Device: settings.Presentation.Sound.Device, Volume: settings.Presentation.Sound.Volume})
-		if err != nil {
-			slog.Warn("sound unavailable or incomplete", "error", err, "at", time.Now())
-		}
+		player = sound.Open_recovering(ctx, sound.Theme_paths(home, settings.Presentation.Sound.Theme), sound.Options{Driver: settings.Presentation.Sound.Driver, Device: settings.Presentation.Sound.Device, Volume: settings.Presentation.Sound.Volume})
 		if player != nil {
 			defer player.Close()
 			cues = player
@@ -181,7 +196,7 @@ func start(ctx context.Context, settings config.Settings, terminalMode bool, con
 	}
 	transfers := clipboard.New_worker(ctx, paste)
 	defer transfers.Close()
-	result = Run(ctx, source, keyboards, voices, RunOptions{Ready: ready, Spellcheck: spellChecker, Bindings: bindings.Bindings, Settings: settings, EffectiveSpeech: effectiveSpeech, Punctuation: punctuationProcessor, Sounds: cues, ConfigPath: configPath, Clipboard: transfers, ClipboardHistory: historyStore, SettingsChoices: preferences.Discover_choices, Scripts: scriptCommands, ScriptRunner: scriptRunner, Remote: remote, TerminalMode: terminalMode})
+	result = Run(ctx, source, keyboards, voices, RunOptions{Ready: ready, Spellcheck: spellChecker, Bindings: bindings.Bindings, Settings: settings, EffectiveSpeech: effectiveSpeech, Punctuation: punctuationProcessor, Sounds: cues, ConfigPath: configPath, Clipboard: transfers, ClipboardHistory: historyStore, SettingsChoices: preferences.Discover_choices, Scripts: scriptCommands, ScriptRunner: scriptRunner, Remote: remote, TerminalMode: terminalMode, SharedNotifications: true})
 	if result == nil && player != nil {
 		if err := player.Finish(context.Background()); err != nil {
 			slog.Warn("shutdown sound incomplete", "error", err, "at", time.Now())

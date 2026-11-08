@@ -49,6 +49,7 @@ type Spelling struct {
 }
 
 const (
+	Notification    Cue = "notification"
 	Ready           Cue = "ready"
 	Stopped         Cue = "stopped"
 	TTYChanged      Cue = "tty_changed"

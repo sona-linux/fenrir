@@ -4,9 +4,9 @@ These 28 WAVs are derived from Python Fenrir's `config/sound/default` at commit
 `c018f5fd294068febe0efb7961b06f87b834c4e8`:
 https://git.stormux.org/storm/fenrir
 
-Python Fenrir identifies its license as LGPL v3. Original sound names and
-content are retained; this copy changes gain, limits peaks, and encodes 24-bit
-PCM. Normalized for Fenrir in 2026.
+Python Fenrir identifies its license as LGPL v3. Original sound content is
+retained. `Announce.wav` is renamed to `notification.wav` for notification
+alerts. This copy changes gain, limits peaks, and encodes 24-bit PCM. Normalized for Fenrir in 2026.
 
 The target is -21.67 LUFS, about 8.89 dB below the original pack's median.
 This includes a further 10% reduction in perceived loudness (-1.52 dB) after

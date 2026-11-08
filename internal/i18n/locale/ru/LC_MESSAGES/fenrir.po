@@ -141,7 +141,7 @@ msgstr "Псевдоним приложения скопирован в буфе
 msgid "Applications"
 msgstr "Приложения"
 
-#: internal/emoji/catalog.go:508
+#: internal/emoji/catalog.go:509
 msgid "Argentina"
 msgstr "Аргентина"
 
@@ -162,7 +162,7 @@ msgstr "Формат атрибутов"
 msgid "Attributes"
 msgstr "Атрибуты"
 
-#: internal/emoji/catalog.go:509
+#: internal/emoji/catalog.go:510
 msgid "Australia"
 msgstr "Австралия"
 
@@ -222,7 +222,7 @@ msgstr "Бублик"
 msgid "Baguette Bread"
 msgstr "Багет"
 
-#: internal/emoji/catalog.go:471
+#: internal/emoji/catalog.go:472
 msgid "Balloon"
 msgstr "Воздушный шар"
 
@@ -282,7 +282,7 @@ msgstr "Пиво"
 msgid "Beetle"
 msgstr "Жук"
 
-#: internal/emoji/catalog.go:510
+#: internal/emoji/catalog.go:511
 msgid "Belgium"
 msgstr "Бельгия"
 
@@ -302,7 +302,7 @@ msgstr "Праздничный торт"
 msgid "Black cat"
 msgstr "Чёрная кошка"
 
-#: internal/emoji/catalog.go:501
+#: internal/emoji/catalog.go:502
 msgid "Black heart"
 msgstr "Чёрное сердце"
 
@@ -318,7 +318,7 @@ msgstr "Рыба еж"
 msgid "Blowing kiss"
 msgstr "Воздушный поцелуй"
 
-#: internal/emoji/catalog.go:499
+#: internal/emoji/catalog.go:500
 msgid "Blue heart"
 msgstr "Синее сердце"
 
@@ -330,7 +330,7 @@ msgstr "Голубика"
 msgid "Boar"
 msgstr "Кабан"
 
-#: internal/emoji/catalog.go:479
+#: internal/emoji/catalog.go:480
 msgid "Bone"
 msgstr "Кость"
 
@@ -346,7 +346,7 @@ msgstr "Букет"
 msgid "Brain"
 msgstr "Мозг"
 
-#: internal/emoji/catalog.go:511
+#: internal/emoji/catalog.go:512
 msgid "Brazil"
 msgstr "Бразилия"
 
@@ -358,13 +358,17 @@ msgstr "Хлеб"
 msgid "Broccoli"
 msgstr "Брокколи"
 
-#: internal/emoji/catalog.go:494
+#: internal/emoji/catalog.go:495
 msgid "Broken heart"
 msgstr "Разбитое сердце"
 
-#: internal/emoji/catalog.go:502
+#: internal/emoji/catalog.go:503
 msgid "Brown heart"
 msgstr "Коричневое сердце"
+
+#: internal/command/descriptions.go:17
+msgid "Browse notifications with their received times"
+msgstr "Просмотр уведомлений со временем получения"
 
 #: internal/emoji/catalog.go:200
 msgid "Bug"
@@ -406,7 +410,7 @@ msgstr "Фотоаппарат"
 msgid "Camera With Flash"
 msgstr "Фотоаппарат со вспышкой"
 
-#: internal/emoji/catalog.go:512
+#: internal/emoji/catalog.go:513
 msgid "Canada"
 msgstr "Канада"
 
@@ -443,7 +447,7 @@ msgstr "Морковь"
 msgid "Cat"
 msgstr "Кошка"
 
-#: internal/emoji/catalog.go:480
+#: internal/emoji/catalog.go:481
 msgid "Chains"
 msgstr "Цепи"
 
@@ -459,7 +463,7 @@ msgstr "Эхо символов"
 msgid "Chat message"
 msgstr "Сообщение чата"
 
-#: internal/emoji/catalog.go:481
+#: internal/emoji/catalog.go:482
 msgid "Checkmark"
 msgstr "Галочка"
 
@@ -479,7 +483,7 @@ msgstr "Цветок сакуры"
 msgid "Chestnut"
 msgstr "Каштан"
 
-#: internal/emoji/catalog.go:513
+#: internal/emoji/catalog.go:514
 msgid "China"
 msgstr "Китай"
 
@@ -503,51 +507,51 @@ msgstr "Хлопушка нумератор"
 msgid "Clapping hands"
 msgstr "Хлопающие руки"
 
-#: internal/command/descriptions.go:77
+#: internal/command/descriptions.go:79
 msgid "Clear all live regions"
 msgstr "Очистить все динамические области"
 
-#: internal/command/descriptions.go:78
+#: internal/command/descriptions.go:80
 msgid "Clear all reading regions"
 msgstr "Очистить все области чтения"
 
-#: internal/command/descriptions.go:80
+#: internal/command/descriptions.go:82
 msgid "Clear live region 1"
 msgstr "Очистить динамическую область 1"
 
-#: internal/command/descriptions.go:98
+#: internal/command/descriptions.go:100
 msgid "Clear live region 10"
 msgstr "Очистить динамическую область 10"
 
-#: internal/command/descriptions.go:82
+#: internal/command/descriptions.go:84
 msgid "Clear live region 2"
 msgstr "Очистить динамическую область 2"
 
-#: internal/command/descriptions.go:84
+#: internal/command/descriptions.go:86
 msgid "Clear live region 3"
 msgstr "Очистить динамическую область 3"
 
-#: internal/command/descriptions.go:86
+#: internal/command/descriptions.go:88
 msgid "Clear live region 4"
 msgstr "Очистить динамическую область 4"
 
-#: internal/command/descriptions.go:88
+#: internal/command/descriptions.go:90
 msgid "Clear live region 5"
 msgstr "Очистить динамическую область 5"
 
-#: internal/command/descriptions.go:90
+#: internal/command/descriptions.go:92
 msgid "Clear live region 6"
 msgstr "Очистить динамическую область 6"
 
-#: internal/command/descriptions.go:92
+#: internal/command/descriptions.go:94
 msgid "Clear live region 7"
 msgstr "Очистить динамическую область 7"
 
-#: internal/command/descriptions.go:94
+#: internal/command/descriptions.go:96
 msgid "Clear live region 8"
 msgstr "Очистить динамическую область 8"
 
-#: internal/command/descriptions.go:96
+#: internal/command/descriptions.go:98
 msgid "Clear live region 9"
 msgstr "Очистить динамическую область 9"
 
@@ -559,7 +563,7 @@ msgstr "Чокающиеся бокалы"
 msgid "Clipboard"
 msgstr "Буфер обмена"
 
-#: internal/app/application.go:145 internal/app/application.go:148
+#: internal/app/application.go:146 internal/app/application.go:149
 #: internal/app/clipboard.go:218 internal/app/clipboard.go:374
 msgid "Clipboard import failed"
 msgstr "Не удалось импортировать буфер обмена"
@@ -567,6 +571,10 @@ msgstr "Не удалось импортировать буфер обмена"
 #: internal/config/config.go:112
 msgid "Clipboard sync"
 msgstr "Синхронизация буфера обмена"
+
+#: internal/app/notifications.go:62
+msgid "Close"
+msgstr "Закрыть"
 
 #: internal/emoji/catalog.go:230
 msgid "Cloud"
@@ -633,7 +641,7 @@ msgstr "Кофе"
 msgid "Coffin"
 msgstr "Гроб"
 
-#: internal/command/descriptions.go:45
+#: internal/command/descriptions.go:47
 msgid "Column number for cursor"
 msgstr "Номер столбца для курсора."
 
@@ -700,6 +708,10 @@ msgstr "Не удалось открыть меню эмодзи: {0}"
 msgid "Could not open Fenrir Menu: {0}"
 msgstr "Не удалось открыть меню Fenrir: {0}"
 
+#: internal/app/notifications.go:66 internal/app/notifications.go:70
+msgid "Could not open Notifications: {0}"
+msgstr "Не удалось открыть уведомления: {0}"
+
 #: internal/app/spellcheck_menu.go:39 internal/app/spellcheck_menu.go:58
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Не удалось открыть меню проверки правописания: {0}"
@@ -754,7 +766,7 @@ msgstr "Скрещенные пальцы"
 msgid "Crying"
 msgstr "Плач"
 
-#: internal/emoji/catalog.go:474
+#: internal/emoji/catalog.go:475
 msgid "Crystal ball"
 msgstr "Хрустальный шар"
 
@@ -782,7 +794,7 @@ msgstr "Озвучивание курсора"
 msgid "Custard"
 msgstr "Пудинг"
 
-#: internal/emoji/catalog.go:482
+#: internal/emoji/catalog.go:483
 msgid "Dagger"
 msgstr "Кинжал"
 
@@ -815,7 +827,7 @@ msgstr "Настройки по умолчанию восстановлены"
 msgid "Delete channel"
 msgstr "Удалить канал"
 
-#: internal/emoji/catalog.go:514
+#: internal/emoji/catalog.go:515
 msgid "Denmark"
 msgstr "Дания"
 
@@ -943,11 +955,11 @@ msgstr "Слон"
 msgid "Elf"
 msgstr "Эльф"
 
-#: internal/emoji/catalog.go:553
+#: internal/emoji/catalog.go:554
 msgid "Emoji"
 msgstr "Эмодзи"
 
-#: internal/command/descriptions.go:53 internal/emoji/catalog.go:14
+#: internal/command/descriptions.go:55 internal/emoji/catalog.go:14
 msgid "Emoji Menu"
 msgstr "Меню эмодзи"
 
@@ -1001,7 +1013,7 @@ msgstr "Уровень опыта"
 msgid "Exploding head"
 msgstr "Взрывающаяся голова"
 
-#: internal/command/descriptions.go:114
+#: internal/command/descriptions.go:116
 msgid "Export current fenrir clipboard to X or GUI clipboard"
 msgstr "Экспорт текущего буфера обмена fenrir в буфер обмена X или GUI"
 
@@ -1037,7 +1049,7 @@ msgstr "Фея"
 msgid "Fallen Leaf"
 msgstr "Падающие листья"
 
-#: internal/command/descriptions.go:55 internal/preferences/settings.go:38
+#: internal/command/descriptions.go:57 internal/preferences/settings.go:38
 msgid "Fenrir Menu"
 msgstr "Меню Fenrir"
 
@@ -1045,7 +1057,7 @@ msgstr "Меню Fenrir"
 msgid "Fenrir keys"
 msgstr "Клавиши Fenrir"
 
-#: internal/app/commands.go:98
+#: internal/app/commands.go:102
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr "Программа экранного доступа Fenrir, версия {0}-{1}"
 
@@ -1057,11 +1069,11 @@ msgstr "Файл не существует."
 msgid "Film Projector"
 msgstr "Кинопроектор"
 
-#: internal/emoji/catalog.go:515
+#: internal/emoji/catalog.go:516
 msgid "Finland"
 msgstr "Финляндия"
 
-#: internal/emoji/catalog.go:483
+#: internal/emoji/catalog.go:484
 msgid "Fire"
 msgstr "Огонь"
 
@@ -1117,7 +1129,7 @@ msgstr "Дискета"
 msgid "Flying disc"
 msgstr "Летающий диск"
 
-#: internal/emoji/catalog.go:484
+#: internal/emoji/catalog.go:485
 msgid "Folded hands"
 msgstr "Сложенные ладони"
 
@@ -1141,7 +1153,7 @@ msgstr "Следы"
 msgid "Fortune Cookie"
 msgstr "Печенье с предсказанием"
 
-#: internal/app/commands.go:143
+#: internal/app/commands.go:147
 msgid "Forward next keypress"
 msgstr "Переслать следующую клавишу."
 
@@ -1153,7 +1165,7 @@ msgstr "Четырехлистный клевер"
 msgid "Fox"
 msgstr "Лиса"
 
-#: internal/emoji/catalog.go:516
+#: internal/emoji/catalog.go:517
 msgid "France"
 msgstr "Франция"
 
@@ -1173,7 +1185,7 @@ msgstr "Полнолуние"
 msgid "Genie"
 msgstr "Джинн"
 
-#: internal/emoji/catalog.go:517
+#: internal/emoji/catalog.go:518
 msgid "Germany"
 msgstr "Германия"
 
@@ -1229,7 +1241,7 @@ msgstr "Горилла"
 msgid "Grapes"
 msgstr "Виноград"
 
-#: internal/emoji/catalog.go:518
+#: internal/emoji/catalog.go:519
 msgid "Greece"
 msgstr "Греция"
 
@@ -1241,7 +1253,7 @@ msgstr "Зеленое яблоко"
 msgid "Green Salad"
 msgstr "Овощной салат"
 
-#: internal/emoji/catalog.go:498
+#: internal/emoji/catalog.go:499
 msgid "Green heart"
 msgstr "Зелёное сердце"
 
@@ -1285,7 +1297,7 @@ msgstr "Рукопожатие"
 msgid "Headphone"
 msgstr "Наушники"
 
-#: internal/emoji/catalog.go:476
+#: internal/emoji/catalog.go:477
 msgid "Headstone"
 msgstr "Надгробие"
 
@@ -1293,7 +1305,7 @@ msgstr "Надгробие"
 msgid "Health"
 msgstr "Здоровье"
 
-#: internal/emoji/catalog.go:485
+#: internal/emoji/catalog.go:486
 msgid "Heart"
 msgstr "Сердце"
 
@@ -1305,7 +1317,7 @@ msgstr "Глаза-сердечки"
 msgid "Heart hands"
 msgstr "Руки сердечком"
 
-#: internal/emoji/catalog.go:495
+#: internal/emoji/catalog.go:496
 msgid "Heart on fire"
 msgstr "Горящее сердце"
 
@@ -1329,7 +1341,7 @@ msgstr "Веточка"
 msgid "Hibiscus"
 msgstr "Гибискус"
 
-#: internal/emoji/catalog.go:486
+#: internal/emoji/catalog.go:487
 msgid "High voltage"
 msgstr "Высокое напряжение"
 
@@ -1357,7 +1369,7 @@ msgstr "Мед"
 msgid "Horse face"
 msgstr "Голова лошади"
 
-#: internal/emoji/catalog.go:487
+#: internal/emoji/catalog.go:488
 msgid "Hundred points"
 msgstr "Сто очков"
 
@@ -1385,7 +1397,7 @@ msgstr "Импортировать в буфер обмена"
 msgid "Indentation"
 msgstr "Отступы"
 
-#: internal/emoji/catalog.go:519
+#: internal/emoji/catalog.go:520
 msgid "India"
 msgstr "Индия"
 
@@ -1409,15 +1421,15 @@ msgstr "Внутренний интерфейс"
 msgid "Interval position {0} of {1}"
 msgstr "Позиция интервала {0} из {1}"
 
-#: internal/emoji/catalog.go:520
+#: internal/emoji/catalog.go:521
 msgid "Ireland"
 msgstr "Ирландия"
 
-#: internal/emoji/catalog.go:521
+#: internal/emoji/catalog.go:522
 msgid "Israel"
 msgstr "Израиль"
 
-#: internal/emoji/catalog.go:522
+#: internal/emoji/catalog.go:523
 msgid "Italy"
 msgstr "Италия"
 
@@ -1425,7 +1437,7 @@ msgstr "Италия"
 msgid "Jack o'lantern"
 msgstr "Тыква на Хэллоуин"
 
-#: internal/emoji/catalog.go:523
+#: internal/emoji/catalog.go:524
 msgid "Japan"
 msgstr "Япония"
 
@@ -1521,7 +1533,7 @@ msgstr "Лампочка"
 msgid "Light Rail"
 msgstr "Легкий рельсовый транспорт"
 
-#: internal/command/descriptions.go:44
+#: internal/command/descriptions.go:46
 msgid "Line number for cursor"
 msgstr "Номер строки для курсора."
 
@@ -1529,7 +1541,7 @@ msgstr "Номер строки для курсора."
 msgid "Lion"
 msgstr "Морда льва"
 
-#: internal/command/descriptions.go:76
+#: internal/command/descriptions.go:78
 msgid "List reading regions"
 msgstr "Перечислить области чтения"
 
@@ -1594,7 +1606,7 @@ msgstr "Маг"
 msgid "Magic"
 msgstr "Магия"
 
-#: internal/emoji/catalog.go:473
+#: internal/emoji/catalog.go:474
 msgid "Magic wand"
 msgstr "Волшебная палочка"
 
@@ -1622,7 +1634,7 @@ msgstr "Механическая нога"
 msgid "Melting face"
 msgstr "Тающее лицо"
 
-#: internal/emoji/catalog.go:496
+#: internal/emoji/catalog.go:497
 msgid "Mending heart"
 msgstr "Заживающее сердце"
 
@@ -1634,7 +1646,7 @@ msgstr "Русалка"
 msgid "Metronome"
 msgstr "Метроном"
 
-#: internal/emoji/catalog.go:524
+#: internal/emoji/catalog.go:525
 msgid "Mexico"
 msgstr "Мексика"
 
@@ -1690,42 +1702,42 @@ msgstr "Мотоцикл"
 msgid "Mouse face"
 msgstr "Голова мыши"
 
-#: internal/command/descriptions.go:35
+#: internal/command/descriptions.go:37
 msgid "Move Review to the end of current line and display the content"
 msgstr ""
 "Установить курсор просмотра в конец текущей строки и отобразить содержимое."
 
-#: internal/command/descriptions.go:36
+#: internal/command/descriptions.go:38
 msgid "Move Review to the first character on the line"
 msgstr "Переместить курсор просмотра к первому символу строки"
 
-#: internal/command/descriptions.go:48
+#: internal/command/descriptions.go:50
 msgid "Move Review to the first character on the screen (left top)"
 msgstr ""
 "Переместить курсор обзора к первому символу экрана, в левый верхний угол"
 
-#: internal/command/descriptions.go:37
+#: internal/command/descriptions.go:39
 msgid "Move Review to the last character on the line"
 msgstr "Переместить курсор к последнему символу на строке"
 
-#: internal/command/descriptions.go:49
+#: internal/command/descriptions.go:51
 msgid "Move Review to the last character on the screen (right bottom)"
 msgstr ""
 "Переместить курсор обзора к последнему символу экрана, в правый нижний угол"
 
-#: internal/command/descriptions.go:33
+#: internal/command/descriptions.go:35
 msgid "Move review to the bottom of the screen"
 msgstr "Переместить просмотр в конец экрана."
 
-#: internal/command/descriptions.go:31
+#: internal/command/descriptions.go:33
 msgid "Move review to the character below the current position"
 msgstr "Переместить обзор на символ ниже текущей позиции."
 
-#: internal/command/descriptions.go:30
+#: internal/command/descriptions.go:32
 msgid "Move review to the character in the line above the current position"
 msgstr "Переместить курсор обзора на символ в строке выше текущей позиции."
 
-#: internal/command/descriptions.go:29
+#: internal/command/descriptions.go:31
 msgid "Moves review to the next character"
 msgstr "Перемещает курсор обзора к следующему символу"
 
@@ -1765,7 +1777,7 @@ msgstr "Галстук"
 msgid "Nerd Face"
 msgstr "Очкарик"
 
-#: internal/emoji/catalog.go:525
+#: internal/emoji/catalog.go:526
 msgid "Netherlands"
 msgstr "Нидерланды"
 
@@ -1810,6 +1822,10 @@ msgstr "Сообщения чата не получены"
 msgid "No matches"
 msgstr "Совпадений нет"
 
+#: internal/app/notifications.go:41 internal/app/notifications.go:49
+msgid "No notifications"
+msgstr "Нет уведомлений"
+
 #: internal/reader/regions.go:251
 msgid "No reading regions set"
 msgstr "Области чтения не заданы"
@@ -1830,7 +1846,7 @@ msgstr "Нет слова"
 msgid "None visible"
 msgstr "Ничего не видно"
 
-#: internal/emoji/catalog.go:526
+#: internal/emoji/catalog.go:527
 msgid "Norway"
 msgstr "Норвегия"
 
@@ -1849,6 +1865,11 @@ msgstr "Нет в режиме просмотра."
 #: internal/reader/regions.go:222
 msgid "Not in window Mode"
 msgstr "Не в режиме окна."
+
+#: internal/app/notifications.go:59 internal/app/notifications.go:60
+#: internal/app/notifications.go:61
+msgid "Notifications"
+msgstr "Уведомления"
 
 #: internal/preferences/settings.go:96
 msgid "OK"
@@ -1890,7 +1911,7 @@ msgstr "Необходимы одна или две ментки."
 msgid "Optical disk"
 msgstr "Оптический диск"
 
-#: internal/emoji/catalog.go:504
+#: internal/emoji/catalog.go:505
 msgid "Orange Heart"
 msgstr "Оранжевое сердце"
 
@@ -1930,6 +1951,10 @@ msgstr "Морда панды"
 msgid "Parrot"
 msgstr "Попугай"
 
+#: internal/emoji/catalog.go:471
+msgid "Party popper"
+msgstr "Хлопушка"
+
 #: internal/emoji/catalog.go:53
 msgid "Partying face"
 msgstr "Лицо на празднике"
@@ -1942,7 +1967,7 @@ msgstr "Проход"
 msgid "Paw Prints"
 msgstr "Следы животного"
 
-#: internal/emoji/catalog.go:488
+#: internal/emoji/catalog.go:489
 msgid "Peace"
 msgstr "Мир"
 
@@ -1974,7 +1999,7 @@ msgstr "Серфинг"
 msgid "Person Swimming"
 msgstr "Плавание"
 
-#: internal/command/descriptions.go:25
+#: internal/command/descriptions.go:27
 msgid "Phonetically spells the current word"
 msgstr "Представляет фонетически  текущее слово"
 
@@ -2002,7 +2027,7 @@ msgstr "Жест «мало»"
 msgid "Pineapple"
 msgstr "Ананас"
 
-#: internal/emoji/catalog.go:505
+#: internal/emoji/catalog.go:506
 msgid "Pink Heart"
 msgstr "Розовое сердце"
 
@@ -2014,7 +2039,7 @@ msgstr "Высота голоса"
 msgid "Pizza"
 msgstr "Пицца"
 
-#: internal/emoji/catalog.go:475
+#: internal/emoji/catalog.go:476
 msgid "Piñata"
 msgstr "Пиньята"
 
@@ -2026,7 +2051,7 @@ msgstr "Умоляющее лицо"
 msgid "Plugins"
 msgstr "Плагины"
 
-#: internal/emoji/catalog.go:527
+#: internal/emoji/catalog.go:528
 msgid "Poland"
 msgstr "Польша"
 
@@ -2050,7 +2075,7 @@ msgstr "Какашка"
 msgid "Popcorn"
 msgstr "Попкорн"
 
-#: internal/emoji/catalog.go:528
+#: internal/emoji/catalog.go:529
 msgid "Portugal"
 msgstr "Португалия"
 
@@ -2062,7 +2087,7 @@ msgstr "Картофель"
 msgid "Potion"
 msgstr "Зелье"
 
-#: internal/command/descriptions.go:52
+#: internal/command/descriptions.go:54
 msgid "Present the version of Fenrir currently in use."
 msgstr "Назвать используемую версию Fenrir."
 
@@ -2070,7 +2095,7 @@ msgstr "Назвать используемую версию Fenrir."
 msgid "Presentation"
 msgstr "Представление"
 
-#: internal/command/descriptions.go:101
+#: internal/command/descriptions.go:103
 msgid ""
 "Presents the currently selected text that will be copied to the clipboard"
 msgstr ""
@@ -2084,11 +2109,11 @@ msgstr "Крендель"
 msgid "Printer"
 msgstr "Принтер"
 
-#: internal/app/commands.go:129
+#: internal/app/commands.go:133
 msgid "Progress monitoring disabled"
 msgstr "Отслеживание хода выполнения отключено"
 
-#: internal/app/commands.go:127
+#: internal/app/commands.go:131
 msgid "Progress monitoring enabled"
 msgstr "Отслеживание хода выполнения включено"
 
@@ -2104,7 +2129,7 @@ msgstr "Уровень пунктуации"
 msgid "Punctuation profile"
 msgstr "Профиль пунктуации"
 
-#: internal/emoji/catalog.go:500
+#: internal/emoji/catalog.go:501
 msgid "Purple heart"
 msgstr "Фиолетовое сердце"
 
@@ -2164,43 +2189,43 @@ msgstr "Скорость"
 msgid "Raves"
 msgstr "Рейвы"
 
-#: internal/command/descriptions.go:79
+#: internal/command/descriptions.go:81
 msgid "Read live region 1"
 msgstr "Прочитать динамическую область 1"
 
-#: internal/command/descriptions.go:97
+#: internal/command/descriptions.go:99
 msgid "Read live region 10"
 msgstr "Прочитать динамическую область 10"
 
-#: internal/command/descriptions.go:81
+#: internal/command/descriptions.go:83
 msgid "Read live region 2"
 msgstr "Прочитать динамическую область 2"
 
-#: internal/command/descriptions.go:83
+#: internal/command/descriptions.go:85
 msgid "Read live region 3"
 msgstr "Прочитать динамическую область 3"
 
-#: internal/command/descriptions.go:85
+#: internal/command/descriptions.go:87
 msgid "Read live region 4"
 msgstr "Прочитать динамическую область 4"
 
-#: internal/command/descriptions.go:87
+#: internal/command/descriptions.go:89
 msgid "Read live region 5"
 msgstr "Прочитать динамическую область 5"
 
-#: internal/command/descriptions.go:89
+#: internal/command/descriptions.go:91
 msgid "Read live region 6"
 msgstr "Прочитать динамическую область 6"
 
-#: internal/command/descriptions.go:91
+#: internal/command/descriptions.go:93
 msgid "Read live region 7"
 msgstr "Прочитать динамическую область 7"
 
-#: internal/command/descriptions.go:93
+#: internal/command/descriptions.go:95
 msgid "Read live region 8"
 msgstr "Прочитать динамическую область 8"
 
-#: internal/command/descriptions.go:95
+#: internal/command/descriptions.go:97
 msgid "Read live region 9"
 msgstr "Прочитать динамическую область 9"
 
@@ -2220,11 +2245,11 @@ msgstr "Области чтения очищены"
 msgid "Reading window: {0}"
 msgstr "Окно чтения: {0}"
 
-#: internal/command/descriptions.go:42
+#: internal/command/descriptions.go:44
 msgid "Reads attributes of current cursor position"
 msgstr "Читает атрибуты текущей позиции курсора"
 
-#: internal/command/descriptions.go:39
+#: internal/command/descriptions.go:41
 msgid "Reads from the top of the screen to the cursor position"
 msgstr "Чтение сначала экрана до курсора."
 
@@ -2236,13 +2261,17 @@ msgstr "Удалённый пользователь {0}, канал {1}"
 msgid "Remove marks"
 msgstr "Удалить метки."
 
-#: internal/command/descriptions.go:100
+#: internal/command/descriptions.go:102
 msgid "Removes marks from selected text"
 msgstr "Удалить метки из выбранного текста."
 
 #: internal/applicationoverrides/ninjam/ninjam.go:113
 msgid "Rename channel"
 msgstr "Переименовать канал"
+
+#: internal/command/descriptions.go:16
+msgid "Repeat the most recent notification"
+msgstr "Повторить последнее уведомление"
 
 #: internal/config/config.go:168
 msgid "Repeated symbols"
@@ -2256,7 +2285,7 @@ msgstr "Минимальное число повторяющихся симво�
 msgid "Rhinoceros"
 msgstr "Носорог"
 
-#: internal/emoji/catalog.go:472
+#: internal/emoji/catalog.go:473
 msgid "Ribbon"
 msgstr "Лента"
 
@@ -2280,7 +2309,7 @@ msgstr "Печеный сладкий картофель"
 msgid "Robot"
 msgstr "Робот"
 
-#: internal/emoji/catalog.go:489
+#: internal/emoji/catalog.go:490
 msgid "Rock on"
 msgstr "Рокерский жест"
 
@@ -2316,7 +2345,7 @@ msgstr "Регби"
 msgid "Running Shirt"
 msgstr "Футболка для бега"
 
-#: internal/emoji/catalog.go:529
+#: internal/emoji/catalog.go:530
 msgid "Russia"
 msgstr "Россия"
 
@@ -2352,7 +2381,7 @@ msgstr "Дед Мороз"
 msgid "Save unavailable."
 msgstr "Сохранение недоступно."
 
-#: internal/command/descriptions.go:65
+#: internal/command/descriptions.go:67
 msgid "Saves your current Fenrir settings so they are the default."
 msgstr "Сохранить текущие настройки fenrir как настройки по умолчанию."
 
@@ -2384,7 +2413,7 @@ msgstr "Скорпион"
 msgid "Screaming"
 msgstr "Крик"
 
-#: internal/app/commands.go:152 internal/app/scripts.go
+#: internal/app/commands.go:156 internal/app/scripts.go
 msgid "Script failed"
 msgstr "Ошибка сценария"
 
@@ -2420,7 +2449,7 @@ msgstr "Поиск {0}"
 msgid "Seedling"
 msgstr "Росток"
 
-#: internal/command/descriptions.go:56
+#: internal/command/descriptions.go:58
 msgid "Select a temporary application override"
 msgstr "Выбрать временные настройки приложения"
 
@@ -2440,7 +2469,7 @@ msgstr "Последовательный порт"
 msgid "Service Dog"
 msgstr "Служебная собака"
 
-#: internal/command/descriptions.go:75
+#: internal/command/descriptions.go:77
 msgid "Set a live region from one or two marks"
 msgstr "Задать динамическую область по одной или двум меткам"
 
@@ -2513,7 +2542,7 @@ msgstr "Лыжи"
 msgid "Skull"
 msgstr "Череп"
 
-#: internal/emoji/catalog.go:490
+#: internal/emoji/catalog.go:491
 msgid "Skull crossbones"
 msgstr "Череп с костями"
 
@@ -2593,11 +2622,11 @@ msgstr "Звук"
 msgid "Sound enabled"
 msgstr "Звук включён"
 
-#: internal/emoji/catalog.go:530
+#: internal/emoji/catalog.go:531
 msgid "South Africa"
 msgstr "Южная Африка"
 
-#: internal/emoji/catalog.go:531
+#: internal/emoji/catalog.go:532
 msgid "South Korea"
 msgstr "Южная Корея"
 
@@ -2605,11 +2634,11 @@ msgstr "Южная Корея"
 msgid "Spaghetti"
 msgstr "Спагетти"
 
-#: internal/emoji/catalog.go:532
+#: internal/emoji/catalog.go:533
 msgid "Spain"
 msgstr "Испания"
 
-#: internal/emoji/catalog.go:491
+#: internal/emoji/catalog.go:492
 msgid "Sparkles"
 msgstr "Искры"
 
@@ -2617,7 +2646,7 @@ msgstr "Искры"
 msgid "Speech"
 msgstr "Речь"
 
-#: internal/speech/drivers.go:44
+#: internal/speech/drivers.go:47
 msgid "Speech Dispatcher"
 msgstr "Speech Dispatcher"
 
@@ -2653,11 +2682,11 @@ msgstr "Проверка правописания недоступна"
 msgid "Spell checking is unavailable: {0}"
 msgstr "Проверка правописания недоступна: {0}"
 
-#: internal/command/descriptions.go:54
+#: internal/command/descriptions.go:56
 msgid "Spellcheck Menu"
 msgstr "Меню проверки правописания"
 
-#: internal/command/descriptions.go:24
+#: internal/command/descriptions.go:26
 msgid "Spells the current word"
 msgstr "Произносит текущее слово по буквам"
 
@@ -2677,7 +2706,7 @@ msgstr "Кит с фонтаном"
 msgid "Stairs"
 msgstr "Лестница"
 
-#: internal/emoji/catalog.go:492
+#: internal/emoji/catalog.go:493
 msgid "Star"
 msgstr "Звезда"
 
@@ -2753,15 +2782,15 @@ msgstr "Суши"
 msgid "Swan"
 msgstr "Лебедь"
 
-#: internal/emoji/catalog.go:533
+#: internal/emoji/catalog.go:534
 msgid "Sweden"
 msgstr "Швеция"
 
-#: internal/emoji/catalog.go:534
+#: internal/emoji/catalog.go:535
 msgid "Switzerland"
 msgstr "Швейцария"
 
-#: internal/emoji/catalog.go:493
+#: internal/emoji/catalog.go:494
 msgid "Sword"
 msgstr "Меч"
 
@@ -2837,7 +2866,7 @@ msgstr "Время и дата"
 msgid "Time format"
 msgstr "Формат времени"
 
-#: internal/command/descriptions.go:68
+#: internal/command/descriptions.go:70
 msgid "Toggle progress bar monitoring with ascending tones"
 msgstr "Переключить отслеживание хода выполнения с повышающимися тонами"
 
@@ -2909,11 +2938,11 @@ msgstr "Тюльпан"
 msgid "Tumbler Glass"
 msgstr "Стакан с виски"
 
-#: internal/emoji/catalog.go:466 internal/emoji/catalog.go:535
+#: internal/emoji/catalog.go:466 internal/emoji/catalog.go:536
 msgid "Turkey"
 msgstr "Индейка"
 
-#: internal/command/descriptions.go:74
+#: internal/command/descriptions.go:76
 msgid "Turn off window mode"
 msgstr "Выключить оконный режим"
 
@@ -2921,7 +2950,7 @@ msgstr "Выключить оконный режим"
 msgid "Turtle"
 msgstr "Черепаха"
 
-#: internal/emoji/catalog.go:536
+#: internal/emoji/catalog.go:537
 msgid "Ukraine"
 msgstr "Украина"
 
@@ -2950,11 +2979,11 @@ msgstr "Отменить"
 msgid "Unicorn"
 msgstr "Единорог"
 
-#: internal/emoji/catalog.go:537
+#: internal/emoji/catalog.go:538
 msgid "United Kingdom"
 msgstr "Великобритания"
 
-#: internal/emoji/catalog.go:538
+#: internal/emoji/catalog.go:539
 msgid "United States"
 msgstr "Соединённые Штаты"
 
@@ -3083,7 +3112,7 @@ msgstr "Кит"
 msgid "White Flower"
 msgstr "Белый цветок"
 
-#: internal/emoji/catalog.go:503
+#: internal/emoji/catalog.go:504
 msgid "White heart"
 msgstr "Белое сердце"
 
@@ -3131,7 +3160,7 @@ msgstr "Эхо слов"
 msgid "Yawning face"
 msgstr "Зевающее лицо"
 
-#: internal/emoji/catalog.go:497
+#: internal/emoji/catalog.go:498
 msgid "Yellow heart"
 msgstr "Жёлтое сердце"
 
@@ -3282,7 +3311,7 @@ msgstr "символ {0}"
 msgid "checked"
 msgstr "отмечено"
 
-#: internal/command/descriptions.go:109
+#: internal/command/descriptions.go:111
 msgid "clears the currently selected clipboard"
 msgstr "Очищает текущий выбранный буфер обмена."
 
@@ -3316,11 +3345,11 @@ msgstr "недоумение"
 msgid "cool"
 msgstr "круто"
 
-#: internal/command/descriptions.go:103
+#: internal/command/descriptions.go:105
 msgid "copies last presented text to the clipboard"
 msgstr "Копирует последний представленный текст в буфер обмена."
 
-#: internal/command/descriptions.go:102
+#: internal/command/descriptions.go:104
 msgid "copies marked text to the currently selected clipboard"
 msgstr "Копирует помеченный текст в выбранный буфер обмена."
 
@@ -3336,11 +3365,11 @@ msgstr "не удалось задать строку заголовков"
 msgid "crying"
 msgstr "плач"
 
-#: internal/command/descriptions.go:17
+#: internal/command/descriptions.go:19
 msgid "current line"
 msgstr "Текущая строка."
 
-#: internal/command/descriptions.go:20
+#: internal/command/descriptions.go:22
 msgid "current word."
 msgstr "Текущее слово."
 
@@ -3369,11 +3398,11 @@ msgstr "дефис"
 msgid "default"
 msgstr "По умолчанию"
 
-#: internal/command/descriptions.go:67
+#: internal/command/descriptions.go:69
 msgid "disables speech until next keypress"
 msgstr "Отключить речь пока не нажата следующая клавиша"
 
-#: internal/command/descriptions.go:43
+#: internal/command/descriptions.go:45
 msgid "displays the position of the review cursor"
 msgstr "Отображает положение курсора обзора."
 
@@ -3391,19 +3420,19 @@ msgstr "точка"
 msgid "east {0}"
 msgstr "восток {0}"
 
-#: internal/command/descriptions.go:69
+#: internal/command/descriptions.go:71
 msgid "enables or disables automatic reading of new text as it appears"
 msgstr "включить или отключить чтения нового текста"
 
-#: internal/command/descriptions.go:66
+#: internal/command/descriptions.go:68
 msgid "enables or disables speech"
 msgstr "Включение или отключение речи"
 
-#: internal/command/descriptions.go:41
+#: internal/command/descriptions.go:43
 msgid "enables or disables the announcement of attributes"
 msgstr "Включение или отключение чтения атрибутов"
 
-#: internal/command/descriptions.go:70
+#: internal/command/descriptions.go:72
 msgid "enables or disables tracking of highlighted text"
 msgstr "Включает или отключает отслеживание выделенного текста"
 
@@ -3432,15 +3461,15 @@ msgstr "равно"
 msgid "evil smile"
 msgstr "зловещая улыбка"
 
-#: internal/command/descriptions.go:72
+#: internal/command/descriptions.go:74
 msgid "exits Fenrir"
 msgstr "Выход из  fenrir."
 
-#: internal/command/descriptions.go:50
+#: internal/command/descriptions.go:52
 msgid "exits review mode"
 msgstr "Выход из режима просмотра."
 
-#: internal/command/descriptions.go:112
+#: internal/command/descriptions.go:114
 msgid "export the current fenrir clipboard to a file"
 msgstr "Экспортировать текущий буфер обмена Fenrir в файл."
 
@@ -3476,35 +3505,35 @@ msgstr "хмурое лицо"
 msgid "frustrated"
 msgstr "разочарование"
 
-#: internal/command/descriptions.go:59
+#: internal/command/descriptions.go:61
 msgid "get current quick menu entry"
 msgstr "Получить текущий быстрый пункт меню"
 
-#: internal/command/descriptions.go:60
+#: internal/command/descriptions.go:62
 msgid "get current quick menu value"
 msgstr "Получить текущее значение быстрого меню."
 
-#: internal/command/descriptions.go:57
+#: internal/command/descriptions.go:59
 msgid "get next quick menu category"
 msgstr "выбрать следующую категорию быстрого меню"
 
-#: internal/command/descriptions.go:61
+#: internal/command/descriptions.go:63
 msgid "get next quick menu entry"
 msgstr "Получить следующий быстрый пункт меню."
 
-#: internal/command/descriptions.go:63
+#: internal/command/descriptions.go:65
 msgid "get next quick menu value"
 msgstr "Получить следующее значение быстрого меню."
 
-#: internal/command/descriptions.go:58
+#: internal/command/descriptions.go:60
 msgid "get previous quick menu category"
 msgstr "выбрать предыдущую категорию быстрого меню"
 
-#: internal/command/descriptions.go:62
+#: internal/command/descriptions.go:64
 msgid "get previous quick menu entry"
 msgstr "Получить предыдущий пункт быстрого меню."
 
-#: internal/command/descriptions.go:64
+#: internal/command/descriptions.go:66
 msgid "get previous quick menu value"
 msgstr "Получить предыдущее значение быстрого меню."
 
@@ -3551,11 +3580,11 @@ msgstr "Отслеживание выделения"
 msgid "hurray"
 msgstr "ура"
 
-#: internal/command/descriptions.go:111
+#: internal/command/descriptions.go:113
 msgid "imports text from clipboard file to the clipboard"
 msgstr "импортирует текст из буфера файла в буфер обмена"
 
-#: internal/command/descriptions.go:113
+#: internal/command/descriptions.go:115
 msgid "imports the graphical clipboard to Fenrir's clipboard"
 msgstr "Импортирует графический буфер обмена в буфер обмена Фенрира."
 
@@ -3680,27 +3709,27 @@ msgstr "Орфографическая ошибка"
 msgid "most"
 msgstr "большинство"
 
-#: internal/command/descriptions.go:32
+#: internal/command/descriptions.go:34
 msgid "move review to top of screen"
 msgstr "Переместить курсор просмотра в начало экрана"
 
-#: internal/command/descriptions.go:19
+#: internal/command/descriptions.go:21
 msgid "moves review focus to the previous word "
 msgstr "Переместить курсор просмотра к предыдущему слову "
 
-#: internal/command/descriptions.go:18
+#: internal/command/descriptions.go:20
 msgid "moves review to the next line "
 msgstr "Переместить курсор просмотра к следующей строке "
 
-#: internal/command/descriptions.go:21
+#: internal/command/descriptions.go:23
 msgid "moves review to the next word "
 msgstr "Переместить курсор просмотра к следующему слову "
 
-#: internal/command/descriptions.go:22
+#: internal/command/descriptions.go:24
 msgid "moves review to the previous character"
 msgstr "перемещает курсор обзора к предыдущему символу"
 
-#: internal/command/descriptions.go:16
+#: internal/command/descriptions.go:18
 msgid "moves review to the previous line "
 msgstr "Переместить курсор просмотра к предыдущей строке "
 
@@ -3712,8 +3741,8 @@ msgstr "звук выключен"
 msgid "neutral"
 msgstr "нейтральное лицо"
 
-#: internal/command/descriptions.go internal/command/descriptions.go:26
-#: internal/command/descriptions.go:27
+#: internal/command/descriptions.go internal/command/descriptions.go:28
+#: internal/command/descriptions.go:29
 msgid "no description available"
 msgstr "описание недоступно"
 
@@ -3755,7 +3784,7 @@ msgstr "номер"
 msgid "paste clipboard"
 msgstr "вставить буфер обмена"
 
-#: internal/command/descriptions.go:110
+#: internal/command/descriptions.go:112
 msgid "pastes the text from the currently selected clipboard"
 msgstr "Вставляет текст из текущего выбранного буфера обмена."
 
@@ -3764,7 +3793,7 @@ msgstr "Вставляет текст из текущего выбранного
 msgid "percent"
 msgstr "процент"
 
-#: internal/command/descriptions.go:99
+#: internal/command/descriptions.go:101
 msgid "places marks to select text to copy to the clipboard"
 msgstr "Ставит метки для выбора текста для копирования в буфер обмена."
 
@@ -3781,7 +3810,7 @@ msgstr "плюс"
 msgid "plus {0}"
 msgstr "плюс {0}"
 
-#: internal/command/descriptions.go:23
+#: internal/command/descriptions.go:25
 msgid "presents the current character."
 msgstr "Сообщать текущий символ."
 
@@ -3803,7 +3832,7 @@ msgstr "вопросительный знак"
 msgid "quote"
 msgstr "кавычки"
 
-#: internal/command/descriptions.go:46
+#: internal/command/descriptions.go:48
 msgid ""
 "read line to cursor pos, use review cursor if you are in review mode, "
 "otherwhise use text cursor"
@@ -3811,7 +3840,7 @@ msgstr ""
 "прочитать строку до курсора; в режиме обзора использовать курсор обзора, "
 "иначе текстовый курсор"
 
-#: internal/command/descriptions.go:47
+#: internal/command/descriptions.go:49
 msgid ""
 "read to end of line, use review cursor if you are in review mode, otherwhise "
 "use text cursor"
@@ -3819,11 +3848,11 @@ msgstr ""
 "Чтение до конца строки, используйте курсор обзора, если вы находитесь в "
 "режиме просмотра, иначе используйте текстовый курсор."
 
-#: internal/command/descriptions.go:40
+#: internal/command/descriptions.go:42
 msgid "reads from the cursor to the bottom of the screen"
 msgstr "Чтение от курсора до конца экрана."
 
-#: internal/command/descriptions.go:38
+#: internal/command/descriptions.go:40
 msgid "reads the contents of the current screen"
 msgstr "Чтение содержимого текущего экрана."
 
@@ -3874,19 +3903,19 @@ msgstr "Экран {0}"
 msgid "selected"
 msgstr "выделено"
 
-#: internal/command/descriptions.go:107
+#: internal/command/descriptions.go:109
 msgid "selects the first clipboard"
 msgstr "Выбирает первый буфер обмена."
 
-#: internal/command/descriptions.go:108
+#: internal/command/descriptions.go:110
 msgid "selects the last clipboard"
 msgstr "Выбирает последний буфер обмена."
 
-#: internal/command/descriptions.go:106
+#: internal/command/descriptions.go:108
 msgid "selects the next clipboard"
 msgstr "Выбирает следующий буфер обмена."
 
-#: internal/command/descriptions.go:105
+#: internal/command/descriptions.go:107
 msgid "selects the previous clipboard"
 msgstr "Выбирает предыдущий буфер обмена."
 
@@ -3895,11 +3924,11 @@ msgstr "Выбирает предыдущий буфер обмена."
 msgid "semicolon"
 msgstr "точка с запятой"
 
-#: internal/command/descriptions.go:71
+#: internal/command/descriptions.go:73
 msgid "sends the following keypress to the terminal or application"
 msgstr "Отправляет следующее нажатие на терминал или приложение."
 
-#: internal/command/descriptions.go:73
+#: internal/command/descriptions.go:75
 msgid "set Window Mode, needs 2 marks "
 msgstr "Установка режима окна нуждается в двух метках "
 
@@ -3907,11 +3936,11 @@ msgstr "Установка режима окна нуждается в двух 
 msgid "set mark"
 msgstr "Установка метки."
 
-#: internal/command/descriptions.go:28
+#: internal/command/descriptions.go:30
 msgid "set review and phonetically presents the current character"
 msgstr "Установить обзор и фонетически представлять текущий символ."
 
-#: internal/command/descriptions.go:34
+#: internal/command/descriptions.go:36
 msgid "set review cursor to begin of current line and display the content"
 msgstr ""
 "Установить курсор просмотра в начало текущей строки и отобразить содержимое."
@@ -3946,7 +3975,7 @@ msgstr "юг {0}"
 msgid "space"
 msgstr "пробел"
 
-#: internal/command/descriptions.go:104
+#: internal/command/descriptions.go:106
 msgid "speaks the contents of the currently selected clipboard"
 msgstr "Говорит содержимое выбранного буфера обмена."
 
@@ -3974,7 +4003,7 @@ msgstr "высота голоса"
 msgid "speech rate"
 msgstr "скорость речи"
 
-#: internal/app/commands.go:138
+#: internal/app/commands.go:142
 msgid "speech temporary disabled"
 msgstr "Речь временно отключена"
 
@@ -4024,7 +4053,7 @@ msgstr "режим таблицы"
 msgid "tilde"
 msgstr "тильда"
 
-#: internal/command/descriptions.go:51
+#: internal/command/descriptions.go:53
 msgid "toggles the tutorial mode"
 msgstr "Переключение в режим обучения"
 

@@ -5,6 +5,16 @@ version = 1
 fenrir_keys = ["CAPSLOCK", "INSERT", "KP0"]
 
 [[bindings]]
+name = "Last notification"
+keys = ["FENRIR", "N"]
+command = "last_notification"
+
+[[bindings]]
+name = "Notification history"
+keys = ["FENRIR", "CTRL", "N"]
+command = "notification_history"
+
+[[bindings]]
 name = "Tracking mode"
 keys = ["FENRIR", "Y"]
 command = "toggle_highlight_tracking"

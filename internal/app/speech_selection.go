@@ -4,6 +4,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -88,19 +89,19 @@ func settings_committed(err error) bool {
 	return err == nil || errors.As(err, &saved)
 }
 
-func open_speech(selected config.Speech) (speech.Transport, config.Speech, error) {
+func open_speech(ctx context.Context, selected config.Speech) (speech.Transport, config.Speech, error) {
 	options := speech_options(selected)
 	if selected.Module == "" && selected.Language == "" && selected.Voice == "" {
-		client, err := speech.Open_driver(selected.Driver, options)
+		client, err := speech.Open_driver_context(ctx, selected.Driver, options)
 		return client, selected, err
 	}
-	client, err := prepare_speech(selected)
+	client, err := speech.Prepare_context(ctx, selected.Driver, options)
 	if err == nil {
 		return client, selected, nil
 	}
 	slog.Warn("saved speech selection unavailable; using server default", "error", err, "at", time.Now())
 	selected.Module, selected.Language, selected.Voice = "", "", ""
 	options.Module, options.Language, options.Voice = "", "", ""
-	client, err = speech.Open_driver(selected.Driver, options)
+	client, err = speech.Open_driver_context(ctx, selected.Driver, options)
 	return client, selected, err
 }

@@ -133,7 +133,7 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: internal/emoji/catalog.go:508
+#: internal/emoji/catalog.go:509
 msgid "Argentina"
 msgstr ""
 
@@ -153,7 +153,7 @@ msgstr ""
 msgid "Attributes"
 msgstr ""
 
-#: internal/emoji/catalog.go:509
+#: internal/emoji/catalog.go:510
 msgid "Australia"
 msgstr ""
 
@@ -213,7 +213,7 @@ msgstr ""
 msgid "Baguette Bread"
 msgstr ""
 
-#: internal/emoji/catalog.go:471
+#: internal/emoji/catalog.go:472
 msgid "Balloon"
 msgstr ""
 
@@ -273,7 +273,7 @@ msgstr ""
 msgid "Beetle"
 msgstr ""
 
-#: internal/emoji/catalog.go:510
+#: internal/emoji/catalog.go:511
 msgid "Belgium"
 msgstr ""
 
@@ -293,7 +293,7 @@ msgstr ""
 msgid "Black cat"
 msgstr ""
 
-#: internal/emoji/catalog.go:501
+#: internal/emoji/catalog.go:502
 msgid "Black heart"
 msgstr ""
 
@@ -309,7 +309,7 @@ msgstr ""
 msgid "Blowing kiss"
 msgstr ""
 
-#: internal/emoji/catalog.go:499
+#: internal/emoji/catalog.go:500
 msgid "Blue heart"
 msgstr ""
 
@@ -321,7 +321,7 @@ msgstr ""
 msgid "Boar"
 msgstr ""
 
-#: internal/emoji/catalog.go:479
+#: internal/emoji/catalog.go:480
 msgid "Bone"
 msgstr ""
 
@@ -337,7 +337,7 @@ msgstr ""
 msgid "Brain"
 msgstr ""
 
-#: internal/emoji/catalog.go:511
+#: internal/emoji/catalog.go:512
 msgid "Brazil"
 msgstr ""
 
@@ -349,12 +349,16 @@ msgstr ""
 msgid "Broccoli"
 msgstr ""
 
-#: internal/emoji/catalog.go:494
+#: internal/emoji/catalog.go:495
 msgid "Broken heart"
 msgstr ""
 
-#: internal/emoji/catalog.go:502
+#: internal/emoji/catalog.go:503
 msgid "Brown heart"
+msgstr ""
+
+#: internal/command/descriptions.go:17
+msgid "Browse notifications with their received times"
 msgstr ""
 
 #: internal/emoji/catalog.go:200
@@ -397,7 +401,7 @@ msgstr ""
 msgid "Camera With Flash"
 msgstr ""
 
-#: internal/emoji/catalog.go:512
+#: internal/emoji/catalog.go:513
 msgid "Canada"
 msgstr ""
 
@@ -433,7 +437,7 @@ msgstr ""
 msgid "Cat"
 msgstr ""
 
-#: internal/emoji/catalog.go:480
+#: internal/emoji/catalog.go:481
 msgid "Chains"
 msgstr ""
 
@@ -449,7 +453,7 @@ msgstr ""
 msgid "Chat message"
 msgstr ""
 
-#: internal/emoji/catalog.go:481
+#: internal/emoji/catalog.go:482
 msgid "Checkmark"
 msgstr ""
 
@@ -469,7 +473,7 @@ msgstr ""
 msgid "Chestnut"
 msgstr ""
 
-#: internal/emoji/catalog.go:513
+#: internal/emoji/catalog.go:514
 msgid "China"
 msgstr ""
 
@@ -493,51 +497,51 @@ msgstr ""
 msgid "Clapping hands"
 msgstr ""
 
-#: internal/command/descriptions.go:77
+#: internal/command/descriptions.go:79
 msgid "Clear all live regions"
 msgstr ""
 
-#: internal/command/descriptions.go:78
+#: internal/command/descriptions.go:80
 msgid "Clear all reading regions"
 msgstr ""
 
-#: internal/command/descriptions.go:80
+#: internal/command/descriptions.go:82
 msgid "Clear live region 1"
 msgstr ""
 
-#: internal/command/descriptions.go:98
+#: internal/command/descriptions.go:100
 msgid "Clear live region 10"
 msgstr ""
 
-#: internal/command/descriptions.go:82
+#: internal/command/descriptions.go:84
 msgid "Clear live region 2"
 msgstr ""
 
-#: internal/command/descriptions.go:84
+#: internal/command/descriptions.go:86
 msgid "Clear live region 3"
 msgstr ""
 
-#: internal/command/descriptions.go:86
+#: internal/command/descriptions.go:88
 msgid "Clear live region 4"
 msgstr ""
 
-#: internal/command/descriptions.go:88
+#: internal/command/descriptions.go:90
 msgid "Clear live region 5"
 msgstr ""
 
-#: internal/command/descriptions.go:90
+#: internal/command/descriptions.go:92
 msgid "Clear live region 6"
 msgstr ""
 
-#: internal/command/descriptions.go:92
+#: internal/command/descriptions.go:94
 msgid "Clear live region 7"
 msgstr ""
 
-#: internal/command/descriptions.go:94
+#: internal/command/descriptions.go:96
 msgid "Clear live region 8"
 msgstr ""
 
-#: internal/command/descriptions.go:96
+#: internal/command/descriptions.go:98
 msgid "Clear live region 9"
 msgstr ""
 
@@ -549,12 +553,16 @@ msgstr ""
 msgid "Clipboard"
 msgstr ""
 
-#: internal/app/application.go:145 internal/app/application.go:148 internal/app/clipboard.go:218 internal/app/clipboard.go:374
+#: internal/app/application.go:146 internal/app/application.go:149 internal/app/clipboard.go:218 internal/app/clipboard.go:374
 msgid "Clipboard import failed"
 msgstr ""
 
 #: internal/config/config.go:112
 msgid "Clipboard sync"
+msgstr ""
+
+#: internal/app/notifications.go:62
+msgid "Close"
 msgstr ""
 
 #: internal/emoji/catalog.go:230
@@ -621,7 +629,7 @@ msgstr ""
 msgid "Coffin"
 msgstr ""
 
-#: internal/command/descriptions.go:45
+#: internal/command/descriptions.go:47
 msgid "Column number for cursor"
 msgstr ""
 
@@ -685,6 +693,10 @@ msgstr ""
 msgid "Could not open Fenrir Menu: {0}"
 msgstr ""
 
+#: internal/app/notifications.go:66 internal/app/notifications.go:70
+msgid "Could not open Notifications: {0}"
+msgstr ""
+
 #: internal/app/spellcheck_menu.go:39 internal/app/spellcheck_menu.go:58
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr ""
@@ -737,7 +749,7 @@ msgstr ""
 msgid "Crying"
 msgstr ""
 
-#: internal/emoji/catalog.go:474
+#: internal/emoji/catalog.go:475
 msgid "Crystal ball"
 msgstr ""
 
@@ -765,7 +777,7 @@ msgstr ""
 msgid "Custard"
 msgstr ""
 
-#: internal/emoji/catalog.go:482
+#: internal/emoji/catalog.go:483
 msgid "Dagger"
 msgstr ""
 
@@ -797,7 +809,7 @@ msgstr ""
 msgid "Delete channel"
 msgstr ""
 
-#: internal/emoji/catalog.go:514
+#: internal/emoji/catalog.go:515
 msgid "Denmark"
 msgstr ""
 
@@ -925,11 +937,11 @@ msgstr ""
 msgid "Elf"
 msgstr ""
 
-#: internal/emoji/catalog.go:553
+#: internal/emoji/catalog.go:554
 msgid "Emoji"
 msgstr ""
 
-#: internal/command/descriptions.go:53 internal/emoji/catalog.go:14
+#: internal/command/descriptions.go:55 internal/emoji/catalog.go:14
 msgid "Emoji Menu"
 msgstr ""
 
@@ -973,7 +985,7 @@ msgstr ""
 msgid "Exploding head"
 msgstr ""
 
-#: internal/command/descriptions.go:114
+#: internal/command/descriptions.go:116
 msgid "Export current fenrir clipboard to X or GUI clipboard"
 msgstr ""
 
@@ -1009,7 +1021,7 @@ msgstr ""
 msgid "Fallen Leaf"
 msgstr ""
 
-#: internal/command/descriptions.go:55 internal/preferences/settings.go:38
+#: internal/command/descriptions.go:57 internal/preferences/settings.go:38
 msgid "Fenrir Menu"
 msgstr ""
 
@@ -1017,7 +1029,7 @@ msgstr ""
 msgid "Fenrir keys"
 msgstr ""
 
-#: internal/app/commands.go:98
+#: internal/app/commands.go:102
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr ""
 
@@ -1029,11 +1041,11 @@ msgstr ""
 msgid "Film Projector"
 msgstr ""
 
-#: internal/emoji/catalog.go:515
+#: internal/emoji/catalog.go:516
 msgid "Finland"
 msgstr ""
 
-#: internal/emoji/catalog.go:483
+#: internal/emoji/catalog.go:484
 msgid "Fire"
 msgstr ""
 
@@ -1089,7 +1101,7 @@ msgstr ""
 msgid "Flying disc"
 msgstr ""
 
-#: internal/emoji/catalog.go:484
+#: internal/emoji/catalog.go:485
 msgid "Folded hands"
 msgstr ""
 
@@ -1113,7 +1125,7 @@ msgstr ""
 msgid "Fortune Cookie"
 msgstr ""
 
-#: internal/app/commands.go:143
+#: internal/app/commands.go:147
 msgid "Forward next keypress"
 msgstr ""
 
@@ -1125,7 +1137,7 @@ msgstr ""
 msgid "Fox"
 msgstr ""
 
-#: internal/emoji/catalog.go:516
+#: internal/emoji/catalog.go:517
 msgid "France"
 msgstr ""
 
@@ -1145,7 +1157,7 @@ msgstr ""
 msgid "Genie"
 msgstr ""
 
-#: internal/emoji/catalog.go:517
+#: internal/emoji/catalog.go:518
 msgid "Germany"
 msgstr ""
 
@@ -1201,7 +1213,7 @@ msgstr ""
 msgid "Grapes"
 msgstr ""
 
-#: internal/emoji/catalog.go:518
+#: internal/emoji/catalog.go:519
 msgid "Greece"
 msgstr ""
 
@@ -1213,7 +1225,7 @@ msgstr ""
 msgid "Green Salad"
 msgstr ""
 
-#: internal/emoji/catalog.go:498
+#: internal/emoji/catalog.go:499
 msgid "Green heart"
 msgstr ""
 
@@ -1257,7 +1269,7 @@ msgstr ""
 msgid "Headphone"
 msgstr ""
 
-#: internal/emoji/catalog.go:476
+#: internal/emoji/catalog.go:477
 msgid "Headstone"
 msgstr ""
 
@@ -1265,7 +1277,7 @@ msgstr ""
 msgid "Health"
 msgstr ""
 
-#: internal/emoji/catalog.go:485
+#: internal/emoji/catalog.go:486
 msgid "Heart"
 msgstr ""
 
@@ -1277,7 +1289,7 @@ msgstr ""
 msgid "Heart hands"
 msgstr ""
 
-#: internal/emoji/catalog.go:495
+#: internal/emoji/catalog.go:496
 msgid "Heart on fire"
 msgstr ""
 
@@ -1301,7 +1313,7 @@ msgstr ""
 msgid "Hibiscus"
 msgstr ""
 
-#: internal/emoji/catalog.go:486
+#: internal/emoji/catalog.go:487
 msgid "High voltage"
 msgstr ""
 
@@ -1329,7 +1341,7 @@ msgstr ""
 msgid "Horse face"
 msgstr ""
 
-#: internal/emoji/catalog.go:487
+#: internal/emoji/catalog.go:488
 msgid "Hundred points"
 msgstr ""
 
@@ -1357,7 +1369,7 @@ msgstr ""
 msgid "Indentation"
 msgstr ""
 
-#: internal/emoji/catalog.go:519
+#: internal/emoji/catalog.go:520
 msgid "India"
 msgstr ""
 
@@ -1381,15 +1393,15 @@ msgstr ""
 msgid "Interval position {0} of {1}"
 msgstr ""
 
-#: internal/emoji/catalog.go:520
+#: internal/emoji/catalog.go:521
 msgid "Ireland"
 msgstr ""
 
-#: internal/emoji/catalog.go:521
+#: internal/emoji/catalog.go:522
 msgid "Israel"
 msgstr ""
 
-#: internal/emoji/catalog.go:522
+#: internal/emoji/catalog.go:523
 msgid "Italy"
 msgstr ""
 
@@ -1397,7 +1409,7 @@ msgstr ""
 msgid "Jack o'lantern"
 msgstr ""
 
-#: internal/emoji/catalog.go:523
+#: internal/emoji/catalog.go:524
 msgid "Japan"
 msgstr ""
 
@@ -1493,7 +1505,7 @@ msgstr ""
 msgid "Light Rail"
 msgstr ""
 
-#: internal/command/descriptions.go:44
+#: internal/command/descriptions.go:46
 msgid "Line number for cursor"
 msgstr ""
 
@@ -1501,7 +1513,7 @@ msgstr ""
 msgid "Lion"
 msgstr ""
 
-#: internal/command/descriptions.go:76
+#: internal/command/descriptions.go:78
 msgid "List reading regions"
 msgstr ""
 
@@ -1565,7 +1577,7 @@ msgstr ""
 msgid "Magic"
 msgstr ""
 
-#: internal/emoji/catalog.go:473
+#: internal/emoji/catalog.go:474
 msgid "Magic wand"
 msgstr ""
 
@@ -1593,7 +1605,7 @@ msgstr ""
 msgid "Melting face"
 msgstr ""
 
-#: internal/emoji/catalog.go:496
+#: internal/emoji/catalog.go:497
 msgid "Mending heart"
 msgstr ""
 
@@ -1605,7 +1617,7 @@ msgstr ""
 msgid "Metronome"
 msgstr ""
 
-#: internal/emoji/catalog.go:524
+#: internal/emoji/catalog.go:525
 msgid "Mexico"
 msgstr ""
 
@@ -1661,39 +1673,39 @@ msgstr ""
 msgid "Mouse face"
 msgstr ""
 
-#: internal/command/descriptions.go:35
+#: internal/command/descriptions.go:37
 msgid "Move Review to the end of current line and display the content"
 msgstr ""
 
-#: internal/command/descriptions.go:36
+#: internal/command/descriptions.go:38
 msgid "Move Review to the first character on the line"
 msgstr ""
 
-#: internal/command/descriptions.go:48
+#: internal/command/descriptions.go:50
 msgid "Move Review to the first character on the screen (left top)"
 msgstr ""
 
-#: internal/command/descriptions.go:37
+#: internal/command/descriptions.go:39
 msgid "Move Review to the last character on the line"
 msgstr ""
 
-#: internal/command/descriptions.go:49
+#: internal/command/descriptions.go:51
 msgid "Move Review to the last character on the screen (right bottom)"
 msgstr ""
 
-#: internal/command/descriptions.go:33
+#: internal/command/descriptions.go:35
 msgid "Move review to the bottom of the screen"
 msgstr ""
 
-#: internal/command/descriptions.go:31
+#: internal/command/descriptions.go:33
 msgid "Move review to the character below the current position"
 msgstr ""
 
-#: internal/command/descriptions.go:30
+#: internal/command/descriptions.go:32
 msgid "Move review to the character in the line above the current position"
 msgstr ""
 
-#: internal/command/descriptions.go:29
+#: internal/command/descriptions.go:31
 msgid "Moves review to the next character"
 msgstr ""
 
@@ -1733,7 +1745,7 @@ msgstr ""
 msgid "Nerd Face"
 msgstr ""
 
-#: internal/emoji/catalog.go:525
+#: internal/emoji/catalog.go:526
 msgid "Netherlands"
 msgstr ""
 
@@ -1773,6 +1785,10 @@ msgstr ""
 msgid "No matches"
 msgstr ""
 
+#: internal/app/notifications.go:41 internal/app/notifications.go:49
+msgid "No notifications"
+msgstr ""
+
 #: internal/reader/regions.go:251
 msgid "No reading regions set"
 msgstr ""
@@ -1793,7 +1809,7 @@ msgstr ""
 msgid "None visible"
 msgstr ""
 
-#: internal/emoji/catalog.go:526
+#: internal/emoji/catalog.go:527
 msgid "Norway"
 msgstr ""
 
@@ -1811,6 +1827,10 @@ msgstr ""
 
 #: internal/reader/regions.go:222
 msgid "Not in window Mode"
+msgstr ""
+
+#: internal/app/notifications.go:59 internal/app/notifications.go:60 internal/app/notifications.go:61
+msgid "Notifications"
 msgstr ""
 
 #: internal/preferences/settings.go:96
@@ -1853,7 +1873,7 @@ msgstr ""
 msgid "Optical disk"
 msgstr ""
 
-#: internal/emoji/catalog.go:504
+#: internal/emoji/catalog.go:505
 msgid "Orange Heart"
 msgstr ""
 
@@ -1893,6 +1913,10 @@ msgstr ""
 msgid "Parrot"
 msgstr ""
 
+#: internal/emoji/catalog.go:471
+msgid "Party popper"
+msgstr ""
+
 #: internal/emoji/catalog.go:53
 msgid "Partying face"
 msgstr ""
@@ -1905,7 +1929,7 @@ msgstr ""
 msgid "Paw Prints"
 msgstr ""
 
-#: internal/emoji/catalog.go:488
+#: internal/emoji/catalog.go:489
 msgid "Peace"
 msgstr ""
 
@@ -1937,7 +1961,7 @@ msgstr ""
 msgid "Person Swimming"
 msgstr ""
 
-#: internal/command/descriptions.go:25
+#: internal/command/descriptions.go:27
 msgid "Phonetically spells the current word"
 msgstr ""
 
@@ -1965,7 +1989,7 @@ msgstr ""
 msgid "Pineapple"
 msgstr ""
 
-#: internal/emoji/catalog.go:505
+#: internal/emoji/catalog.go:506
 msgid "Pink Heart"
 msgstr ""
 
@@ -1977,7 +2001,7 @@ msgstr ""
 msgid "Pizza"
 msgstr ""
 
-#: internal/emoji/catalog.go:475
+#: internal/emoji/catalog.go:476
 msgid "Piñata"
 msgstr ""
 
@@ -1989,7 +2013,7 @@ msgstr ""
 msgid "Plugins"
 msgstr ""
 
-#: internal/emoji/catalog.go:527
+#: internal/emoji/catalog.go:528
 msgid "Poland"
 msgstr ""
 
@@ -2013,7 +2037,7 @@ msgstr ""
 msgid "Popcorn"
 msgstr ""
 
-#: internal/emoji/catalog.go:528
+#: internal/emoji/catalog.go:529
 msgid "Portugal"
 msgstr ""
 
@@ -2025,7 +2049,7 @@ msgstr ""
 msgid "Potion"
 msgstr ""
 
-#: internal/command/descriptions.go:52
+#: internal/command/descriptions.go:54
 msgid "Present the version of Fenrir currently in use."
 msgstr ""
 
@@ -2033,7 +2057,7 @@ msgstr ""
 msgid "Presentation"
 msgstr ""
 
-#: internal/command/descriptions.go:101
+#: internal/command/descriptions.go:103
 msgid "Presents the currently selected text that will be copied to the clipboard"
 msgstr ""
 
@@ -2045,11 +2069,11 @@ msgstr ""
 msgid "Printer"
 msgstr ""
 
-#: internal/app/commands.go:129
+#: internal/app/commands.go:133
 msgid "Progress monitoring disabled"
 msgstr ""
 
-#: internal/app/commands.go:127
+#: internal/app/commands.go:131
 msgid "Progress monitoring enabled"
 msgstr ""
 
@@ -2065,7 +2089,7 @@ msgstr ""
 msgid "Punctuation profile"
 msgstr ""
 
-#: internal/emoji/catalog.go:500
+#: internal/emoji/catalog.go:501
 msgid "Purple heart"
 msgstr ""
 
@@ -2125,43 +2149,43 @@ msgstr ""
 msgid "Raves"
 msgstr ""
 
-#: internal/command/descriptions.go:79
+#: internal/command/descriptions.go:81
 msgid "Read live region 1"
 msgstr ""
 
-#: internal/command/descriptions.go:97
+#: internal/command/descriptions.go:99
 msgid "Read live region 10"
 msgstr ""
 
-#: internal/command/descriptions.go:81
+#: internal/command/descriptions.go:83
 msgid "Read live region 2"
 msgstr ""
 
-#: internal/command/descriptions.go:83
+#: internal/command/descriptions.go:85
 msgid "Read live region 3"
 msgstr ""
 
-#: internal/command/descriptions.go:85
+#: internal/command/descriptions.go:87
 msgid "Read live region 4"
 msgstr ""
 
-#: internal/command/descriptions.go:87
+#: internal/command/descriptions.go:89
 msgid "Read live region 5"
 msgstr ""
 
-#: internal/command/descriptions.go:89
+#: internal/command/descriptions.go:91
 msgid "Read live region 6"
 msgstr ""
 
-#: internal/command/descriptions.go:91
+#: internal/command/descriptions.go:93
 msgid "Read live region 7"
 msgstr ""
 
-#: internal/command/descriptions.go:93
+#: internal/command/descriptions.go:95
 msgid "Read live region 8"
 msgstr ""
 
-#: internal/command/descriptions.go:95
+#: internal/command/descriptions.go:97
 msgid "Read live region 9"
 msgstr ""
 
@@ -2181,11 +2205,11 @@ msgstr ""
 msgid "Reading window: {0}"
 msgstr ""
 
-#: internal/command/descriptions.go:42
+#: internal/command/descriptions.go:44
 msgid "Reads attributes of current cursor position"
 msgstr ""
 
-#: internal/command/descriptions.go:39
+#: internal/command/descriptions.go:41
 msgid "Reads from the top of the screen to the cursor position"
 msgstr ""
 
@@ -2197,12 +2221,16 @@ msgstr ""
 msgid "Remove marks"
 msgstr ""
 
-#: internal/command/descriptions.go:100
+#: internal/command/descriptions.go:102
 msgid "Removes marks from selected text"
 msgstr ""
 
 #: internal/applicationoverrides/ninjam/ninjam.go:113
 msgid "Rename channel"
+msgstr ""
+
+#: internal/command/descriptions.go:16
+msgid "Repeat the most recent notification"
 msgstr ""
 
 #: internal/config/config.go:168
@@ -2217,7 +2245,7 @@ msgstr ""
 msgid "Rhinoceros"
 msgstr ""
 
-#: internal/emoji/catalog.go:472
+#: internal/emoji/catalog.go:473
 msgid "Ribbon"
 msgstr ""
 
@@ -2241,7 +2269,7 @@ msgstr ""
 msgid "Robot"
 msgstr ""
 
-#: internal/emoji/catalog.go:489
+#: internal/emoji/catalog.go:490
 msgid "Rock on"
 msgstr ""
 
@@ -2277,7 +2305,7 @@ msgstr ""
 msgid "Running Shirt"
 msgstr ""
 
-#: internal/emoji/catalog.go:529
+#: internal/emoji/catalog.go:530
 msgid "Russia"
 msgstr ""
 
@@ -2313,7 +2341,7 @@ msgstr ""
 msgid "Save unavailable."
 msgstr ""
 
-#: internal/command/descriptions.go:65
+#: internal/command/descriptions.go:67
 msgid "Saves your current Fenrir settings so they are the default."
 msgstr ""
 
@@ -2345,7 +2373,7 @@ msgstr ""
 msgid "Screaming"
 msgstr ""
 
-#: internal/app/commands.go:152 internal/app/scripts.go
+#: internal/app/commands.go:156 internal/app/scripts.go
 msgid "Script failed"
 msgstr ""
 
@@ -2381,7 +2409,7 @@ msgstr ""
 msgid "Seedling"
 msgstr ""
 
-#: internal/command/descriptions.go:56
+#: internal/command/descriptions.go:58
 msgid "Select a temporary application override"
 msgstr ""
 
@@ -2401,7 +2429,7 @@ msgstr ""
 msgid "Service Dog"
 msgstr ""
 
-#: internal/command/descriptions.go:75
+#: internal/command/descriptions.go:77
 msgid "Set a live region from one or two marks"
 msgstr ""
 
@@ -2469,7 +2497,7 @@ msgstr ""
 msgid "Skull"
 msgstr ""
 
-#: internal/emoji/catalog.go:490
+#: internal/emoji/catalog.go:491
 msgid "Skull crossbones"
 msgstr ""
 
@@ -2549,11 +2577,11 @@ msgstr ""
 msgid "Sound enabled"
 msgstr ""
 
-#: internal/emoji/catalog.go:530
+#: internal/emoji/catalog.go:531
 msgid "South Africa"
 msgstr ""
 
-#: internal/emoji/catalog.go:531
+#: internal/emoji/catalog.go:532
 msgid "South Korea"
 msgstr ""
 
@@ -2561,11 +2589,11 @@ msgstr ""
 msgid "Spaghetti"
 msgstr ""
 
-#: internal/emoji/catalog.go:532
+#: internal/emoji/catalog.go:533
 msgid "Spain"
 msgstr ""
 
-#: internal/emoji/catalog.go:491
+#: internal/emoji/catalog.go:492
 msgid "Sparkles"
 msgstr ""
 
@@ -2573,7 +2601,7 @@ msgstr ""
 msgid "Speech"
 msgstr ""
 
-#: internal/speech/drivers.go:44
+#: internal/speech/drivers.go:47
 msgid "Speech Dispatcher"
 msgstr ""
 
@@ -2609,11 +2637,11 @@ msgstr ""
 msgid "Spell checking is unavailable: {0}"
 msgstr ""
 
-#: internal/command/descriptions.go:54
+#: internal/command/descriptions.go:56
 msgid "Spellcheck Menu"
 msgstr ""
 
-#: internal/command/descriptions.go:24
+#: internal/command/descriptions.go:26
 msgid "Spells the current word"
 msgstr ""
 
@@ -2633,7 +2661,7 @@ msgstr ""
 msgid "Stairs"
 msgstr ""
 
-#: internal/emoji/catalog.go:492
+#: internal/emoji/catalog.go:493
 msgid "Star"
 msgstr ""
 
@@ -2709,15 +2737,15 @@ msgstr ""
 msgid "Swan"
 msgstr ""
 
-#: internal/emoji/catalog.go:533
+#: internal/emoji/catalog.go:534
 msgid "Sweden"
 msgstr ""
 
-#: internal/emoji/catalog.go:534
+#: internal/emoji/catalog.go:535
 msgid "Switzerland"
 msgstr ""
 
-#: internal/emoji/catalog.go:493
+#: internal/emoji/catalog.go:494
 msgid "Sword"
 msgstr ""
 
@@ -2793,7 +2821,7 @@ msgstr ""
 msgid "Time format"
 msgstr ""
 
-#: internal/command/descriptions.go:68
+#: internal/command/descriptions.go:70
 msgid "Toggle progress bar monitoring with ascending tones"
 msgstr ""
 
@@ -2865,11 +2893,11 @@ msgstr ""
 msgid "Tumbler Glass"
 msgstr ""
 
-#: internal/emoji/catalog.go:466 internal/emoji/catalog.go:535
+#: internal/emoji/catalog.go:466 internal/emoji/catalog.go:536
 msgid "Turkey"
 msgstr ""
 
-#: internal/command/descriptions.go:74
+#: internal/command/descriptions.go:76
 msgid "Turn off window mode"
 msgstr ""
 
@@ -2877,7 +2905,7 @@ msgstr ""
 msgid "Turtle"
 msgstr ""
 
-#: internal/emoji/catalog.go:536
+#: internal/emoji/catalog.go:537
 msgid "Ukraine"
 msgstr ""
 
@@ -2901,11 +2929,11 @@ msgstr ""
 msgid "Unicorn"
 msgstr ""
 
-#: internal/emoji/catalog.go:537
+#: internal/emoji/catalog.go:538
 msgid "United Kingdom"
 msgstr ""
 
-#: internal/emoji/catalog.go:538
+#: internal/emoji/catalog.go:539
 msgid "United States"
 msgstr ""
 
@@ -3029,7 +3057,7 @@ msgstr ""
 msgid "White Flower"
 msgstr ""
 
-#: internal/emoji/catalog.go:503
+#: internal/emoji/catalog.go:504
 msgid "White heart"
 msgstr ""
 
@@ -3077,7 +3105,7 @@ msgstr ""
 msgid "Yawning face"
 msgstr ""
 
-#: internal/emoji/catalog.go:497
+#: internal/emoji/catalog.go:498
 msgid "Yellow heart"
 msgstr ""
 
@@ -3217,7 +3245,7 @@ msgstr ""
 msgid "checked"
 msgstr ""
 
-#: internal/command/descriptions.go:109
+#: internal/command/descriptions.go:111
 msgid "clears the currently selected clipboard"
 msgstr ""
 
@@ -3249,11 +3277,11 @@ msgstr ""
 msgid "cool"
 msgstr ""
 
-#: internal/command/descriptions.go:103
+#: internal/command/descriptions.go:105
 msgid "copies last presented text to the clipboard"
 msgstr ""
 
-#: internal/command/descriptions.go:102
+#: internal/command/descriptions.go:104
 msgid "copies marked text to the currently selected clipboard"
 msgstr ""
 
@@ -3269,11 +3297,11 @@ msgstr ""
 msgid "crying"
 msgstr ""
 
-#: internal/command/descriptions.go:17
+#: internal/command/descriptions.go:19
 msgid "current line"
 msgstr ""
 
-#: internal/command/descriptions.go:20
+#: internal/command/descriptions.go:22
 msgid "current word."
 msgstr ""
 
@@ -3297,11 +3325,11 @@ msgstr ""
 msgid "default"
 msgstr ""
 
-#: internal/command/descriptions.go:67
+#: internal/command/descriptions.go:69
 msgid "disables speech until next keypress"
 msgstr ""
 
-#: internal/command/descriptions.go:43
+#: internal/command/descriptions.go:45
 msgid "displays the position of the review cursor"
 msgstr ""
 
@@ -3317,19 +3345,19 @@ msgstr ""
 msgid "east {0}"
 msgstr ""
 
-#: internal/command/descriptions.go:69
+#: internal/command/descriptions.go:71
 msgid "enables or disables automatic reading of new text as it appears"
 msgstr ""
 
-#: internal/command/descriptions.go:66
+#: internal/command/descriptions.go:68
 msgid "enables or disables speech"
 msgstr ""
 
-#: internal/command/descriptions.go:41
+#: internal/command/descriptions.go:43
 msgid "enables or disables the announcement of attributes"
 msgstr ""
 
-#: internal/command/descriptions.go:70
+#: internal/command/descriptions.go:72
 msgid "enables or disables tracking of highlighted text"
 msgstr ""
 
@@ -3357,15 +3385,15 @@ msgstr ""
 msgid "evil smile"
 msgstr ""
 
-#: internal/command/descriptions.go:72
+#: internal/command/descriptions.go:74
 msgid "exits Fenrir"
 msgstr ""
 
-#: internal/command/descriptions.go:50
+#: internal/command/descriptions.go:52
 msgid "exits review mode"
 msgstr ""
 
-#: internal/command/descriptions.go:112
+#: internal/command/descriptions.go:114
 msgid "export the current fenrir clipboard to a file"
 msgstr ""
 
@@ -3401,35 +3429,35 @@ msgstr ""
 msgid "frustrated"
 msgstr ""
 
-#: internal/command/descriptions.go:59
+#: internal/command/descriptions.go:61
 msgid "get current quick menu entry"
 msgstr ""
 
-#: internal/command/descriptions.go:60
+#: internal/command/descriptions.go:62
 msgid "get current quick menu value"
 msgstr ""
 
-#: internal/command/descriptions.go:57
+#: internal/command/descriptions.go:59
 msgid "get next quick menu category"
 msgstr ""
 
-#: internal/command/descriptions.go:61
+#: internal/command/descriptions.go:63
 msgid "get next quick menu entry"
 msgstr ""
 
-#: internal/command/descriptions.go:63
+#: internal/command/descriptions.go:65
 msgid "get next quick menu value"
 msgstr ""
 
-#: internal/command/descriptions.go:58
+#: internal/command/descriptions.go:60
 msgid "get previous quick menu category"
 msgstr ""
 
-#: internal/command/descriptions.go:62
+#: internal/command/descriptions.go:64
 msgid "get previous quick menu entry"
 msgstr ""
 
-#: internal/command/descriptions.go:64
+#: internal/command/descriptions.go:66
 msgid "get previous quick menu value"
 msgstr ""
 
@@ -3473,11 +3501,11 @@ msgstr ""
 msgid "hurray"
 msgstr ""
 
-#: internal/command/descriptions.go:111
+#: internal/command/descriptions.go:113
 msgid "imports text from clipboard file to the clipboard"
 msgstr ""
 
-#: internal/command/descriptions.go:113
+#: internal/command/descriptions.go:115
 msgid "imports the graphical clipboard to Fenrir's clipboard"
 msgstr ""
 
@@ -3597,27 +3625,27 @@ msgstr ""
 msgid "most"
 msgstr ""
 
-#: internal/command/descriptions.go:32
+#: internal/command/descriptions.go:34
 msgid "move review to top of screen"
 msgstr ""
 
-#: internal/command/descriptions.go:19
+#: internal/command/descriptions.go:21
 msgid "moves review focus to the previous word "
 msgstr ""
 
-#: internal/command/descriptions.go:18
+#: internal/command/descriptions.go:20
 msgid "moves review to the next line "
 msgstr ""
 
-#: internal/command/descriptions.go:21
+#: internal/command/descriptions.go:23
 msgid "moves review to the next word "
 msgstr ""
 
-#: internal/command/descriptions.go:22
+#: internal/command/descriptions.go:24
 msgid "moves review to the previous character"
 msgstr ""
 
-#: internal/command/descriptions.go:16
+#: internal/command/descriptions.go:18
 msgid "moves review to the previous line "
 msgstr ""
 
@@ -3629,7 +3657,7 @@ msgstr ""
 msgid "neutral"
 msgstr ""
 
-#: internal/command/descriptions.go internal/command/descriptions.go:26 internal/command/descriptions.go:27
+#: internal/command/descriptions.go internal/command/descriptions.go:28 internal/command/descriptions.go:29
 msgid "no description available"
 msgstr ""
 
@@ -3669,7 +3697,7 @@ msgstr ""
 msgid "paste clipboard"
 msgstr ""
 
-#: internal/command/descriptions.go:110
+#: internal/command/descriptions.go:112
 msgid "pastes the text from the currently selected clipboard"
 msgstr ""
 
@@ -3677,7 +3705,7 @@ msgstr ""
 msgid "percent"
 msgstr ""
 
-#: internal/command/descriptions.go:99
+#: internal/command/descriptions.go:101
 msgid "places marks to select text to copy to the clipboard"
 msgstr ""
 
@@ -3693,7 +3721,7 @@ msgstr ""
 msgid "plus {0}"
 msgstr ""
 
-#: internal/command/descriptions.go:23
+#: internal/command/descriptions.go:25
 msgid "presents the current character."
 msgstr ""
 
@@ -3713,19 +3741,19 @@ msgstr ""
 msgid "quote"
 msgstr ""
 
-#: internal/command/descriptions.go:46
+#: internal/command/descriptions.go:48
 msgid "read line to cursor pos, use review cursor if you are in review mode, otherwhise use text cursor"
 msgstr ""
 
-#: internal/command/descriptions.go:47
+#: internal/command/descriptions.go:49
 msgid "read to end of line, use review cursor if you are in review mode, otherwhise use text cursor"
 msgstr ""
 
-#: internal/command/descriptions.go:40
+#: internal/command/descriptions.go:42
 msgid "reads from the cursor to the bottom of the screen"
 msgstr ""
 
-#: internal/command/descriptions.go:38
+#: internal/command/descriptions.go:40
 msgid "reads the contents of the current screen"
 msgstr ""
 
@@ -3773,19 +3801,19 @@ msgstr ""
 msgid "selected"
 msgstr ""
 
-#: internal/command/descriptions.go:107
+#: internal/command/descriptions.go:109
 msgid "selects the first clipboard"
 msgstr ""
 
-#: internal/command/descriptions.go:108
+#: internal/command/descriptions.go:110
 msgid "selects the last clipboard"
 msgstr ""
 
-#: internal/command/descriptions.go:106
+#: internal/command/descriptions.go:108
 msgid "selects the next clipboard"
 msgstr ""
 
-#: internal/command/descriptions.go:105
+#: internal/command/descriptions.go:107
 msgid "selects the previous clipboard"
 msgstr ""
 
@@ -3793,11 +3821,11 @@ msgstr ""
 msgid "semicolon"
 msgstr ""
 
-#: internal/command/descriptions.go:71
+#: internal/command/descriptions.go:73
 msgid "sends the following keypress to the terminal or application"
 msgstr ""
 
-#: internal/command/descriptions.go:73
+#: internal/command/descriptions.go:75
 msgid "set Window Mode, needs 2 marks "
 msgstr ""
 
@@ -3805,11 +3833,11 @@ msgstr ""
 msgid "set mark"
 msgstr ""
 
-#: internal/command/descriptions.go:28
+#: internal/command/descriptions.go:30
 msgid "set review and phonetically presents the current character"
 msgstr ""
 
-#: internal/command/descriptions.go:34
+#: internal/command/descriptions.go:36
 msgid "set review cursor to begin of current line and display the content"
 msgstr ""
 
@@ -3841,7 +3869,7 @@ msgstr ""
 msgid "space"
 msgstr ""
 
-#: internal/command/descriptions.go:104
+#: internal/command/descriptions.go:106
 msgid "speaks the contents of the currently selected clipboard"
 msgstr ""
 
@@ -3869,7 +3897,7 @@ msgstr ""
 msgid "speech rate"
 msgstr ""
 
-#: internal/app/commands.go:138
+#: internal/app/commands.go:142
 msgid "speech temporary disabled"
 msgstr ""
 
@@ -3917,7 +3945,7 @@ msgstr ""
 msgid "tilde"
 msgstr ""
 
-#: internal/command/descriptions.go:51
+#: internal/command/descriptions.go:53
 msgid "toggles the tutorial mode"
 msgstr ""
 

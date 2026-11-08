@@ -41,8 +41,9 @@ const sampleRate = 48000
 const maxDuration = 10 * time.Second
 
 type clip struct {
-	samples  []float32
-	finished chan struct{} // only the final shutdown clip has a completion signal
+	samples      []float32
+	finished     chan struct{} // shutdown sample submission
+	notification *notificationPlayback
 }
 type iconMap struct {
 	Icons map[presentation.Cue]string `toml:"icons"`

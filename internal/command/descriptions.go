@@ -13,6 +13,8 @@ import (
 var descriptions = map[ID]string{
 	Time:                  "presents the time",
 	Date:                  "presents the date",
+	LastNotification:      "Repeat the most recent notification",
+	NotificationHistory:   "Browse notifications with their received times",
 	PreviousLine:          "moves review to the previous line ",
 	CurrentLine:           "current line",
 	NextLine:              "moves review to the next line ",

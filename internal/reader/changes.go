@@ -26,12 +26,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func changes(previous, next screen.Snapshot, cursorEcho bool) []presentation.Message {
-	// TUI navigation can move over unchanged text while a status line also
-	// changes. That status delta must not hide the newly focused row (mutt).
-	if cursorEcho && next.Y != previous.Y && strings.TrimSpace(next.Text(next.Y)) != "" && slices.Equal(previous.Line(next.Y), next.Line(next.Y)) {
-		return []presentation.Message{presentation.Line_message(next, next.Y)}
-	}
+func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presentation.Message) {
 	if slices.Equal(previous.Cells, next.Cells) {
 		if cursorEcho && next.Y != previous.Y {
 			return []presentation.Message{presentation.Line_message(next, next.Y)}
@@ -40,6 +35,14 @@ func changes(previous, next screen.Snapshot, cursorEcho bool) []presentation.Mes
 			return []presentation.Message{presentation.Character_message(next.Line(next.Y)[next.X])}
 		}
 		return nil
+	}
+	// Keep navigation over unchanged text audible even when other rows change
+	// (mutt), but first read those changes. A dialog can finish drawing its
+	// body while moving the cursor onto an already drawn button row.
+	if cursorEcho && next.Y != previous.Y && strings.TrimSpace(next.Text(next.Y)) != "" && slices.Equal(previous.Line(next.Y), next.Line(next.Y)) {
+		defer func() {
+			output = append(output, presentation.Line_message(next, next.Y))
+		}()
 	}
 	// Match a scroll as one shift so old lines aren't read a second time.
 	// Find the first non-space cell once. Successively shorter overlaps

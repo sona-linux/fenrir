@@ -216,6 +216,12 @@ func (a *application) remote_request(request control.Request) {
 			switch strings.ToUpper(verb) {
 			case "SAY":
 				a.present(parameter, "")
+			case "NOTIFY":
+				if strings.TrimSpace(parameter) == "" {
+					response = "NOTIFY requires a message"
+				} else {
+					a.notify(parameter, time.Now())
+				}
 			case "INTERRUPT":
 				a.voice.Interrupt()
 			case "TEMPDISABLESPEECH":

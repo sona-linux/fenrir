@@ -147,6 +147,23 @@ a different socket or server explicitly. The sound driver does not read
 PulseAudio's `client.conf`.
 Speech output uses Speech Dispatcher's own audio configuration.
 
+Fenrir retries temporary speech initialization failures for up to 20 seconds
+before acquiring keyboards. A lost Speech Dispatcher connection gets a separate
+20-second recovery window in the speech worker; input remains responsive and
+speech accumulated during the outage is discarded. If recovery fails, Fenrir
+exits and releases its keyboards before waiting for other services to shut down.
+Sound effects reconnect independently, without stopping working speech. Sound
+startup calls have a three-second limit; an unresponsive attempt is abandoned
+without starting overlapping attempts.
+
+These mechanisms do not require a particular init system. Boot services running
+as root keep root-owned Speech Dispatcher startup. With `sudo fenrir`, a missing
+local Speech Dispatcher can instead be started as the invoking user, identified
+by `SUDO_UID`; only the daemon child drops privileges. Audio servers still need
+appropriate startup configuration and device/socket permissions. See
+[audio recovery and verification](docs/audio-recovery.md) for limitations and
+test procedures.
+
 ### X11 terminal
 
 From an X11 terminal that supplies `WINDOWID`:
@@ -191,6 +208,8 @@ Shortcuts shared by both layouts:
 - **Fenrir+A**: select an application override; choose **Default** to clear it.
 - **Fenrir+Control+E**: open the emoji picker.
 - **Fenrir+T**: announce the time; press twice quickly for the date.
+- **Fenrir+N**: repeat the most recent notification.
+- **Fenrir+Control+N**: browse notification history, newest first, with received times.
 - **Fenrir+F4**: toggle mute.
 - **Fenrir+Backspace**: pass the next key through to the application.
 - **Fenrir+Q**: quit Fenrir.
@@ -311,8 +330,11 @@ echo "ls" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 ```
 
 The standard socket routes reader descendants to their ancestor reader. For
-reattached terminal sessions or detached helpers, it matches the caller's
-`WINDOWID` and `DISPLAY` to a unique terminal reader owned by the same user.
+GNU Screen sessions, it follows the server's current display terminals and
+their reader ancestry, so reattachment does not depend on Screen's inherited
+`WINDOWID`. Detached sessions and sessions attached to multiple readers return
+a routing error. For other detached helpers, it matches the caller's `WINDOWID`
+and `DISPLAY` to a unique terminal reader owned by the same user.
 Requests from a Linux virtual console reach the console reader, subject to
 its usual authorization. Missing or ambiguous identity produces a routing
 error; a sole unrelated reader is never selected as a default. Instance
@@ -323,6 +345,7 @@ using the standard socket:
 
 ```bash
 echo "command say Hello" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
+echo "command notify Hello world" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "command interrupt" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "command application ninjam" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
 echo "command application default" | socat - UNIX-CLIENT:/tmp/fenrirscreenreader-daemon.sock
@@ -331,6 +354,27 @@ echo "setting set reading#mode=highlight" | socat - UNIX-CLIENT:/tmp/fenrirscree
 
 Set `remote.enabled = false` to disable remote control. Command and settings
 requests can also be enabled separately in the `[remote]` section.
+
+`command notify TEXT` plays `notification.wav` when sounds are enabled, at most
+once every 30 seconds across readers for the same user. It waits for a played
+cue to finish before speaking. Notifications during the cooldown are spoken
+without another sound; skipped cues are not queued for later. Only the targeted reader speaks or plays
+the cue. All running readers for that user share the latest 100 notifications
+for **Fenrir+N** and **Fenrir+Control+N**, including messages received while
+speech is muted or temporarily silenced. Other readers receive silent history
+updates. The root console reader shares the active text-console user's history;
+switching console users switches histories. A newly started reader loads the
+current history silently. History stays in memory until the last reader for
+that user exits. `command say TEXT` remains self-voicing and does not add history.
+Received times use the current time format in Presentation's Time and date
+settings. In the history list, use Up/Down to browse, Enter to repeat an entry,
+and Escape or the Close button to return to the application. Reopen the list
+to include messages received while it was open.
+
+Detached notifiers must identify the intended reader, using its private socket
+when needed. Check socket replies for routing errors. GNU Screen callers use
+their current attachment; other long-running notifiers must keep their terminal
+identity current. Both `say` and `notify` use these routing rules.
 
 `command application ID` selects an override for the reader's active terminal,
 like Fenrir+A. IDs are `default`, `networkmanager`, `ninjam`, `rogue`, and `codex`.

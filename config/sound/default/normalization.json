@@ -15,7 +15,8 @@
       "gain_db": -13.42
     },
     {
-      "file": "Announce.wav",
+      "file": "notification.wav",
+      "source_file": "Announce.wav",
       "source_sha256": "021a66d00793de36e21f8905b8bbc3653b765c81e432c02cf588690e10533072",
       "before_lufs": -15.11,
       "after_lufs": -21.65,
