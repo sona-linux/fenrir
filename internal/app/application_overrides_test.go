@@ -222,8 +222,8 @@ func TestApplicationsMenuActivatesOnlyOnEnterAndReleasesCapture(t *testing.T) {
 		{"down", "Ninjam"},
 		{"down", "Rogue"},
 		{"down", "Codex"},
-		{"down", "Default"},
-		{"up", "Codex"},
+		{"down", "Codex"},
+		{"up", "Rogue"},
 	} {
 		a.ui.handle(interaction.Key{Name: step.key})
 		if got := voice.messages[len(voice.messages)-1]; got != step.want {

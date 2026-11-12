@@ -66,6 +66,10 @@ func (r *Router) ui_key(code uint16) Decision {
 		key.Name = "left"
 	case KeyRight:
 		key.Name = "right"
+	case KeyPageUp:
+		key.Name = "pageup"
+	case KeyPageDown:
+		key.Name = "pagedown"
 	case KeyHome:
 		key.Name = "home"
 	case KeyEnd:

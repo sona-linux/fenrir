@@ -20,6 +20,7 @@ package app
 import (
 	"context"
 	"log/slog"
+	"strings"
 	"sync"
 	"time"
 
@@ -33,6 +34,8 @@ import (
 // changes run on the app loop; workers return generation-tagged presentation.
 // Admitted settings writes complete through the application save coordinator.
 type internalUI struct {
+	readClipboard   func() (string, bool)
+	writeClipboard  func(string) bool
 	catalog         func(preferences.Discovery)
 	ctx             context.Context
 	keys            Keyboards
@@ -87,6 +90,9 @@ func (ui *internalUI) begin(name string) (uint64, error) {
 	}
 	ui.stop_test()
 	ui.generation++
+	if ui.session != nil {
+		ui.session.Close()
+	}
 	ui.active, ui.session, ui.action = true, nil, nil
 	ui.changed, ui.onClosed = nil, nil
 	ui.name = name
@@ -112,6 +118,9 @@ func (ui *internalUI) close() {
 	ui.generation++
 	name := ui.name
 	ui.name = ""
+	if ui.session != nil {
+		ui.session.Close()
+	}
 	ui.active, ui.session, ui.action = false, nil, nil
 	if ui.onClosed != nil {
 		ui.onClosed()
@@ -144,6 +153,9 @@ func (ui *internalUI) update(update uiUpdate) {
 	if update.close {
 		ui.close()
 	} else {
+		if ui.session != nil && ui.session != update.session {
+			ui.session.Close()
+		}
 		ui.session, ui.action = update.session, update.action
 		if update.changed != nil {
 			ui.changed = update.changed
@@ -171,6 +183,29 @@ func (ui *internalUI) handle(key interaction.Key) {
 	} // Loading or saving still owns every key.
 	ui.configure_session(ui.session)
 	result := ui.session.Handle(key)
+	if result.Paste {
+		text, ok := "", false
+		if ui.readClipboard != nil {
+			text, ok = ui.readClipboard()
+		}
+		if ok {
+			result = ui.session.Insert(text)
+		} else {
+			result.Speech = i18n.T("Clipboard text unavailable")
+		}
+	}
+	if result.Copy != nil {
+		copied := ui.writeClipboard != nil && ui.writeClipboard(*result.Copy)
+		if !copied {
+			result.Speech = i18n.T("Copy failed")
+		} else {
+			result.Speech = i18n.T("Copied")
+			if strings.EqualFold(key.Text, "x") {
+				result = ui.session.Handle(interaction.Key{Name: "delete"})
+				result.Speech = i18n.T("Cut")
+			}
+		}
+	}
 	if ui.changed != nil {
 		ui.changed(ui.session)
 	}

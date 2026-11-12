@@ -54,6 +54,8 @@ const (
 	KeyKPEnter    = 96
 	KeyRightCtrl  = 97
 	KeyRightAlt   = 100
+	KeyPageUp     = 104
+	KeyPageDown   = 109
 	KeyHome       = 102
 	KeyUp         = 103
 	KeyLeft       = 105

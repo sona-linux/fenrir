@@ -116,3 +116,18 @@ func TestDesktopTOMLValidated(t *testing.T) {
 		}
 	}
 }
+
+func TestCapturedPageKeysReachInternalUI(t *testing.T) {
+	router := desktop_router(t)
+	router.Capture(true)
+	for _, step := range []struct {
+		code uint16
+		name string
+	}{{KeyPageUp, "pageup"}, {KeyPageDown, "pagedown"}} {
+		result := router.Key(1, step.code, 1, false, false)
+		if result.UI == nil || result.UI.Name != step.name || result.Forward {
+			t.Fatal(result)
+		}
+		router.Key(1, step.code, 0, false, false)
+	}
+}

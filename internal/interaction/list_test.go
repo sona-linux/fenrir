@@ -28,7 +28,7 @@ func TestListPrefixSearch(t *testing.T) {
 		{Key{Name: "backspace"}, "NetworkManager", "N", 1},
 		{Key{Name: "backspace", Ctrl: true}, "Default", "", 0},
 		{Key{Text: "é"}, "Éclair", "é", 3},
-		{Key{Name: "down"}, "Default", "", 0},
+		{Key{Name: "down"}, "Éclair", "", 3},
 		{Key{Text: "ni"}, "Ninjam", "ni", 2},
 		{Key{Name: "up"}, "NetworkManager", "", 1},
 		{Key{Text: "d"}, "Default", "d", 0},

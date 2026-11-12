@@ -133,6 +133,8 @@ func new_application(ctx context.Context, source Source, keyboards Keyboards, vo
 	}
 	a.configure_reader()
 	a.clipboards = new_clipboard(options.Settings.Clipboard, a.engine, options.Clipboard, a.present, func() string { return a.voice.last })
+	a.ui.readClipboard = a.clipboards.history.Current
+	a.ui.writeClipboard = func(text string) bool { return a.clipboards.add(text, true) }
 	a.clipboards.historyStore = options.ClipboardHistory
 	a.restore_clipboard()
 	a.spellMenu = &spellcheckMenu{ui: a.ui, service: options.Spellcheck, clipboards: a.clipboards}
