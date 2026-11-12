@@ -22,6 +22,14 @@ assets. `internal/i18n/locale/` holds translations. `docs/` contains manuals;
 `tools/` contains maintenance utilities. `src/fenrirscreenreader/` retains Python
 sources, while `tests/` includes Python unit, integration, and native fixtures.
 
+Reader-independent Go code shared with Cthulhu lives in
+`git.stormux.org/storm/screenreader-common`; check it before duplicating pure
+data or behavior. The emoji catalog is shared there. Keep Fenrir's picker form,
+console/X11 input, clipboard action, and translations here. For shared changes,
+test the common package, tag a version, and update the pinned module in
+`go.mod`; keep local `go.work` or `replace` paths out of commits. New shared
+labels also require `go run ./tools/translations update` and `check`.
+
 ## Build, Test, and Development Commands
 
 Use Linux, Go 1.27.2 or newer, a C compiler, and `pkg-config`, with development

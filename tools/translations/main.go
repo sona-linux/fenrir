@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 
+	commonemoji "git.stormux.org/storm/screenreader-common/emoji"
 	"github.com/leonelquinteros/gotext"
 	"github.com/pelletier/go-toml/v2"
 )
@@ -197,6 +198,14 @@ func extract() (map[string][]string, error) {
 	})
 	if err != nil {
 		return nil, err
+	}
+	// The picker data lives in screenreader-common, outside the reader's
+	// internal/ tree scanned above. Its English labels remain Fenrir message IDs.
+	for _, category := range commonemoji.Categories() {
+		add(category.Label, "screenreader-common/emoji/catalog.go")
+		for _, entry := range category.Entries {
+			add(entry.Label, "screenreader-common/emoji/catalog.go")
+		}
 	}
 	// Dynamic labels without a directly extractable lookup. Each must still
 	// occur in its source, so removals/renames cannot silently leave stale IDs.

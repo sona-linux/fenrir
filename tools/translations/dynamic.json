@@ -56,15 +56,6 @@
     "all"
   ],
   "internal/emoji/catalog.go": [
-    "People",
-    "Nature",
-    "Food",
-    "Activity",
-    "Travel",
-    "Objects",
-    "Holidays",
-    "Symbols",
-    "Flags",
     "All"
   ],
   "internal/punctuation/text_processing.go": [
