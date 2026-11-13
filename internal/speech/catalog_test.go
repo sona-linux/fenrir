@@ -4,7 +4,6 @@
 package speech
 
 import (
-	"bufio"
 	"fmt"
 	"reflect"
 	"strings"
@@ -52,16 +51,6 @@ func TestLargeVoiceCatalogAndSilentPreparation(t *testing.T) {
 }
 
 func TestBoundedRepliesAndInjection(t *testing.T) {
-	for _, reply := range []string{
-		"249-" + strings.Repeat("a", 5000) + "\n249 OK\n",
-		strings.Repeat("249-"+strings.Repeat("a", 3000)+"\n", 3000) + "249 OK\n",
-		"249-one\n250 OK\n",
-	} {
-		w := wire{reader: bufio.NewReaderSize(strings.NewReader(reply), 4096)}
-		if _, err := w.reply(); err == nil {
-			t.Fatal("accepted unbounded or malformed reply")
-		}
-	}
 	for _, row := range []string{"Missing tabs", "name\ten\tvariant\textra", "name\ten\rCANCEL ALL", "bad\x00name\ten"} {
 		if _, err := parse_voices([]string{row}); err == nil {
 			t.Fatal("accepted malformed catalog row", row)

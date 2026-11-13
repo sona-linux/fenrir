@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 )
 
 func TestResolveServerAddressPrecedence(t *testing.T) {
@@ -34,8 +36,8 @@ func TestResolveServerAddressPrecedence(t *testing.T) {
 			t.Setenv("SPEECHD_ADDRESS", test.speechAddress)
 			t.Setenv("SPEECHD_SOCKET", test.legacySocket)
 			t.Setenv("XDG_RUNTIME_DIR", test.runtimeDir)
-			got, err := resolve_server_address(test.override)
-			if err != nil || got.network != "unix" || got.address != test.want {
+			got, err := sd.ResolveAddress(test.override)
+			if err != nil || got.Network != "unix" || got.Address != test.want {
 				t.Fatalf("address = %+v, error = %v; want %q", got, err, test.want)
 			}
 		})
@@ -51,13 +53,13 @@ func TestParseServerAddress(t *testing.T) {
 		{"inet_socket:localhost:6561", "tcp4", "localhost:6561"},
 		{"inet_socket::6561", "tcp4", "127.0.0.1:6561"},
 	} {
-		got, err := parse_server_address(test.input)
-		if err != nil || got.network != test.network || got.address != test.address {
+		got, err := sd.ParseAddress(test.input)
+		if err != nil || got.Network != test.network || got.Address != test.address {
 			t.Fatalf("parse %q = %+v, %v", test.input, got, err)
 		}
 	}
 	for _, address := range []string{"invalid:/tmp/speech.sock", "unix_socket:relative.sock", "inet_socket:localhost:0", "inet_socket:localhost:bad"} {
-		if _, err := parse_server_address(address); err == nil {
+		if _, err := sd.ParseAddress(address); err == nil {
 			t.Fatalf("accepted invalid address %q", address)
 		}
 	}
@@ -118,7 +120,7 @@ func TestDefaultSocketWithoutRuntimeOrCacheEnvironment(t *testing.T) {
 	t.Setenv("XDG_CACHE_HOME", "")
 	t.Setenv("HOME", t.TempDir())
 	want := filepath.Join(os.Getenv("HOME"), ".cache", "speech-dispatcher", "speechd.sock")
-	if got := default_socket_path(); got != want {
+	if got := sd.DefaultSocketAddress(); got != want {
 		t.Fatalf("socket %q, want %q", got, want)
 	}
 }
@@ -126,19 +128,19 @@ func TestDefaultSocketWithoutRuntimeOrCacheEnvironment(t *testing.T) {
 func TestAutomaticServerAddressHonorsOverrides(t *testing.T) {
 	t.Setenv("SPEECHD_ADDRESS", "")
 	t.Setenv("SPEECHD_SOCKET", "")
-	if !automatic_server_address("") {
+	if !sd.AutomaticAddress("") {
 		t.Fatal("default address disables system fallback")
 	}
-	if automatic_server_address("/custom.sock") {
+	if sd.AutomaticAddress("/custom.sock") {
 		t.Fatal("explicit socket allows system fallback")
 	}
 	t.Setenv("SPEECHD_SOCKET", "/legacy.sock")
-	if automatic_server_address("") {
+	if sd.AutomaticAddress("") {
 		t.Fatal("legacy socket allows system fallback")
 	}
 	t.Setenv("SPEECHD_ADDRESS", "unix_socket:/address.sock")
 	t.Setenv("SPEECHD_SOCKET", "")
-	if automatic_server_address("") {
+	if sd.AutomaticAddress("") {
 		t.Fatal("explicit address allows system fallback")
 	}
 }

@@ -28,6 +28,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 )
 
 func TestSpeechAcknowledgementWaitsForBusyDispatcher(t *testing.T) {
@@ -146,7 +148,7 @@ func (s *fakeServer) serve(conn net.Conn) {
 			s.nextID++
 			id := 40 + s.nextID
 			s.mu.Unlock()
-			fmt.Fprintf(conn, "200-%d\r\n200 OK CLIENT ID SENT\r\n", id)
+			fmt.Fprintf(conn, "245-%d\r\n245 OK CLIENT ID SENT\r\n", id)
 		case strings.HasPrefix(line, "CHAR "):
 			s.events <- "char:" + strings.TrimPrefix(line, "CHAR ")
 			fmt.Fprint(conn, "200 OK\r\n")
@@ -304,11 +306,11 @@ func TestDefaultSocketForSudo(t *testing.T) {
 	runtimeDirectory := t.TempDir()
 	t.Setenv("SUDO_UID", strconv.Itoa(os.Getuid()))
 	t.Setenv("XDG_RUNTIME_DIR", runtimeDirectory)
-	if got, err := resolve_server_address(""); err != nil || got.address != filepath.Join(runtimeDirectory, "speech-dispatcher/speechd.sock") {
+	if got, err := sd.ResolveAddress(""); err != nil || got.Address != filepath.Join(runtimeDirectory, "speech-dispatcher/speechd.sock") {
 		t.Fatal(got, err)
 	}
 	t.Setenv("SPEECHD_ADDRESS", "unix_socket:/tmp/example-speechd.sock")
-	if got, err := resolve_server_address(""); err != nil || got.address != "/tmp/example-speechd.sock" {
+	if got, err := sd.ResolveAddress(""); err != nil || got.Address != "/tmp/example-speechd.sock" {
 		t.Fatal(got, err)
 	}
 }

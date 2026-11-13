@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"git.stormux.org/storm/fenrir/internal/audio"
+	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 )
 
 type disconnectedTransport struct {
@@ -180,7 +181,7 @@ func TestSudoSpawnDropsChildCredentialsAndFiltersRootEnvironment(t *testing.T) {
 	t.Setenv("PULSE_SERVER", "unix:/tmp/selected-audio.sock")
 	command := exec.Command("speech-dispatcher", "--spawn")
 	account := &user.User{Uid: "2000", Gid: "2001", Username: "Username", HomeDir: "/home/Username"}
-	if err := configure_sudo_spawn(command, account, []string{"2001", "2002"}); err != nil {
+	if err := sd.ConfigureSudoSpawn(command, account, []string{"2001", "2002"}); err != nil {
 		t.Fatal(err)
 	}
 	want := &syscall.Credential{Uid: 2000, Gid: 2001, Groups: []uint32{2001, 2002}}
@@ -192,7 +193,7 @@ func TestSudoSpawnDropsChildCredentialsAndFiltersRootEnvironment(t *testing.T) {
 		t.Fatal(environment)
 	}
 	account.Uid = "0"
-	if err := configure_sudo_spawn(command, account, nil); err == nil {
+	if err := sd.ConfigureSudoSpawn(command, account, nil); err == nil {
 		t.Fatal("invalid invoking user selected root")
 	}
 }

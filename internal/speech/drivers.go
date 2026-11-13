@@ -116,8 +116,8 @@ func discover_modules(options Options) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer wire.close()
-	modules, err := wire.command("LIST OUTPUT_MODULES")
+	defer wire.Close()
+	modules, err := wire.Command(option_context(options), "LIST OUTPUT_MODULES")
 	if err != nil {
 		return nil, err
 	}

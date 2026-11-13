@@ -12,9 +12,11 @@ import (
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 )
 
-type Voice struct{ Name, Language, Variant string }
+type Voice = sd.Voice
 
 type Catalog struct {
 	Modules []string
@@ -46,20 +48,11 @@ func Discover(options Options) (Catalog, error) {
 	if err != nil {
 		return result, err
 	}
-	defer w.close()
-	deadline := time.Now().Add(4 * time.Second)
-	query := func(command string) ([]string, error) {
-		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("speech discovery timed out")
-		}
-		if err := w.conn.SetDeadline(min_time(deadline, time.Now().Add(commandTimeout))); err != nil {
-			return nil, err
-		}
-		if _, err := fmt.Fprintf(w.conn, "%s\r\n", command); err != nil {
-			return nil, err
-		}
-		return w.reply()
-	}
+	defer w.Close()
+	ctx, cancel := context.WithTimeout(option_context(options), 4*time.Second)
+	defer cancel()
+	query := func(command string) ([]string, error) { return w.Command(ctx, command) }
+
 	modules, err := query("LIST OUTPUT_MODULES")
 	if err != nil {
 		return result, err
@@ -95,13 +88,6 @@ func Discover(options Options) (Catalog, error) {
 		}
 	}
 	return result, nil
-}
-
-func min_time(a, b time.Time) time.Time {
-	if a.Before(b) {
-		return a
-	}
-	return b
 }
 
 func parse_voices(rows []string) ([]Voice, error) {
@@ -239,13 +225,13 @@ func discover_voices(options Options) ([]Voice, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer w.close()
+	defer w.Close()
 	if options.Module != "" {
-		if _, err = w.command("SET SELF OUTPUT_MODULE " + options.Module); err != nil {
+		if _, err = w.Command(option_context(options), "SET SELF OUTPUT_MODULE "+options.Module); err != nil {
 			return nil, err
 		}
 	}
-	rows, err := w.command("LIST SYNTHESIS_VOICES")
+	rows, err := w.Command(option_context(options), "LIST SYNTHESIS_VOICES")
 	if err != nil {
 		return nil, err
 	}
