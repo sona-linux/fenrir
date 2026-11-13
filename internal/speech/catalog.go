@@ -6,8 +6,6 @@ package speech
 import (
 	"context"
 	"fmt"
-	"os"
-	"sort"
 	"strings"
 	"time"
 	"unicode"
@@ -115,50 +113,8 @@ func parse_voices(rows []string) ([]Voice, error) {
 	return voices, nil
 }
 
-func Normalize_language(value string) string {
-	value = strings.Split(strings.Split(value, ".")[0], "@")[0]
-	return strings.ToLower(strings.ReplaceAll(value, "_", "-"))
-}
-
-// Language_voices follows Cthulhu's eSpeak selection: exact dialect, then base
-// language, with unmodified names before '+' variants. Empty means locale.
-// Unknown locales retain the full catalog; explicit languages remain exact.
-func Language_voices(voices []Voice, language string) []Voice {
-	explicit := language != ""
-	if !explicit {
-		for _, key := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
-			if language = os.Getenv(key); language != "" {
-				break
-			}
-		}
-	}
-	language = Normalize_language(language)
-	if !explicit && (language == "" || language == "c" || language == "posix") {
-		language = "en-us"
-	}
-	languages := []string{language}
-	if !explicit {
-		languages = append(languages, strings.SplitN(language, "-", 2)[0])
-	}
-	for _, match := range languages {
-		var selected []Voice
-		for _, voice := range voices {
-			if Normalize_language(voice.Language) == match {
-				selected = append(selected, voice)
-			}
-		}
-		if len(selected) > 0 {
-			sort.SliceStable(selected, func(i, j int) bool {
-				return !strings.Contains(selected[i].Name, "+") && strings.Contains(selected[j].Name, "+")
-			})
-			return selected
-		}
-	}
-	if explicit {
-		return nil
-	}
-	return voices
-}
+var Normalize_language = sd.NormalizeLanguage
+var Language_voices = sd.LanguageVoices
 
 // Prepare checks membership because SSIP SET may accept unknown synthesis
 // names without verifying them. The resulting client has not spoken anything.

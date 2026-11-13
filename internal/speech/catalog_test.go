@@ -5,7 +5,6 @@ package speech
 
 import (
 	"fmt"
-	"reflect"
 	"strings"
 	"testing"
 )
@@ -55,32 +54,6 @@ func TestBoundedRepliesAndInjection(t *testing.T) {
 		if _, err := parse_voices([]string{row}); err == nil {
 			t.Fatal("accepted malformed catalog row", row)
 		}
-	}
-}
-
-func TestEspeakLocaleDialectBaseAndExplicitLanguage(t *testing.T) {
-	voices := []Voice{{Name: "US+Variant", Language: "en-US"}, {Name: "German", Language: "de"}, {Name: "US", Language: "en-US"}, {Name: "English", Language: "en"}}
-	t.Setenv("LC_ALL", "en_US.UTF-8")
-	got := Language_voices(voices, "")
-	if !reflect.DeepEqual(got, []Voice{voices[2], voices[0]}) {
-		t.Fatal(got)
-	}
-	t.Setenv("LC_ALL", "en_AU.UTF-8")
-	if got := Language_voices(voices, ""); !reflect.DeepEqual(got, []Voice{voices[3]}) {
-		t.Fatal(got)
-	}
-	if got := Language_voices(voices, "de"); !reflect.DeepEqual(got, []Voice{voices[1]}) {
-		t.Fatal(got)
-	}
-	if got := Language_voices(voices, "unknown"); len(got) != 0 {
-		t.Fatal(got)
-	}
-	t.Setenv("LC_ALL", "zz_ZZ")
-	if got := Language_voices(voices, ""); !reflect.DeepEqual(got, voices) {
-		t.Fatal(got)
-	}
-	if voices[0].Name != "US+Variant" {
-		t.Fatal("catalog reordered in place")
 	}
 }
 

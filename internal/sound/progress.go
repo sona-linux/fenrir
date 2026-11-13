@@ -18,7 +18,11 @@
 // Tone synthesis adapted from Cthulhu (Storm Dragon and Angus Kola).
 package sound
 
-import "math"
+import (
+	"math"
+
+	"git.stormux.org/storm/screenreader-common/tones"
+)
 
 // A small gain lift for progress tones, independent of normal cue volume.
 const progressGain = 1.03 * 1.02
@@ -43,20 +47,11 @@ func progress_tone(percentage float64) *clip {
 
 // The triangle variant shares progress's pitch, duration and resampling.
 func progress_tone_shape(percentage float64, triangle bool) *clip {
-	const sourceRate = 44100
-	frequency := float32(110 * math.Pow(2, percentage/25))
-	cycleLength := float64(float32(sourceRate) / frequency)
-	samplesPerCycle := int(cycleLength)
-	count := sourceRate * 40 / 1000
-	count += samplesPerCycle - count%samplesPerCycle
+	const sourceRate = tones.SampleRate
+	native := tones.Samples(tones.ProgressFrequency(percentage), 40, triangle)
+	count := len(native)
 	source := make([]float32, count)
-	for index := range source {
-		phase := float64(index) * 2 * math.Pi / cycleLength
-		wave := min(1.0, max(-1.0, math.Sin(phase)*2))
-		if triangle {
-			wave = 2 / math.Pi * math.Asin(math.Sin(phase))
-		}
-		value := int16(wave * 7000)
+	for index, value := range native {
 		source[index] = float32(value) / 32768
 	}
 	frames := (count*sampleRate + sourceRate - 1) / sourceRate

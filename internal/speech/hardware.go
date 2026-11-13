@@ -6,12 +6,13 @@ package speech
 import (
 	"errors"
 	"fmt"
-	"math"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
+
+	"git.stormux.org/storm/screenreader-common/hardware"
 )
 
 var errHardwareCanceled = errors.New("hardware speech write canceled")
@@ -100,25 +101,15 @@ func hardware_parameters(options Options) error {
 	return parameters.Validate()
 }
 
-// Python's normalized 0..1 values correspond to the shared -100..100 scale.
-// RoundToEven matches Python round, including LiteTalk's midpoint volume 4.
-func hardware_scale(value, minimum, maximum int) int {
-	return int(math.RoundToEven(float64(minimum) + float64(value+100)*float64(maximum-minimum)/200))
-}
-
-func dectalk_scale(value, minimum, normal, maximum int) int {
-	if value <= 0 {
-		return hardware_scale(value*2+100, minimum, normal)
+func (c *HardwareClient) profile() hardware.Protocol {
+	if c.usb {
+		return hardware.DECtalkUSB()
 	}
-	return hardware_scale(value*2-100, normal, maximum)
+	return hardware.Serial(c.dectalk)
 }
-
 func (c *HardwareClient) commands() [3]string {
-	p := c.parameters
-	if c.dectalk {
-		return [3]string{fmt.Sprintf("[:ra %d]", dectalk_scale(p.Rate, 75, 180, 650)), fmt.Sprintf("[:dv ap %d]", dectalk_scale(p.Pitch, 50, 122, 350)), fmt.Sprintf("[:dv g5 %d]", hardware_scale(p.Volume, 60, 86))}
-	}
-	return [3]string{fmt.Sprintf("\x01%dS", hardware_scale(p.Rate, 0, 9)), fmt.Sprintf("\x01%dP", hardware_scale(p.Pitch, 0, 99)), fmt.Sprintf("\x01%dV", hardware_scale(p.Volume, 0, 9))}
+	rate, pitch, volume := float64(c.parameters.Rate), float64(c.parameters.Pitch), float64(c.parameters.Volume)
+	return c.profile().Commands(hardware.Parameters{Rate: &rate, Pitch: &pitch, Volume: &volume})
 }
 
 func (c *HardwareClient) write(data []byte, generation uint64) error {
@@ -179,20 +170,7 @@ func (c *HardwareClient) Say(text string) error {
 	if err := c.configure(generation); err != nil {
 		return ignore_hardware_cancel(err)
 	}
-	var clean strings.Builder
-	for _, char := range text {
-		if char < 0x20 || char > 0x7e {
-			char = ' '
-		}
-		clean.WriteRune(char)
-	}
-	prepared := clean.String()
-	if c.dectalk {
-		prepared = strings.ReplaceAll(prepared, "[:", "[ :") + "\x0b"
-	} else {
-		prepared += "\r"
-	}
-	return ignore_hardware_cancel(c.write([]byte(prepared), generation))
+	return ignore_hardware_cancel(c.write(c.profile().Text(text), generation))
 }
 
 func (c *HardwareClient) Cancel() error {
@@ -200,12 +178,7 @@ func (c *HardwareClient) Cancel() error {
 	if c.closed.Load() {
 		return nil
 	}
-	command := []byte{0x18}
-	if c.usb {
-		command = []byte{0x06}
-	} else if c.dectalk {
-		command = []byte{0x03}
-	}
+	command := c.profile().Cancel()
 	return c.port.Cancel(command)
 }
 
@@ -216,12 +189,7 @@ func (c *HardwareClient) Close() {
 	c.generation.Add(1)
 	// Cancel audible device buffers before releasing ownership. Port writes
 	// are bounded, including when the device is disconnected or flow-stopped.
-	command := []byte{0x18}
-	if c.usb {
-		command = []byte{0x06}
-	} else if c.dectalk {
-		command = []byte{0x03}
-	}
+	command := c.profile().Cancel()
 	_ = c.port.Cancel(command)
 	c.port.Close()
 }

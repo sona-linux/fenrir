@@ -3,17 +3,19 @@
 
 package presentation
 
-import "unicode"
+import (
+	"unicode"
 
-// Phonetic_letter matches Python Fenrir's alphabet, including its capitalization.
+	"git.stormux.org/storm/screenreader-common/phonetic"
+)
+
+// Phonetic_letter matches the shared spelling alphabet with Fenrir capitalization.
 // Other runes use the active punctuation profile's character naming instead.
 func Phonetic_letter(char rune) string {
-	words := [...]string{"alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet", "kilo", "lima", "mike", "november", "oscar", "papa", "quebec", "romeo", "sierra", "tango", "uniform", "victor", "whisky", "x ray", "yankee", "zulu"}
-	upper := unicode.ToUpper(char)
-	if upper < 'A' || upper > 'Z' {
+	word := phonetic.Letter(char)
+	if word == "" {
 		return ""
 	}
-	word := words[upper-'A']
 	if unicode.IsUpper(char) {
 		word = string(unicode.ToUpper(rune(word[0]))) + word[1:]
 	}
