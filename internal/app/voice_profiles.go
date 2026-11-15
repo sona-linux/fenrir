@@ -71,7 +71,19 @@ func (ui *internalUI) manage_profiles(action string, parent *interaction.Session
 		parent.Close()
 		ui.session = child
 		ui.returnToParent = func() { restore(draft) }
-		ui.changed = editor.Refresh_session
+		ui.changed = func(session *interaction.Session) {
+			editor.Refresh_session(session)
+			if ui.previewSpeech == nil {
+				return
+			}
+			profile, err := editor.Read(session.Values())
+			if err != nil {
+				return // An incomplete edit must leave the working voice available.
+			}
+			if next, err := config.Apply_primary_voice(draft, profile); err == nil {
+				ui.previewSpeech(next.Presentation.Speech)
+			}
+		}
 		ui.action = func(name string, session *interaction.Session) {
 			if name != "save-profile" {
 				return
@@ -89,7 +101,8 @@ func (ui *internalUI) manage_profiles(action string, parent *interaction.Session
 			draft.VoiceProfiles = collection
 			restore(draft)
 		}
-		ui.voice.Say(child.Open())
+		ui.changed(child)
+		ui.say(child.Open())
 	}
 	// Profiles can select Speech Dispatcher even when the current primary is hardware.
 	if discovery.Driver != "speech-dispatcher" && ui.discoverChoices != nil {

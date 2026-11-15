@@ -238,3 +238,96 @@ func TestQuickVoiceProfileOfferedWithoutProfiles(t *testing.T) {
 		t.Fatal("saved voice without profiles not reported as Default", got)
 	}
 }
+
+func TestVoiceProfileEditorPreviewsAndRestoresParentDraft(t *testing.T) {
+	a, voice, _, prepared := preview_application(t)
+	a.open_settings()
+	receive_ui(t, a.ui)
+	if !a.ui.session.Focus_control("voice-profiles", "add") {
+		t.Fatal("missing Add Voice Profile")
+	}
+	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.session.Focus_control(voiceprofiles.PageID, "rate")
+	a.ui.handle(interaction.Key{Name: "right"})
+	if got := last_parameters(t, voice); got.Rate != 10 {
+		t.Fatal("profile rate was not previewed", got)
+	}
+	// Module changes use the same silent preparation as ordinary settings.
+	control := a.ui.session.Values()[voiceprofiles.PageID+".module"]
+	control.Choices = append(control.Choices, interaction.Choice{ID: "fixture", Label: "fixture", Literal: true})
+	a.ui.session.Replace_choices(voiceprofiles.PageID, "module", control.Choices, "fixture")
+	a.ui.handle(interaction.Key{Name: "tab"})
+	if got := <-prepared; got.Module != "fixture" {
+		t.Fatal("profile module was not previewed", got)
+	}
+	finish_preview(t, a, voice)
+	if a.settings.live.Presentation.Speech.Rate != 0 || a.settings.live.Presentation.Speech.Module != "" {
+		t.Fatal("preview committed the profile")
+	}
+	a.ui.handle(interaction.Key{Name: "escape"})
+	if got := last_parameters(t, voice); got.Rate != 0 {
+		t.Fatal("cancel did not restore parent rate", got)
+	}
+	if got := <-prepared; got.Module != "" {
+		t.Fatal("cancel did not restore parent module", got)
+	}
+	finish_preview(t, a, voice)
+}
+
+func TestNewVoiceProfileCanBeConfirmedOnItsTabAndSelectedImmediately(t *testing.T) {
+	a, voice, path, _ := preview_application(t)
+	a.open_settings()
+	receive_ui(t, a.ui)
+	a.ui.session.Focus_control("voice-profiles", "add")
+	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(interaction.Key{Text: "Reading"})
+	a.ui.session.Focus_control(voiceprofiles.PageID, "rate")
+	a.ui.handle(interaction.Key{Name: "right"})
+	a.ui.session.Focus_control(voiceprofiles.PageID, "save")
+	a.ui.handle(interaction.Key{Name: "enter"})
+	if !a.ui.session.Focus_control("voice-profiles", "ok") {
+		t.Fatal("profile tab has no way to confirm its changes")
+	}
+	a.ui.handle(interaction.Key{Name: "enter"})
+	finish_persistence(t, a, false)
+	loaded, _, err := config.Load(path, nil)
+	if err != nil || len(loaded.VoiceProfiles.Profiles) != 1 || len(a.settings.live.VoiceProfiles.Profiles) != 1 {
+		t.Fatal("new profile missing from disk or runtime", loaded.VoiceProfiles, a.settings.live.VoiceProfiles, err)
+	}
+	for range 6 {
+		a.handle_command(command.NextQuickEntry)
+	}
+	a.handle_command(command.NextQuickValue)
+	finish_selection(t, a)
+	if got := a.settings.live.Presentation.Speech.Rate; got != 10 {
+		t.Fatal("new profile not immediately selectable", got, voice.messages)
+	}
+}
+
+func TestUseVoiceProfilePreviewsWithoutCommittingPrimary(t *testing.T) {
+	a, voice, path, prepared := preview_application(t)
+	draft := a.settings.live
+	draft.VoiceProfiles.Profiles = []voiceprofiles.Profile{{Name: "Reading", Driver: "speech-dispatcher", Module: "fixture", Rate: 30, Volume: 80}}
+	if err := config.Save(path, draft); err != nil {
+		t.Fatal(err)
+	}
+	a.open_settings()
+	receive_ui(t, a.ui)
+	a.ui.session.Focus_control("voice-profiles", "use")
+	a.ui.handle(interaction.Key{Name: "enter"})
+	if got := <-prepared; got.Module != "fixture" {
+		t.Fatal("Use Voice Profile did not preview the module", got)
+	}
+	finish_preview(t, a, voice)
+	if got := last_parameters(t, voice); got.Rate != 30 || got.Volume != 80 {
+		t.Fatal("Use Voice Profile did not preview its numbers", got)
+	}
+	if a.settings.live.Presentation.Speech.Module != "" {
+		t.Fatal("Use Voice Profile committed before parent confirmation")
+	}
+	a.ui.handle(interaction.Key{Name: "escape"})
+	if got := <-prepared; got.Module != "" {
+		t.Fatal("menu Cancel did not restore its original module", got)
+	}
+	finish_preview(t, a, voice)
+}

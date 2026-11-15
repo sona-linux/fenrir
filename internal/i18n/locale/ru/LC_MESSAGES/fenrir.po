@@ -427,7 +427,7 @@ msgid "Canada"
 msgstr "Канада"
 
 #: internal/app/application_overrides.go:368
-#: internal/preferences/settings.go:96
+#: internal/preferences/settings.go:103 internal/preferences/settings.go:96
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr "Отмена"
@@ -763,12 +763,12 @@ msgstr "Не удалось восстановить настройки прил
 msgid "Could not save exceptions: {0}"
 msgstr "Не удалось сохранить исключения: {0}"
 
-#: internal/app/fenrir_menu.go:264 internal/app/fenrir_menu.go:270
+#: internal/app/fenrir_menu.go:265 internal/app/fenrir_menu.go:271
 #: internal/app/runtime_settings.go:208 internal/app/runtime_settings.go:248
 msgid "Could not save settings: {0}"
 msgstr "Не удалось сохранить настройки: {0}"
 
-#: internal/app/voice_profiles.go:81 internal/app/voice_profiles.go:86
+#: internal/app/voice_profiles.go:93 internal/app/voice_profiles.go:98
 msgid "Could not save voice profile: {0}"
 msgstr "Не удалось сохранить голосовой профиль: {0}"
 
@@ -1682,7 +1682,7 @@ msgstr "Ящерица"
 msgid "Llama"
 msgstr "Лама"
 
-#: internal/app/voice_profiles.go:100
+#: internal/app/voice_profiles.go:113
 msgid "Loading voices"
 msgstr "Загрузка голосов"
 
@@ -1982,7 +1982,7 @@ msgstr "Не в режиме окна."
 msgid "Notifications"
 msgstr "Уведомления"
 
-#: internal/preferences/settings.go:96
+#: internal/preferences/settings.go:102 internal/preferences/settings.go:96
 msgid "OK"
 msgstr "ОК"
 
@@ -2973,7 +2973,7 @@ msgstr "Теннисный мяч"
 msgid "Test synthesizer"
 msgstr "Проверить синтезатор"
 
-#: internal/app/fenrir_menu.go:229
+#: internal/app/fenrir_menu.go:230
 msgid "Testing voice"
 msgstr "Проверка голоса"
 

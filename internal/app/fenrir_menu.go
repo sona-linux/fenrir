@@ -206,7 +206,8 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 					ui.action = action
 					ui.changed = changed
 					ui.returnToParent = nil
-					ui.voice.Say(restored.Describe())
+					previewSpeech(restored)
+					ui.say(restored.Describe())
 				})
 				return
 			}

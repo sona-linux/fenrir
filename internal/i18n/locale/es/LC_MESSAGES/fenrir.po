@@ -429,7 +429,7 @@ msgid "Canada"
 msgstr "Canadá"
 
 #: internal/app/application_overrides.go:368
-#: internal/preferences/settings.go:96
+#: internal/preferences/settings.go:103 internal/preferences/settings.go:96
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr "Cancelar"
@@ -766,12 +766,12 @@ msgstr "No se pudo restaurar la configuración de la aplicación: {0}"
 msgid "Could not save exceptions: {0}"
 msgstr "No se pudieron guardar las excepciones: {0}"
 
-#: internal/app/fenrir_menu.go:264 internal/app/fenrir_menu.go:270
+#: internal/app/fenrir_menu.go:265 internal/app/fenrir_menu.go:271
 #: internal/app/runtime_settings.go:208 internal/app/runtime_settings.go:248
 msgid "Could not save settings: {0}"
 msgstr "No se pudo guardar la configuración: {0}"
 
-#: internal/app/voice_profiles.go:81 internal/app/voice_profiles.go:86
+#: internal/app/voice_profiles.go:93 internal/app/voice_profiles.go:98
 msgid "Could not save voice profile: {0}"
 msgstr "No se pudo guardar el perfil de voz: {0}"
 
@@ -1687,7 +1687,7 @@ msgstr "Lagarto"
 msgid "Llama"
 msgstr "Llama"
 
-#: internal/app/voice_profiles.go:100
+#: internal/app/voice_profiles.go:113
 msgid "Loading voices"
 msgstr "Cargando voces"
 
@@ -1993,7 +1993,7 @@ msgstr "No está en modo ventana"
 msgid "Notifications"
 msgstr "Notificaciones"
 
-#: internal/preferences/settings.go:96
+#: internal/preferences/settings.go:102 internal/preferences/settings.go:96
 msgid "OK"
 msgstr "Aceptar"
 
@@ -2983,7 +2983,7 @@ msgstr "Pelota de tenis"
 msgid "Test synthesizer"
 msgstr "Probar sintetizador"
 
-#: internal/app/fenrir_menu.go:229
+#: internal/app/fenrir_menu.go:230
 msgid "Testing voice"
 msgstr "Probando la voz"
 

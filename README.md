@@ -466,13 +466,20 @@ shows the selected synthesizer's settings. Leaving the name blank generates a
 name from the module and voice, or the hardware synthesizer. Duplicate names
 are rejected. Edit/Remove update the menu draft; Escape/Cancel in the child
 editor returns to the menu without saving that edit. Confirm the parent menu
-with **OK** on a settings tab to persist profile changes.
+with **OK**, available on the Voice Profiles tab, to save the profiles and make
+them available immediately in quick settings. Cancel discards the menu draft.
 
-**Use Voice Profile** loads the profile into the menu's primary speech draft.
-Confirming the menu applies it when speech preparation succeeds. Profiles are
+The profile editor previews software voice, rate, pitch, and volume changes
+using the same speech path as ordinary speech settings. Leaving the editor
+restores the parent menu's voice; cancelling the menu restores the live voice.
+
+**Use Voice Profile** loads the profile into the menu's primary speech draft
+and previews supported software speech. Confirming the menu applies it when
+speech preparation succeeds. Profiles are
 also available through the Speech quick-settings category; those switches take
 effect immediately for the session and use the ordinary save-settings command
 to persist. Individual rate/pitch/volume adjustments leave the preset unchanged.
+The Default choice remains available even when no named profiles are saved.
 Removing a preset leaves the configured primary voice in place. Application
 settings do not edit the global preset catalog.
 
