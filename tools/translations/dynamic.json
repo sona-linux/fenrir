@@ -1,8 +1,4 @@
 {
-  "internal/interaction/presentation.go": [
-    "checked",
-    "unchecked"
-  ],
   "internal/app/tutorial.go": [
     "Active actions",
     "Unbound actions",

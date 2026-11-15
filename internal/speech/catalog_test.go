@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 )
 
 func TestLargeVoiceCatalogAndSilentPreparation(t *testing.T) {
@@ -51,7 +53,7 @@ func TestLargeVoiceCatalogAndSilentPreparation(t *testing.T) {
 
 func TestBoundedRepliesAndInjection(t *testing.T) {
 	for _, row := range []string{"Missing tabs", "name\ten\tvariant\textra", "name\ten\rCANCEL ALL", "bad\x00name\ten"} {
-		if _, err := parse_voices([]string{row}); err == nil {
+		if _, err := sd.ParseVoices([]string{row}); err == nil {
 			t.Fatal("accepted malformed catalog row", row)
 		}
 	}
@@ -78,7 +80,7 @@ func TestCandidateRejectionLeavesOriginalClientUsable(t *testing.T) {
 }
 
 func TestCatalogPreservesEspeakVoiceWhitespace(t *testing.T) {
-	voices, err := parse_voices([]string{"Cherokee \tchr\tnone"})
+	voices, err := sd.ParseVoices([]string{"Cherokee \tchr\tnone"})
 	if err != nil || len(voices) != 1 || voices[0].Name != "Cherokee " {
 		t.Fatal(voices, err)
 	}

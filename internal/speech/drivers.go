@@ -20,6 +20,8 @@ package speech
 import (
 	"context"
 	"fmt"
+
+	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 )
 
 // Driver binds a stable file/CLI ID to its implementation. Availability must
@@ -131,11 +133,4 @@ func discover_modules(options Options) ([]string, error) {
 	return modules, nil
 }
 
-func valid_module(module string) bool {
-	for _, char := range module {
-		if !(char >= 'a' && char <= 'z' || char >= 'A' && char <= 'Z' || char >= '0' && char <= '9' || char == '.' || char == '_' || char == '+' || char == '-') {
-			return false
-		}
-	}
-	return true
-}
+func valid_module(module string) bool { return sd.ValidModule(module) }

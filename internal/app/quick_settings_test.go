@@ -366,7 +366,8 @@ func TestQuickEchoCombinationsAndMenuCancelOrSave(t *testing.T) {
 			menu.command(command.PreviousQuickValue, &settings, voice) // punctuation none
 			menu.command(command.NextQuickCategory, &settings, voice)
 			for index := range 3 {
-				entry := menu.categories[menu.category].entries[index]
+				selected, _ := menu.menu.Selected()
+				entry := menu.definitions[selected.ID]
 				if entry.Value(settings).(bool) != (mask&(1<<index) != 0) {
 					menu.command(command.NextQuickValue, &settings, voice)
 				}

@@ -98,10 +98,7 @@ func (a *application) load_application_profile(selected *applicationOverride) {
 func (a *application) capture_override(terminal int) overrideSnapshot {
 	settings := a.settings
 	settings.remoteFields = maps.Clone(settings.remoteFields)
-	quick := *a.quick
-	quick.fields = maps.Clone(quick.fields)
-	quick.categories = slices.Clone(quick.categories)
-	return overrideSnapshot{settings, quick, a.engine.Capture_terminal_session(terminal), a.muted, a.temporarySilence}
+	return overrideSnapshot{settings, a.quick.clone(), a.engine.Capture_terminal_session(terminal), a.muted, a.temporarySilence}
 }
 
 func (a *application) install_override(saved overrideSnapshot, terminal int) {
@@ -109,7 +106,7 @@ func (a *application) install_override(saved overrideSnapshot, terminal int) {
 	live.Presentation.Speech.Enabled = !saved.muted
 	a.apply_remote_state(live, false)
 	a.settings = saved.settings
-	*a.quick = saved.quick
+	*a.quick = saved.quick.clone()
 	a.muted, a.temporarySilence = saved.muted, saved.silence
 	a.configure_reader()
 	a.engine.Restore_session(saved.runtime, terminal)

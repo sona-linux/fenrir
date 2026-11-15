@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	commonemoji "git.stormux.org/storm/screenreader-common/emoji"
+	"git.stormux.org/storm/screenreader-common/quicksettings"
 	"github.com/leonelquinteros/gotext"
 	"github.com/pelletier/go-toml/v2"
 )
@@ -206,6 +207,9 @@ func extract() (map[string][]string, error) {
 		for _, entry := range category.Entries {
 			add(entry.Label, "screenreader-common/emoji/catalog.go")
 		}
+	}
+	for _, id := range quicksettings.MessageIDs() {
+		add(id, "screenreader-common/quicksettings/menu.go")
 	}
 	// Dynamic labels without a directly extractable lookup. Each must still
 	// occur in its source, so removals/renames cannot silently leave stale IDs.
