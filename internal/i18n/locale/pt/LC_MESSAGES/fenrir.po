@@ -263,7 +263,7 @@ msgstr "Morcego"
 msgid "Battery"
 msgstr "Pilha"
 
-#: internal/config/config.go:137 screenreader-common/voiceprofiles/editor.go
+#: internal/config/config.go:136 screenreader-common/voiceprofiles/editor.go
 msgid "Baud rate"
 msgstr "Taxa de transmissão"
 
@@ -509,7 +509,7 @@ msgstr "Esquilo"
 msgid "Chocolate Bar"
 msgstr "Chocolate"
 
-#: internal/app/quick_settings.go:222
+#: internal/app/quick_settings.go:234
 msgid "Choose a saved voice profile"
 msgstr "Escolher um perfil de voz salvo"
 
@@ -581,7 +581,7 @@ msgstr "Taças brindando"
 msgid "Clipboard"
 msgstr "Área de transferência"
 
-#: internal/app/application.go:165 internal/app/application.go:168
+#: internal/app/application.go:169 internal/app/application.go:172
 #: internal/app/clipboard.go:226 internal/app/clipboard.go:382
 msgid "Clipboard import failed"
 msgstr "Falha ao importar a área de transferência"
@@ -590,7 +590,7 @@ msgstr "Falha ao importar a área de transferência"
 msgid "Clipboard sync"
 msgstr "Sincronização da área de transferência"
 
-#: internal/app/internal_ui.go:202
+#: internal/app/internal_ui.go:214
 msgid "Clipboard text unavailable"
 msgstr "Texto da área de transferência indisponível"
 
@@ -699,7 +699,7 @@ msgstr "Biscoito"
 msgid "Cool"
 msgstr "Legal"
 
-#: internal/app/internal_ui.go:210
+#: internal/app/internal_ui.go:222
 msgid "Copied"
 msgstr "Copiado"
 
@@ -711,7 +711,7 @@ msgstr "Copiar alias para a área de transferência"
 msgid "Copy and cut are unavailable for password fields"
 msgstr "Copiar e recortar não estão disponíveis em campos de senha"
 
-#: internal/app/internal_ui.go:208
+#: internal/app/internal_ui.go:220
 msgid "Copy failed"
 msgstr "Falha ao copiar"
 
@@ -723,7 +723,7 @@ msgstr "Milho"
 msgid "Could not check spelling: {0}"
 msgstr "Não foi possível verificar a ortografia: {0}"
 
-#: internal/app/fenrir_menu.go:162 internal/app/voice_profiles.go:68
+#: internal/app/fenrir_menu.go:182 internal/app/voice_profiles.go:68
 msgid "Could not edit voice profiles: {0}"
 msgstr "Não foi possível editar os perfis de voz: {0}"
 
@@ -741,8 +741,8 @@ msgstr "Não foi possível abrir Aplicativos: {0}"
 msgid "Could not open Emoji Menu: {0}"
 msgstr "Não foi possível abrir o menu de emojis: {0}"
 
-#: internal/app/fenrir_menu.go:171 internal/app/fenrir_menu.go:41
-#: internal/app/fenrir_menu.go:70 internal/app/fenrir_menu.go:93
+#: internal/app/fenrir_menu.go:102 internal/app/fenrir_menu.go:191
+#: internal/app/fenrir_menu.go:41 internal/app/fenrir_menu.go:79
 #: internal/app/runtime_settings.go:165
 msgid "Could not open Fenrir Menu: {0}"
 msgstr "Não foi possível abrir o menu do Fenrir: {0}"
@@ -764,8 +764,8 @@ msgstr "Não foi possível restaurar as configurações do aplicativo: {0}"
 msgid "Could not save exceptions: {0}"
 msgstr "Não foi possível salvar as exceções: {0}"
 
-#: internal/app/fenrir_menu.go:244 internal/app/fenrir_menu.go:250
-#: internal/app/runtime_settings.go:208 internal/app/runtime_settings.go:239
+#: internal/app/fenrir_menu.go:264 internal/app/fenrir_menu.go:270
+#: internal/app/runtime_settings.go:208 internal/app/runtime_settings.go:248
 msgid "Could not save settings: {0}"
 msgstr "Não foi possível salvar as configurações: {0}"
 
@@ -841,11 +841,11 @@ msgstr "Eco do cursor"
 msgid "Custard"
 msgstr "Pudim"
 
-#: internal/app/quick_settings.go:132
+#: internal/app/quick_settings.go:138
 msgid "Custom"
 msgstr "Personalizado"
 
-#: internal/app/internal_ui.go:213
+#: internal/app/internal_ui.go:225
 msgid "Cut"
 msgstr "Recortado"
 
@@ -865,7 +865,7 @@ msgstr "Formato da data"
 msgid "Deer"
 msgstr "Cervo"
 
-#: internal/app/application_overrides.go:348
+#: internal/app/application_overrides.go:348 internal/app/quick_settings.go:141
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Default"
 msgstr "Padrão"
@@ -955,7 +955,7 @@ msgstr "Dragão"
 msgid "Dragon Face"
 msgstr "Rosto de dragão"
 
-#: internal/config/config.go:128 internal/config/config.go:135
+#: internal/config/config.go:128 internal/config/config.go:134
 msgid "Driver"
 msgstr "Controlador"
 
@@ -1108,7 +1108,7 @@ msgstr "Rosto mostrando a língua"
 msgid "Face with symbols"
 msgstr "Rosto com símbolos"
 
-#: internal/app/quick_settings.go:358 internal/app/runtime_settings.go:191
+#: internal/app/quick_settings.go:370 internal/app/runtime_settings.go:191
 msgid "Failed to save settings."
 msgstr "Falha ao salvar as configurações."
 
@@ -1128,7 +1128,7 @@ msgstr "Menu do Fenrir"
 msgid "Fenrir keys"
 msgstr "Teclas do Fenrir"
 
-#: internal/app/commands.go:102
+#: internal/app/commands.go:103
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr "Leitor de tela Fenrir versão {0}-{1}"
 
@@ -1225,7 +1225,7 @@ msgstr "Pegadas"
 msgid "Fortune Cookie"
 msgstr "Biscoito da sorte"
 
-#: internal/app/commands.go:147
+#: internal/app/commands.go:148
 msgid "Forward next keypress"
 msgstr "Avançar próxima tecla pressionada"
 
@@ -2232,11 +2232,11 @@ msgstr "Pretzel"
 msgid "Printer"
 msgstr "Impressora"
 
-#: internal/app/commands.go:133
+#: internal/app/commands.go:134
 msgid "Progress monitoring disabled"
 msgstr "Monitoramento de progresso desativado"
 
-#: internal/app/commands.go:131
+#: internal/app/commands.go:132
 msgid "Progress monitoring enabled"
 msgstr "Monitoramento de progresso ativado"
 
@@ -2304,7 +2304,7 @@ msgstr "Carneiro"
 msgid "Rat"
 msgstr "Rato"
 
-#: internal/config/config.go:134 screenreader-common/voiceprofiles/editor.go
+#: internal/config/config.go:140 screenreader-common/voiceprofiles/editor.go
 msgid "Rate"
 msgstr "Velocidade"
 
@@ -2544,7 +2544,7 @@ msgstr "Escorpião"
 msgid "Screaming"
 msgstr "Gritando"
 
-#: internal/app/commands.go:156 internal/app/scripts.go
+#: internal/app/commands.go:159 internal/app/scripts.go
 msgid "Script failed"
 msgstr "O script falhou"
 
@@ -2600,7 +2600,7 @@ msgstr "Canal ou controle selecionado"
 msgid "Serial device"
 msgstr "Dispositivo serial"
 
-#: internal/config/config.go:136
+#: internal/config/config.go:135
 msgid "Serial port"
 msgstr "Porta serial"
 
@@ -2617,7 +2617,7 @@ msgid "Set window begin and end marks"
 msgstr "Definir marcas de início e fim da janela"
 
 #: internal/app/application_overrides.go:180
-#: internal/app/application_overrides.go:345 internal/app/commands.go:84
+#: internal/app/application_overrides.go:345 internal/app/commands.go:85
 msgid "Settings are busy"
 msgstr "As configurações estão ocupadas"
 
@@ -2629,7 +2629,7 @@ msgstr ""
 "Configurações salvas, mas não foi possível aplicar as alterações de teclas: "
 "{0}. As teclas anteriores permanecem ativas."
 
-#: internal/app/quick_settings.go:361
+#: internal/app/quick_settings.go:373
 msgid "Settings saved."
 msgstr "Configurações salvas."
 
@@ -2789,7 +2789,7 @@ msgstr "Fala"
 msgid "Speech Dispatcher"
 msgstr "Speech Dispatcher"
 
-#: internal/config/config.go:138
+#: internal/config/config.go:137
 msgid "Speech Dispatcher module"
 msgstr "Módulo do Speech Dispatcher"
 
@@ -2797,7 +2797,7 @@ msgstr "Módulo do Speech Dispatcher"
 msgid "Speech enabled"
 msgstr "Fala ativada"
 
-#: internal/config/config.go:139
+#: internal/config/config.go:138
 msgid "Speech language"
 msgstr "Idioma da fala"
 
@@ -2805,7 +2805,7 @@ msgstr "Idioma da fala"
 msgid "Speech restored"
 msgstr "Fala restaurada"
 
-#: internal/config/config.go:140
+#: internal/config/config.go:139
 msgid "Speech voice"
 msgstr "Voz de síntese"
 
@@ -2981,7 +2981,7 @@ msgstr "Bola de tênis"
 msgid "Test synthesizer"
 msgstr "Testar sintetizador"
 
-#: internal/app/fenrir_menu.go:209
+#: internal/app/fenrir_menu.go:229
 msgid "Testing voice"
 msgstr "Testando a voz"
 
@@ -2989,7 +2989,7 @@ msgstr "Testando a voz"
 msgid "Text limit reached"
 msgstr "Limite de texto atingido"
 
-#: internal/app/quick_settings.go:210
+#: internal/app/quick_settings.go:219
 msgid "The selected setting is no longer available"
 msgstr "A configuração selecionada não está mais disponível"
 
@@ -3190,15 +3190,15 @@ msgstr "Nome do perfil de voz"
 msgid "Voice Profiles"
 msgstr "Perfis de voz"
 
-#: internal/app/quick_settings.go:204
+#: internal/app/quick_settings.go:213
 msgid "Voice profile"
 msgstr "Perfil de voz"
 
-#: internal/app/quick_settings.go:231 internal/app/quick_settings.go:238
+#: internal/app/quick_settings.go:243 internal/app/quick_settings.go:250
 msgid "Voice profile was not changed"
 msgstr "O perfil de voz não foi alterado"
 
-#: internal/app/quick_settings.go:282 internal/app/synthesizer_preview.go:60
+#: internal/app/quick_settings.go:294 internal/app/synthesizer_preview.go:60
 msgid "Voice test failed"
 msgstr "O teste de voz falhou"
 
@@ -4171,11 +4171,11 @@ msgstr "fala"
 msgid "speech and beeps"
 msgstr "fala e sinais sonoros"
 
-#: internal/app/commands.go:64 internal/app/feedback.go:45
+#: internal/app/commands.go:65 internal/app/feedback.go:45
 msgid "speech enabled"
 msgstr "fala ativada"
 
-#: internal/config/config.go:139
+#: internal/config/config.go:138
 msgid "speech language"
 msgstr "idioma da fala"
 
@@ -4183,15 +4183,15 @@ msgstr "idioma da fala"
 msgid "speech pitch"
 msgstr "tom da fala"
 
-#: internal/config/config.go:134
+#: internal/config/config.go:140
 msgid "speech rate"
 msgstr "velocidade da fala"
 
-#: internal/app/commands.go:142
+#: internal/app/commands.go:143
 msgid "speech temporary disabled"
 msgstr "fala temporariamente desativada"
 
-#: internal/config/config.go:140
+#: internal/config/config.go:139
 msgid "speech voice"
 msgstr "voz de síntese"
 
@@ -4306,7 +4306,7 @@ msgstr "{0} botão"
 msgid "{0} characters"
 msgstr "{0} caracteres"
 
-#: internal/app/internal_ui.go:136
+#: internal/app/internal_ui.go:139
 msgid "{0} closed"
 msgstr "{0} fechado"
 

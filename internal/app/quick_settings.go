@@ -32,7 +32,12 @@ import (
 	"git.stormux.org/storm/fenrir/internal/preferences"
 	"git.stormux.org/storm/fenrir/internal/speech"
 	"git.stormux.org/storm/screenreader-common/quicksettings"
+	"git.stormux.org/storm/screenreader-common/voiceprofiles"
 )
+
+// quickSavedVoice is the voice-profile choice for the saved speech settings.
+// Profile names are visible text, so this identifier cannot collide.
+const quickSavedVoice = "\x00saved"
 
 type quickSettings struct {
 	selectionChanged bool
@@ -42,6 +47,7 @@ type quickSettings struct {
 	changed          bool
 	discovery        preferences.Discovery
 	selectSpeech     func(config.Speech, func(error, bool))
+	savedVoice       *voiceprofiles.Profile // Saved speech settings; nil when unknown.
 	revision         uint64
 	fields           map[string]uint64
 }
@@ -112,7 +118,7 @@ type quickHost struct {
 
 func (h quickHost) Value(entry quicksettings.Entry) quicksettings.Value {
 	if entry.ID == "voice-profile" {
-		return quicksettings.Value{Choice: h.settings.VoiceProfiles.Matching(config.Primary_voice(*h.settings))}
+		return quicksettings.Value{Choice: h.quick.voice_profile_choice(*h.settings)}
 	}
 	switch value := h.quick.definitions[entry.ID].Value(*h.settings).(type) {
 	case bool:
@@ -128,8 +134,11 @@ func (h quickHost) Value(entry quicksettings.Entry) quicksettings.Value {
 func (h quickHost) Options(entry quicksettings.Entry) []quicksettings.Option {
 	if entry.ID == "voice-profile" {
 		options := []quicksettings.Option{}
-		if h.settings.VoiceProfiles.Matching(config.Primary_voice(*h.settings)) == "" {
+		if h.quick.voice_profile_choice(*h.settings) == "" {
 			options = append(options, quicksettings.Option{ID: "", Label: "Custom"})
+		}
+		if h.quick.savedVoice != nil {
+			options = append(options, quicksettings.Option{ID: quickSavedVoice, Label: "Default"})
 		}
 		for _, p := range h.settings.VoiceProfiles.Profiles {
 			options = append(options, quicksettings.Option{ID: p.Name, Label: p.Name, Literal: true})
@@ -218,6 +227,9 @@ func (q *quickSettings) command(id command.ID, settings *config.Settings, voice 
 	}
 	if result.Entry.ID == "voice-profile" {
 		p, ok := settings.VoiceProfiles.Find(result.Value.Choice)
+		if result.Value.Choice == quickSavedVoice && q.savedVoice != nil {
+			p, ok = *q.savedVoice, true
+		}
 		if !ok {
 			voice.Say(i18n.T("Choose a saved voice profile"))
 			return true
@@ -359,4 +371,17 @@ func (s *settingsSaver) result(err error, voice Speaker) {
 		return
 	}
 	voice.Say(i18n.T("Settings saved."))
+}
+
+// voice_profile_choice names the matching profile, then the saved voice, and
+// otherwise reports a custom session voice.
+func (q *quickSettings) voice_profile_choice(settings config.Settings) string {
+	primary := config.Primary_voice(settings)
+	if name := settings.VoiceProfiles.Matching(primary); name != "" {
+		return name
+	}
+	if q.savedVoice != nil && voiceprofiles.Same_voice(*q.savedVoice, primary) {
+		return quickSavedVoice
+	}
+	return ""
 }

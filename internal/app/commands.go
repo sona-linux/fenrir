@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"git.stormux.org/storm/fenrir/internal/command"
+	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/datetime"
 	"git.stormux.org/storm/fenrir/internal/diagnostic"
 	"git.stormux.org/storm/fenrir/internal/i18n"
@@ -146,6 +147,8 @@ func (a *application) handle_command(id command.ID) {
 		a.keyboards.Pass_next()
 		a.voice.Say(i18n.T("Forward next keypress"))
 	default:
+		saved := config.Primary_voice(a.settings.resetBase)
+		a.quick.savedVoice = &saved
 		if a.quick.command(id, &a.settings.live, a.voice) {
 			a.apply_quick_settings()
 			return
