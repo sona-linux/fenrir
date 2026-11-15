@@ -37,6 +37,7 @@ import (
 type quickSettings struct {
 	selectionChanged bool
 	menu             *quicksettings.Menu
+	categories       []quicksettings.Category
 	definitions      map[string]config.Definition
 	changed          bool
 	discovery        preferences.Discovery
@@ -91,6 +92,7 @@ func new_quick_settings(driverID string) *quickSettings {
 		}
 		categories = append(categories, category)
 	}
+	menu.categories = categories
 	menu.menu = quicksettings.New(categories, quicksettings.Messages{Translate: i18n.T})
 	return menu
 }
@@ -109,6 +111,9 @@ type quickHost struct {
 }
 
 func (h quickHost) Value(entry quicksettings.Entry) quicksettings.Value {
+	if entry.ID == "voice-profile" {
+		return quicksettings.Value{Choice: h.settings.VoiceProfiles.Matching(config.Primary_voice(*h.settings))}
+	}
 	switch value := h.quick.definitions[entry.ID].Value(*h.settings).(type) {
 	case bool:
 		return quicksettings.Value{Checked: value}
@@ -121,6 +126,16 @@ func (h quickHost) Value(entry quicksettings.Entry) quicksettings.Value {
 }
 
 func (h quickHost) Options(entry quicksettings.Entry) []quicksettings.Option {
+	if entry.ID == "voice-profile" {
+		options := []quicksettings.Option{}
+		if h.settings.VoiceProfiles.Matching(config.Primary_voice(*h.settings)) == "" {
+			options = append(options, quicksettings.Option{ID: "", Label: "Custom"})
+		}
+		for _, p := range h.settings.VoiceProfiles.Profiles {
+			options = append(options, quicksettings.Option{ID: p.Name, Label: p.Name, Literal: true})
+		}
+		return options
+	}
 	definition := h.quick.definitions[entry.ID]
 	choices := definition.Choices(*h.settings)
 	if speech_choice(definition.ChoiceSource) {
@@ -182,10 +197,71 @@ func (q *quickSettings) command(id command.ID, settings *config.Settings, voice 
 	if !ok {
 		return false
 	}
+	fresh := new_quick_settings(settings.Presentation.Speech.Driver)
+	if len(settings.VoiceProfiles.Profiles) > 0 {
+		for index := range fresh.categories {
+			if fresh.categories[index].ID == "presentation.speech" {
+				fresh.categories[index].Entries = append(fresh.categories[index].Entries, quicksettings.Entry{ID: "voice-profile", Label: "Voice profile", Kind: quicksettings.Choice})
+			}
+		}
+	}
+	q.definitions = fresh.definitions
+	if !q.menu.Replace(fresh.categories) && quicksettings.IsValueChange(quickCommand) {
+		voice.Say(i18n.T("The selected setting is no longer available"))
+		return true
+	}
 	host := quickHost{quick: q, settings: settings}
 	result := q.menu.Handle(quickCommand, host)
 	if !result.Changed {
 		voice.Say(result.Text)
+		return true
+	}
+	if result.Entry.ID == "voice-profile" {
+		p, ok := settings.VoiceProfiles.Find(result.Value.Choice)
+		if !ok {
+			voice.Say(i18n.T("Choose a saved voice profile"))
+			return true
+		}
+		candidate, err := config.Apply_primary_voice(*settings, p)
+		if err != nil {
+			voice.Say(err.Error())
+			return true
+		}
+		if q.selectSpeech == nil {
+			voice.Say(i18n.T("Voice profile was not changed"))
+			return true
+		}
+		selectionRevision := q.revision
+		q.selectSpeech(candidate.Presentation.Speech, func(err error, present bool) {
+			if err != nil {
+				if present {
+					voice.Say(i18n.T("Voice profile was not changed"))
+				}
+				return
+			}
+			// A later numeric adjustment belongs to the new primary too.
+			if q.fields["presentation.speech.rate"] > selectionRevision {
+				candidate.Presentation.Speech.Rate = settings.Presentation.Speech.Rate
+			}
+			if q.fields["presentation.speech.pitch"] > selectionRevision {
+				candidate.Presentation.Speech.Pitch = settings.Presentation.Speech.Pitch
+			}
+			if q.fields["presentation.speech.volume"] > selectionRevision {
+				candidate.Presentation.Speech.Volume = settings.Presentation.Speech.Volume
+			}
+			enabled := settings.Presentation.Speech.Enabled
+			settings.Presentation.Speech = candidate.Presentation.Speech
+			settings.Presentation.Speech.Enabled = enabled
+			voice.Configure(speech_parameters(*settings))
+			q.changed = true
+			q.selectionChanged = true
+			for _, path := range []string{"presentation.speech.driver", "presentation.speech.hardware_device", "presentation.speech.hardware_baud_rate", "presentation.speech.module", "presentation.speech.language", "presentation.speech.voice", "presentation.speech.rate", "presentation.speech.pitch", "presentation.speech.volume"} {
+				q.mark_changed(path)
+			}
+			if present {
+				voice.Say(result.Text)
+			}
+		})
 		return true
 	}
 	definition := q.definitions[result.Entry.ID]

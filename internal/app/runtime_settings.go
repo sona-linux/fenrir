@@ -88,6 +88,7 @@ func (a *application) apply_saved_settings(saved config.Settings, speechApplied 
 	}
 	a.settings.saveDraft = saved
 	a.settings.resetBase = saved
+	a.settings.live.VoiceProfiles = saved.VoiceProfiles.Clone()
 	a.settings.live.InternalUI = saved.InternalUI
 	a.settings.live.Screen = saved.Screen
 	a.configure_screen()
@@ -208,7 +209,10 @@ func (a *application) save_menu_settings(doc *config.Document, draft config.Sett
 		return false
 	}
 	previousDraft := a.settings.saveDraft
-	speechApplied := a.settings.speechAvailable && draft.Presentation.Speech.Driver == a.settings.live.Presentation.Speech.Driver && !same_speech_selection(draft.Presentation.Speech, a.settings.saveDraft.Presentation.Speech)
+	liveSpeech, draftSpeech := a.settings.live.Presentation.Speech, draft.Presentation.Speech
+	sameDevice := draftSpeech.Driver == liveSpeech.Driver && draftSpeech.HardwareDevice == liveSpeech.HardwareDevice && draftSpeech.HardwareBaudRate == liveSpeech.HardwareBaudRate
+	profileSelected := draft.VoiceProfiles.Matching(config.Primary_voice(draft)) != ""
+	speechApplied := a.settings.speechAvailable && (sameDevice || profileSelected) && !same_speech_selection(draftSpeech, liveSpeech)
 	if !a.saver.start(a.ctx, draft, func() error {
 		var prepared speech.Transport
 		if speechApplied {

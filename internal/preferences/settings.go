@@ -96,6 +96,9 @@ func new_session(settings config.Settings, order []string, title string, applica
 		tab.Controls = append(tab.Controls, interaction.Control{ID: "ok", Label: "OK", Kind: interaction.Button, Action: "save"}, interaction.Control{ID: "cancel", Label: "Cancel", Kind: interaction.Button, Action: "cancel"})
 		form.Tabs = append(form.Tabs, tab)
 	}
+	if !application {
+		form.Tabs = append(form.Tabs, settings.VoiceProfiles.Tab())
+	}
 	return interaction.New_session(form)
 }
 

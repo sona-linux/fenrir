@@ -1,0 +1,188 @@
+// Copyright (c) 2026 Storm Dragon
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app
+
+import (
+	"errors"
+	"git.stormux.org/storm/fenrir/internal/command"
+	"git.stormux.org/storm/fenrir/internal/config"
+	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/fenrir/internal/preferences"
+	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/voiceprofiles"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+func TestVoiceProfileMenuAddCancelPersistAndRemove(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.toml")
+	a := settings_ui_application(t, &fakeKeys{}, &fakeVoice{}, path)
+	a.ui.open_settings(config.Defaults(), path)
+	receive_ui(t, a.ui)
+	activate := func(id string) {
+		t.Helper()
+		if !a.ui.session.Focus_control("voice-profiles", id) {
+			t.Fatal("missing profile control", id)
+		}
+		a.ui.handle(interaction.Key{Name: "enter"})
+	}
+	activate("add")
+	if c, _ := a.ui.session.Focused_control(); c.ID != "name" {
+		t.Fatal(c)
+	}
+	a.ui.handle(interaction.Key{Text: "Discarded"})
+	a.ui.handle(interaction.Key{Name: "escape"})
+	if !a.ui.active || a.ui.session.Values()["voice-profiles.profiles"].ID != "" {
+		t.Fatal("child cancel changed catalog or closed menu")
+	}
+	activate("add")
+	a.ui.handle(interaction.Key{Text: "Reading"})
+	a.ui.session.Focus_control(voiceprofiles.PageID, "rate")
+	a.ui.handle(interaction.Key{Name: "right"})
+	a.ui.session.Focus_control(voiceprofiles.PageID, "save")
+	a.ui.handle(interaction.Key{Name: "enter"})
+	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("child dialog saved before parent confirmation", err)
+	}
+	activate("edit")
+	if a.ui.session.Values()[voiceprofiles.PageID+".rate"].Number != 10 {
+		t.Fatal("rate did not survive add")
+	}
+	a.ui.handle(interaction.Key{Name: "escape"})
+	a.ui.session.Focus_control("presentation", "ok")
+	a.ui.handle(interaction.Key{Name: "enter"})
+	finish_persistence(t, a, false)
+	loaded, _, err := config.Load(path, nil)
+	if err != nil || len(loaded.VoiceProfiles.Profiles) != 1 || loaded.VoiceProfiles.Profiles[0].Name != "Reading" {
+		t.Fatal(loaded.VoiceProfiles, err)
+	}
+	a.ui.open_settings(loaded, path)
+	receive_ui(t, a.ui)
+	activate("remove")
+	a.ui.session.Focus_control("presentation", "ok")
+	a.ui.handle(interaction.Key{Name: "enter"})
+	finish_persistence(t, a, false)
+	loaded, _, err = config.Load(path, nil)
+	if err != nil || len(loaded.VoiceProfiles.Profiles) != 0 {
+		t.Fatal(loaded.VoiceProfiles, err)
+	}
+}
+func TestQuickVoiceProfileFailureBackendChangeAndWrap(t *testing.T) {
+	settings := config.Defaults()
+	settings.VoiceProfiles.Profiles = []voiceprofiles.Profile{{Name: "Reading", Driver: "speech-dispatcher", Rate: 30, Volume: 80}, {Name: "Hardware", Driver: "dectalk", Device: "/dev/fixture", BaudRate: 9600, Rate: 40, Volume: 90}}
+	menu, voice := new_quick_settings("speech-dispatcher"), &fakeVoice{}
+	for range 6 {
+		menu.command(command.NextQuickEntry, &settings, voice)
+	}
+	before := settings
+	menu.selectSpeech = func(_ config.Speech, done func(error, bool)) { done(errors.New("fixture failed"), true) }
+	menu.command(command.NextQuickValue, &settings, voice)
+	if !reflect.DeepEqual(settings, before) || menu.selectionChanged {
+		t.Fatal("failed selection changed speech settings")
+	}
+	menu.selectSpeech = func(_ config.Speech, done func(error, bool)) { done(nil, true) }
+	for _, name := range []string{"Reading", "Hardware", "Reading", "Hardware"} {
+		menu.command(command.NextQuickValue, &settings, voice)
+		if got := settings.VoiceProfiles.Matching(config.Primary_voice(settings)); got != name {
+			t.Fatal(got, name, voice.messages)
+		}
+	}
+	if !reflect.DeepEqual(settings.Keyboard, before.Keyboard) || !menu.selectionChanged {
+		t.Fatal("profile changed echo or missed selection")
+	}
+	saved := before
+	copy_speech_selection(&saved.Presentation.Speech, settings.Presentation.Speech)
+	if saved.Presentation.Speech.Driver != "dectalk" || saved.Presentation.Speech.HardwareDevice != "/dev/fixture" {
+		t.Fatal("quick save lost backend")
+	}
+}
+
+func TestMenuVoiceProfileRestoresSavedBackendAfterQuickChange(t *testing.T) {
+	a, _, path := selection_application(t, true)
+	draft := a.settings.saveDraft
+	profile := config.Primary_voice(draft)
+	profile.Name = "Saved voice"
+	draft.VoiceProfiles.Profiles = []voiceprofiles.Profile{profile}
+	a.settings.live.Presentation.Speech.Module = "temporary"
+	prepared := false
+	a.prepareSpeech = func(selected config.Speech) (speech.Transport, error) { prepared = true; return &preparedVoice{}, nil }
+	doc, err := config.Open_document(path, draft)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !a.save_menu_settings(doc, draft, func(err error) {
+		if err != nil {
+			t.Error(err)
+		}
+	}) {
+		t.Fatal("save not admitted")
+	}
+	a.settings_save_result(committed_menu_result(t, a))
+	if !prepared || a.settings.live.Presentation.Speech.Module != "" {
+		t.Fatal("menu profile left temporary backend active")
+	}
+}
+
+func TestQuickVoiceProfilePreservesLaterNumericAdjustment(t *testing.T) {
+	settings := config.Defaults()
+	settings.VoiceProfiles.Profiles = []voiceprofiles.Profile{{Name: "Reading", Driver: "speech-dispatcher", Rate: 30, Volume: 80}}
+	menu, voice := new_quick_settings("speech-dispatcher"), &fakeVoice{}
+	var complete func(error, bool)
+	menu.selectSpeech = func(_ config.Speech, done func(error, bool)) { complete = done }
+	for range 6 {
+		menu.command(command.NextQuickEntry, &settings, voice)
+	}
+	menu.command(command.NextQuickValue, &settings, voice)
+	menu.command(command.NextQuickEntry, &settings, voice) // wraps to rate
+	menu.command(command.NextQuickValue, &settings, voice)
+	complete(nil, true)
+	if settings.Presentation.Speech.Rate != 10 || settings.Presentation.Speech.Volume != 80 {
+		t.Fatal(settings.Presentation.Speech)
+	}
+}
+
+func TestCancelledProfileDiscoveryCannotReplaceNewerEditor(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.toml")
+	a := settings_ui_application(t, &fakeKeys{}, &fakeVoice{}, path)
+	a.ui.open_settings(config.Defaults(), path)
+	receive_ui(t, a.ui)
+	first, second := make(chan struct{}), make(chan struct{})
+	requests := make(chan int, 2)
+	a.ui.discoverChoices = func(settings config.Settings) preferences.Discovery {
+		rate := settings.Presentation.Speech.Rate
+		requests <- rate
+		if rate == 0 {
+			<-first
+		} else {
+			<-second
+		}
+		return preferences.Discovery{Driver: "speech-dispatcher"}
+	}
+	draft := config.Defaults()
+	restore := func(next config.Settings) {
+		session, err := preferences.New_session(next, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a.ui.session = session
+		a.ui.returnToParent = nil
+	}
+	a.ui.manage_profiles("add-profile", a.ui.session, draft, preferences.Discovery{Driver: "dectalk"}, restore)
+	<-requests
+	a.ui.handle(interaction.Key{Name: "escape"})
+	draft.Presentation.Speech.Rate = 20
+	a.ui.manage_profiles("add-profile", a.ui.session, draft, preferences.Discovery{Driver: "dectalk"}, restore)
+	<-requests
+	close(first)
+	receive_ui(t, a.ui)
+	if a.ui.session != nil {
+		t.Fatal("cancelled discovery reopened an older editor")
+	}
+	close(second)
+	receive_ui(t, a.ui)
+	if got := a.ui.session.Values()[voiceprofiles.PageID+".rate"].Number; got != 20 {
+		t.Fatal("newer draft lost", got)
+	}
+}

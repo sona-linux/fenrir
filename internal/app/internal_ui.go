@@ -34,6 +34,7 @@ import (
 // changes run on the app loop; workers return generation-tagged presentation.
 // Admitted settings writes complete through the application save coordinator.
 type internalUI struct {
+	profileSequence uint64
 	readClipboard   func() (string, bool)
 	writeClipboard  func(string) bool
 	catalog         func(preferences.Discovery)
@@ -50,6 +51,7 @@ type internalUI struct {
 	saveSettings    func(*config.Document, config.Settings, func(error)) bool
 	discoverChoices func(config.Settings) preferences.Discovery
 	changed         func(*interaction.Session)
+	returnToParent  func()
 	onClosed        func()
 	gridSettings    func() config.InternalUI
 	previewSpelling func(config.Reading)
@@ -94,6 +96,7 @@ func (ui *internalUI) begin(name string) (uint64, error) {
 		ui.session.Close()
 	}
 	ui.active, ui.session, ui.action = true, nil, nil
+	ui.returnToParent = nil
 	ui.changed, ui.onClosed = nil, nil
 	ui.name = name
 	return ui.generation, nil
@@ -121,6 +124,7 @@ func (ui *internalUI) close() {
 	if ui.session != nil {
 		ui.session.Close()
 	}
+	ui.returnToParent = nil
 	ui.active, ui.session, ui.action = false, nil, nil
 	if ui.onClosed != nil {
 		ui.onClosed()
@@ -175,6 +179,10 @@ func (ui *internalUI) configure_session(session *interaction.Session) {
 
 func (ui *internalUI) handle(key interaction.Key) {
 	if key.Name == "escape" {
+		if ui.returnToParent != nil {
+			ui.returnToParent()
+			return
+		}
 		ui.close()
 		return
 	}
@@ -210,6 +218,10 @@ func (ui *internalUI) handle(key interaction.Key) {
 		ui.changed(ui.session)
 	}
 	if result.Cancelled || result.Action == "cancel" {
+		if ui.returnToParent != nil {
+			ui.returnToParent()
+			return
+		}
 		ui.close()
 		return
 	}

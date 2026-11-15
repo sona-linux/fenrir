@@ -20,10 +20,13 @@ type speechChangeResult struct {
 }
 
 func same_speech_selection(a, b config.Speech) bool {
-	return a.Driver == b.Driver && a.Module == b.Module && a.Language == b.Language && a.Voice == b.Voice
+	return a.Driver == b.Driver && a.HardwareDevice == b.HardwareDevice && a.HardwareBaudRate == b.HardwareBaudRate && a.Module == b.Module && a.Language == b.Language && a.Voice == b.Voice
 }
 
 func copy_speech_selection(target *config.Speech, source config.Speech) {
+	target.Driver = source.Driver
+	target.HardwareDevice = source.HardwareDevice
+	target.HardwareBaudRate = source.HardwareBaudRate
 	target.Module, target.Language, target.Voice = source.Module, source.Language, source.Voice
 }
 

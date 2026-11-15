@@ -112,9 +112,20 @@ func new_application(ctx context.Context, source Source, keyboards Keyboards, vo
 	a.speechChoices = make(chan preferences.Discovery, 1)
 	a.prepareSpeech = prepare_speech
 	a.quick.selectSpeech = func(target config.Speech, done func(error, bool)) {
+		driverChanged := target.Driver != a.settings.live.Presentation.Speech.Driver
 		session, feedback, uiGeneration := a.spellSession, a.spellFeedback, a.ui.generation
 		a.change_speech(target, func(err error) {
 			done(err, a.spellSession == session && a.spellFeedback == feedback && a.ui.generation == uiGeneration && !a.quitting)
+			if err == nil && driverChanged && options.SettingsChoices != nil {
+				selected := a.settings.live
+				go func() {
+					discovery := options.SettingsChoices(selected)
+					select {
+					case a.speechChoices <- discovery:
+					case <-a.ctx.Done():
+					}
+				}()
+			}
 		})
 	}
 	a.ui.catalog = func(discovery preferences.Discovery) {

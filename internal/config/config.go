@@ -28,6 +28,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/punctuation"
 	"git.stormux.org/storm/fenrir/internal/sound"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/voiceprofiles"
 	"io"
 	"os"
 	"path/filepath"
@@ -53,18 +54,19 @@ type InternalUI struct {
 }
 
 type Settings struct {
-	Version      int          `toml:"version"`
-	Presentation Presentation `toml:"presentation" label:"Presentation"`
-	Keyboard     Keyboard     `toml:"keyboard" label:"Keyboard"`
-	Reading      Reading      `toml:"reading" label:"Reading"`
-	InternalUI   InternalUI   `toml:"internal_ui" label:"Internal UI"`
-	Review       Review       `toml:"review"`
-	Screen       Screen       `toml:"screen"`
-	Clipboard    Clipboard    `toml:"clipboard" label:"Clipboard"`
-	General      General      `toml:"general"`
-	Scripts      Scripts      `toml:"scripts"`
-	Remote       Remote       `toml:"remote"`
-	Prompt       Prompt       `toml:"prompt"`
+	VoiceProfiles voiceprofiles.Collection `toml:"voice_profiles"`
+	Version       int                      `toml:"version"`
+	Presentation  Presentation             `toml:"presentation" label:"Presentation"`
+	Keyboard      Keyboard                 `toml:"keyboard" label:"Keyboard"`
+	Reading       Reading                  `toml:"reading" label:"Reading"`
+	InternalUI    InternalUI               `toml:"internal_ui" label:"Internal UI"`
+	Review        Review                   `toml:"review"`
+	Screen        Screen                   `toml:"screen"`
+	Clipboard     Clipboard                `toml:"clipboard" label:"Clipboard"`
+	General       General                  `toml:"general"`
+	Scripts       Scripts                  `toml:"scripts"`
+	Remote        Remote                   `toml:"remote"`
+	Prompt        Prompt                   `toml:"prompt"`
 }
 
 // Screen policy is file-only; VT numbers apply only to the console backend.
@@ -174,6 +176,9 @@ func Defaults() Settings {
 }
 
 func (s Settings) Validate() error {
+	if err := s.VoiceProfiles.Validate(); err != nil {
+		return err
+	}
 	if err := sound.Validate_selection(s.Presentation.Sound.Driver, s.Presentation.Sound.Device); err != nil {
 		return err
 	}

@@ -24,6 +24,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/i18n"
 	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/preferences"
+	"strings"
 )
 
 func (ui *internalUI) open_settings(settings config.Settings, path string, liveQuick ...config.Settings) {
@@ -75,7 +76,7 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 		if len(liveQuick) != 0 {
 			copy_quick_settings(&doc.Settings, liveQuick[0])
 		}
-		if speechOverride != nil && speechOverride.Driver == doc.Settings.Presentation.Speech.Driver {
+		if speechOverride != nil {
 			copy_speech_selection(&doc.Settings.Presentation.Speech, *speechOverride)
 		}
 		var discovery preferences.Discovery
@@ -92,9 +93,15 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 			ui.post(uiUpdate{generation: generation, close: true, speech: i18n.Format("Could not open Fenrir Menu: {0}", err.Error())})
 			return
 		}
-		readSettings := preferences.Settings
+		profileDraft := doc.Settings.VoiceProfiles.Clone()
+		baseReadSettings := preferences.Settings
 		if applicationBase != nil {
-			readSettings = preferences.Application_settings
+			baseReadSettings = preferences.Application_settings
+		}
+		readSettings := func(s *interaction.Session, base config.Settings) (config.Settings, error) {
+			next, err := baseReadSettings(s, base)
+			next.VoiceProfiles = profileDraft.Clone()
+			return next, err
 		}
 		previous := doc.Settings
 		catalogs := map[string]preferences.Discovery{previous.Presentation.Speech.Driver: discovery}
@@ -149,6 +156,40 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 		}
 		var action func(string, *interaction.Session)
 		action = func(name string, session *interaction.Session) {
+			if strings.HasSuffix(name, "-profile") && applicationBase == nil {
+				draft, err := readSettings(session, doc.Settings)
+				if err != nil {
+					ui.failed("Could not edit voice profiles: {0}", err)
+					return
+				}
+				selectedProfile := session.Values()["voice-profiles.profiles"].Selected
+				ui.manage_profiles(name, session, draft, discovery, func(next config.Settings) {
+					profileDraft = next.VoiceProfiles.Clone()
+					previous = next
+					restored, err := preferences.New_session(next, doc.Order, discovery.Choices(next))
+					if err != nil {
+						ui.failed("Could not open Fenrir Menu: {0}", err)
+						return
+					}
+					restored.Focus_control("voice-profiles", "profiles")
+					if len(next.VoiceProfiles.Profiles) > len(draft.VoiceProfiles.Profiles) {
+						selectedProfile = len(next.VoiceProfiles.Profiles) - 1
+					}
+					restored.Select("voice-profiles", "profiles", min(selectedProfile, len(next.VoiceProfiles.Profiles)-1))
+					if len(next.VoiceProfiles.Profiles) == 0 {
+						restored.Focus_control("voice-profiles", "add")
+					}
+					if ui.session != nil {
+						ui.session.Close()
+					}
+					ui.session = restored
+					ui.action = action
+					ui.changed = changed
+					ui.returnToParent = nil
+					ui.voice.Say(restored.Describe())
+				})
+				return
+			}
 			if name == "test-synthesizer" {
 				draft, err := readSettings(session, doc.Settings)
 				if err != nil {

@@ -455,3 +455,33 @@ appropriate, and sending the final patches to the contribution address.
 - IRC: `irc.stormux.org`, channel `#stormux`.
 
 The Go code is licensed under the GNU GPL, version 3 or later. See [LICENSE](LICENSE).
+
+## Primary voice profiles
+
+The global Fenrir Menu includes **Voice Profiles**, initially containing
+**Add Voice Profile**. Its editor focuses **Voice Profile Name** first and
+shows the selected synthesizer's settings. Leaving the name blank generates a
+name from the module and voice, or the hardware synthesizer. Duplicate names
+are rejected. Edit/Remove update the menu draft; Escape/Cancel in the child
+editor returns to the menu without saving that edit. Confirm the parent menu
+with **OK** on a settings tab to persist profile changes.
+
+**Use Voice Profile** loads the profile into the menu's primary speech draft.
+Confirming the menu applies it when speech preparation succeeds. Profiles are
+also available through the Speech quick-settings category; those switches take
+effect immediately for the session and use the ordinary save-settings command
+to persist. Individual rate/pitch/volume adjustments leave the preset unchanged.
+Removing a preset leaves the configured primary voice in place. Application
+settings do not edit the global preset catalog.
+
+Profiles and their editor are shared through `screenreader-common v0.6.0`,
+pinned for standalone builds. A sibling Go workspace can use local shared-module
+changes during development.
+
+Run `go test ./...` and `go test -race ./internal/config ./internal/preferences
+./internal/app`. Before submission, review the diffs and listen while cycling
+software profiles in both directions, switching to/from any physical hardware
+synthesizer, and trying an unavailable device. Check cancellation, restart
+persistence, removal of the last preset, typing echo, system announcements and
+application override entry/exit. Automated protocol and menu checks do not
+establish audible speech, physical keyboard, Braille or hardware acceptance.

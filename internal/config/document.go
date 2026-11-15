@@ -168,6 +168,19 @@ func (d *Document) Save(settings Settings) error {
 	var encode func([]Section) error
 	encode = func(sections []Section) error {
 		for _, section := range Ordered_sections(sections, d.Order) {
+			if section.ID == "voice_profiles" {
+				if len(settings.VoiceProfiles.Profiles) == 0 {
+					continue
+				}
+				// Qualify array tables; an unqualified [[profiles]] escapes the section.
+				encoded, err := toml.Marshal(map[string]any{"voice_profiles": settings.VoiceProfiles})
+				if err != nil {
+					return err
+				}
+				output.Write(encoded)
+				continue
+			}
+
 			value := setting_value(reflect.ValueOf(settings), section.ID)
 			fields := make(map[string]any)
 			for index := range value.NumField() {
