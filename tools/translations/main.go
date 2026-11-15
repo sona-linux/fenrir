@@ -21,7 +21,9 @@ import (
 	"strings"
 
 	commonemoji "git.stormux.org/storm/screenreader-common/emoji"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	"git.stormux.org/storm/screenreader-common/quicksettings"
+	"git.stormux.org/storm/screenreader-common/voiceprofiles"
 	"github.com/leonelquinteros/gotext"
 	"github.com/pelletier/go-toml/v2"
 )
@@ -200,7 +202,7 @@ func extract() (map[string][]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	// The picker data lives in screenreader-common, outside the reader's
+	// Shared picker data and toolkit messages live in screenreader-common, outside the reader's
 	// internal/ tree scanned above. Its English labels remain Fenrir message IDs.
 	for _, category := range commonemoji.Categories() {
 		add(category.Label, "screenreader-common/emoji/catalog.go")
@@ -210,6 +212,12 @@ func extract() (map[string][]string, error) {
 	}
 	for _, id := range quicksettings.MessageIDs() {
 		add(id, "screenreader-common/quicksettings/menu.go")
+	}
+	for _, id := range internalui.MessageIDs() {
+		add(id, "screenreader-common/internalui")
+	}
+	for _, id := range voiceprofiles.MessageIDs() {
+		add(id, "screenreader-common/voiceprofiles/editor.go")
 	}
 	// Dynamic labels without a directly extractable lookup. Each must still
 	// occur in its source, so removals/renames cannot silently leave stale IDs.

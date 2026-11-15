@@ -397,7 +397,9 @@ or `LANG`. The speech language setting controls synthesis separately.
 Translations are bundled from [internal/i18n/locale](internal/i18n/locale);
 missing translations fall back to English.
 
-The translation tool extracts Go messages and validates catalogs. With GNU
+The translation tool extracts Go messages and validates catalogs. It also
+collects screenreader-common emoji labels and the `MessageIDs` lists of the
+shared toolkit, voice-profile editor and quick settings. With GNU
 gettext installed, run this read-only check from the checkout root:
 
 ```bash
@@ -474,7 +476,7 @@ to persist. Individual rate/pitch/volume adjustments leave the preset unchanged.
 Removing a preset leaves the configured primary voice in place. Application
 settings do not edit the global preset catalog.
 
-Profiles and their editor are shared through `screenreader-common v0.6.0`,
+Profiles and their editor are shared through `screenreader-common v0.6.1`,
 pinned for standalone builds. A sibling Go workspace can use local shared-module
 changes during development.
 
