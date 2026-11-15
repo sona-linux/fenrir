@@ -63,6 +63,9 @@ func TestRogueMenuSelectionNamedReadProfileAndShellExit(t *testing.T) {
 		t.Fatal(got)
 	}
 	base := a.overrideCurrent.underlying.settings.live.Presentation.Speech.Rate
+	for _, id := range quickToRate {
+		a.handle_command(id)
+	}
 	a.handle_command(command.NextQuickValue)
 	rate := a.settings.live.Presentation.Speech.Rate
 	if rate == base {
@@ -360,6 +363,9 @@ func TestOverridesSuspendPerTerminalAndClearOnlyOnFreshShell(t *testing.T) {
 	override_read(t, a, override_screen(1, "ninjam"))
 	a.select_override("ninjam")
 	override_read(t, a, override_screen(1, "ninjam"))
+	for _, id := range quickToRate {
+		a.handle_command(id)
+	}
 	a.handle_command(command.NextQuickValue)
 	appRate := a.settings.live.Presentation.Speech.Rate
 	override_read(t, a, override_screen(2, "other terminal"))
@@ -474,6 +480,9 @@ func TestApplicationProfileReloadAndDefaultInheritance(t *testing.T) {
 		override_read(t, a, override_screen(1, "ninjam"))
 		a.select_override("ninjam")
 		override_read(t, a, override_screen(1, "ninjam"))
+		for _, id := range quickToRate {
+			a.handle_command(id)
+		}
 		a.handle_command(command.NextQuickValue)
 		savedRate := a.settings.live.Presentation.Speech.Rate
 		a.save_settings()

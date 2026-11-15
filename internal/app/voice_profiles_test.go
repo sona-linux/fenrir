@@ -135,7 +135,8 @@ func TestQuickVoiceProfilePreservesLaterNumericAdjustment(t *testing.T) {
 		menu.command(command.NextQuickEntry, &settings, voice)
 	}
 	menu.command(command.NextQuickValue, &settings, voice)
-	menu.command(command.NextQuickEntry, &settings, voice) // wraps to rate
+	menu.command(command.NextQuickEntry, &settings, voice) // wraps to the module
+	quick_select_rate(menu, &settings, voice)
 	menu.command(command.NextQuickValue, &settings, voice)
 	complete(nil, true)
 	if settings.Presentation.Speech.Rate != 10 || settings.Presentation.Speech.Volume != 80 {

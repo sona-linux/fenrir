@@ -187,6 +187,7 @@ func TestMenuSelectionFailurePreservesDiskAndCommittedSaveSurvivesClose(t *testi
 			}
 			<-started
 			a.ui.close()
+			quick_select_rate(a.quick, &a.settings.live, a.voice)
 			a.quick.command(command.NextQuickValue, &a.settings.live, a.voice)
 			close(release)
 			finish_persistence(t, a, failed)
@@ -258,9 +259,7 @@ func TestQuickVoiceCancelSaveAndStaleFeedback(t *testing.T) {
 	}}}
 	started, release := make(chan struct{}), make(chan struct{})
 	a.prepareSpeech = func(config.Speech) (speech.Transport, error) { close(started); <-release; return &preparedVoice{}, nil }
-	for range 3 {
-		a.quick.command(command.NextQuickEntry, &a.settings.live, a.voice)
-	}
+	// The module is the first speech entry.
 	a.quick.command(command.NextQuickValue, &a.settings.live, a.voice)
 	<-started
 	// Focus handoff invalidates presentation, not the admitted setting change.

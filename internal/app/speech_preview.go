@@ -21,6 +21,7 @@ type speechPreview struct {
 	selection  config.Speech
 	parameters speech.Parameters
 	queued     *config.Speech
+	announce   string
 	idle       []func()
 	results    chan speechPreviewResult
 }
@@ -98,6 +99,10 @@ func (a *application) speech_preview_result(result speechPreviewResult) {
 	if preview.busy {
 		return
 	}
+	if announce := preview.announce; announce != "" {
+		preview.announce = ""
+		a.voice.Say(announce)
+	}
 	if same_speech_selection(preview.selection, a.settings.live.Presentation.Speech) &&
 		preview.parameters == speech_parameters(a.settings.live) {
 		preview.active = false
@@ -135,5 +140,15 @@ func (a *application) after_speech_preview(run func()) bool {
 		return false
 	}
 	a.preview.idle = append(a.preview.idle, run)
+	return true
+}
+
+// defer_preview_speech keeps only the newest menu announcement until the
+// candidate connection is speaking.
+func (a *application) defer_preview_speech(text string) bool {
+	if !a.preview.busy {
+		return false
+	}
+	a.preview.announce = text
 	return true
 }

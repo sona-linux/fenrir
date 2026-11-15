@@ -85,7 +85,7 @@ func new_quick_settings(driverID string) *quickSettings {
 			category.Entries = append(category.Entries, entry)
 		}
 		if section.ID == "presentation.speech" {
-			ranks := map[string]int{"rate": 0, "pitch": 1, "volume": 2, "module": 3, "language": 4, "voice": 5}
+			ranks := map[string]int{"module": 0, "language": 1, "voice": 2, "rate": 3, "pitch": 4, "volume": 5}
 			sort.SliceStable(category.Entries, func(i, j int) bool {
 				return ranks[strings.TrimPrefix(category.Entries[i].ID, "presentation.speech.")] < ranks[strings.TrimPrefix(category.Entries[j].ID, "presentation.speech.")]
 			})

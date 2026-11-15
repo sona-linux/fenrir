@@ -108,6 +108,7 @@ func new_application(ctx context.Context, source Source, keyboards Keyboards, vo
 	a.ui.gridSettings = func() config.InternalUI { return a.settings.live.InternalUI }
 	a.ui.previewSpelling = a.preview_spelling
 	a.ui.previewSpeech, a.ui.restoreSpeech = a.preview_menu_speech, a.restore_speech_preview
+	a.ui.deferSpeech = a.defer_preview_speech
 	a.ui.discoverChoices, a.ui.saveSettings = options.SettingsChoices, a.save_menu_settings
 	a.speechResults = make(chan speechChangeResult, 1)
 	a.preview.results = make(chan speechPreviewResult, 1)

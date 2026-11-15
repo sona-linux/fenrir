@@ -131,13 +131,13 @@ type Sound struct {
 }
 type Speech struct {
 	Enabled          bool   `toml:"enabled" label:"Speech enabled"`
-	Rate             int    `toml:"rate" label:"Rate" min:"-100" max:"100" step:"1" quick:"speech rate"`
 	Driver           string `toml:"driver" label:"Driver" choices:"speech-driver"`
 	HardwareDevice   string `toml:"hardware_device" label:"Serial port" speech:"serial"`
 	HardwareBaudRate int    `toml:"hardware_baud_rate" label:"Baud rate" choices:"speech-baud" speech:"serial"`
 	Module           string `toml:"module" label:"Speech Dispatcher module" choices:"speech-module" quick:"Speech Dispatcher module" speech:"modules"`
 	Language         string `toml:"language" label:"Speech language" choices:"speech-language" quick:"speech language" speech:"voices"`
 	Voice            string `toml:"voice" label:"Speech voice" choices:"speech-voice" quick:"speech voice" speech:"voices"`
+	Rate             int    `toml:"rate" label:"Rate" min:"-100" max:"100" step:"1" quick:"speech rate"`
 	Pitch            int    `toml:"pitch" label:"Pitch" min:"-100" max:"100" step:"1" quick:"speech pitch"`
 	Volume           int    `toml:"volume" label:"Volume" min:"-100" max:"100" step:"1" quick:"speech volume"`
 }

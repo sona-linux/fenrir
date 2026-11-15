@@ -135,8 +135,7 @@ func TestMenuRateChangeIsHeardAndEscapeRestoresIt(t *testing.T) {
 	live := speech_parameters(a.settings.live)
 	a.open_settings()
 	receive_ui(t, a.ui)
-	a.ui.handle(interaction.Key{Name: "tab"})
-	a.ui.handle(interaction.Key{Name: "tab"})
+	tab_to_control(t, a.ui, "speech.rate")
 	a.ui.handle(interaction.Key{Name: "right"})
 	if len(voice.parameters) == 0 || voice.parameters[len(voice.parameters)-1].Rate != live.Rate+1 {
 		t.Fatal("menu rate change was not previewed", voice.parameters, live)
@@ -144,5 +143,33 @@ func TestMenuRateChangeIsHeardAndEscapeRestoresIt(t *testing.T) {
 	a.ui.handle(interaction.Key{Name: "escape"})
 	if got := voice.parameters[len(voice.parameters)-1]; got != live || a.preview.active {
 		t.Fatal("escape did not restore the live voice", got, live)
+	}
+}
+
+func TestMenuAnnouncementWaitsForPreviewedVoice(t *testing.T) {
+	a, voice, _, prepared := preview_application(t)
+	selected := a.settings.live.Presentation.Speech
+	selected.Module = "fixture"
+	a.preview_menu_speech(selected)
+	<-prepared
+	a.ui.say("old announcement")
+	a.ui.say("Speech Dispatcher module combo box fixture")
+	for _, message := range voice.messages {
+		if message == "Speech Dispatcher module combo box fixture" {
+			t.Fatal("announcement reached the connection being replaced")
+		}
+	}
+	finish_preview(t, a, voice)
+	if got := voice.messages[len(voice.messages)-1]; got != "Speech Dispatcher module combo box fixture" {
+		t.Fatal("announcement not spoken with the new voice", voice.messages)
+	}
+	for _, message := range voice.messages {
+		if message == "old announcement" {
+			t.Fatal("superseded announcement was spoken")
+		}
+	}
+	a.ui.say("next")
+	if got := voice.messages[len(voice.messages)-1]; got != "next" {
+		t.Fatal("idle announcement was held", voice.messages)
 	}
 }

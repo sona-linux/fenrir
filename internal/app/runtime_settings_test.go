@@ -71,7 +71,7 @@ func TestMenuRemoteAndQuickSavePreserveNextLaunchChoices(t *testing.T) {
 			t.Fatal("remote assignment changed unrelated session state")
 		}
 	}
-	for _, id := range []command.ID{command.NextQuickValue, command.SaveSettings, command.Quit} {
+	for _, id := range append(quickToRate, command.NextQuickValue, command.SaveSettings, command.Quit) {
 		a.handle_input(input.Decision{Command: id})
 	}
 	if err := a.loop(nil); err != nil || ctx.Err() != nil {

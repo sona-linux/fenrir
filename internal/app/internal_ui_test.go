@@ -69,18 +69,12 @@ func TestSettingsMenuCancelSaveAndReopen(t *testing.T) {
 			if !ui.active || voice.messages[len(voice.messages)-1] != "Fenrir Menu. Presentation tab" {
 				t.Fatal(ui.active, voice.messages)
 			}
-			ui.handle(interaction.Key{Name: "tab"})
-			ui.handle(interaction.Key{Name: "tab"})
+			tab_to_control(t, ui, "speech.rate")
 			ui.handle(interaction.Key{Name: "up"})
 			if action == "escape" {
 				ui.handle(interaction.Key{Name: "escape"})
 			} else {
-				for range 13 {
-					ui.handle(interaction.Key{Name: "tab"})
-				}
-				if action == "cancel" {
-					ui.handle(interaction.Key{Name: "tab"})
-				}
+				tab_to_control(t, ui, map[string]string{"save": "ok", "cancel": "cancel"}[action])
 				ui.handle(interaction.Key{Name: "enter"})
 				if action == "save" {
 					finish_persistence(t, a, false)
@@ -102,8 +96,7 @@ func TestSettingsMenuCancelSaveAndReopen(t *testing.T) {
 			}
 			ui.open_settings(config.Defaults(), path)
 			receive_ui(t, ui)
-			ui.handle(interaction.Key{Name: "tab"})
-			ui.handle(interaction.Key{Name: "tab"})
+			tab_to_control(t, ui, "speech.rate")
 			if ui.session.Values()["presentation.speech.rate"].Number != float64(want) {
 				t.Fatal("reopen did not reload settings")
 			}
@@ -353,4 +346,16 @@ func TestMenuAbortsOnTerminalChange(t *testing.T) {
 	if !strings.Contains(strings.Join(voice.messages, "|"), "Fenrir Menu closed") {
 		t.Fatal("terminal change did not announce closure", voice.messages)
 	}
+}
+
+// tab_to_control moves focus with Tab, as a user would, until id is focused.
+func tab_to_control(t *testing.T, ui *internalUI, id string) {
+	t.Helper()
+	for range 64 {
+		if control, ok := ui.session.Focused_control(); ok && control.ID == id {
+			return
+		}
+		ui.handle(interaction.Key{Name: "tab"})
+	}
+	t.Fatalf("control %s not reached with Tab", id)
 }

@@ -24,8 +24,7 @@ func TestApplicationSettingsOnlyExposeRestorableControls(t *testing.T) {
 	if _, exists := values["presentation.speech.voice"]; !exists {
 		t.Fatal("voice control missing")
 	}
-	session.Handle(interaction.Key{Name: "tab"})
-	session.Handle(interaction.Key{Name: "tab"})
+	tab_to_control(t, session, "speech.rate")
 	session.Handle(interaction.Key{Name: "up"})
 	saved, err := Application_settings(session, base)
 	if err != nil || saved.Presentation.Speech.Rate != base.Presentation.Speech.Rate+10 || saved.Keyboard.Layout != base.Keyboard.Layout {

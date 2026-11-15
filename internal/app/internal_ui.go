@@ -57,6 +57,7 @@ type internalUI struct {
 	previewSpelling func(config.Reading)
 	previewSpeech   func(config.Speech)
 	restoreSpeech   func()
+	deferSpeech     func(string) bool
 	speechOverride  *config.Speech
 	testSpeech      func(context.Context, config.Speech, config.Speech) error
 	cancelTest      context.CancelFunc
@@ -135,7 +136,16 @@ func (ui *internalUI) close() {
 	if err := ui.keys.Capture(false); err != nil {
 		slog.Error("release internal UI capture", "error", err, "at", time.Now())
 	}
-	ui.voice.Say(i18n.Format("{0} closed", i18n.T(name)))
+	ui.say(i18n.Format("{0} closed", i18n.T(name)))
+}
+
+// say holds an announcement while a voice preview is switching connections;
+// closing the old connection would otherwise cut it off.
+func (ui *internalUI) say(text string) {
+	if ui.deferSpeech != nil && ui.deferSpeech(text) {
+		return
+	}
+	ui.voice.Say(text)
 }
 
 func (ui *internalUI) post(update uiUpdate) {
@@ -228,7 +238,7 @@ func (ui *internalUI) handle(key interaction.Key) {
 		return
 	}
 	if result.Speech != "" {
-		ui.voice.Say(result.Speech)
+		ui.say(result.Speech)
 	}
 	if result.Action != "" && ui.action != nil {
 		ui.action(result.Action, ui.session)

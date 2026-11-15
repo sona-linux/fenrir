@@ -18,8 +18,7 @@ func admit_menu_save(t *testing.T, a *application) {
 	t.Helper()
 	a.open_settings()
 	receive_ui(t, a.ui)
-	a.ui.handle(interaction.Key{Name: "tab"})
-	a.ui.handle(interaction.Key{Name: "tab"})
+	tab_to_control(t, a.ui, "speech.rate")
 	a.ui.handle(interaction.Key{Name: "right"}) // Rate 24 -> 25.
 	a.ui.action("save", a.ui.session)
 	if !a.saver.busy || a.ui.session != nil {
@@ -113,7 +112,7 @@ func TestMenuCommitPreservesNewerOverridesAndCoordinatesSaves(t *testing.T) {
 		persistence_reply(t, persistence_request(a, "RESET"), true)
 		a.save_settings() // Cannot replace the pending menu snapshot.
 		persistence_reply(t, persistence_request(a, "SET speech#pitch=0.8;keyboard#word_echo=True"), false)
-		for _, id := range []command.ID{command.NextQuickValue, command.PreviousQuickValue, command.ProgressMonitor, command.Mute, command.AutoRead} {
+		for _, id := range append(quickToRate, command.NextQuickValue, command.PreviousQuickValue, command.ProgressMonitor, command.Mute, command.AutoRead) {
 			a.handle_input(input.Decision{Command: id})
 		}
 		// Returning rate to its old value still counts as a later adjustment.

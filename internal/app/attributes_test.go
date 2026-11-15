@@ -243,6 +243,9 @@ func TestAttributeSessionToggleQuickSaveAndFreshStartup(t *testing.T) {
 						handle(input.Decision{Command: command.ToggleAttributes})
 						// Every quick command reapplies configuration; it must
 						// preserve the session override and still save the default.
+						for _, id := range quickToRate {
+							handle(input.Decision{Command: id})
+						}
 						handle(input.Decision{Command: command.NextQuickValue})
 						handle(input.Decision{Command: command.SaveSettings})
 					}
