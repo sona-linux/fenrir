@@ -225,3 +225,16 @@ func TestQuickVoiceProfileDefaultRestoresSavedVoice(t *testing.T) {
 		t.Fatal("Default unavailable from a custom voice", settings.Presentation.Speech)
 	}
 }
+
+func TestQuickVoiceProfileOfferedWithoutProfiles(t *testing.T) {
+	settings := config.Defaults()
+	saved := config.Primary_voice(settings)
+	menu, voice := new_quick_settings("speech-dispatcher"), &fakeVoice{}
+	menu.savedVoice = &saved
+	for range 6 {
+		menu.command(command.NextQuickEntry, &settings, voice)
+	}
+	if got := voice.messages[len(voice.messages)-1]; got != "Voice profile Default" {
+		t.Fatal("saved voice without profiles not reported as Default", got)
+	}
+}

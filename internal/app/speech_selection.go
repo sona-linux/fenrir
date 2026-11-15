@@ -58,16 +58,23 @@ func (a *application) change_speech(selected config.Speech, done func(error)) {
 		return
 	}
 	a.speechPending = true
-	go func() {
-		prepared, err := a.prepareSpeech(selected)
-		if err == nil {
-			err = a.replace_speech(prepared)
-		}
-		select {
-		case a.speechResults <- speechChangeResult{err: err, done: done}:
-		case <-a.ctx.Done():
-		}
-	}()
+	start := func() {
+		go func() {
+			prepared, err := a.prepareSpeech(selected)
+			if err == nil {
+				err = a.replace_speech(prepared)
+			}
+			select {
+			case a.speechResults <- speechChangeResult{err: err, done: done}:
+			case <-a.ctx.Done():
+			}
+		}()
+	}
+	// Closing a menu may still be restoring its old transport. Keep admission
+	// while it drains so that restoration cannot overwrite this selection.
+	if !a.after_speech_preview(start) {
+		start()
+	}
 }
 
 func speech_choice(source string) bool {

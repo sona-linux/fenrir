@@ -40,7 +40,7 @@ func previewable_selection(driverID string) bool {
 // Hardware synthesizers keep their explicit voice test instead.
 func (a *application) preview_menu_speech(selected config.Speech) {
 	live := a.settings.live
-	if !a.settings.speechAvailable || selected.Driver != live.Presentation.Speech.Driver {
+	if !a.settings.speechAvailable || a.speechPending || a.saver.busy || selected.Driver != live.Presentation.Speech.Driver {
 		return
 	}
 	parameters := speech.Parameters{Rate: selected.Rate, Pitch: selected.Pitch, Volume: selected.Volume}

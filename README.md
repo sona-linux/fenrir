@@ -476,7 +476,7 @@ to persist. Individual rate/pitch/volume adjustments leave the preset unchanged.
 Removing a preset leaves the configured primary voice in place. Application
 settings do not edit the global preset catalog.
 
-Profiles and their editor are shared through `screenreader-common v0.6.1`,
+Profiles and their editor are shared through `screenreader-common v0.7.0`,
 pinned for standalone builds. A sibling Go workspace can use local shared-module
 changes during development.
 

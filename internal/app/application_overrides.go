@@ -139,6 +139,9 @@ func (a *application) restore_override_result(done func(error)) bool {
 	// A form opened under the application must never outlive that context:
 	// its previews and save draft belong to the old effective configuration.
 	a.ui.close()
+	if a.preview.busy {
+		return false
+	}
 	if a.overrideCurrent != nil {
 		current.temporary = a.capture_override(current.terminal)
 	}
@@ -192,6 +195,11 @@ func (a *application) select_override(id string) {
 // the ID and busy/terminal gates before entering this path.
 func (a *application) select_override_result(id string, done func(string)) {
 	terminal := a.lastTerminal
+	a.ui.close()
+	if a.preview.busy {
+		done("Settings are busy; try again after the current operation")
+		return
+	}
 	a.overrideRestoreFailed = false // An explicit selection retries restoration.
 	a.restore_override_result(func(err error) {
 		if err != nil {
@@ -278,6 +286,9 @@ func (a *application) observe_override(next screen.Snapshot) (applicationoverrid
 			return applicationoverrides.Frame{}, false
 		}
 		a.ui.close()
+		if a.preview.busy {
+			return applicationoverrides.Frame{}, false
+		}
 		if !selected.initialized && selected.profile == nil {
 			a.load_application_profile(selected)
 			return applicationoverrides.Frame{}, false

@@ -173,3 +173,68 @@ func TestMenuAnnouncementWaitsForPreviewedVoice(t *testing.T) {
 		t.Fatal("idle announcement was held", voice.messages)
 	}
 }
+
+func TestSpeechChangeWaitsForClosingPreview(t *testing.T) {
+	a, voice, _, prepared := preview_application(t)
+	selected := a.settings.live.Presentation.Speech
+	selected.Module = "preview"
+	a.preview_menu_speech(selected)
+	<-prepared
+	a.restore_speech_preview()
+	next := selected
+	next.Module = "requested"
+	a.change_speech(next, func(err error) {
+		if err != nil {
+			t.Error(err)
+		}
+	})
+	if !a.speechPending {
+		t.Fatal("deferred selection did not retain admission")
+	}
+	if len(a.preview.idle) != 1 {
+		t.Fatal("selection did not wait for preview restoration")
+	}
+	select {
+	case got := <-prepared:
+		t.Fatal("selection overtook the closing preview", got)
+	case <-a.speechResults:
+		t.Fatal("selection completed before the closing preview")
+	default:
+	}
+	finish_preview(t, a, voice)
+	if got := <-prepared; got.Module != a.settings.live.Presentation.Speech.Module {
+		t.Fatal("preview did not restore first", got)
+	}
+	finish_preview(t, a, voice)
+	if got := <-prepared; got.Module != "requested" {
+		t.Fatal("requested selection was not last", got)
+	}
+	finish_selection(t, a)
+}
+
+func TestOverrideRestorationWaitsForMenuPreview(t *testing.T) {
+	a, voice, _, prepared := preview_application(t)
+	override_read(t, a, override_screen(1, "ninjam"))
+	a.select_override("ninjam")
+	override_read(t, a, override_screen(1, "ninjam"))
+	current := a.overrideCurrent
+	if current == nil {
+		t.Fatal("application override did not activate")
+	}
+	selected := a.settings.live.Presentation.Speech
+	selected.Module = "preview"
+	a.preview_menu_speech(selected)
+	<-prepared
+	a.ui.active = true
+	a.ui.onClosed = a.restore_speech_preview
+	completed := false
+	if a.restore_override(func() { completed = true }) || completed || a.overrideCurrent != current {
+		t.Fatal("application context changed before its preview restored")
+	}
+	finish_preview(t, a, voice)
+	<-prepared
+	finish_preview(t, a, voice)
+	if !a.restore_override(func() { completed = true }) || !completed || a.overrideCurrent != nil {
+		t.Fatal("application context did not restore after its preview")
+	}
+}

@@ -30,9 +30,33 @@ import (
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
 	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/fenrir/internal/preferences"
 	"git.stormux.org/storm/fenrir/internal/screen"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/quicksettings"
 )
+
+func TestQuickSpeechNamesBypassTranslation(t *testing.T) {
+	settings := config.Defaults()
+	settings.Presentation.Speech.Module = "all"
+	settings.Presentation.Speech.Language = "en"
+	settings.Presentation.Speech.Voice = "default"
+	menu := new_quick_settings("speech-dispatcher")
+	menu.discovery = preferences.Discovery{Catalog: speech.Catalog{Modules: []string{"all"}, Voices: map[string][]speech.Voice{"all": {{Name: "default", Language: "en"}}}}}
+	menu.menu.Messages.Translate = func(text string) string { return "translated " + text }
+	host := quickHost{quick: menu, settings: &settings}
+	for _, id := range []string{"module", "language", "voice"} {
+		entry := quicksettings.Entry{ID: "presentation.speech." + id, Kind: quicksettings.Choice}
+		value := host.Value(entry)
+		options := host.Options(entry)
+		if got := menu.menu.Describe(entry, value, options); got != value.Choice {
+			t.Fatalf("%s name translated: %q", id, got)
+		}
+		if got := menu.menu.Describe(entry, quicksettings.Value{}, options); got != "translated default" {
+			t.Fatalf("%s default label not translated: %q", id, got)
+		}
+	}
+}
 
 func TestQuickSpeechSelectionAdjustmentAndBounds(t *testing.T) {
 	settings := config.Defaults()
@@ -57,7 +81,9 @@ func TestQuickSpeechSelectionAdjustmentAndBounds(t *testing.T) {
 		{command.CurrentQuickValue, "-10"},
 		{command.NextQuickEntry, "speech volume 100"},
 		{command.PreviousQuickValue, "90"},
+		{command.NextQuickEntry, "Voice profile Custom"},
 		{command.NextQuickEntry, "Speech Dispatcher module default"},
+		{command.PreviousQuickEntry, "Voice profile Custom"},
 		{command.PreviousQuickEntry, "speech volume 90"},
 		{command.PreviousQuickEntry, "speech pitch -10"},
 		{command.PreviousQuickEntry, "speech rate 100"},
@@ -93,7 +119,7 @@ func TestHardwareQuickSettingsOnlyOfferSupportedControls(t *testing.T) {
 		menu.selectSpeech = func(config.Speech, func(error, bool)) {
 			t.Fatal("hardware numeric adjustment tried reopening the device")
 		}
-		for _, want := range []string{"speech pitch 0", "speech volume 100", "speech rate 0"} {
+		for _, want := range []string{"speech pitch 0", "speech volume 100", "Voice profile Custom", "speech rate 0"} {
 			menu.command(command.NextQuickEntry, &settings, voice)
 			if got := voice.messages[len(voice.messages)-1]; got != want {
 				t.Fatal(driver, got, want)

@@ -35,10 +35,6 @@ import (
 	"git.stormux.org/storm/screenreader-common/voiceprofiles"
 )
 
-// quickSavedVoice is the voice-profile choice for the saved speech settings.
-// Profile names are visible text, so this identifier cannot collide.
-const quickSavedVoice = "\x00saved"
-
 type quickSettings struct {
 	selectionChanged bool
 	menu             *quicksettings.Menu
@@ -133,17 +129,7 @@ func (h quickHost) Value(entry quicksettings.Entry) quicksettings.Value {
 
 func (h quickHost) Options(entry quicksettings.Entry) []quicksettings.Option {
 	if entry.ID == "voice-profile" {
-		options := []quicksettings.Option{}
-		if h.quick.voice_profile_choice(*h.settings) == "" {
-			options = append(options, quicksettings.Option{ID: "", Label: "Custom"})
-		}
-		if h.quick.savedVoice != nil {
-			options = append(options, quicksettings.Option{ID: quickSavedVoice, Label: "Default"})
-		}
-		for _, p := range h.settings.VoiceProfiles.Profiles {
-			options = append(options, quicksettings.Option{ID: p.Name, Label: p.Name, Literal: true})
-		}
-		return options
+		return h.settings.VoiceProfiles.Quick_options(config.Primary_voice(*h.settings), h.quick.savedVoice)
 	}
 	definition := h.quick.definitions[entry.ID]
 	choices := definition.Choices(*h.settings)
@@ -152,7 +138,7 @@ func (h quickHost) Options(entry quicksettings.Entry) []quicksettings.Option {
 	}
 	options := make([]quicksettings.Option, 0, len(choices))
 	for _, choice := range choices {
-		options = append(options, quicksettings.Option{ID: choice.ID, Label: choice.Label})
+		options = append(options, quicksettings.Option{ID: choice.ID, Label: choice.Label, Literal: speech_choice(definition.ChoiceSource) && choice.ID != ""})
 	}
 	return options
 }
@@ -207,11 +193,10 @@ func (q *quickSettings) command(id command.ID, settings *config.Settings, voice 
 		return false
 	}
 	fresh := new_quick_settings(settings.Presentation.Speech.Driver)
-	if len(settings.VoiceProfiles.Profiles) > 0 {
-		for index := range fresh.categories {
-			if fresh.categories[index].ID == "presentation.speech" {
-				fresh.categories[index].Entries = append(fresh.categories[index].Entries, quicksettings.Entry{ID: "voice-profile", Label: "Voice profile", Kind: quicksettings.Choice})
-			}
+	// Always offered so "Default" can restore the saved voice without profiles.
+	for index := range fresh.categories {
+		if fresh.categories[index].ID == "presentation.speech" {
+			fresh.categories[index].Entries = append(fresh.categories[index].Entries, quicksettings.Entry{ID: "voice-profile", Label: "Voice profile", Kind: quicksettings.Choice})
 		}
 	}
 	q.definitions = fresh.definitions
@@ -226,10 +211,7 @@ func (q *quickSettings) command(id command.ID, settings *config.Settings, voice 
 		return true
 	}
 	if result.Entry.ID == "voice-profile" {
-		p, ok := settings.VoiceProfiles.Find(result.Value.Choice)
-		if result.Value.Choice == quickSavedVoice && q.savedVoice != nil {
-			p, ok = *q.savedVoice, true
-		}
+		p, ok := settings.VoiceProfiles.Quick_profile(result.Value.Choice, q.savedVoice)
 		if !ok {
 			voice.Say(i18n.T("Choose a saved voice profile"))
 			return true
@@ -376,12 +358,5 @@ func (s *settingsSaver) result(err error, voice Speaker) {
 // voice_profile_choice names the matching profile, then the saved voice, and
 // otherwise reports a custom session voice.
 func (q *quickSettings) voice_profile_choice(settings config.Settings) string {
-	primary := config.Primary_voice(settings)
-	if name := settings.VoiceProfiles.Matching(primary); name != "" {
-		return name
-	}
-	if q.savedVoice != nil && voiceprofiles.Same_voice(*q.savedVoice, primary) {
-		return quickSavedVoice
-	}
-	return ""
+	return settings.VoiceProfiles.Quick_choice(config.Primary_voice(settings), q.savedVoice)
 }

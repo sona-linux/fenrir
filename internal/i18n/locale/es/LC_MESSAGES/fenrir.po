@@ -143,15 +143,15 @@ msgstr "Hormiga"
 msgid "Apple"
 msgstr "Manzana"
 
-#: internal/app/application_overrides.go:355
+#: internal/app/application_overrides.go:366
 msgid "Application"
 msgstr "Aplicación"
 
-#: internal/app/application_overrides.go:387
+#: internal/app/application_overrides.go:398
 msgid "Application alias copied to clipboard"
 msgstr "Alias de la aplicación copiado al portapapeles"
 
-#: internal/app/application_overrides.go:354
+#: internal/app/application_overrides.go:365
 msgid "Applications"
 msgstr "Aplicaciones"
 
@@ -428,7 +428,7 @@ msgstr "Cámara con flash"
 msgid "Canada"
 msgstr "Canadá"
 
-#: internal/app/application_overrides.go:357
+#: internal/app/application_overrides.go:368
 #: internal/preferences/settings.go:96
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
@@ -510,7 +510,7 @@ msgstr "Ardilla"
 msgid "Chocolate Bar"
 msgstr "Tableta de chocolate"
 
-#: internal/app/quick_settings.go:234
+#: internal/app/quick_settings.go:216
 msgid "Choose a saved voice profile"
 msgstr "Elegir un perfil de voz guardado"
 
@@ -619,7 +619,7 @@ msgstr "Copa de cóctel"
 msgid "Coconut"
 msgstr "Coco"
 
-#: internal/app/application_overrides.go:348
+#: internal/app/application_overrides.go:359
 msgid "Codex"
 msgstr "Codex"
 
@@ -705,7 +705,7 @@ msgstr "Genial"
 msgid "Copied"
 msgstr "Copiado"
 
-#: internal/app/application_overrides.go:356
+#: internal/app/application_overrides.go:367
 msgid "Copy alias to clipboard"
 msgstr "Copiar alias al portapapeles"
 
@@ -729,13 +729,13 @@ msgstr "No se pudo revisar la ortografía: {0}"
 msgid "Could not edit voice profiles: {0}"
 msgstr "No se pudieron editar los perfiles de voz: {0}"
 
-#: internal/app/application_overrides.go:308
+#: internal/app/application_overrides.go:319
 #: internal/app/application_overrides.go:86
 msgid "Could not load application settings: {0}"
 msgstr "No se pudo cargar la configuración de la aplicación: {0}"
 
-#: internal/app/application_overrides.go:360
-#: internal/app/application_overrides.go:364
+#: internal/app/application_overrides.go:371
+#: internal/app/application_overrides.go:375
 msgid "Could not open Applications: {0}"
 msgstr "No se pudo abrir Aplicaciones: {0}"
 
@@ -757,8 +757,8 @@ msgstr "No se pudieron abrir las notificaciones: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "No se pudo abrir el menú de ortografía: {0}"
 
-#: internal/app/application_overrides.go:169
-#: internal/app/application_overrides.go:326
+#: internal/app/application_overrides.go:172
+#: internal/app/application_overrides.go:337
 msgid "Could not restore application settings: {0}"
 msgstr "No se pudo restaurar la configuración de la aplicación: {0}"
 
@@ -843,7 +843,7 @@ msgstr "Eco del cursor"
 msgid "Custard"
 msgstr "Flan"
 
-#: internal/app/quick_settings.go:138
+#: screenreader-common/voiceprofiles/editor.go
 msgid "Custom"
 msgstr "Personalizado"
 
@@ -867,17 +867,17 @@ msgstr "Formato de fecha"
 msgid "Deer"
 msgstr "Ciervo"
 
-#: internal/app/application_overrides.go:348 internal/app/quick_settings.go:141
+#: internal/app/application_overrides.go:359
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Default"
 msgstr "Predeterminado"
 
-#: internal/app/application_overrides.go:383
+#: internal/app/application_overrides.go:394
 msgid "Default has no application alias"
 msgstr "Predeterminado no tiene un alias de aplicación"
 
-#: internal/app/application_overrides.go:208
-#: internal/app/application_overrides.go:272
+#: internal/app/application_overrides.go:216
+#: internal/app/application_overrides.go:280
 msgid "Default settings restored"
 msgstr "Configuración predeterminada restaurada"
 
@@ -1109,7 +1109,7 @@ msgstr "Cara sacando la lengua"
 msgid "Face with symbols"
 msgstr "Cara con símbolos"
 
-#: internal/app/quick_settings.go:370 internal/app/runtime_settings.go:191
+#: internal/app/quick_settings.go:352 internal/app/runtime_settings.go:191
 msgid "Failed to save settings."
 msgstr "No se pudo guardar la configuración."
 
@@ -1903,7 +1903,7 @@ msgstr "Cara de empollón"
 msgid "Netherlands"
 msgstr "Países Bajos"
 
-#: internal/app/application_overrides.go:348
+#: internal/app/application_overrides.go:359
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
@@ -1915,7 +1915,7 @@ msgstr "Luna nueva"
 msgid "New channel"
 msgstr "Nuevo canal"
 
-#: internal/app/application_overrides.go:348
+#: internal/app/application_overrides.go:359
 msgid "Ninjam"
 msgstr "Ninjam"
 
@@ -2446,7 +2446,7 @@ msgstr "Gesto de rock"
 msgid "Rocket"
 msgstr "Cohete"
 
-#: internal/app/application_overrides.go:348
+#: internal/app/application_overrides.go:359
 msgid "Rogue"
 msgstr "Rogue"
 
@@ -2618,8 +2618,8 @@ msgstr "Definir una región dinámica a partir de una o dos marcas"
 msgid "Set window begin and end marks"
 msgstr "Establece una marca de principio y otra para el final de la ventana"
 
-#: internal/app/application_overrides.go:180
-#: internal/app/application_overrides.go:345 internal/app/commands.go:85
+#: internal/app/application_overrides.go:183
+#: internal/app/application_overrides.go:356 internal/app/commands.go:85
 msgid "Settings are busy"
 msgstr "La configuración está ocupada"
 
@@ -2631,7 +2631,7 @@ msgstr ""
 "Ajustes guardados, pero no se pudieron aplicar los cambios de teclas: {0}. "
 "Las teclas anteriores siguen activas."
 
-#: internal/app/quick_settings.go:373
+#: internal/app/quick_settings.go:355
 msgid "Settings saved."
 msgstr "Configuración guardada."
 
@@ -2991,7 +2991,7 @@ msgstr "Probando la voz"
 msgid "Text limit reached"
 msgstr "Límite de texto alcanzado"
 
-#: internal/app/quick_settings.go:219
+#: internal/app/quick_settings.go:204
 msgid "The selected setting is no longer available"
 msgstr "La opción seleccionada ya no está disponible"
 
@@ -3191,15 +3191,15 @@ msgstr "Nombre del perfil de voz"
 msgid "Voice Profiles"
 msgstr "Perfiles de voz"
 
-#: internal/app/quick_settings.go:213
+#: internal/app/quick_settings.go:199
 msgid "Voice profile"
 msgstr "Perfil de voz"
 
-#: internal/app/quick_settings.go:243 internal/app/quick_settings.go:250
+#: internal/app/quick_settings.go:225 internal/app/quick_settings.go:232
 msgid "Voice profile was not changed"
 msgstr "El perfil de voz no se cambió"
 
-#: internal/app/quick_settings.go:294 internal/app/synthesizer_preview.go:60
+#: internal/app/quick_settings.go:276 internal/app/synthesizer_preview.go:60
 msgid "Voice test failed"
 msgstr "La prueba de voz falló"
 
@@ -4282,7 +4282,7 @@ msgstr "guiño"
 msgid "{0} added to dictionary"
 msgstr "{0} añadido al diccionario"
 
-#: internal/app/application_overrides.go:234
+#: internal/app/application_overrides.go:242
 msgid "{0} application override selected"
 msgstr "Ajustes de aplicación seleccionados para {0}"
 

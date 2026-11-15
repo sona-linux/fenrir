@@ -83,15 +83,15 @@ func TestSpeechSpawnArgumentsPreserveEndpointAndRejectRemote(t *testing.T) {
 		endpoint sd.Endpoint
 		want     []string
 	}{
-		{sd.Endpoint{"unix", "/tmp/custom.sock"}, []string{"--spawn", "--communication-method", "unix_socket", "--socket-path", "/tmp/custom.sock"}},
-		{sd.Endpoint{"tcp4", "127.0.0.1:6561"}, []string{"--spawn", "--communication-method", "inet_socket", "--port", "6561"}},
+		{sd.Endpoint{Network: "unix", Address: "/tmp/custom.sock"}, []string{"--spawn", "--communication-method", "unix_socket", "--socket-path", "/tmp/custom.sock"}},
+		{sd.Endpoint{Network: "tcp4", Address: "127.0.0.1:6561"}, []string{"--spawn", "--communication-method", "inet_socket", "--port", "6561"}},
 	} {
 		args, err := sd.SpawnArguments(context.Background(), test.endpoint)
 		if err != nil || !reflect.DeepEqual(args, test.want) {
 			t.Fatalf("arguments = %v, %v", args, err)
 		}
 	}
-	if _, err := sd.SpawnArguments(context.Background(), sd.Endpoint{"tcp4", "192.0.2.1:6560"}); err == nil {
+	if _, err := sd.SpawnArguments(context.Background(), sd.Endpoint{Network: "tcp4", Address: "192.0.2.1:6560"}); err == nil {
 		t.Fatal("remote server allowed local autospawn")
 	}
 }
@@ -103,7 +103,7 @@ func TestSpeechSpawnUsesConfiguredExecutableAndReportsRefusal(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("SPEECHD_CMD", path)
-	err := sd.SpawnServer(context.Background(), sd.Endpoint{"unix", "/tmp/custom.sock"})
+	err := sd.SpawnServer(context.Background(), sd.Endpoint{Network: "unix", Address: "/tmp/custom.sock"})
 	if err == nil || !strings.Contains(err.Error(), "autospawn disabled by daemon") {
 		t.Fatalf("error = %v", err)
 	}
@@ -156,7 +156,7 @@ func TestUnprivilegedProcessDoesNotImpersonateSudoUser(t *testing.T) {
 		t.Skip("requires an unprivileged caller")
 	}
 	t.Setenv("SUDO_UID", strconv.Itoa(os.Geteuid()+1))
-	err := sd.SpawnServer(context.Background(), sd.Endpoint{"unix", "/tmp/custom.sock"})
+	err := sd.SpawnServer(context.Background(), sd.Endpoint{Network: "unix", Address: "/tmp/custom.sock"})
 	if err == nil || !strings.Contains(err.Error(), "invoking user") {
 		t.Fatalf("error = %v", err)
 	}
