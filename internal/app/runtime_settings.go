@@ -208,14 +208,23 @@ func (a *application) save_menu_settings(doc *config.Document, draft config.Sett
 		a.ui.failed("Could not save settings: {0}", fmt.Errorf("speech selection in progress"))
 		return false
 	}
+	if a.after_speech_preview(func() {
+		if !a.save_menu_settings(doc, draft, done) {
+			done(fmt.Errorf("settings save in progress"))
+		}
+	}) {
+		return true
+	}
 	previousDraft := a.settings.saveDraft
 	liveSpeech, draftSpeech := a.settings.live.Presentation.Speech, draft.Presentation.Speech
 	sameDevice := draftSpeech.Driver == liveSpeech.Driver && draftSpeech.HardwareDevice == liveSpeech.HardwareDevice && draftSpeech.HardwareBaudRate == liveSpeech.HardwareBaudRate
 	profileSelected := draft.VoiceProfiles.Matching(config.Primary_voice(draft)) != ""
 	speechApplied := a.settings.speechAvailable && (sameDevice || profileSelected) && !same_speech_selection(draftSpeech, liveSpeech)
+	// The menu preview may already be speaking with this selection.
+	previewed := a.preview.active && same_speech_selection(a.preview.selection, draftSpeech)
 	if !a.saver.start(a.ctx, draft, func() error {
 		var prepared speech.Transport
-		if speechApplied {
+		if speechApplied && !previewed {
 			var err error
 			prepared, err = a.prepareSpeech(draft.Presentation.Speech)
 			if err != nil {
@@ -280,6 +289,11 @@ func (a *application) save_menu_settings(doc *config.Document, draft config.Sett
 			}
 			a.settings.resetBase = draft // RESET reflects disk, not later overrides.
 			a.quick.changed = newerQuick
+		}
+		// A committed save owns the voice now; otherwise the form stays
+		// open with its preview. Either way the live settings decide.
+		if settings_committed(err) {
+			a.restore_speech_preview()
 		}
 		done(err)
 	}

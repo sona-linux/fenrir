@@ -59,6 +59,7 @@ type application struct {
 	overrideLoads chan func()
 	speechChoices chan preferences.Discovery
 	prepareSpeech func(config.Speech) (speech.Transport, error)
+	preview       speechPreview
 
 	notificationSound   notificationSoundGate
 	notificationHistory *notifications.Client
@@ -106,8 +107,10 @@ func new_application(ctx context.Context, source Source, keyboards Keyboards, vo
 	a.ui = new_internal_ui(ctx, keyboards, a.voice)
 	a.ui.gridSettings = func() config.InternalUI { return a.settings.live.InternalUI }
 	a.ui.previewSpelling = a.preview_spelling
+	a.ui.previewSpeech, a.ui.restoreSpeech = a.preview_menu_speech, a.restore_speech_preview
 	a.ui.discoverChoices, a.ui.saveSettings = options.SettingsChoices, a.save_menu_settings
 	a.speechResults = make(chan speechChangeResult, 1)
+	a.preview.results = make(chan speechPreviewResult, 1)
 	a.overrideLoads = make(chan func(), 1)
 	a.speechChoices = make(chan preferences.Discovery, 1)
 	a.prepareSpeech = prepare_speech

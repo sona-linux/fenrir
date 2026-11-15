@@ -55,6 +55,8 @@ type internalUI struct {
 	onClosed        func()
 	gridSettings    func() config.InternalUI
 	previewSpelling func(config.Reading)
+	previewSpeech   func(config.Speech)
+	restoreSpeech   func()
 	speechOverride  *config.Speech
 	testSpeech      func(context.Context, config.Speech, config.Speech) error
 	cancelTest      context.CancelFunc

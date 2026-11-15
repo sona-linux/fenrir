@@ -53,6 +53,15 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 			ui.previewSpelling(draft)
 		}
 	}
+	if restore := ui.restoreSpeech; restore != nil {
+		restoreSpelling := ui.onClosed
+		ui.onClosed = func() {
+			if restoreSpelling != nil {
+				restoreSpelling()
+			}
+			restore()
+		}
+	}
 	previewChanged := ui.changed
 	speechOverride := ui.speechOverride
 	go func() {
@@ -108,10 +117,20 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 		pending := map[string]bool{}
 		var tested config.Speech
 		var testSequence uint64
+		previewSpeech := func(session *interaction.Session) {
+			if ui.previewSpeech == nil {
+				return
+			}
+			if draft, err := readSettings(session, doc.Settings); err == nil {
+				ui.previewSpeech(draft.Presentation.Speech)
+			}
+		}
 		changed := func(session *interaction.Session) {
 			if previewChanged != nil {
 				previewChanged(session)
 			}
+			// Discovery below can replace dependent voice choices first.
+			defer previewSpeech(session)
 			if ui.cancelTest != nil {
 				draft, err := readSettings(session, doc.Settings)
 				if err != nil || draft.Presentation.Speech != tested {
@@ -148,6 +167,7 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 					}
 					discovery = result
 					discovery.Refresh_catalog(session, previous)
+					previewSpeech(session)
 					if ui.catalog != nil {
 						ui.catalog(result)
 					}

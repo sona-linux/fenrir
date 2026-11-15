@@ -139,6 +139,8 @@ func (a *application) loop(ticks <-chan time.Time) error {
 			a.quick.discovery = discovery
 		case loaded := <-a.overrideLoads:
 			loaded()
+		case result := <-a.preview.results:
+			a.speech_preview_result(result)
 		case result := <-a.speechResults:
 			a.speech_result(result)
 			if len(a.overrides) != 0 || a.overrideCurrent != nil {
