@@ -156,7 +156,7 @@ class SpeechServer:
                 elif line == "LIST SYNTHESIS_VOICES":
                     reply = b"249-Base Voice\ten-US\tnone\r\n249-Base Voice+Variant\ten-US\tVariant\r\n249-German\tde\tnone\r\n249 OK\r\n"
                 elif line == "HISTORY GET CLIENT_ID":
-                    reply = b"200-41\r\n200 OK\r\n"
+                    reply = b"245-41\r\n245 OK CLIENT ID SENT\r\n"
                 elif line == "SPEAK":
                     conn.sendall(b"230 OK\r\n")
                     lines = []
@@ -589,7 +589,7 @@ def main():
             spoken("speech enabled", start)
             start = len(server.events)
             key("Insert+space")
-            spoken("speech rate 80", start)
+            spoken("Speech Dispatcher module default", start)
             for expected in ["autoread disabled", "autoread enabled"]:
                 start = len(server.events)
                 key("Insert+KP_Enter")
@@ -615,7 +615,7 @@ def main():
                 keyboard.release_keyboard()
             start = len(server.events)
             key("Insert+space")
-            spoken("speech rate 80", start)
+            spoken("Speech Dispatcher module default", start)
             assert recorded() == b"", recorded()
             print("PASS: active competing grab refuses queued review without dispatch or exit; next chord recovers")
 
@@ -639,7 +639,7 @@ def main():
                 keyboard.event("Insert", False)
             start = len(server.events)
             key("Insert+space")
-            spoken("speech rate 80", start)
+            spoken("Speech Dispatcher module default", start)
             assert recorded() == b"", recorded()
             print("PASS: refused modifier discards the remaining held chord without turning KPEnter into temporary silence")
             if os.environ.get("FENRIR_CAPTURE_TEST_ONLY") == "1":
