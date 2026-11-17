@@ -414,8 +414,26 @@ To add a language or update a catalog, see the
 Run the Go tests from the checkout root:
 
 ```bash
-go test ./...
+GOWORK=off go test -race ./... -count=1
+python3 -B -m unittest discover -s tests -p 'test_*.py'
 ```
+
+Build a fresh binary before running the private X11 integration checks:
+
+```bash
+export GOWORK=off
+go build -o /tmp/fenrir-test ./cmd/fenrir
+export FENRIR_TEST_BINARY=/tmp/fenrir-test
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_terminal.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_hardware_settings.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_hardware_speech.py
+```
+
+Run these native checks sequentially so separate `xvfb-run` launches cannot
+race for the same display. Hardware checks use private serial PTYs and a fake
+USB library built from the selected `screenreader-common` transport's test
+fixture. They do not require a physical synthesizer. `GOWORK=off` verifies the
+pinned shared core; omit it when testing a sibling development workspace.
 
 Device-free checks do not establish audible speech or real keyboard behavior.
 Test changes affecting input, speech, or menus in the affected console or X11
