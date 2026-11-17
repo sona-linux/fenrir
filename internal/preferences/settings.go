@@ -28,8 +28,9 @@ import (
 	"strings"
 
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/fenrir/internal/i18n"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	"github.com/pelletier/go-toml/v2"
 )
 
@@ -37,24 +38,24 @@ type Choices map[string][]config.Choice
 
 const MenuTitle = "Fenrir Menu"
 
-func NewSession(settings config.Settings, order []string, discovered ...Choices) (*interaction.Session, error) {
+func NewSession(settings config.Settings, order []string, discovered ...Choices) (*internalui.Session, error) {
 	return newSession(settings, order, MenuTitle, false, discovered...)
 }
 
-func NewApplicationSession(settings config.Settings, order []string, title string, discovered ...Choices) (*interaction.Session, error) {
+func NewApplicationSession(settings config.Settings, order []string, title string, discovered ...Choices) (*internalui.Session, error) {
 	return newSession(settings, order, title, true, discovered...)
 }
 
-func newSession(settings config.Settings, order []string, title string, application bool, discovered ...Choices) (*interaction.Session, error) {
+func newSession(settings config.Settings, order []string, title string, application bool, discovered ...Choices) (*internalui.Session, error) {
 	if err := settings.Validate(); err != nil {
 		return nil, err
 	}
-	form := interaction.Form{Type: interaction.TabForm, Title: title}
+	form := internalui.Form{Type: internalui.TabForm, Title: title}
 	for _, section := range config.OrderedSections(config.Sections(), order) {
 		if section.Label == "" {
 			continue
 		}
-		tab := interaction.Tab{ID: section.ID, Label: section.Label}
+		tab := internalui.Tab{ID: section.ID, Label: section.Label}
 		var appendSection func(config.Section, string) error
 		appendSection = func(section config.Section, group string) error {
 			for _, definition := range section.Settings {
@@ -83,7 +84,7 @@ func newSession(settings config.Settings, order []string, title string, applicat
 			}
 			if section.ID == "presentation.speech" {
 				driver, _ := speech.FindDriver(settings.Presentation.Speech.Driver)
-				tab.Controls = append(tab.Controls, interaction.Control{ID: "speech.test", Label: "Test synthesizer", Group: "Speech", Kind: interaction.Button, Action: "test-synthesizer", Hidden: !driver.Hardware})
+				tab.Controls = append(tab.Controls, internalui.Control{ID: "speech.test", Label: "Test synthesizer", Group: "Speech", Kind: internalui.Button, Action: "test-synthesizer", Hidden: !driver.Hardware})
 			}
 			return nil
 		}
@@ -93,21 +94,21 @@ func newSession(settings config.Settings, order []string, title string, applicat
 		if len(tab.Controls) == 0 {
 			continue
 		}
-		tab.Controls = append(tab.Controls, interaction.Control{ID: "ok", Label: "OK", Kind: interaction.Button, Action: "save"}, interaction.Control{ID: "cancel", Label: "Cancel", Kind: interaction.Button, Action: "cancel"})
+		tab.Controls = append(tab.Controls, internalui.Control{ID: "ok", Label: "OK", Kind: internalui.Button, Action: "save"}, internalui.Control{ID: "cancel", Label: "Cancel", Kind: internalui.Button, Action: "cancel"})
 		form.Tabs = append(form.Tabs, tab)
 	}
 	if !application {
 		profiles := settings.VoiceProfiles.Tab()
 		profiles.Controls = append(profiles.Controls,
-			interaction.Control{ID: "ok", Label: "OK", Kind: interaction.Button, Action: "save"},
-			interaction.Control{ID: "cancel", Label: "Cancel", Kind: interaction.Button, Action: "cancel"})
+			internalui.Control{ID: "ok", Label: "OK", Kind: internalui.Button, Action: "save"},
+			internalui.Control{ID: "cancel", Label: "Cancel", Kind: internalui.Button, Action: "cancel"})
 		form.Tabs = append(form.Tabs, profiles)
 	}
-	return interaction.NewSession(form)
+	return internalui.NewSession(form, internalui.Messages{Translate: i18n.T})
 }
 
-func makeControl(definition config.Definition, settings config.Settings, discovered []Choices) (interaction.Control, error) {
-	control := interaction.Control{Label: definition.Label, Hidden: !definition.Available(settings)}
+func makeControl(definition config.Definition, settings config.Settings, discovered []Choices) (internalui.Control, error) {
+	control := internalui.Control{Label: definition.Label, Hidden: !definition.Available(settings)}
 	value := definition.Value(settings)
 	if definition.ChoiceSource != "" {
 		choices := definition.Choices(settings)
@@ -118,10 +119,10 @@ func makeControl(definition config.Definition, settings config.Settings, discove
 				choices = supplied
 			}
 		}
-		control.Kind = interaction.ComboBox
+		control.Kind = internalui.ComboBox
 		control.Selected = -1
 		for index, choice := range choices {
-			control.Choices = append(control.Choices, interaction.Choice{ID: choice.ID, Label: choice.Label, Unavailable: choice.Unavailable})
+			control.Choices = append(control.Choices, internalui.Choice{ID: choice.ID, Label: choice.Label, Unavailable: choice.Unavailable})
 			if choice.ID == fmt.Sprint(value) {
 				control.Selected = index
 			}
@@ -133,9 +134,9 @@ func makeControl(definition config.Definition, settings config.Settings, discove
 	}
 	switch definition.Kind {
 	case reflect.Bool:
-		control.Kind, control.Checked = interaction.CheckBox, value.(bool)
+		control.Kind, control.Checked = internalui.CheckBox, value.(bool)
 	case reflect.Int, reflect.Float64:
-		control.Kind = interaction.Number
+		control.Kind = internalui.Number
 		if definition.Kind == reflect.Int {
 			control.Number = float64(value.(int))
 		} else {
@@ -146,7 +147,7 @@ func makeControl(definition config.Definition, settings config.Settings, discove
 			control.UpDownStep = 10
 		}
 	case reflect.String:
-		control.Kind, control.Text = interaction.Entry, value.(string)
+		control.Kind, control.Text = internalui.Entry, value.(string)
 	case reflect.Slice:
 		devices := value.([]string)
 		if devices == nil {
@@ -156,22 +157,22 @@ func makeControl(definition config.Definition, settings config.Settings, discove
 		if err != nil {
 			return control, err
 		}
-		control.Kind, control.Text = interaction.Entry, string(encoded)
+		control.Kind, control.Text = internalui.Entry, string(encoded)
 	default:
 		return control, fmt.Errorf("unsupported control for %s", definition.Path)
 	}
 	return control, nil
 }
 
-func Settings(session *interaction.Session, base config.Settings) (config.Settings, error) {
+func Settings(session *internalui.Session, base config.Settings) (config.Settings, error) {
 	return settingsValues(session, base, false)
 }
 
-func ApplicationSettings(session *interaction.Session, base config.Settings) (config.Settings, error) {
+func ApplicationSettings(session *internalui.Session, base config.Settings) (config.Settings, error) {
 	return settingsValues(session, base, true)
 }
 
-func settingsValues(session *interaction.Session, base config.Settings, application bool) (config.Settings, error) {
+func settingsValues(session *internalui.Session, base config.Settings, application bool) (config.Settings, error) {
 	values := session.Values()
 	// Visibility follows the form's selected driver, including unsaved switches.
 	driver, hasDriver := values["presentation.speech.driver"]

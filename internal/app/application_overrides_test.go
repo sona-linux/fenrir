@@ -17,9 +17,9 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/screen"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func overrideScreen(terminal int, kind string) screen.Snapshot {
@@ -49,11 +49,11 @@ func TestRogueMenuSelectionNamedReadProfileAndShellExit(t *testing.T) {
 	a, voice := persistenceApplication(t, true)
 	overrideRead(t, a, overrideScreen(1, "rogue"))
 	a.openApplications()
-	a.ui.handle(interaction.Key{Text: "r"})
+	a.ui.handle(internalui.Key{Text: "r"})
 	if got := voice.messages[len(voice.messages)-1]; got != "Rogue" {
 		t.Fatal(got)
 	}
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	overrideRead(t, a, overrideScreen(1, "rogue"))
 	if a.overrideCurrent == nil || a.overrideCurrent.id != "rogue" {
 		t.Fatal("Rogue not activated")
@@ -228,7 +228,7 @@ func TestApplicationsMenuActivatesOnlyOnEnterAndReleasesCapture(t *testing.T) {
 		{"down", "Codex"},
 		{"up", "Rogue"},
 	} {
-		a.ui.handle(interaction.Key{Name: step.key})
+		a.ui.handle(internalui.Key{Name: step.key})
 		if got := voice.messages[len(voice.messages)-1]; got != step.want {
 			t.Fatalf("%s announcement = %q, want %q", step.key, got, step.want)
 		}
@@ -236,14 +236,14 @@ func TestApplicationsMenuActivatesOnlyOnEnterAndReleasesCapture(t *testing.T) {
 	if len(a.overrides) != 0 {
 		t.Fatal("navigation activated override")
 	}
-	a.ui.handle(interaction.Key{Name: "escape"})
+	a.ui.handle(internalui.Key{Name: "escape"})
 	if len(a.overrides) != 0 || a.ui.active {
 		t.Fatal("cancel activated override")
 	}
 	a.openApplications()
-	a.ui.handle(interaction.Key{Name: "down"})
-	a.ui.handle(interaction.Key{Name: "down"})
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "down"})
+	a.ui.handle(internalui.Key{Name: "down"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if a.ui.active || a.overrides[1] == nil || a.overrides[1].id != "ninjam" {
 		t.Fatal("activation failed")
 	}
@@ -255,17 +255,17 @@ func TestApplicationsMenuActivatesOnlyOnEnterAndReleasesCapture(t *testing.T) {
 	if a.ui.session.Values()["applications.application"].Selected != 2 {
 		t.Fatal("active item not selected")
 	}
-	a.ui.handle(interaction.Key{Name: "tab"})
-	a.ui.handle(interaction.Key{Name: "tab"}) // Skip Copy alias to reach Cancel.
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "tab"})
+	a.ui.handle(internalui.Key{Name: "tab"}) // Skip Copy alias to reach Cancel.
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if a.ui.active || a.overrides[1] == nil {
 		t.Fatal("Cancel button changed selection")
 	}
 	a.openApplications()
-	a.ui.handle(interaction.Key{Name: "down"}) // Rogue
-	a.ui.handle(interaction.Key{Name: "down"}) // Codex
-	a.ui.handle(interaction.Key{Name: "down"}) // list wraps to Default
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "down"}) // Rogue
+	a.ui.handle(internalui.Key{Name: "down"}) // Codex
+	a.ui.handle(internalui.Key{Name: "down"}) // list wraps to Default
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if a.savesUnavailable() || a.engine.TrackingMode() != "cursor" {
 		t.Fatal("default failed")
 	}
@@ -276,7 +276,7 @@ func TestApplicationsMenuPrefixSearch(t *testing.T) {
 	overrideRead(t, a, overrideScreen(1, "ninjam"))
 	a.openApplications()
 	for _, step := range []struct{ text, want string }{{"n", "NetworkManager"}, {"i", "Ninjam"}} {
-		a.ui.handle(interaction.Key{Text: step.text})
+		a.ui.handle(internalui.Key{Text: step.text})
 		if got := voice.messages[len(voice.messages)-1]; got != step.want {
 			t.Fatalf("typed %q: got %q, want %q", step.text, got, step.want)
 		}
@@ -284,7 +284,7 @@ func TestApplicationsMenuPrefixSearch(t *testing.T) {
 			t.Fatal("search activated an override or closed the menu")
 		}
 	}
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if a.ui.active || a.overrides[1] == nil || a.overrides[1].id != "ninjam" {
 		t.Fatal("Enter did not activate the search result")
 	}
@@ -337,9 +337,9 @@ func TestOverrideSavesOwnDraftAndRestoresSession(t *testing.T) {
 		if control, ok := a.ui.session.FocusedControl(); ok && control.Action == "save" {
 			break
 		}
-		a.ui.handle(interaction.Key{Name: "tab"})
+		a.ui.handle(internalui.Key{Name: "tab"})
 	}
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	finishPersistence(t, a, false)
 	a.ui.close()
 	a.selectOverride("default")
@@ -589,9 +589,9 @@ func TestApplicationMenuPreservesSessionTogglesAndLaunchChoices(t *testing.T) {
 		if control, ok := a.ui.session.FocusedControl(); ok && control.Action == "save" {
 			break
 		}
-		a.ui.handle(interaction.Key{Name: "tab"})
+		a.ui.handle(internalui.Key{Name: "tab"})
 	}
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	finishPersistence(t, a, false)
 	if !a.muted || a.engine.AutomaticReading() || a.settings.live.Keyboard.Layout != "desktop" || a.settings.live.Presentation.Speech.Driver != "speech-dispatcher" || a.settings.live.Presentation.Speech.Voice != "" {
 		t.Fatal("menu changed session toggles or launch-only choices")

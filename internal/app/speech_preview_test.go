@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func previewApplication(t *testing.T) (*application, *selectingVoice, string, chan config.Speech) {
@@ -136,11 +136,11 @@ func TestMenuRateChangeIsHeardAndEscapeRestoresIt(t *testing.T) {
 	a.openSettings()
 	receiveUi(t, a.ui)
 	tabToControl(t, a.ui, "speech.rate")
-	a.ui.handle(interaction.Key{Name: "right"})
+	a.ui.handle(internalui.Key{Name: "right"})
 	if len(voice.parameters) == 0 || voice.parameters[len(voice.parameters)-1].Rate != live.Rate+1 {
 		t.Fatal("menu rate change was not previewed", voice.parameters, live)
 	}
-	a.ui.handle(interaction.Key{Name: "escape"})
+	a.ui.handle(internalui.Key{Name: "escape"})
 	if got := voice.parameters[len(voice.parameters)-1]; got != live || a.preview.active {
 		t.Fatal("escape did not restore the live voice", got, live)
 	}

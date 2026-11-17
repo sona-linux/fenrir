@@ -20,7 +20,7 @@ package input
 
 import (
 	"git.stormux.org/storm/fenrir/internal/command"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	"time"
 )
 
@@ -78,7 +78,7 @@ type Decision struct {
 	Typing         bool // forwarded text key or repeat; the screen supplies its actual text
 	WordBoundary   bool // a forwarded Space, rather than cursor navigation
 	Command        command.ID
-	UI             *interaction.Key
+	UI             *internalui.Key
 	Learn          *LearnKey // captured physical press and its inactive command
 }
 

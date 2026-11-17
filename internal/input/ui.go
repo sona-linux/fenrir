@@ -18,7 +18,7 @@
 package input
 
 import (
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	"time"
 )
 
@@ -42,7 +42,7 @@ func (r *Router) Capture(enabled bool) {
 func (r *Router) Captured() bool { return r.captured }
 
 func (r *Router) uiKey(code uint16) Decision {
-	key := &interaction.Key{
+	key := &internalui.Key{
 		Shift: r.down(KeyShift) || r.down(KeyRightShift),
 		Ctrl:  r.down(KeyCtrl) || r.down(KeyRightCtrl),
 		Alt:   r.down(KeyAlt), // Right Alt is text input (AltGr).

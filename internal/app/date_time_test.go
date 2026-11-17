@@ -14,9 +14,9 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/screen"
 	"git.stormux.org/storm/screenreader-common/datetime"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func TestTimeDateMenuAppliesOnlyAfterSave(t *testing.T) {
@@ -47,7 +47,7 @@ func TestTimeDateMenuAppliesOnlyAfterSave(t *testing.T) {
 			step := 0
 			keys.poll = func(_ bool, handle func(input.Decision)) error {
 				step++
-				key := func(name string, shift bool) { handle(input.Decision{UI: &interaction.Key{Name: name, Shift: shift}}) }
+				key := func(name string, shift bool) { handle(input.Decision{UI: &internalui.Key{Name: name, Shift: shift}}) }
 				switch step {
 				case 1:
 					handle(input.Decision{Command: command.FenrirMenu})

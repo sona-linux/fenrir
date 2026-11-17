@@ -6,13 +6,13 @@ package app
 import (
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/i18n"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/preferences"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 	"git.stormux.org/storm/screenreader-common/voiceprofiles"
 )
 
-func (ui *internalUI) manageProfiles(action string, parent *interaction.Session, draft config.Settings, discovery preferences.Discovery, restore func(config.Settings)) {
+func (ui *internalUI) manageProfiles(action string, parent *internalui.Session, draft config.Settings, discovery preferences.Discovery, restore func(config.Settings)) {
 	ui.profileSequence++
 	sequence := ui.profileSequence
 	index := -1
@@ -63,7 +63,7 @@ func (ui *internalUI) manageProfiles(action string, parent *interaction.Session,
 	}
 	open := func(catalog sd.Catalog) {
 		editor := voiceprofiles.NewEditor(p, voiceprofiles.Drivers(), catalog)
-		child, err := interaction.NewSession(editor.Form())
+		child, err := newInternalUISession(editor.Form())
 		if err != nil {
 			ui.failed("Could not edit voice profiles: {0}", err)
 			return
@@ -71,7 +71,7 @@ func (ui *internalUI) manageProfiles(action string, parent *interaction.Session,
 		parent.Close()
 		ui.session = child
 		ui.returnToParent = func() { restore(draft) }
-		ui.changed = func(session *interaction.Session) {
+		ui.changed = func(session *internalui.Session) {
 			editor.RefreshSession(session)
 			if ui.previewSpeech == nil {
 				return
@@ -84,7 +84,7 @@ func (ui *internalUI) manageProfiles(action string, parent *interaction.Session,
 				ui.previewSpeech(next.Presentation.Speech)
 			}
 		}
-		ui.action = func(name string, session *interaction.Session) {
+		ui.action = func(name string, session *internalui.Session) {
 			if name != "save-profile" {
 				return
 			}

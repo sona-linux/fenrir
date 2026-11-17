@@ -7,16 +7,16 @@ import (
 	"testing"
 
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
-func focusSetting(t *testing.T, session *interaction.Session, id string) {
+func focusSetting(t *testing.T, session *internalui.Session, id string) {
 	t.Helper()
 	for range 100 {
 		if control, ok := session.FocusedControl(); ok && control.ID == id {
 			return
 		}
-		session.Handle(interaction.Key{Name: "tab"})
+		session.Handle(internalui.Key{Name: "tab"})
 	}
 	t.Fatal("control not reachable", id)
 }
@@ -35,7 +35,7 @@ func TestHardwareControlsUpdateImmediatelyAndKeepDraftEdits(t *testing.T) {
 		}
 	}
 	focusSetting(t, session, "speech.driver")
-	session.Handle(interaction.Key{Name: "down"})
+	session.Handle(internalui.Key{Name: "down"})
 	if !discovery.RefreshSpeech(session, &previous) {
 		t.Fatal("driver change not detected")
 	}
@@ -43,15 +43,15 @@ func TestHardwareControlsUpdateImmediatelyAndKeepDraftEdits(t *testing.T) {
 		t.Fatal("driver change moved focus", control)
 	}
 	focusSetting(t, session, "speech.hardware_device")
-	session.Handle(interaction.Key{Text: "/dev/fixture-synth"})
+	session.Handle(internalui.Key{Text: "/dev/fixture-synth"})
 	focusSetting(t, session, "speech.hardware_baud_rate")
-	session.Handle(interaction.Key{Name: "end"})
+	session.Handle(internalui.Key{Name: "end"})
 	draft, err := Settings(session, base)
 	if err != nil || draft.Presentation.Speech.HardwareDevice != "/dev/fixture-synth" || draft.Presentation.Speech.HardwareBaudRate != 115200 {
 		t.Fatal(draft, err)
 	}
 	focusSetting(t, session, "speech.driver")
-	session.Handle(interaction.Key{Name: "down"})
+	session.Handle(internalui.Key{Name: "down"})
 	discovery.RefreshSpeech(session, &previous)
 	for _, path := range []string{"presentation.speech.hardware_device", "presentation.speech.hardware_baud_rate", "presentation.speech.module", "presentation.speech.language", "presentation.speech.voice"} {
 		if !session.Values()[path].Hidden {
@@ -61,13 +61,13 @@ func TestHardwareControlsUpdateImmediatelyAndKeepDraftEdits(t *testing.T) {
 	if session.Values()["presentation.speech.test"].Hidden {
 		t.Fatal("USB test button hidden")
 	}
-	session.Handle(interaction.Key{Name: "up"})
+	session.Handle(internalui.Key{Name: "up"})
 	discovery.RefreshSpeech(session, &previous)
 	draft, err = Settings(session, base)
 	if err != nil || draft.Presentation.Speech.HardwareDevice != "/dev/fixture-synth" || draft.Presentation.Speech.HardwareBaudRate != 115200 {
 		t.Fatal("driver round trip lost edits", draft, err)
 	}
-	session.Handle(interaction.Key{Name: "home"})
+	session.Handle(internalui.Key{Name: "home"})
 	discovery.RefreshSpeech(session, &previous)
 	if !session.Values()["presentation.speech.test"].Hidden || session.Values()["presentation.speech.module"].Hidden {
 		t.Fatal("Speech Dispatcher controls not restored")
@@ -85,11 +85,11 @@ func TestEveryHardwareFormCanSavePortAndTypedBaud(t *testing.T) {
 		}
 		if driver != "dectalk-usb" {
 			focusSetting(t, session, "speech.hardware_device")
-			session.Handle(interaction.Key{Ctrl: true, Text: "a"})
-			session.Handle(interaction.Key{Text: "/dev/fixture-updated"})
+			session.Handle(internalui.Key{Ctrl: true, Text: "a"})
+			session.Handle(internalui.Key{Text: "/dev/fixture-updated"})
 			focusSetting(t, session, "speech.hardware_baud_rate")
-			session.Handle(interaction.Key{Name: "home"})
-			session.Handle(interaction.Key{Name: "down"})
+			session.Handle(internalui.Key{Name: "home"})
+			session.Handle(internalui.Key{Name: "down"})
 		}
 		draft, err := Settings(session, base)
 		if err != nil {

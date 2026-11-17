@@ -8,8 +8,8 @@ import (
 	"strings"
 
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 type Discovery struct {
@@ -109,7 +109,7 @@ func preserveChoice(choices []config.Choice, saved string, err error) []config.C
 // RefreshSpeech updates driver visibility and dependent choices. Driver changes
 // keep hidden edits; module/language changes clear their dependent selections.
 // The result tells the host when a different driver's catalog may be needed.
-func (d Discovery) RefreshSpeech(session *interaction.Session, previous *config.Settings) bool {
+func (d Discovery) RefreshSpeech(session *internalui.Session, previous *config.Settings) bool {
 	next := *previous
 	values := session.Values()
 	for path, target := range map[string]*string{
@@ -161,7 +161,7 @@ func (d Discovery) RefreshSpeech(session *interaction.Session, previous *config.
 
 // RefreshCatalog applies a worker result to the current selector draft. It
 // never moves focus or resets a selection made while discovery was pending.
-func (d Discovery) RefreshCatalog(session *interaction.Session, selected config.Settings) {
+func (d Discovery) RefreshCatalog(session *internalui.Session, selected config.Settings) {
 	choices := d.Choices(selected)
 	for path, value := range map[string]string{
 		"presentation.speech.module":   selected.Presentation.Speech.Module,
@@ -172,10 +172,10 @@ func (d Discovery) RefreshCatalog(session *interaction.Session, selected config.
 	}
 }
 
-func interactionChoices(choices []config.Choice) []interaction.Choice {
-	result := make([]interaction.Choice, 0, len(choices))
+func interactionChoices(choices []config.Choice) []internalui.Choice {
+	result := make([]internalui.Choice, 0, len(choices))
 	for _, choice := range choices {
-		result = append(result, interaction.Choice{ID: choice.ID, Label: choice.Label, Unavailable: choice.Unavailable})
+		result = append(result, internalui.Choice{ID: choice.ID, Label: choice.Label, Unavailable: choice.Unavailable})
 	}
 	return result
 }

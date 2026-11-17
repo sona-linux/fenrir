@@ -26,8 +26,8 @@ import (
 
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/i18n"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/preferences"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 // internalUI is the host boundary for every form type and feature. All state
@@ -45,12 +45,12 @@ type internalUI struct {
 	tutorial        *tutorialMode
 	name            string
 	generation      uint64
-	session         *interaction.Session
-	action          func(string, *interaction.Session)
+	session         *internalui.Session
+	action          func(string, *internalui.Session)
 	updates         chan uiUpdate
 	saveSettings    func(*config.Document, config.Settings, func(error)) bool
 	discoverChoices func(config.Settings) preferences.Discovery
-	changed         func(*interaction.Session)
+	changed         func(*internalui.Session)
 	returnToParent  func()
 	onClosed        func()
 	gridSettings    func() config.InternalUI
@@ -69,11 +69,16 @@ type uiUpdate struct {
 	apply      func() // Event-loop-only completion; guarded by menu generation.
 	discovery  *preferences.Discovery
 	generation uint64
-	session    *interaction.Session
-	action     func(string, *interaction.Session)
+	session    *internalui.Session
+	action     func(string, *internalui.Session)
 	speech     string
-	changed    func(*interaction.Session)
+	changed    func(*internalui.Session)
 	close      bool
+}
+
+// newInternalUISession opens a shared toolkit session with Fenrir's catalog.
+func newInternalUISession(form internalui.Form) (*internalui.Session, error) {
+	return internalui.NewSession(form, internalui.Messages{Translate: i18n.T})
 }
 
 func newInternalUi(ctx context.Context, keys Keyboards, voice Speaker) *internalUI {
@@ -182,14 +187,14 @@ func (ui *internalUI) update(update uiUpdate) {
 	}
 }
 
-func (ui *internalUI) configureSession(session *interaction.Session) {
+func (ui *internalUI) configureSession(session *internalui.Session) {
 	if ui.gridSettings != nil {
 		settings := ui.gridSettings()
 		session.ConfigureGrid(settings.AnnounceGridCoordinates, settings.AnnounceItemPosition)
 	}
 }
 
-func (ui *internalUI) handle(key interaction.Key) {
+func (ui *internalUI) handle(key internalui.Key) {
 	if key.Name == "escape" {
 		if ui.returnToParent != nil {
 			ui.returnToParent()
@@ -221,7 +226,7 @@ func (ui *internalUI) handle(key interaction.Key) {
 		} else {
 			result.Speech = i18n.T("Copied")
 			if strings.EqualFold(key.Text, "x") {
-				result = ui.session.Handle(interaction.Key{Name: "delete"})
+				result = ui.session.Handle(internalui.Key{Name: "delete"})
 				result.Speech = i18n.T("Cut")
 			}
 		}

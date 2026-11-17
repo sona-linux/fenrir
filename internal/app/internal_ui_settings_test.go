@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func TestInternalUIMenuSaveAndCancel(t *testing.T) {
@@ -20,17 +20,17 @@ func TestInternalUIMenuSaveAndCancel(t *testing.T) {
 			if count > 20 {
 				t.Fatal("Internal UI tab missing")
 			}
-			a.ui.handle(interaction.Key{Name: "right"})
+			a.ui.handle(internalui.Key{Name: "right"})
 		}
 		for range 2 {
-			a.ui.handle(interaction.Key{Name: "tab"})
-			a.ui.handle(interaction.Key{Name: "space"})
+			a.ui.handle(internalui.Key{Name: "tab"})
+			a.ui.handle(internalui.Key{Name: "space"})
 		}
 		if save {
 			a.ui.action("save", a.ui.session)
 			a.settingsSaveResult(committedMenuResult(t, a))
 		} else {
-			a.ui.handle(interaction.Key{Name: "escape"})
+			a.ui.handle(internalui.Key{Name: "escape"})
 		}
 		loaded, _, err := config.Load(a.options.ConfigPath, nil)
 		want := config.InternalUI{AnnounceGridCoordinates: !save, AnnounceItemPosition: !save}
@@ -38,11 +38,11 @@ func TestInternalUIMenuSaveAndCancel(t *testing.T) {
 			t.Fatal("save/cancel diverged", loaded.InternalUI, a.settings.live.InternalUI, err)
 		}
 		a.ui.openEmoji(a.clipboards)
-		a.ui.handle(interaction.Key{Name: "tab"})
+		a.ui.handle(internalui.Key{Name: "tab"})
 		got := voice.messages[len(voice.messages)-1]
 		if strings.Contains(got, "row 1, column 1") != !save || strings.Contains(got, "1 of ") != !save {
 			t.Fatal("Emoji did not use saved grid preferences", got)
 		}
-		a.ui.handle(interaction.Key{Name: "escape"})
+		a.ui.handle(internalui.Key{Name: "escape"})
 	}
 }

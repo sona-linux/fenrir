@@ -22,8 +22,8 @@ import (
 	"errors"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/i18n"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/preferences"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	"strings"
 )
 
@@ -43,7 +43,7 @@ func (ui *internalUI) openSettingsContext(settings config.Settings, path string,
 	}
 	if ui.previewSpelling != nil {
 		ui.onClosed = func() { ui.previewSpelling(settings.Reading) }
-		ui.changed = func(session *interaction.Session) {
+		ui.changed = func(session *internalui.Session) {
 			values := session.Values()
 			draft := settings.Reading
 			draft.Spellcheck = values["reading.spellcheck"].Checked
@@ -92,7 +92,7 @@ func (ui *internalUI) openSettingsContext(settings config.Settings, path string,
 		if ui.discoverChoices != nil {
 			discovery = ui.discoverChoices(doc.Settings)
 		}
-		var session *interaction.Session
+		var session *internalui.Session
 		if applicationBase != nil {
 			session, err = preferences.NewApplicationSession(doc.Settings, doc.Order, title, discovery.Choices(doc.Settings))
 		} else {
@@ -107,7 +107,7 @@ func (ui *internalUI) openSettingsContext(settings config.Settings, path string,
 		if applicationBase != nil {
 			baseReadSettings = preferences.ApplicationSettings
 		}
-		readSettings := func(s *interaction.Session, base config.Settings) (config.Settings, error) {
+		readSettings := func(s *internalui.Session, base config.Settings) (config.Settings, error) {
 			next, err := baseReadSettings(s, base)
 			next.VoiceProfiles = profileDraft.Clone()
 			return next, err
@@ -117,7 +117,7 @@ func (ui *internalUI) openSettingsContext(settings config.Settings, path string,
 		pending := map[string]bool{}
 		var tested config.Speech
 		var testSequence uint64
-		previewSpeech := func(session *interaction.Session) {
+		previewSpeech := func(session *internalui.Session) {
 			if ui.previewSpeech == nil {
 				return
 			}
@@ -125,7 +125,7 @@ func (ui *internalUI) openSettingsContext(settings config.Settings, path string,
 				ui.previewSpeech(draft.Presentation.Speech)
 			}
 		}
-		changed := func(session *interaction.Session) {
+		changed := func(session *internalui.Session) {
 			if previewChanged != nil {
 				previewChanged(session)
 			}
@@ -174,8 +174,8 @@ func (ui *internalUI) openSettingsContext(settings config.Settings, path string,
 				}})
 			}(previous)
 		}
-		var action func(string, *interaction.Session)
-		action = func(name string, session *interaction.Session) {
+		var action func(string, *internalui.Session)
+		action = func(name string, session *internalui.Session) {
 			if strings.HasSuffix(name, "-profile") && applicationBase == nil {
 				draft, err := readSettings(session, doc.Settings)
 				if err != nil {

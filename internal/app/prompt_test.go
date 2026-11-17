@@ -13,9 +13,9 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/fenrir/internal/screen"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func promptSnapshot(lines ...string) screen.Snapshot {
@@ -107,7 +107,7 @@ func TestPromptRestorationDiscardsBatchAndPreservesModes(t *testing.T) {
 							t.Fatal("repeated restoration", voice.messages, sounds.cues)
 						}
 						if mode == "menu" {
-							handle(input.Decision{UI: &interaction.Key{Name: "escape"}})
+							handle(input.Decision{UI: &internalui.Key{Name: "escape"}})
 						}
 						handle(input.Decision{Command: command.Quit})
 					}

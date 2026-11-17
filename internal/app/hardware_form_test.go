@@ -14,9 +14,9 @@ import (
 	"time"
 
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/preferences"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func focusUiControl(t *testing.T, ui *internalUI, id string) {
@@ -25,7 +25,7 @@ func focusUiControl(t *testing.T, ui *internalUI, id string) {
 		if control, ok := ui.session.FocusedControl(); ok && control.ID == id {
 			return
 		}
-		ui.handle(interaction.Key{Name: "tab"})
+		ui.handle(internalui.Key{Name: "tab"})
 	}
 	t.Fatal("control not reachable", id)
 }
@@ -42,11 +42,11 @@ func hardwareFormApplication(t *testing.T) (*application, string, *fakeVoice) {
 	receiveUi(t, a.ui)
 	t.Cleanup(func() { a.ui.close(); a.ui.testWorkers.Wait() })
 	focusUiControl(t, a.ui, "speech.driver")
-	a.ui.handle(interaction.Key{Name: "down"})
+	a.ui.handle(internalui.Key{Name: "down"})
 	focusUiControl(t, a.ui, "speech.hardware_device")
-	a.ui.handle(interaction.Key{Text: "/dev/fixture-synth"})
+	a.ui.handle(internalui.Key{Text: "/dev/fixture-synth"})
 	focusUiControl(t, a.ui, "speech.hardware_baud_rate")
-	a.ui.handle(interaction.Key{Name: "end"})
+	a.ui.handle(internalui.Key{Name: "end"})
 	return a, path, voice
 }
 
@@ -64,7 +64,7 @@ func TestHardwarePreviewUsesUnsavedDraftAndSaveKeepsActiveDriver(t *testing.T) {
 		return ctx.Err()
 	}
 	focusUiControl(t, a.ui, "speech.test")
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	select {
 	case selected := <-requested:
 		if selected.Driver != "dectalk" || selected.HardwareDevice != "/dev/fixture-synth" || selected.HardwareBaudRate != 115200 {
@@ -80,15 +80,15 @@ func TestHardwarePreviewUsesUnsavedDraftAndSaveKeepsActiveDriver(t *testing.T) {
 		t.Fatal("test replaced active driver or closed menu")
 	}
 	focusUiControl(t, a.ui, "speech.hardware_device")
-	a.ui.handle(interaction.Key{Ctrl: true, Text: "a"})
-	a.ui.handle(interaction.Key{Text: "/dev/fixture-updated"})
+	a.ui.handle(internalui.Key{Ctrl: true, Text: "a"})
+	a.ui.handle(internalui.Key{Text: "/dev/fixture-updated"})
 	select {
 	case <-stopped:
 	case <-time.After(time.Second):
 		t.Fatal("editing did not cancel preview")
 	}
 	focusUiControl(t, a.ui, "ok")
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	finishPersistence(t, a, false)
 	saved, _, err := config.Load(path, nil)
 	if err != nil || saved.Presentation.Speech.HardwareDevice != "/dev/fixture-updated" || saved.Presentation.Speech.HardwareBaudRate != 115200 {
@@ -106,7 +106,7 @@ func TestHardwarePreviewFailureAndCloseDoNotWriteOrDeliverStaleFeedback(t *testi
 		return errors.New("fixture port unavailable")
 	}
 	focusUiControl(t, a.ui, "speech.test")
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	receiveUi(t, a.ui)
 	if got := voice.messages[len(voice.messages)-1]; !strings.Contains(got, "Voice test failed") || !strings.Contains(got, "fixture port unavailable") {
 		t.Fatal(got)
@@ -118,7 +118,7 @@ func TestHardwarePreviewFailureAndCloseDoNotWriteOrDeliverStaleFeedback(t *testi
 		<-release
 		return errors.New("stale fixture failure")
 	}
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	select {
 	case <-started:
 	case <-time.After(time.Second):
@@ -189,7 +189,7 @@ func TestDriverCatalogArrivesWithoutOverwritingAnotherDriverOrMovingFocus(t *tes
 	receiveUi(t, a.ui)
 	<-queries
 	focusUiControl(t, a.ui, "speech.driver")
-	a.ui.handle(interaction.Key{Name: "home"})
+	a.ui.handle(internalui.Key{Name: "home"})
 	select {
 	case id := <-queries:
 		if id != "speech-dispatcher" {
@@ -198,13 +198,13 @@ func TestDriverCatalogArrivesWithoutOverwritingAnotherDriverOrMovingFocus(t *tes
 	case <-time.After(time.Second):
 		t.Fatal("new driver catalog not requested")
 	}
-	a.ui.handle(interaction.Key{Name: "down"})
+	a.ui.handle(internalui.Key{Name: "down"})
 	releases <- struct{}{}
 	receiveUi(t, a.ui)
 	if !a.ui.session.Values()["presentation.speech.module"].Hidden {
 		t.Fatal("stale catalog changed driver visibility")
 	}
-	a.ui.handle(interaction.Key{Name: "home"})
+	a.ui.handle(internalui.Key{Name: "home"})
 	control, _ := a.ui.session.FocusedControl()
 	if control.ID != "speech.driver" || len(a.ui.session.Values()["presentation.speech.module"].Choices) != 2 {
 		t.Fatal("catalog/focus not restored", control)

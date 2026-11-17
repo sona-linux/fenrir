@@ -12,7 +12,7 @@ import (
 
 	"git.stormux.org/storm/fenrir/internal/clipboard"
 	"git.stormux.org/storm/fenrir/internal/command"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func TestEmojiMenuCancellationCopyAndStaleClipboardSync(t *testing.T) {
@@ -28,22 +28,22 @@ func TestEmojiMenuCancellationCopyAndStaleClipboardSync(t *testing.T) {
 			if voice.messages[0] != "Emoji Menu. All tab" {
 				t.Fatal(voice.messages)
 			}
-			ui.handle(interaction.Key{Name: "tab"})
-			ui.handle(interaction.Key{Text: query})
-			ui.handle(interaction.Key{Name: "escape"})
+			ui.handle(internalui.Key{Name: "tab"})
+			ui.handle(internalui.Key{Text: query})
+			ui.handle(internalui.Key{Name: "escape"})
 			if got, _ := host.history.Current(); got != "original" || host.revision != stale.Revision {
 				t.Fatal("cancel changed clipboard", got)
 			}
 			ui.openEmoji(host)
-			ui.handle(interaction.Key{Name: "tab"})
-			ui.handle(interaction.Key{Text: query + "zzzz"})
-			ui.handle(interaction.Key{Name: "enter"})
+			ui.handle(internalui.Key{Name: "tab"})
+			ui.handle(internalui.Key{Text: query + "zzzz"})
+			ui.handle(internalui.Key{Name: "enter"})
 			if !ui.active {
 				t.Fatal("empty results closed menu")
 			}
-			ui.handle(interaction.Key{Name: "backspace", Ctrl: true})
-			ui.handle(interaction.Key{Text: query})
-			ui.handle(interaction.Key{Name: "enter"})
+			ui.handle(internalui.Key{Name: "backspace", Ctrl: true})
+			ui.handle(internalui.Key{Text: query})
+			ui.handle(internalui.Key{Name: "enter"})
 			want := map[string]string{"Jack": "🎃", "Black cat": "🐈‍⬛", "United States": "🇺🇸", "Coffin": "⚰️"}[query]
 			if got, _ := host.history.Current(); got != want || ui.active || !host.dirty {
 				t.Fatal("selection not copied", got, ui.active, host.dirty)

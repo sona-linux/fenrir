@@ -11,7 +11,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func admitMenuSave(t *testing.T, a *application) {
@@ -19,7 +19,7 @@ func admitMenuSave(t *testing.T, a *application) {
 	a.openSettings()
 	receiveUi(t, a.ui)
 	tabToControl(t, a.ui, "speech.rate")
-	a.ui.handle(interaction.Key{Name: "right"}) // Rate 24 -> 25.
+	a.ui.handle(internalui.Key{Name: "right"}) // Rate 24 -> 25.
 	a.ui.action("save", a.ui.session)
 	if !a.saver.busy || a.ui.session != nil {
 		t.Fatal("menu save was not admitted")
@@ -59,7 +59,7 @@ func TestMenuCommitSurvivesCloseAndHandoff(t *testing.T) {
 						t.Fatal(err)
 					}
 				default:
-					a.ui.handle(interaction.Key{Name: "escape"})
+					a.ui.handle(internalui.Key{Name: "escape"})
 				}
 				if a.ui.active || a.keyboards.(*fakeKeys).captures[1] {
 					t.Fatal("close did not release capture immediately")

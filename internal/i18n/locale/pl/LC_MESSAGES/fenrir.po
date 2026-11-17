@@ -430,7 +430,7 @@ msgid "Canada"
 msgstr "Kanada"
 
 #: internal/app/application_overrides.go:368
-#: internal/preferences/settings.go:103 internal/preferences/settings.go:96
+#: internal/preferences/settings.go:104 internal/preferences/settings.go:97
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr "Anuluj"
@@ -592,7 +592,7 @@ msgstr "Importowanie schowka nie powiodło się"
 msgid "Clipboard sync"
 msgstr "Synchronizacja schowka"
 
-#: internal/app/internal_ui.go:214
+#: internal/app/internal_ui.go:219
 msgid "Clipboard text unavailable"
 msgstr "Tekst schowka niedostępny"
 
@@ -701,7 +701,7 @@ msgstr "ciastko"
 msgid "Cool"
 msgstr "Wyluzowanie"
 
-#: internal/app/internal_ui.go:222
+#: internal/app/internal_ui.go:227
 msgid "Copied"
 msgstr "Skopiowano"
 
@@ -713,7 +713,7 @@ msgstr "Kopiuj alias do schowka"
 msgid "Copy and cut are unavailable for password fields"
 msgstr "Kopiowanie i wycinanie są niedostępne w polach hasła"
 
-#: internal/app/internal_ui.go:220
+#: internal/app/internal_ui.go:225
 msgid "Copy failed"
 msgstr "Kopiowanie nie powiodło się"
 
@@ -847,7 +847,7 @@ msgstr "deser typu krem angielski"
 msgid "Custom"
 msgstr "Niestandardowy"
 
-#: internal/app/internal_ui.go:225
+#: internal/app/internal_ui.go:230
 msgid "Cut"
 msgstr "Wycięto"
 
@@ -1021,11 +1021,11 @@ msgstr "Słoń"
 msgid "Elf"
 msgstr "elf"
 
-#: internal/emoji/catalog.go:25
+#: internal/emoji/catalog.go:26
 msgid "Emoji"
 msgstr "Emoji"
 
-#: internal/command/descriptions.go:55 internal/emoji/catalog.go:13
+#: internal/command/descriptions.go:55 internal/emoji/catalog.go:14
 msgid "Emoji Menu"
 msgstr "Menu emoji"
 
@@ -1120,7 +1120,7 @@ msgstr "wróżka"
 msgid "Fallen Leaf"
 msgstr "spadające liście"
 
-#: internal/command/descriptions.go:57 internal/preferences/settings.go:38
+#: internal/command/descriptions.go:57 internal/preferences/settings.go:39
 msgid "Fenrir Menu"
 msgstr "Menu Fenrira"
 
@@ -1987,7 +1987,7 @@ msgstr "Nie znajdujesz się w trybie okna."
 msgid "Notifications"
 msgstr "Powiadomienia"
 
-#: internal/preferences/settings.go:102 internal/preferences/settings.go:96
+#: internal/preferences/settings.go:103 internal/preferences/settings.go:97
 msgid "OK"
 msgstr "OK"
 
@@ -2973,7 +2973,7 @@ msgstr "telewizja"
 msgid "Tennis ball"
 msgstr "Piłka tenisowa"
 
-#: internal/preferences/settings.go:86
+#: internal/preferences/settings.go:87
 msgid "Test synthesizer"
 msgstr "Testuj syntezator"
 
@@ -4293,7 +4293,7 @@ msgstr "{0} przycisk"
 msgid "{0} characters"
 msgstr "Liczba znaków: {0}"
 
-#: internal/app/internal_ui.go:139
+#: internal/app/internal_ui.go:144
 msgid "{0} closed"
 msgstr "{0} zamknięte"
 

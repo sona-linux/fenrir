@@ -15,11 +15,11 @@ import (
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides/rogue"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/i18n"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/fenrir/internal/prompt"
 	"git.stormux.org/storm/fenrir/internal/reader"
 	"git.stormux.org/storm/fenrir/internal/screen"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 type overrideSnapshot struct {
@@ -362,10 +362,10 @@ func (a *application) openApplications() {
 	if selected := a.overrides[a.lastTerminal]; selected != nil {
 		position = slices.Index(ids, selected.id)
 	}
-	session, err := interaction.NewSession(interaction.Form{Type: interaction.TabForm, Title: "Applications", Tabs: []interaction.Tab{{ID: "applications", Label: "Applications", Controls: []interaction.Control{
-		{ID: "application", Label: "Application", Kind: interaction.List, Items: items, Selected: position, Action: "activate"},
-		{ID: "copy_alias", Label: "Copy alias to clipboard", Kind: interaction.Button, Action: "copy_alias"},
-		{ID: "cancel", Label: "Cancel", Kind: interaction.Button, Action: "cancel"},
+	session, err := newInternalUISession(internalui.Form{Type: internalui.TabForm, Title: "Applications", Tabs: []internalui.Tab{{ID: "applications", Label: "Applications", Controls: []internalui.Control{
+		{ID: "application", Label: "Application", Kind: internalui.List, Items: items, Selected: position, Action: "activate"},
+		{ID: "copy_alias", Label: "Copy alias to clipboard", Kind: internalui.Button, Action: "copy_alias"},
+		{ID: "cancel", Label: "Cancel", Kind: internalui.Button, Action: "cancel"},
 	}}}})
 	if err != nil {
 		a.ui.failed("Could not open Applications: {0}", err)
@@ -375,9 +375,9 @@ func (a *application) openApplications() {
 		a.ui.failed("Could not open Applications: {0}", err)
 		return
 	}
-	session.Handle(interaction.Key{Name: "tab"}) // Start on the list, not its tab strip.
+	session.Handle(internalui.Key{Name: "tab"}) // Start on the list, not its tab strip.
 	a.ui.session = session
-	a.ui.action = func(action string, session *interaction.Session) {
+	a.ui.action = func(action string, session *internalui.Session) {
 		if action == "cancel" {
 			a.ui.close()
 			return

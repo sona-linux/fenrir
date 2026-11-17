@@ -29,10 +29,10 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/preferences"
 	"git.stormux.org/storm/fenrir/internal/screen"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	"git.stormux.org/storm/screenreader-common/quicksettings"
 )
 
@@ -176,7 +176,7 @@ func TestQuickChangesSurviveMenuCancelAndExplicitSaveThenQuit(t *testing.T) {
 	if got := ui.session.Values()["presentation.speech.pitch"].Number; got != 0 {
 		t.Fatal(got)
 	}
-	ui.handle(interaction.Key{Name: "escape"})
+	ui.handle(internalui.Key{Name: "escape"})
 	stillSaved, _, err := config.Load(path, nil)
 	if err != nil || !reflect.DeepEqual(saved, stillSaved) {
 		t.Fatal(stillSaved, err)
@@ -426,7 +426,7 @@ func TestQuickEchoCombinationsAndMenuCancelOrSave(t *testing.T) {
 				ui.action("save", ui.session)
 				finishPersistence(t, a, false)
 			} else {
-				ui.handle(interaction.Key{Name: "escape"})
+				ui.handle(internalui.Key{Name: "escape"})
 			}
 			disk, _, err := config.Load(path, nil)
 			if !save {

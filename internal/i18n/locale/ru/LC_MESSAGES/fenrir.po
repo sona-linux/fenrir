@@ -427,7 +427,7 @@ msgid "Canada"
 msgstr "Канада"
 
 #: internal/app/application_overrides.go:368
-#: internal/preferences/settings.go:103 internal/preferences/settings.go:96
+#: internal/preferences/settings.go:104 internal/preferences/settings.go:97
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr "Отмена"
@@ -589,7 +589,7 @@ msgstr "Не удалось импортировать буфер обмена"
 msgid "Clipboard sync"
 msgstr "Синхронизация буфера обмена"
 
-#: internal/app/internal_ui.go:214
+#: internal/app/internal_ui.go:219
 msgid "Clipboard text unavailable"
 msgstr "Текст буфера обмена недоступен"
 
@@ -698,7 +698,7 @@ msgstr "Печенье"
 msgid "Cool"
 msgstr "Круто"
 
-#: internal/app/internal_ui.go:222
+#: internal/app/internal_ui.go:227
 msgid "Copied"
 msgstr "Скопировано"
 
@@ -710,7 +710,7 @@ msgstr "Копировать псевдоним в буфер обмена"
 msgid "Copy and cut are unavailable for password fields"
 msgstr "Копирование и вырезание недоступны в полях пароля"
 
-#: internal/app/internal_ui.go:220
+#: internal/app/internal_ui.go:225
 msgid "Copy failed"
 msgstr "Не удалось скопировать"
 
@@ -844,7 +844,7 @@ msgstr "Пудинг"
 msgid "Custom"
 msgstr "Пользовательский"
 
-#: internal/app/internal_ui.go:225
+#: internal/app/internal_ui.go:230
 msgid "Cut"
 msgstr "Вырезано"
 
@@ -1018,11 +1018,11 @@ msgstr "Слон"
 msgid "Elf"
 msgstr "Эльф"
 
-#: internal/emoji/catalog.go:25
+#: internal/emoji/catalog.go:26
 msgid "Emoji"
 msgstr "Эмодзи"
 
-#: internal/command/descriptions.go:55 internal/emoji/catalog.go:13
+#: internal/command/descriptions.go:55 internal/emoji/catalog.go:14
 msgid "Emoji Menu"
 msgstr "Меню эмодзи"
 
@@ -1116,7 +1116,7 @@ msgstr "Фея"
 msgid "Fallen Leaf"
 msgstr "Падающие листья"
 
-#: internal/command/descriptions.go:57 internal/preferences/settings.go:38
+#: internal/command/descriptions.go:57 internal/preferences/settings.go:39
 msgid "Fenrir Menu"
 msgstr "Меню Fenrir"
 
@@ -1982,7 +1982,7 @@ msgstr "Не в режиме окна."
 msgid "Notifications"
 msgstr "Уведомления"
 
-#: internal/preferences/settings.go:102 internal/preferences/settings.go:96
+#: internal/preferences/settings.go:103 internal/preferences/settings.go:97
 msgid "OK"
 msgstr "ОК"
 
@@ -2969,7 +2969,7 @@ msgstr "Телевизор"
 msgid "Tennis ball"
 msgstr "Теннисный мяч"
 
-#: internal/preferences/settings.go:86
+#: internal/preferences/settings.go:87
 msgid "Test synthesizer"
 msgstr "Проверить синтезатор"
 
@@ -4290,7 +4290,7 @@ msgstr "{0}, кнопка"
 msgid "{0} characters"
 msgstr "Символов: {0}"
 
-#: internal/app/internal_ui.go:139
+#: internal/app/internal_ui.go:144
 msgid "{0} closed"
 msgstr "{0} закрыто"
 

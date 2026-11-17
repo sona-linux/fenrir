@@ -13,10 +13,10 @@ import (
 
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/fenrir/internal/punctuation"
 	"git.stormux.org/storm/fenrir/internal/screen"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func TestTextProcessingMenuCommitCancelAndFailedSave(t *testing.T) {
@@ -53,7 +53,7 @@ func TestTextProcessingMenuCommitCancelAndFailedSave(t *testing.T) {
 			focus := func(want string) {
 				t.Helper()
 				for range 40 {
-					a.ui.handle(interaction.Key{Name: "tab"})
+					a.ui.handle(internalui.Key{Name: "tab"})
 					if voice.messages[len(voice.messages)-1] == want {
 						return
 					}
@@ -61,16 +61,16 @@ func TestTextProcessingMenuCommitCancelAndFailedSave(t *testing.T) {
 				t.Fatal("control not found", want, voice.messages)
 			}
 			focus("Emoticons checked")
-			a.ui.handle(interaction.Key{Name: "space"})
+			a.ui.handle(internalui.Key{Name: "space"})
 			focus("Repeated symbols unchecked")
-			a.ui.handle(interaction.Key{Name: "space"})
+			a.ui.handle(internalui.Key{Name: "space"})
 			focus("Repeated symbols minimum length 4")
-			a.ui.handle(interaction.Key{Name: "up"})
+			a.ui.handle(internalui.Key{Name: "up"})
 			if a.settings.live.Reading != settings.Reading {
 				t.Fatal("draft changed runtime processing")
 			}
 			if action == "cancel" {
-				a.ui.handle(interaction.Key{Name: "escape"})
+				a.ui.handle(internalui.Key{Name: "escape"})
 			} else {
 				if action == "failed save" {
 					if err := os.WriteFile(path, []byte("version=3\n[reading]\nemoticons=false\n"), 0600); err != nil {
@@ -78,13 +78,13 @@ func TestTextProcessingMenuCommitCancelAndFailedSave(t *testing.T) {
 					}
 				}
 				focus("OK button")
-				a.ui.handle(interaction.Key{Name: "enter"})
+				a.ui.handle(internalui.Key{Name: "enter"})
 				finishPersistence(t, a, action == "failed save")
 				if action == "failed save" {
 					if !a.ui.active || !strings.HasPrefix(voice.messages[len(voice.messages)-1], "Could not save settings:") {
 						t.Fatal("failed save lost the draft", voice.messages)
 					}
-					a.ui.handle(interaction.Key{Name: "escape"})
+					a.ui.handle(internalui.Key{Name: "escape"})
 				}
 			}
 			voice.messages = nil

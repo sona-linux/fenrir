@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"git.stormux.org/storm/fenrir/internal/control"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func TestApplicationAliasesShellCheck(t *testing.T) {
@@ -131,17 +131,17 @@ func TestApplicationsMenuCopiesAliasWithoutSelecting(t *testing.T) {
 	a, voice := persistenceApplication(t, true)
 	overrideRead(t, a, overrideScreen(1, "ninjam"))
 	a.openApplications()
-	a.ui.handle(interaction.Key{Name: "tab"})
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "tab"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if got := voice.messages[len(voice.messages)-1]; got != "Default has no application alias" {
 		t.Fatal(got)
 	}
-	a.ui.handle(interaction.Key{Name: "tab", Shift: true})
+	a.ui.handle(internalui.Key{Name: "tab", Shift: true})
 	// Use the list's prefix search, then Tab to the copy button.
-	a.ui.handle(interaction.Key{Text: "n"})
-	a.ui.handle(interaction.Key{Text: "i"})
-	a.ui.handle(interaction.Key{Name: "tab"})
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Text: "n"})
+	a.ui.handle(internalui.Key{Text: "i"})
+	a.ui.handle(internalui.Key{Name: "tab"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if !a.ui.active || len(a.overrides) != 0 {
 		t.Fatal("copy closed menu or selected an override")
 	}
@@ -149,5 +149,5 @@ func TestApplicationsMenuCopiesAliasWithoutSelecting(t *testing.T) {
 	if !ok || text != applicationAlias("ninjam", "") {
 		t.Fatal("wrong clipboard contents", text)
 	}
-	a.ui.handle(interaction.Key{Name: "escape"})
+	a.ui.handle(internalui.Key{Name: "escape"})
 }

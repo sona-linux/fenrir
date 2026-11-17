@@ -428,7 +428,7 @@ msgid "Canada"
 msgstr "Canadá"
 
 #: internal/app/application_overrides.go:368
-#: internal/preferences/settings.go:103 internal/preferences/settings.go:96
+#: internal/preferences/settings.go:104 internal/preferences/settings.go:97
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr "Cancelar"
@@ -590,7 +590,7 @@ msgstr "Falha ao importar a área de transferência"
 msgid "Clipboard sync"
 msgstr "Sincronização da área de transferência"
 
-#: internal/app/internal_ui.go:214
+#: internal/app/internal_ui.go:219
 msgid "Clipboard text unavailable"
 msgstr "Texto da área de transferência indisponível"
 
@@ -699,7 +699,7 @@ msgstr "Biscoito"
 msgid "Cool"
 msgstr "Legal"
 
-#: internal/app/internal_ui.go:222
+#: internal/app/internal_ui.go:227
 msgid "Copied"
 msgstr "Copiado"
 
@@ -711,7 +711,7 @@ msgstr "Copiar alias para a área de transferência"
 msgid "Copy and cut are unavailable for password fields"
 msgstr "Copiar e recortar não estão disponíveis em campos de senha"
 
-#: internal/app/internal_ui.go:220
+#: internal/app/internal_ui.go:225
 msgid "Copy failed"
 msgstr "Falha ao copiar"
 
@@ -845,7 +845,7 @@ msgstr "Pudim"
 msgid "Custom"
 msgstr "Personalizado"
 
-#: internal/app/internal_ui.go:225
+#: internal/app/internal_ui.go:230
 msgid "Cut"
 msgstr "Recortado"
 
@@ -1019,11 +1019,11 @@ msgstr "Elefante"
 msgid "Elf"
 msgstr "Elfo"
 
-#: internal/emoji/catalog.go:25
+#: internal/emoji/catalog.go:26
 msgid "Emoji"
 msgstr "Emoji"
 
-#: internal/command/descriptions.go:55 internal/emoji/catalog.go:13
+#: internal/command/descriptions.go:55 internal/emoji/catalog.go:14
 msgid "Emoji Menu"
 msgstr "Menu de emojis"
 
@@ -1120,7 +1120,7 @@ msgstr "Fada"
 msgid "Fallen Leaf"
 msgstr "Folhas caídas"
 
-#: internal/command/descriptions.go:57 internal/preferences/settings.go:38
+#: internal/command/descriptions.go:57 internal/preferences/settings.go:39
 msgid "Fenrir Menu"
 msgstr "Menu do Fenrir"
 
@@ -1990,7 +1990,7 @@ msgstr "Não no Modo de Janela"
 msgid "Notifications"
 msgstr "Notificações"
 
-#: internal/preferences/settings.go:102 internal/preferences/settings.go:96
+#: internal/preferences/settings.go:103 internal/preferences/settings.go:97
 msgid "OK"
 msgstr "OK"
 
@@ -2977,7 +2977,7 @@ msgstr "Televisão"
 msgid "Tennis ball"
 msgstr "Bola de tênis"
 
-#: internal/preferences/settings.go:86
+#: internal/preferences/settings.go:87
 msgid "Test synthesizer"
 msgstr "Testar sintetizador"
 
@@ -4306,7 +4306,7 @@ msgstr "{0} botão"
 msgid "{0} characters"
 msgstr "{0} caracteres"
 
-#: internal/app/internal_ui.go:139
+#: internal/app/internal_ui.go:144
 msgid "{0} closed"
 msgstr "{0} fechado"
 

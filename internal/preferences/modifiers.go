@@ -10,7 +10,7 @@ import (
 
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 type modifierOption struct{ name, Label string }
@@ -53,8 +53,8 @@ func modifierChecked(names []string, name string) bool {
 	return false
 }
 
-func modifierControls(settings config.Settings) []interaction.Control {
-	var controls []interaction.Control
+func modifierControls(settings config.Settings) []internalui.Control {
+	var controls []internalui.Control
 	for _, role := range []struct {
 		id, Label string
 		names     []string
@@ -67,13 +67,13 @@ func modifierControls(settings config.Settings) []interaction.Control {
 			options = append(options, modifierOption{name: "KEY_COMPOSE", Label: "Compose"})
 		}
 		for _, option := range options {
-			controls = append(controls, interaction.Control{ID: role.id + option.name, Label: option.Label, Group: role.Label, Kind: interaction.CheckBox, Checked: modifierChecked(role.names, option.name)})
+			controls = append(controls, internalui.Control{ID: role.id + option.name, Label: option.Label, Group: role.Label, Kind: internalui.CheckBox, Checked: modifierChecked(role.names, option.name)})
 		}
 	}
 	return controls
 }
 
-func selectedModifiers(values map[string]interaction.Control, prefix string, names []string, options []modifierOption) ([]string, bool, error) {
+func selectedModifiers(values map[string]internalui.Control, prefix string, names []string, options []modifierOption) ([]string, bool, error) {
 	selected := slices.Clone(names)
 	changed := false
 	for _, option := range options {
@@ -94,7 +94,7 @@ func selectedModifiers(values map[string]interaction.Control, prefix string, nam
 	return selected, changed, nil
 }
 
-func modifierSettings(values map[string]interaction.Control, base *config.Settings) error {
+func modifierSettings(values map[string]internalui.Control, base *config.Settings) error {
 	reader, changed, err := selectedModifiers(values, "fenrir_key.", readerNames(*base), modifierOptions)
 	if err != nil {
 		return err

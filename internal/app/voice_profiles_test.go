@@ -6,9 +6,9 @@ import (
 	"errors"
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/preferences"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	"git.stormux.org/storm/screenreader-common/voiceprofiles"
 	"os"
 	"path/filepath"
@@ -26,23 +26,23 @@ func TestVoiceProfileMenuAddCancelPersistAndRemove(t *testing.T) {
 		if !a.ui.session.FocusControl("voice-profiles", id) {
 			t.Fatal("missing profile control", id)
 		}
-		a.ui.handle(interaction.Key{Name: "enter"})
+		a.ui.handle(internalui.Key{Name: "enter"})
 	}
 	activate("add")
 	if c, _ := a.ui.session.FocusedControl(); c.ID != "name" {
 		t.Fatal(c)
 	}
-	a.ui.handle(interaction.Key{Text: "Discarded"})
-	a.ui.handle(interaction.Key{Name: "escape"})
+	a.ui.handle(internalui.Key{Text: "Discarded"})
+	a.ui.handle(internalui.Key{Name: "escape"})
 	if !a.ui.active || a.ui.session.Values()["voice-profiles.profiles"].ID != "" {
 		t.Fatal("child cancel changed catalog or closed menu")
 	}
 	activate("add")
-	a.ui.handle(interaction.Key{Text: "Reading"})
+	a.ui.handle(internalui.Key{Text: "Reading"})
 	a.ui.session.FocusControl(voiceprofiles.PageID, "rate")
-	a.ui.handle(interaction.Key{Name: "right"})
+	a.ui.handle(internalui.Key{Name: "right"})
 	a.ui.session.FocusControl(voiceprofiles.PageID, "save")
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("child dialog saved before parent confirmation", err)
 	}
@@ -50,9 +50,9 @@ func TestVoiceProfileMenuAddCancelPersistAndRemove(t *testing.T) {
 	if a.ui.session.Values()[voiceprofiles.PageID+".rate"].Number != 10 {
 		t.Fatal("rate did not survive add")
 	}
-	a.ui.handle(interaction.Key{Name: "escape"})
+	a.ui.handle(internalui.Key{Name: "escape"})
 	a.ui.session.FocusControl("presentation", "ok")
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	finishPersistence(t, a, false)
 	loaded, _, err := config.Load(path, nil)
 	if err != nil || len(loaded.VoiceProfiles.Profiles) != 1 || loaded.VoiceProfiles.Profiles[0].Name != "Reading" {
@@ -62,7 +62,7 @@ func TestVoiceProfileMenuAddCancelPersistAndRemove(t *testing.T) {
 	receiveUi(t, a.ui)
 	activate("remove")
 	a.ui.session.FocusControl("presentation", "ok")
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	finishPersistence(t, a, false)
 	loaded, _, err = config.Load(path, nil)
 	if err != nil || len(loaded.VoiceProfiles.Profiles) != 0 {
@@ -172,7 +172,7 @@ func TestCancelledProfileDiscoveryCannotReplaceNewerEditor(t *testing.T) {
 	}
 	a.ui.manageProfiles("add-profile", a.ui.session, draft, preferences.Discovery{Driver: "dectalk"}, restore)
 	<-requests
-	a.ui.handle(interaction.Key{Name: "escape"})
+	a.ui.handle(internalui.Key{Name: "escape"})
 	draft.Presentation.Speech.Rate = 20
 	a.ui.manageProfiles("add-profile", a.ui.session, draft, preferences.Discovery{Driver: "dectalk"}, restore)
 	<-requests
@@ -246,17 +246,17 @@ func TestVoiceProfileEditorPreviewsAndRestoresParentDraft(t *testing.T) {
 	if !a.ui.session.FocusControl("voice-profiles", "add") {
 		t.Fatal("missing Add Voice Profile")
 	}
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	a.ui.session.FocusControl(voiceprofiles.PageID, "rate")
-	a.ui.handle(interaction.Key{Name: "right"})
+	a.ui.handle(internalui.Key{Name: "right"})
 	if got := lastParameters(t, voice); got.Rate != 10 {
 		t.Fatal("profile rate was not previewed", got)
 	}
 	// Module changes use the same silent preparation as ordinary settings.
 	control := a.ui.session.Values()[voiceprofiles.PageID+".module"]
-	control.Choices = append(control.Choices, interaction.Choice{ID: "fixture", Label: "fixture", Literal: true})
+	control.Choices = append(control.Choices, internalui.Choice{ID: "fixture", Label: "fixture", Literal: true})
 	a.ui.session.ReplaceChoices(voiceprofiles.PageID, "module", control.Choices, "fixture")
-	a.ui.handle(interaction.Key{Name: "tab"})
+	a.ui.handle(internalui.Key{Name: "tab"})
 	if got := <-prepared; got.Module != "fixture" {
 		t.Fatal("profile module was not previewed", got)
 	}
@@ -264,7 +264,7 @@ func TestVoiceProfileEditorPreviewsAndRestoresParentDraft(t *testing.T) {
 	if a.settings.live.Presentation.Speech.Rate != 0 || a.settings.live.Presentation.Speech.Module != "" {
 		t.Fatal("preview committed the profile")
 	}
-	a.ui.handle(interaction.Key{Name: "escape"})
+	a.ui.handle(internalui.Key{Name: "escape"})
 	if got := lastParameters(t, voice); got.Rate != 0 {
 		t.Fatal("cancel did not restore parent rate", got)
 	}
@@ -279,16 +279,16 @@ func TestNewVoiceProfileCanBeConfirmedOnItsTabAndSelectedImmediately(t *testing.
 	a.openSettings()
 	receiveUi(t, a.ui)
 	a.ui.session.FocusControl("voice-profiles", "add")
-	a.ui.handle(interaction.Key{Name: "enter"})
-	a.ui.handle(interaction.Key{Text: "Reading"})
+	a.ui.handle(internalui.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Text: "Reading"})
 	a.ui.session.FocusControl(voiceprofiles.PageID, "rate")
-	a.ui.handle(interaction.Key{Name: "right"})
+	a.ui.handle(internalui.Key{Name: "right"})
 	a.ui.session.FocusControl(voiceprofiles.PageID, "save")
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if !a.ui.session.FocusControl("voice-profiles", "ok") {
 		t.Fatal("profile tab has no way to confirm its changes")
 	}
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	finishPersistence(t, a, false)
 	loaded, _, err := config.Load(path, nil)
 	if err != nil || len(loaded.VoiceProfiles.Profiles) != 1 || len(a.settings.live.VoiceProfiles.Profiles) != 1 {
@@ -314,7 +314,7 @@ func TestUseVoiceProfilePreviewsWithoutCommittingPrimary(t *testing.T) {
 	a.openSettings()
 	receiveUi(t, a.ui)
 	a.ui.session.FocusControl("voice-profiles", "use")
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if got := <-prepared; got.Module != "fixture" {
 		t.Fatal("Use Voice Profile did not preview the module", got)
 	}
@@ -325,7 +325,7 @@ func TestUseVoiceProfilePreviewsWithoutCommittingPrimary(t *testing.T) {
 	if a.settings.live.Presentation.Speech.Module != "" {
 		t.Fatal("Use Voice Profile committed before parent confirmation")
 	}
-	a.ui.handle(interaction.Key{Name: "escape"})
+	a.ui.handle(internalui.Key{Name: "escape"})
 	if got := <-prepared; got.Module != "" {
 		t.Fatal("menu Cancel did not restore its original module", got)
 	}

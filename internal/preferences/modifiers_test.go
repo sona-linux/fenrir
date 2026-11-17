@@ -9,16 +9,16 @@ import (
 	"testing"
 
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
-func focusModifier(t *testing.T, s *interaction.Session, id string) {
+func focusModifier(t *testing.T, s *internalui.Session, id string) {
 	t.Helper()
 	for range 40 {
 		if control, ok := s.FocusedControl(); ok && control.ID == id {
 			return
 		}
-		s.Handle(interaction.Key{Name: "tab"})
+		s.Handle(internalui.Key{Name: "tab"})
 	}
 	t.Fatal("could not focus", id)
 }
@@ -35,17 +35,17 @@ func TestModifierCheckboxesRejectConflictAndSaveSelections(t *testing.T) {
 		}
 		for _, role := range []string{"fenrir_key.", "script_key."} {
 			control := session.Values()["keyboard."+role+key]
-			if control.Kind != interaction.CheckBox || control.Checked != (role == "fenrir_key.") {
+			if control.Kind != internalui.CheckBox || control.Checked != (role == "fenrir_key.") {
 				t.Fatal(control)
 			}
 		}
 		focusModifier(t, session, "script_key."+key)
-		session.Handle(interaction.Key{Name: "space"})
+		session.Handle(internalui.Key{Name: "space"})
 		if _, err := Settings(session, base); err == nil {
 			t.Fatal("overlapping checkbox roles saved", key)
 		}
 		focusModifier(t, session, "fenrir_key."+key)
-		session.Handle(interaction.Key{Name: "space"})
+		session.Handle(internalui.Key{Name: "space"})
 		if _, err := Settings(session, base); err == nil {
 			t.Fatal("all reader keys unchecked accepted")
 		}
@@ -54,7 +54,7 @@ func TestModifierCheckboxesRejectConflictAndSaveSelections(t *testing.T) {
 			replacement = "KEY_CAPSLOCK"
 		}
 		focusModifier(t, session, "fenrir_key."+replacement)
-		session.Handle(interaction.Key{Name: "space"})
+		session.Handle(internalui.Key{Name: "space"})
 		draft, err := Settings(session, base)
 		if err != nil || !modifierChecked(draft.General.ScriptKeys, key) || !modifierChecked(draft.Keyboard.FenrirKeys, replacement) || modifierChecked(draft.Keyboard.FenrirKeys, key) {
 			t.Fatal(draft.Keyboard, draft.General, err)

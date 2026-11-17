@@ -15,9 +15,9 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/fenrir/internal/screen"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func TestQuickAttributesChoicesMenuCancelSaveAndRestart(t *testing.T) {
@@ -57,7 +57,7 @@ func TestQuickAttributesChoicesMenuCancelSaveAndRestart(t *testing.T) {
 	if control.Choices[control.Selected].ID != "both" {
 		t.Fatal("menu lost quick choice", control)
 	}
-	ui.handle(interaction.Key{Name: "escape"})
+	ui.handle(internalui.Key{Name: "escape"})
 	saved, _, err := config.Load(path, nil)
 	if err != nil || saved.Reading.Attributes != "none" {
 		t.Fatal("cancel saved choice", saved.Reading, err)
@@ -174,7 +174,7 @@ func TestMenuAttributesAppliesOnlyAfterSuccessfulSave(t *testing.T) {
 			step := 0
 			keys.poll = func(_ bool, handle func(input.Decision)) error {
 				step++
-				key := func(name string) { handle(input.Decision{UI: &interaction.Key{Name: name}}) }
+				key := func(name string) { handle(input.Decision{UI: &internalui.Key{Name: name}}) }
 				switch step {
 				case 1:
 					handle(input.Decision{Command: command.FenrirMenu})

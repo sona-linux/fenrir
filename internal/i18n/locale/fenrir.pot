@@ -417,7 +417,7 @@ msgstr ""
 msgid "Canada"
 msgstr ""
 
-#: internal/app/application_overrides.go:368 internal/preferences/settings.go:103 internal/preferences/settings.go:96 screenreader-common/voiceprofiles/editor.go
+#: internal/app/application_overrides.go:368 internal/preferences/settings.go:104 internal/preferences/settings.go:97 screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr ""
 
@@ -577,7 +577,7 @@ msgstr ""
 msgid "Clipboard sync"
 msgstr ""
 
-#: internal/app/internal_ui.go:214
+#: internal/app/internal_ui.go:219
 msgid "Clipboard text unavailable"
 msgstr ""
 
@@ -685,7 +685,7 @@ msgstr ""
 msgid "Cool"
 msgstr ""
 
-#: internal/app/internal_ui.go:222
+#: internal/app/internal_ui.go:227
 msgid "Copied"
 msgstr ""
 
@@ -697,7 +697,7 @@ msgstr ""
 msgid "Copy and cut are unavailable for password fields"
 msgstr ""
 
-#: internal/app/internal_ui.go:220
+#: internal/app/internal_ui.go:225
 msgid "Copy failed"
 msgstr ""
 
@@ -825,7 +825,7 @@ msgstr ""
 msgid "Custom"
 msgstr ""
 
-#: internal/app/internal_ui.go:225
+#: internal/app/internal_ui.go:230
 msgid "Cut"
 msgstr ""
 
@@ -997,11 +997,11 @@ msgstr ""
 msgid "Elf"
 msgstr ""
 
-#: internal/emoji/catalog.go:25
+#: internal/emoji/catalog.go:26
 msgid "Emoji"
 msgstr ""
 
-#: internal/command/descriptions.go:55 internal/emoji/catalog.go:13
+#: internal/command/descriptions.go:55 internal/emoji/catalog.go:14
 msgid "Emoji Menu"
 msgstr ""
 
@@ -1085,7 +1085,7 @@ msgstr ""
 msgid "Fallen Leaf"
 msgstr ""
 
-#: internal/command/descriptions.go:57 internal/preferences/settings.go:38
+#: internal/command/descriptions.go:57 internal/preferences/settings.go:39
 msgid "Fenrir Menu"
 msgstr ""
 
@@ -1941,7 +1941,7 @@ msgstr ""
 msgid "Notifications"
 msgstr ""
 
-#: internal/preferences/settings.go:102 internal/preferences/settings.go:96
+#: internal/preferences/settings.go:103 internal/preferences/settings.go:97
 msgid "OK"
 msgstr ""
 
@@ -2921,7 +2921,7 @@ msgstr ""
 msgid "Tennis ball"
 msgstr ""
 
-#: internal/preferences/settings.go:86
+#: internal/preferences/settings.go:87
 msgid "Test synthesizer"
 msgstr ""
 
@@ -4177,7 +4177,7 @@ msgstr ""
 msgid "{0} characters"
 msgstr ""
 
-#: internal/app/internal_ui.go:139
+#: internal/app/internal_ui.go:144
 msgid "{0} closed"
 msgstr ""
 

@@ -5,7 +5,7 @@ package preferences
 
 import (
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	"testing"
 )
 
@@ -25,7 +25,7 @@ func TestApplicationSettingsOnlyExposeRestorableControls(t *testing.T) {
 		t.Fatal("voice control missing")
 	}
 	tabToControl(t, session, "speech.rate")
-	session.Handle(interaction.Key{Name: "up"})
+	session.Handle(internalui.Key{Name: "up"})
 	saved, err := ApplicationSettings(session, base)
 	if err != nil || saved.Presentation.Speech.Rate != base.Presentation.Speech.Rate+10 || saved.Keyboard.Layout != base.Keyboard.Layout {
 		t.Fatal(saved, err)

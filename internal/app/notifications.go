@@ -15,10 +15,10 @@ import (
 
 	"git.stormux.org/storm/fenrir/internal/diagnostic"
 	"git.stormux.org/storm/fenrir/internal/i18n"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/notifications"
 	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/screenreader-common/datetime"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 const notificationLimit = notifications.Limit
@@ -182,10 +182,10 @@ func (a *application) openNotifications() {
 		timestamp, _ := datetime.FormatTime(a.settings.live.Presentation.DateTime.TimeFormat, entry.received)
 		items = append(items, entry.text+" "+timestamp)
 	}
-	session, err := interaction.NewSession(interaction.Form{Type: interaction.TabForm, Title: "Notifications", Tabs: []interaction.Tab{
-		{ID: "notifications", Label: "Notifications", Controls: []interaction.Control{
-			{ID: "history", Label: "Notifications", Kind: interaction.List, Items: items, Action: "repeat_notification"},
-			{ID: "close", Label: "Close", Kind: interaction.Button, Action: "cancel"},
+	session, err := newInternalUISession(internalui.Form{Type: internalui.TabForm, Title: "Notifications", Tabs: []internalui.Tab{
+		{ID: "notifications", Label: "Notifications", Controls: []internalui.Control{
+			{ID: "history", Label: "Notifications", Kind: internalui.List, Items: items, Action: "repeat_notification"},
+			{ID: "close", Label: "Close", Kind: internalui.Button, Action: "cancel"},
 		}},
 	}})
 	if err != nil {
@@ -196,9 +196,9 @@ func (a *application) openNotifications() {
 		a.ui.failed("Could not open Notifications: {0}", err)
 		return
 	}
-	session.Handle(interaction.Key{Name: "tab"})
+	session.Handle(internalui.Key{Name: "tab"})
 	a.ui.session = session
-	a.ui.action = func(action string, session *interaction.Session) {
+	a.ui.action = func(action string, session *internalui.Session) {
 		if action == "repeat_notification" {
 			control := session.Values()["notifications.history"]
 			a.present(control.Items[control.Selected], "")

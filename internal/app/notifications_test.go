@@ -20,8 +20,8 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/control"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/presentation"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func TestNotificationSoundCooldownBoundaryAndConcurrentAdmission(t *testing.T) {
@@ -289,28 +289,28 @@ func TestNotificationHistoryTimesNavigationAndNewArrivals(t *testing.T) {
 		if !a.ui.active || a.ui.session == nil || !strings.HasSuffix(voice.messages[len(voice.messages)-1], "You are transmatting "+trial.first) {
 			t.Fatal("history did not open at newest entry", trial, voice.messages)
 		}
-		a.ui.handle(interaction.Key{Name: "down"})
-		a.ui.handle(interaction.Key{Name: "enter"})
+		a.ui.handle(internalui.Key{Name: "down"})
+		a.ui.handle(internalui.Key{Name: "enter"})
 		if got := voice.messages[len(voice.messages)-1]; got != "Hello world "+trial.second {
 			t.Fatal("history order, repeat or received time", trial, got)
 		}
-		a.ui.handle(interaction.Key{Name: "tab"})
+		a.ui.handle(internalui.Key{Name: "tab"})
 		control, _ := a.ui.session.FocusedControl()
 		if control.ID != "close" {
 			t.Fatal("Tab could not reach Close", control)
 		}
-		a.ui.handle(interaction.Key{Name: "tab", Shift: true})
+		a.ui.handle(internalui.Key{Name: "tab", Shift: true})
 		control, _ = a.ui.session.FocusedControl()
 		if control.ID != "history" {
 			t.Fatal("Shift+Tab could not return to list", control)
 		}
-		a.ui.handle(interaction.Key{Name: "escape"})
+		a.ui.handle(internalui.Key{Name: "escape"})
 		if a.ui.active || keys.captures[len(keys.captures)-1] {
 			t.Fatal("history did not release capture")
 		}
 	}
 	a.openNotifications()
-	a.ui.handle(interaction.Key{Name: "down"})
+	a.ui.handle(internalui.Key{Name: "down"})
 	selected := a.ui.session.Values()["notifications.history"]
 	a.notify("New arrival", time.Now())
 	if got := a.ui.session.Values()["notifications.history"]; !reflect.DeepEqual(got, selected) {
@@ -321,8 +321,8 @@ func TestNotificationHistoryTimesNavigationAndNewArrivals(t *testing.T) {
 	if !strings.Contains(voice.messages[len(voice.messages)-1], "New arrival") {
 		t.Fatal("reopened history missed arrival")
 	}
-	a.ui.handle(interaction.Key{Name: "tab"})
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Name: "tab"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if a.ui.active {
 		t.Fatal("Close button did not close history")
 	}

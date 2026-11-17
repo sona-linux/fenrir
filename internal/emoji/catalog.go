@@ -6,33 +6,34 @@
 package emoji
 
 import (
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/fenrir/internal/i18n"
 	commonemoji "git.stormux.org/storm/screenreader-common/emoji"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 const MenuTitle = "Emoji Menu"
 
 // NewSession builds an independent draft. Search is local to each category;
 // the first All tab searches the complete catalog.
-func NewSession() (*interaction.Session, error) {
-	form := interaction.Form{Type: interaction.TabForm, Title: MenuTitle}
+func NewSession() (*internalui.Session, error) {
+	form := internalui.Form{Type: internalui.TabForm, Title: MenuTitle}
 	for _, tab := range commonemoji.PickerTabs() {
-		choices := make([]interaction.Choice, len(tab.Entries))
+		choices := make([]internalui.Choice, len(tab.Entries))
 		for index, entry := range tab.Entries {
-			choices[index] = interaction.Choice{ID: entry.ID, Label: entry.Label}
+			choices[index] = internalui.Choice{ID: entry.ID, Label: entry.Label}
 		}
-		form.Tabs = append(form.Tabs, interaction.Tab{ID: tab.ID, Label: tab.Label, Controls: []interaction.Control{{
-			ID: "emoji", Label: "Emoji", Kind: interaction.Grid, Choices: choices, Columns: commonemoji.PickerColumns, Action: "copy_emoji",
+		form.Tabs = append(form.Tabs, internalui.Tab{ID: tab.ID, Label: tab.Label, Controls: []internalui.Control{{
+			ID: "emoji", Label: "Emoji", Kind: internalui.Grid, Choices: choices, Columns: commonemoji.PickerColumns, Action: "copy_emoji",
 		}}})
 	}
-	return interaction.NewSession(form)
+	return internalui.NewSession(form, internalui.Messages{Translate: i18n.T})
 }
 
 // Selection returns the selected Unicode sequence and readable name. It never
 // returns a selection from another tab or from an empty search.
-func Selection(session *interaction.Session) (string, string, bool) {
+func Selection(session *internalui.Session) (string, string, bool) {
 	control, ok := session.FocusedControl()
-	if !ok || control.Kind != interaction.Grid || control.Selected < 0 || control.Selected >= len(control.Choices) {
+	if !ok || control.Kind != internalui.Grid || control.Selected < 0 || control.Selected >= len(control.Choices) {
 		return "", "", false
 	}
 	choice := control.Choices[control.Selected]

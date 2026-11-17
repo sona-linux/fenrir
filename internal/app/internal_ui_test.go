@@ -30,8 +30,8 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/screen"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func settingsUiApplication(t *testing.T, keys *fakeKeys, voice *fakeVoice, path string) *application {
@@ -70,12 +70,12 @@ func TestSettingsMenuCancelSaveAndReopen(t *testing.T) {
 				t.Fatal(ui.active, voice.messages)
 			}
 			tabToControl(t, ui, "speech.rate")
-			ui.handle(interaction.Key{Name: "up"})
+			ui.handle(internalui.Key{Name: "up"})
 			if action == "escape" {
-				ui.handle(interaction.Key{Name: "escape"})
+				ui.handle(internalui.Key{Name: "escape"})
 			} else {
 				tabToControl(t, ui, map[string]string{"save": "ok", "cancel": "cancel"}[action])
-				ui.handle(interaction.Key{Name: "enter"})
+				ui.handle(internalui.Key{Name: "enter"})
 				if action == "save" {
 					finishPersistence(t, a, false)
 				}
@@ -130,7 +130,7 @@ func TestMenuSoundVolumeAppliesOnlyAfterSuccessfulSave(t *testing.T) {
 			step := 0
 			keys.poll = func(_ bool, handle func(input.Decision)) error {
 				step++
-				key := func(name string, shift bool) { handle(input.Decision{UI: &interaction.Key{Name: name, Shift: shift}}) }
+				key := func(name string, shift bool) { handle(input.Decision{UI: &internalui.Key{Name: name, Shift: shift}}) }
 				switch step {
 				case 1:
 					handle(input.Decision{Command: command.FenrirMenu})
@@ -203,8 +203,8 @@ func TestMenuSaveFailureRetainsEditsAndCapture(t *testing.T) {
 	ui := a.ui
 	ui.openSettings(config.Defaults(), path)
 	receiveUi(t, ui)
-	ui.handle(interaction.Key{Name: "tab"})
-	ui.handle(interaction.Key{Name: "space"}) // Speech enabled false.
+	ui.handle(internalui.Key{Name: "tab"})
+	ui.handle(internalui.Key{Name: "space"}) // Speech enabled false.
 	other := config.Defaults()
 	other.Presentation.Speech.Rate = 12
 	if err := config.Save(path, other); err != nil {
@@ -219,7 +219,7 @@ func TestMenuSaveFailureRetainsEditsAndCapture(t *testing.T) {
 	if !strings.Contains(voice.messages[len(voice.messages)-1], "settings changed") {
 		t.Fatal(voice.messages)
 	}
-	ui.handle(interaction.Key{Name: "escape"})
+	ui.handle(internalui.Key{Name: "escape"})
 	settings, _, err := config.Load(path, nil)
 	if err != nil || settings.Presentation.Speech.Rate != 12 {
 		t.Fatal("external edit overwritten", settings, err)
@@ -251,7 +251,7 @@ func TestInternalUICloseUsesTitleWithoutLoadedSessionAndOnlyOnce(t *testing.T) {
 		if _, err := ui.begin(title); err != nil {
 			t.Fatal(err)
 		}
-		ui.handle(interaction.Key{Name: "escape"})
+		ui.handle(internalui.Key{Name: "escape"})
 		ui.close()
 		if ui.active || !reflect.DeepEqual(voice.messages, []string{title + " closed"}) || !reflect.DeepEqual(keys.captures, []bool{true, false}) {
 			t.Fatal(title, ui.active, voice.messages, keys.captures)
@@ -285,7 +285,7 @@ func TestMenuSuppressesBackgroundScreenAndRestoresCommands(t *testing.T) {
 		}
 		if step == 2 {
 			handle(input.Decision{Command: command.PassNext}) // Blocked while UI owns input.
-			handle(input.Decision{UI: &interaction.Key{Name: "escape"}, Interrupt: true})
+			handle(input.Decision{UI: &internalui.Key{Name: "escape"}, Interrupt: true})
 			handle(input.Decision{Command: command.CurrentLine, Interrupt: true})
 			handle(input.Decision{Command: command.Quit})
 		}
@@ -355,7 +355,7 @@ func tabToControl(t *testing.T, ui *internalUI, id string) {
 		if control, ok := ui.session.FocusedControl(); ok && control.ID == id {
 			return
 		}
-		ui.handle(interaction.Key{Name: "tab"})
+		ui.handle(internalui.Key{Name: "tab"})
 	}
 	t.Fatalf("control %s not reached with Tab", id)
 }
