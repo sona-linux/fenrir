@@ -27,33 +27,33 @@ import (
 
 func TestProgressIndependentOfAutomaticReadingAndTypingEcho(t *testing.T) {
 	r := New()
-	r.Configure_progress(true)
+	r.ConfigureProgress(true)
 	r.Configure(false, false)
 	before, after := fixture("Download 20%", ""), fixture("Download 30%", "")
 	r.Update(before)
-	if _, ok := r.Next_progress(time.Now()); ok {
+	if _, ok := r.NextProgress(time.Now()); ok {
 		t.Fatal("initial screen")
 	}
 	if output := r.Update(after); len(output) != 0 {
 		t.Fatal("enabled autoread")
 	}
-	if value, ok := r.Next_progress(time.Now()); !ok || value != 30 {
+	if value, ok := r.NextProgress(time.Now()); !ok || value != 30 {
 		t.Fatal(value, ok)
 	}
-	r.Configure_progress(false)
+	r.ConfigureProgress(false)
 	r.Update(fixture("Download 40%", ""))
-	if _, ok := r.Next_progress(time.Now().Add(time.Second)); ok {
+	if _, ok := r.NextProgress(time.Now().Add(time.Second)); ok {
 		t.Fatal("disabled progress")
 	}
-	r.Configure_progress(true)
+	r.ConfigureProgress(true)
 	// Typing a percentage must stay silent even when key echo is disabled.
-	r.Configure_echo(false, false, false)
+	r.ConfigureEcho(false, false, false)
 	before, after = fixture("50", ""), fixture("50%", "")
 	before.X, after.X = 2, 3
 	r.Update(before)
-	r.Note_input(true, true, false)
+	r.NoteInput(true, true, false)
 	r.Update(after)
-	if _, ok := r.Next_progress(time.Now().Add(2 * time.Second)); ok || r.Progress_active() {
+	if _, ok := r.NextProgress(time.Now().Add(2 * time.Second)); ok || r.ProgressActive() {
 		t.Fatal("typing recognized as progress")
 	}
 }
@@ -62,8 +62,8 @@ func TestProgressIgnoresDeletionButKeepsOtherRows(t *testing.T) {
 	for _, mode := range []string{"backspace", "delete", "word deletion", "background together", "background before edit", "passive change", "expired"} {
 		t.Run(mode, func(t *testing.T) {
 			r := New()
-			r.Configure_progress(true)
-			r.Configure_echo(false, false, false)
+			r.ConfigureProgress(true)
+			r.ConfigureEcho(false, false, false)
 			before, after := fixture("type 2% abc", "Download 20%"), fixture("type 2% ab", "Download 20%")
 			before.X, after.X = 11, 10
 			if mode == "delete" {
@@ -79,8 +79,8 @@ func TestProgressIgnoresDeletionButKeepsOtherRows(t *testing.T) {
 			}
 			r.Update(before)
 			if mode != "passive change" {
-				r.Note_input(true, false, false)
-				r.Note_deletion()
+				r.NoteInput(true, false, false)
+				r.NoteDeletion()
 				if mode == "expired" {
 					r.progressDeletionAt = time.Now().Add(-time.Second)
 				}
@@ -89,14 +89,14 @@ func TestProgressIgnoresDeletionButKeepsOtherRows(t *testing.T) {
 				update := fixture("type 2% abc", "Download 30%")
 				update.X = 11
 				r.Update(update)
-				if value, ok := r.Next_progress(time.Now()); !ok || value != 30 {
+				if value, ok := r.NextProgress(time.Now()); !ok || value != 30 {
 					t.Fatal("lost background output", value, ok)
 				}
 				after = fixture("type 2% ab", "Download 30%")
 				after.X = 10
 			}
 			output := r.Update(after)
-			value, ok := r.Next_progress(time.Now().Add(time.Second))
+			value, ok := r.NextProgress(time.Now().Add(time.Second))
 			switch mode {
 			case "background together":
 				if !ok || value != 30 {
@@ -111,7 +111,7 @@ func TestProgressIgnoresDeletionButKeepsOtherRows(t *testing.T) {
 					t.Fatal("deletion produced progress", value)
 				}
 			}
-			if mode == "backspace" && !reflect.DeepEqual(output, []presentation.Message{presentation.Character_message('c')}) {
+			if mode == "backspace" && !reflect.DeepEqual(output, []presentation.Message{presentation.CharacterMessage('c')}) {
 				t.Fatal("lost deletion speech", output)
 			}
 		})

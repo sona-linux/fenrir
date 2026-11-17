@@ -9,13 +9,13 @@ import (
 	"testing"
 )
 
-func laptop_router(t *testing.T) Router {
+func laptopRouter(t *testing.T) Router {
 	t.Helper()
-	layout, _, err := Load_bindings([]string{"../../config/keyboard/laptop.toml"})
+	layout, _, err := LoadBindings([]string{"../../config/keyboard/laptop.toml"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	router, err := New_router(layout)
+	router, err := NewRouter(layout)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,7 +24,7 @@ func laptop_router(t *testing.T) Router {
 
 func TestLaptopCapsLockModifier(t *testing.T) {
 	for _, releaseCapsFirst := range []bool{false, true} {
-		r := laptop_router(t)
+		r := laptopRouter(t)
 		for range 2 {
 			if got := r.Key(0, KeyCapsLock, 1, false, false); got.Forward || got.ToggleCapsLock {
 				t.Fatal(got)
@@ -50,7 +50,7 @@ func TestLaptopCapsLockModifier(t *testing.T) {
 			t.Fatal("Super became Fenrir", got)
 		}
 	}
-	desktop := desktop_router(t)
+	desktop := desktopRouter(t)
 	if got := desktop.Key(0, KeyCapsLock, 1, false, false); !got.Forward {
 		t.Fatal("desktop Caps Lock consumed", got)
 	}
@@ -66,7 +66,7 @@ func TestLaptopShiftCapsLockGesture(t *testing.T) {
 		for _, shiftFirst := range []bool{false, true} {
 			for _, releaseShiftFirst := range []bool{false, true} {
 				for _, extraKey := range []uint16{0, 22, KeyCtrl} {
-					r := laptop_router(t)
+					r := laptopRouter(t)
 					keys := []uint16{KeyCapsLock, shift}
 					if shiftFirst {
 						keys = []uint16{shift, KeyCapsLock}
@@ -103,12 +103,12 @@ func TestLaptopShiftCapsLockGesture(t *testing.T) {
 
 func TestCapsLockCapturePassAndRepair(t *testing.T) {
 	for _, mode := range []string{"capture", "pass", "repair", "drop", "reset"} {
-		r := laptop_router(t)
+		r := laptopRouter(t)
 		if mode == "capture" {
 			r.Capture(true)
 		}
 		if mode == "pass" {
-			r.Pass_next()
+			r.PassNext()
 		}
 		r.Key(0, KeyShift, 1, false, false)
 		got := r.Key(0, KeyCapsLock, 1, false, false)
@@ -131,16 +131,16 @@ func TestCapsLockCapturePassAndRepair(t *testing.T) {
 
 func TestLayoutModifierValidation(t *testing.T) {
 	for _, keys := range []string{`["UNKNOWN"]`, `["CAPSLOCK", "CAPSLOCK"]`} {
-		data := strings.Replace(string(desktop_data(t)), "version = 1", "version = 1\nfenrir_keys = "+keys, 1)
-		if _, err := Decode_bindings([]byte(data)); err == nil {
+		data := strings.Replace(string(desktopData(t)), "version = 1", "version = 1\nfenrir_keys = "+keys, 1)
+		if _, err := DecodeBindings([]byte(data)); err == nil {
 			t.Fatal("invalid modifier keys accepted", keys)
 		}
 	}
-	r := laptop_router(t)
-	if got := r.script_name(KeyCapsLock, false); got != "KEY_FENRIR" {
+	r := laptopRouter(t)
+	if got := r.scriptName(KeyCapsLock, false); got != "KEY_FENRIR" {
 		t.Fatal(got)
 	}
-	if got := r.script_name(KeyMeta, false); got == "KEY_FENRIR" {
+	if got := r.scriptName(KeyMeta, false); got == "KEY_FENRIR" {
 		t.Fatal(got)
 	}
 }

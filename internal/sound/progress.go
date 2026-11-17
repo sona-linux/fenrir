@@ -30,10 +30,10 @@ const progressGain = 1.03 * 1.02
 // Precompute integer percentages before opening the stream. Admission and the
 // audio callback only move pointers; fractional progress rounds to the nearest
 // percent. The cache is bounded to 101 short clips (about 1.6 MiB).
-func progress_clips() [101]*clip {
+func progressClips() [101]*clip {
 	var clips [101]*clip
 	for percentage := range clips {
-		clips[percentage] = progress_tone(float64(percentage))
+		clips[percentage] = progressTone(float64(percentage))
 	}
 	return clips
 }
@@ -41,12 +41,12 @@ func progress_clips() [101]*clip {
 // Match Cthulhu's NVDA-style tones: 110 * 2^(percent/25) Hz, clipped sine,
 // 40 ms padded to an integer cycle, 7000/32768 amplitude per channel. Generate
 // at its 44100 Hz rate, then interpolate onto our shared 48000 Hz stream.
-func progress_tone(percentage float64) *clip {
-	return progress_tone_shape(percentage, false)
+func progressTone(percentage float64) *clip {
+	return progressToneShape(percentage, false)
 }
 
 // The triangle variant shares progress's pitch, duration and resampling.
-func progress_tone_shape(percentage float64, triangle bool) *clip {
+func progressToneShape(percentage float64, triangle bool) *clip {
 	const sourceRate = tones.SampleRate
 	native := tones.Samples(tones.ProgressFrequency(percentage), 40, triangle)
 	count := len(native)
@@ -66,9 +66,9 @@ func progress_tone_shape(percentage float64, triangle bool) *clip {
 	return &clip{samples: samples}
 }
 
-// Play_progress coalesces progress separately from ordinary cues. Progress
+// PlayProgress coalesces progress separately from ordinary cues. Progress
 // never replaces startup/review sounds and never cuts a progress tone short.
-func (s *Service) Play_progress(percentage float64) bool {
+func (s *Service) PlayProgress(percentage float64) bool {
 	if s == nil || s.closed.Load() || s.finishing.Load() || math.IsNaN(percentage) || math.IsInf(percentage, 0) || percentage < 0 || percentage > 100 {
 		return false
 	}
@@ -80,17 +80,17 @@ func (s *Service) Play_progress(percentage float64) bool {
 	return true
 }
 
-// Discard_progress drops waiting tones after passive redraws or prompts while
+// DiscardProgress drops waiting tones after passive redraws or prompts while
 // letting the short tone already playing finish.
-func (s *Service) Discard_progress() {
+func (s *Service) DiscardProgress() {
 	if s != nil {
 		s.progress.Store(nil)
 	}
 }
 
-// Clear_progress drops pending/playing tones at input, menu capture, and
+// ClearProgress drops pending/playing tones at input, menu capture, and
 // session handoff without touching any ordinary sound cue.
-func (s *Service) Clear_progress() {
+func (s *Service) ClearProgress() {
 	if s == nil {
 		return
 	}

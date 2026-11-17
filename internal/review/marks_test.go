@@ -29,38 +29,38 @@ func TestMarksUnicodeReverseSingleMarkAndSessionRetirement(t *testing.T) {
 	snapshot := screen.Snapshot{Active: true, Terminal: 1, Rows: 2, Cols: 5, Cells: []rune("é界abcnext ")}
 	var review Review
 	review.Update(snapshot)
-	if got := review.Set_mark(); got.Text != "no review cursor" {
+	if got := review.SetMark(); got.Text != "no review cursor" {
 		t.Fatal(got)
 	}
 	review.Execute(command.CurrentChar)
-	if got := review.Set_mark(); got.Cue != presentation.PlaceStartMark {
+	if got := review.SetMark(); got.Cue != presentation.PlaceStartMark {
 		t.Fatal(got)
 	}
 	review.Execute(command.NextChar)
-	if text, ok := review.Marked_text(true); !ok || text != "é界" {
+	if text, ok := review.MarkedText(true); !ok || text != "é界" {
 		t.Fatal(text, ok)
 	}
-	if _, ok := review.Marked_text(false); ok {
+	if _, ok := review.MarkedText(false); ok {
 		t.Fatal("preview accepted one mark")
 	}
 	review.Execute(command.NextLine)
-	if got := review.Set_mark(); got.Cue != presentation.PlaceEndMark {
+	if got := review.SetMark(); got.Cue != presentation.PlaceEndMark {
 		t.Fatal(got)
 	}
-	if text, ok := review.Marked_text(false); !ok || text != "é界abc\nne" {
+	if text, ok := review.MarkedText(false); !ok || text != "é界abc\nne" {
 		t.Fatal(text, ok)
 	}
-	review.Clear_marks()
-	review.Set_mark()
+	review.ClearMarks()
+	review.SetMark()
 	review.Execute(command.Top)
 	review.Execute(command.LineStart)
-	review.Set_mark()
-	if text, ok := review.Marked_text(false); !ok || text != "é界abc\nne" {
+	review.SetMark()
+	if text, ok := review.MarkedText(false); !ok || text != "é界abc\nne" {
 		t.Fatal("reverse selection", text, ok)
 	}
 	snapshot.Generation++
 	review.Update(snapshot)
-	if _, ok := review.Marked_text(true); ok {
+	if _, ok := review.MarkedText(true); ok {
 		t.Fatal("marks survived screen replacement")
 	}
 }

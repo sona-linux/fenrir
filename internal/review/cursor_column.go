@@ -9,7 +9,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/i18n"
 )
 
-func (r *Review) cursor_column() string {
-	r.result.After.Text = r.cursor_scope() + i18n.T(" column number")
+func (r *Review) cursorColumn() string {
+	r.result.After.Text = r.cursorScope() + i18n.T(" column number")
 	return strconv.Itoa(r.x + 1)
 }

@@ -5,7 +5,7 @@ package review
 
 import "git.stormux.org/storm/fenrir/internal/i18n"
 
-func (r *Review) cursor_scope() string {
+func (r *Review) cursorScope() string {
 	if r.reviewing {
 		return i18n.T(" review cursor ")
 	}

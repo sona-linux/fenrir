@@ -15,10 +15,10 @@ import (
 
 // These operations run only after the shared credential and settings gates.
 // A save keeps its reply pending until the worker reports the actual disk result.
-func (a *application) remote_settings_request(text string, request control.Request) (string, bool) {
+func (a *application) remoteSettingsRequest(text string, request control.Request) (string, bool) {
 	verb, parameter, _ := strings.Cut(text, " ")
 	verb, parameter = strings.ToUpper(verb), strings.TrimSpace(parameter)
-	if a.saves_unavailable() && (verb == "SAVE" || verb == "SAVEAS") {
+	if a.savesUnavailable() && (verb == "SAVE" || verb == "SAVEAS") {
 		return "Save unavailable.", false
 	}
 	if a.overrideTransition {
@@ -28,25 +28,25 @@ func (a *application) remote_settings_request(text string, request control.Reque
 		return "Settings are busy; try again after the current operation", false
 	}
 	if verb == "SET" {
-		if err := a.check_application_remote(text); err != nil {
+		if err := a.checkApplicationRemote(text); err != nil {
 			return err.Error(), false
 		}
-		updated, err := remote_settings(a.effective_settings(), text)
+		updated, err := remoteSettings(a.effectiveSettings(), text)
 		if err != nil {
 			return err.Error(), false
 		}
-		if !same_speech_selection(updated.Presentation.Speech, a.settings.live.Presentation.Speech) {
+		if !sameSpeechSelection(updated.Presentation.Speech, a.settings.live.Presentation.Speech) {
 			if a.saver.busy || a.ui.active {
 				return "Settings are busy; try again after the current operation", false
 			}
-			a.change_speech(updated.Presentation.Speech, func(err error) {
+			a.changeSpeech(updated.Presentation.Speech, func(err error) {
 				response := ""
 				if err != nil {
 					response = err.Error()
 				} else {
-					response = a.apply_remote_settings(resolved_remote_selection(text, updated))
+					response = a.applyRemoteSettings(resolvedRemoteSelection(text, updated))
 				}
-				remote_reply(request.Reply, response)
+				remoteReply(request.Reply, response)
 			})
 			return "", true
 		}
@@ -57,31 +57,31 @@ func (a *application) remote_settings_request(text string, request control.Reque
 			return "Settings are busy; try again after the current operation", false
 		}
 	default:
-		return a.apply_remote_settings(text), false
+		return a.applyRemoteSettings(text), false
 	}
 	if verb != "SAVEAS" && parameter != "" {
 		return verb + " does not accept parameters", false
 	}
 	if verb == "RESET" {
-		updated, _, err := a.remote_reset_state()
+		updated, _, err := a.remoteResetState()
 		if err != nil {
 			return err.Error(), false
 		}
-		if !same_speech_selection(updated.Presentation.Speech, a.settings.live.Presentation.Speech) {
-			a.change_speech(updated.Presentation.Speech, func(err error) {
+		if !sameSpeechSelection(updated.Presentation.Speech, a.settings.live.Presentation.Speech) {
+			a.changeSpeech(updated.Presentation.Speech, func(err error) {
 				response := ""
 				if err != nil {
 					response = err.Error()
 				} else {
-					response = a.reset_remote_settings()
+					response = a.resetRemoteSettings()
 				}
-				remote_reply(request.Reply, response)
+				remoteReply(request.Reply, response)
 			})
 			return "", true
 		}
-		return a.reset_remote_settings(), false
+		return a.resetRemoteSettings(), false
 	}
-	path := a.settings_path()
+	path := a.settingsPath()
 	if verb == "SAVEAS" {
 		if a.overrideCurrent != nil {
 			return "SAVEAS is unavailable in application settings", false
@@ -96,7 +96,7 @@ func (a *application) remote_settings_request(text string, request control.Reque
 	if path == "" || strings.ContainsAny(path, "\x00\r\n") {
 		return "A valid settings destination is required", false
 	}
-	if !a.start_settings_save(path, a.settings_to_save()) {
+	if !a.startSettingsSave(path, a.settingsToSave()) {
 		return "Settings are busy; try again after the current operation", false
 	}
 	a.saver.revision = a.settings.remoteRevision
@@ -104,11 +104,11 @@ func (a *application) remote_settings_request(text string, request control.Reque
 	return "", true
 }
 
-func (a *application) settings_save_result(err error) {
+func (a *application) settingsSaveResult(err error) {
 	if !a.saver.busy {
 		return
 	}
-	if settings_committed(err) {
+	if settingsCommitted(err) {
 		a.settings.resetBase = a.saver.snapshot
 		for path, revision := range a.settings.remoteFields {
 			if revision <= a.saver.revision {
@@ -125,7 +125,7 @@ func (a *application) settings_save_result(err error) {
 		if err != nil {
 			response = "Could not save settings: " + err.Error()
 		}
-		remote_reply(reply, response)
+		remoteReply(reply, response)
 	} else if a.overrideCurrent != nil && err == nil {
 		a.saver.busy = false
 		a.voice.Say(i18n.Format("{0} application settings saved.", i18n.T(a.overrideCurrent.adapter.Name())))
@@ -136,14 +136,14 @@ func (a *application) settings_save_result(err error) {
 
 // RESET clears temporary quick/remote overrides, as in Python's
 // reset_setting_arg_dict. It never reloads a file or installs factory defaults.
-func (a *application) remote_reset_state() (config.Settings, config.Settings, error) {
-	updated, persisted := a.effective_settings(), a.settings.saveDraft
+func (a *application) remoteResetState() (config.Settings, config.Settings, error) {
+	updated, persisted := a.effectiveSettings(), a.settings.saveDraft
 	for _, target := range []*config.Settings{&updated, &persisted} {
-		copy_quick_settings(target, a.settings.resetBase)
+		copyQuickSettings(target, a.settings.resetBase)
 		if a.quick.selectionChanged {
-			copy_speech_selection(&target.Presentation.Speech, a.settings.resetBase.Presentation.Speech)
+			copySpeechSelection(&target.Presentation.Speech, a.settings.resetBase.Presentation.Speech)
 		}
-		copy_remote_settings(target, a.settings.resetBase, a.settings.remoteFields)
+		copyRemoteSettings(target, a.settings.resetBase, a.settings.remoteFields)
 		if err := target.Validate(); err != nil {
 			return updated, persisted, err
 		}
@@ -154,14 +154,14 @@ func (a *application) remote_reset_state() (config.Settings, config.Settings, er
 	return updated, persisted, nil
 }
 
-func (a *application) reset_remote_settings() string {
-	updated, persisted, err := a.remote_reset_state()
+func (a *application) resetRemoteSettings() string {
+	updated, persisted, err := a.remoteResetState()
 	if err != nil {
 		return err.Error()
 	}
 	a.settings.saveDraft = persisted
 	_, speechOverridden := a.settings.remoteFields["speech#enabled"]
-	a.apply_remote_state(updated, speechOverridden)
+	a.applyRemoteState(updated, speechOverridden)
 	clear(a.settings.remoteFields)
 	a.quick.changed = false
 	a.quick.selectionChanged = false
@@ -170,7 +170,7 @@ func (a *application) reset_remote_settings() string {
 
 // Copy only remotely overridden fields; unrelated session mute/AutoRead,
 // next-launch menu choices, reading regions and keyboard routing survive.
-func copy_remote_settings(target *config.Settings, source config.Settings, fields map[string]uint64) {
+func copyRemoteSettings(target *config.Settings, source config.Settings, fields map[string]uint64) {
 	for path := range fields {
 		switch path {
 		case "reading#mode", "focus#cursor", "focus#highlight":
@@ -178,7 +178,7 @@ func copy_remote_settings(target *config.Settings, source config.Settings, field
 		case "speech#enabled":
 			target.Presentation.Speech.Enabled = source.Presentation.Speech.Enabled
 		case "speech#module", "speech#language", "speech#voice":
-			copy_speech_selection(&target.Presentation.Speech, source.Presentation.Speech)
+			copySpeechSelection(&target.Presentation.Speech, source.Presentation.Speech)
 		case "speech#rate":
 			target.Presentation.Speech.Rate = source.Presentation.Speech.Rate
 		case "speech#pitch":
@@ -211,12 +211,12 @@ func copy_remote_settings(target *config.Settings, source config.Settings, field
 }
 
 // Screen routing is global and has no application-profile counterpart.
-func (a *application) check_application_remote(text string) error {
+func (a *application) checkApplicationRemote(text string) error {
 	if a.overrideCurrent == nil {
 		return nil
 	}
 	_, parameters, _ := strings.Cut(text, " ")
-	for _, assignment := range remote_assignments(parameters) {
+	for _, assignment := range remoteAssignments(parameters) {
 		path, _, _ := strings.Cut(assignment, "=")
 		if strings.EqualFold(strings.TrimSpace(path), "screen#ignore_screen") {
 			return fmt.Errorf("screen#ignore_screen is unavailable in application settings")

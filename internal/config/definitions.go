@@ -27,10 +27,10 @@ import (
 	"strings"
 	"time"
 
-	"git.stormux.org/storm/fenrir/internal/datetime"
 	"git.stormux.org/storm/fenrir/internal/punctuation"
 	"git.stormux.org/storm/fenrir/internal/sound"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/datetime"
 )
 
 // Section and Definition are derived from the typed TOML schema. A labelled
@@ -104,7 +104,7 @@ func Definitions() []Definition {
 	return result
 }
 
-func setting_value(settings reflect.Value, path string) reflect.Value {
+func settingValue(settings reflect.Value, path string) reflect.Value {
 	for _, name := range strings.Split(path, ".") {
 		structType := settings.Type()
 		found := false
@@ -123,7 +123,7 @@ func setting_value(settings reflect.Value, path string) reflect.Value {
 }
 
 func (d Definition) Value(settings Settings) any {
-	value := setting_value(reflect.ValueOf(settings), d.Path)
+	value := settingValue(reflect.ValueOf(settings), d.Path)
 	if value.Kind() == reflect.Slice {
 		return append([]string(nil), value.Interface().([]string)...)
 	}
@@ -132,7 +132,7 @@ func (d Definition) Value(settings Settings) any {
 
 // Set assigns a typed draft value. Validation still runs on the entire draft.
 func (d Definition) Set(settings *Settings, value any) error {
-	target := setting_value(reflect.ValueOf(settings).Elem(), d.Path)
+	target := settingValue(reflect.ValueOf(settings).Elem(), d.Path)
 	source := reflect.ValueOf(value)
 	if !source.IsValid() || source.Type() != target.Type() {
 		return fmt.Errorf("invalid value type for %s", d.Path)
@@ -147,7 +147,7 @@ func (d Definition) Available(settings Settings) bool {
 	if d.SpeechCapability == "" {
 		return true
 	}
-	driver, err := speech.Find_driver(settings.Presentation.Speech.Driver)
+	driver, err := speech.FindDriver(settings.Presentation.Speech.Driver)
 	if err != nil {
 		return false
 	}
@@ -180,7 +180,7 @@ func (d Definition) Choices(settings Settings) []Choice {
 		home, _ := os.UserHomeDir()
 		var result []Choice
 		found := false
-		for _, name := range sound.Theme_names(home) {
+		for _, name := range sound.ThemeNames(home) {
 			result = append(result, Choice{ID: name, Label: name})
 			found = found || name == settings.Presentation.Sound.Theme
 		}
@@ -192,7 +192,7 @@ func (d Definition) Choices(settings Settings) []Choice {
 	case "speech-baud":
 		var result []Choice
 		found := false
-		for _, baud := range speech.Baud_rates() {
+		for _, baud := range speech.BaudRates() {
 			id := strconv.Itoa(baud)
 			label := id
 			if baud == 0 {
@@ -212,9 +212,9 @@ func (d Definition) Choices(settings Settings) []Choice {
 		return []Choice{{ID: "none", Label: "none"}, {ID: "speech", Label: "speech"}, {ID: "beeps", Label: "beeps"}, {ID: "both", Label: "speech and beeps"}}
 	case "time-format", "date-format":
 		now := time.Now()
-		options := datetime.Time_options(now)
+		options := datetime.TimeOptions(now)
 		if d.ChoiceSource == "date-format" {
-			options = datetime.Date_options(now)
+			options = datetime.DateOptions(now)
 		}
 		var result []Choice
 		for _, option := range options {
@@ -249,7 +249,7 @@ func (d Definition) Choices(settings Settings) []Choice {
 	return nil
 }
 
-func validate_definitions(settings Settings) error {
+func validateDefinitions(settings Settings) error {
 	for _, definition := range Definitions() {
 		if !definition.Available(settings) {
 			continue
@@ -269,7 +269,7 @@ func validate_definitions(settings Settings) error {
 		// Driver support is independent of transient local availability. Module
 		// choices are discovered by the selected backend, never a static allowlist.
 		if definition.ChoiceSource == "speech-driver" {
-			if _, err := speech.Find_driver(value.(string)); err != nil {
+			if _, err := speech.FindDriver(value.(string)); err != nil {
 				return err
 			}
 		}
@@ -286,9 +286,9 @@ func validate_definitions(settings Settings) error {
 	return nil
 }
 
-// Ordered_sections preserves explicit sibling order and appends omitted sections
+// OrderedSections preserves explicit sibling order and appends omitted sections
 // in schema order. Nested paths never create duplicate top-level tabs.
-func Ordered_sections(sections []Section, order []string) []Section {
+func OrderedSections(sections []Section, order []string) []Section {
 	result := append([]Section(nil), sections...)
 	ranks := make(map[string]int)
 	for index, id := range order {

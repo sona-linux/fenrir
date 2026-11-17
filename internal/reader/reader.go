@@ -64,7 +64,7 @@ type Reader struct {
 
 func New() *Reader {
 	r := &Reader{automatic: true, cursorEcho: true, characterEcho: true, trackingMode: "cursor"}
-	r.Configure_attributes("none", presentation.Default_attribute_format)
+	r.ConfigureAttributes("none", presentation.DefaultAttributeFormat)
 	return r
 }
 
@@ -72,27 +72,27 @@ func (r *Reader) Configure(automatic, cursorEcho bool) {
 	r.automatic, r.cursorEcho = automatic, cursorEcho
 }
 
-func (r *Reader) Configure_tracking(mode string) {
+func (r *Reader) ConfigureTracking(mode string) {
 	r.trackingMode = mode
-	r.review.Set_table_mode(mode == "table")
+	r.review.SetTableMode(mode == "table")
 }
 
-func (r *Reader) Tracking_mode() string   { return r.trackingMode }
-func (r *Reader) Automatic_reading() bool { return r.automatic }
+func (r *Reader) TrackingMode() string   { return r.trackingMode }
+func (r *Reader) AutomaticReading() bool { return r.automatic }
 
-func (r *Reader) Configure_review(lineBreak, endOfScreen, leaveOnCursorChange, leaveOnScreenChange bool) {
+func (r *Reader) ConfigureReview(lineBreak, endOfScreen, leaveOnCursorChange, leaveOnScreenChange bool) {
 	r.review.Configure(lineBreak, endOfScreen, leaveOnScreenChange)
 	r.keepReviewOnCursorChange = !leaveOnCursorChange
 }
-func (r *Reader) Set_mark() presentation.Message          { return r.review.Set_mark() }
-func (r *Reader) Clear_marks()                            { r.review.Clear_marks() }
-func (r *Reader) Marked_text(copying bool) (string, bool) { return r.review.Marked_text(copying) }
+func (r *Reader) SetMark() presentation.Message          { return r.review.SetMark() }
+func (r *Reader) ClearMarks()                            { r.review.ClearMarks() }
+func (r *Reader) MarkedText(copying bool) (string, bool) { return r.review.MarkedText(copying) }
 
 func (r *Reader) Update(next screen.Snapshot) []presentation.Message {
-	return r.Update_application(next, applicationoverrides.Frame{})
+	return r.UpdateApplication(next, applicationoverrides.Frame{})
 }
 
-func (r *Reader) Update_application(next screen.Snapshot, frame applicationoverrides.Frame) (output []presentation.Message) {
+func (r *Reader) UpdateApplication(next screen.Snapshot, frame applicationoverrides.Frame) (output []presentation.Message) {
 	r.completedWords = nil
 	previous := r.screen
 	r.applicationActivity = next.Active && frame.Recognized && frame.OwnsPresentation && frame.Activity && r.progressEnabled
@@ -101,14 +101,14 @@ func (r *Reader) Update_application(next screen.Snapshot, frame applicationoverr
 	if !r.keepReviewOnCursorChange && r.review.Active() && !r.applicationInputAt.IsZero() && time.Since(r.applicationInputAt) < 300*time.Millisecond &&
 		previous.Active && next.Active && previous.Terminal == next.Terminal && previous.Generation == next.Generation &&
 		previous.Rows == next.Rows && previous.Cols == next.Cols && (previous.X != next.X || previous.Y != next.Y || frame.Recognized && frame.FocusChanged) {
-		r.review.Resume_tracking()
+		r.review.ResumeTracking()
 	}
 	switched := r.review.Update(next)
 	r.screen = next
 	path := "screen-changes"
 	if diagnostic.Enabled() {
 		pendingInput := r.inputCount
-		defer func() { r.trace_update(previous, next, switched, pendingInput, path, output) }()
+		defer func() { r.traceUpdate(previous, next, switched, pendingInput, path, output) }()
 	}
 	if frame.Recognized && frame.OwnsPresentation {
 		path = "application"
@@ -126,10 +126,10 @@ func (r *Reader) Update_application(next screen.Snapshot, frame applicationoverr
 		if frame.OwnsPresentation {
 			return
 		}
-		if message := r.automatic_attributes(previous, next, switched); message != nil {
+		if message := r.automaticAttributes(previous, next, switched); message != nil {
 			output = append([]presentation.Message{*message}, output...)
 		}
-		if message := r.automatic_indentation(previous, next, switched); message != nil {
+		if message := r.automaticIndentation(previous, next, switched); message != nil {
 			output = append([]presentation.Message{*message}, output...)
 		}
 	}()
@@ -156,34 +156,34 @@ func (r *Reader) Update_application(next screen.Snapshot, frame applicationoverr
 			return nil
 		}
 		output := []presentation.Message{{Text: i18n.Format("screen {0}", strconv.Itoa(next.Terminal)), Cue: presentation.TTYChanged}}
-		if r.region_state().allows(next.X, next.Y, next.Cols, true, true) {
-			output = append(output, presentation.Line_message(r.Automatic_snapshot(), next.Y))
+		if r.regionState().allows(next.X, next.Y, next.Cols, true, true) {
+			output = append(output, presentation.LineMessage(r.AutomaticSnapshot(), next.Y))
 		}
 		return output
 	}
-	regions := r.region_state()
-	typingPrevious := regions.filtered_snapshot(previous, false, true)
-	typingNext := regions.filtered_snapshot(next, false, true)
+	regions := r.regionState()
+	typingPrevious := regions.filteredSnapshot(previous, false, true)
+	typingNext := regions.filteredSnapshot(next, false, true)
 	if frame.OwnsPresentation {
 		if frame.Input == nil {
 			r.inputCount = 0
 		} else {
-			typingPrevious = input_snapshot(typingPrevious, *frame.Input)
-			typingNext = input_snapshot(typingNext, *frame.Input)
+			typingPrevious = inputSnapshot(typingPrevious, *frame.Input)
+			typingNext = inputSnapshot(typingNext, *frame.Input)
 		}
 	}
-	if echo, matched := r.typing_echo(typingPrevious, typingNext); matched {
+	if echo, matched := r.typingEcho(typingPrevious, typingNext); matched {
 		r.progress.Reset()
-		if !frame.OwnsPresentation && r.progressEnabled && regions.has_live() {
+		if !frame.OwnsPresentation && r.progressEnabled && regions.hasLive() {
 			// Typing can update a ruler/progress region in the same snapshot.
 			// Inspect only live regions here, so typed percentages elsewhere
 			// cannot become progress cues, even on the same physical row.
-			r.progress.Update(regions.live_snapshot(previous), regions.live_snapshot(next), -1)
+			r.progress.Update(regions.liveSnapshot(previous), regions.liveSnapshot(next), -1)
 		}
 		path = "typing-echo"
 		return echo
 	}
-	deleted := r.match_deletion(previous, next)
+	deleted := r.matchDeletion(previous, next)
 	if frame.OwnsPresentation && frame.Input == nil {
 		deleted = nil
 	}
@@ -195,30 +195,30 @@ func (r *Reader) Update_application(next screen.Snapshot, frame applicationoverr
 		if len(deleted) > 0 {
 			deletionRow = next.Y
 		}
-		r.progress.Update(regions.progress_snapshot(previous), regions.progress_snapshot(next), deletionRow)
+		r.progress.Update(regions.progressSnapshot(previous), regions.progressSnapshot(next), deletionRow)
 	}
 	if !r.automatic {
 		path = "automatic-disabled"
 		if len(deleted) > 0 {
 			path = "deletion-echo"
-			return r.deletion_echo(deleted, next)
+			return r.deletionEcho(deleted, next)
 		}
 		return nil
 	}
 	if frame.OwnsPresentation {
 		if len(deleted) > 0 {
-			return r.deletion_echo(deleted, next)
+			return r.deletionEcho(deleted, next)
 		}
 		if frame.InputCursor && frame.Input != nil && r.cursorEcho && !r.review.Active() &&
 			!r.applicationInputAt.IsZero() && time.Since(r.applicationInputAt) < 300*time.Millisecond &&
 			frame.Input.Contains(previous.X, previous.Y, next.Cols) && frame.Input.Contains(next.X, next.Y, next.Cols) &&
 			regions.allows(next.X, next.Y, next.Cols, true, true) {
-			return input_cursor_feedback(typingPrevious, typingNext)
+			return inputCursorFeedback(typingPrevious, typingNext)
 		}
 		return nil
 	}
-	readingPrevious := regions.filtered_snapshot(previous, true, true)
-	readingNext := r.Automatic_snapshot()
+	readingPrevious := regions.filteredSnapshot(previous, true, true)
+	readingNext := r.AutomaticSnapshot()
 	if r.trackingMode == "highlight" && !r.review.Active() {
 		if output := highlights(readingPrevious, readingNext); len(output) > 0 {
 			path = "highlight"
@@ -233,22 +233,22 @@ func (r *Reader) Update_application(next screen.Snapshot, frame applicationoverr
 func (r *Reader) Command(id command.ID) presentation.CommandResult {
 	r.applicationInputAt = time.Time{}
 	r.progressDeletionAt = time.Time{}
-	if result, handled := r.region_command(id); handled {
+	if result, handled := r.regionCommand(id); handled {
 		return result
 	}
 	switch id {
 	case command.ToggleAttributes:
-		return presentation.CommandResult{Text: r.toggle_attributes()}
+		return presentation.CommandResult{Text: r.toggleAttributes()}
 	case command.ToggleTracking:
 		switch r.trackingMode {
 		case "cursor":
-			r.Configure_tracking("table")
+			r.ConfigureTracking("table")
 			return presentation.CommandResult{Text: i18n.T("table mode")}
 		case "table":
-			r.Configure_tracking("highlight")
+			r.ConfigureTracking("highlight")
 			return presentation.CommandResult{Text: i18n.T("highlight tracking")}
 		default:
-			r.Configure_tracking("cursor")
+			r.ConfigureTracking("cursor")
 			return presentation.CommandResult{Text: i18n.T("cursor tracking")}
 		}
 	case command.AutoRead:
@@ -264,7 +264,7 @@ func (r *Reader) Command(id command.ID) presentation.CommandResult {
 	previousRow := r.review.Row()
 	result := r.review.Execute(id)
 	afterAttribute, afterKnown := r.review.Attribute()
-	result.Attributes = r.attribute_feedback(id != command.AttributeCursor && beforeKnown && afterKnown && beforeAttribute != afterAttribute)
-	result.Indentation = r.indentation_feedback(r.review.Row() != previousRow)
+	result.Attributes = r.attributeFeedback(id != command.AttributeCursor && beforeKnown && afterKnown && beforeAttribute != afterAttribute)
+	result.Indentation = r.indentationFeedback(r.review.Row() != previousRow)
 	return result
 }

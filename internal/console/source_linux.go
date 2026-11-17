@@ -44,8 +44,8 @@ type Source struct {
 	ignoredVTs atomic.Uint64 // Paste checks policy from its background worker.
 }
 
-// Configure_ignored_vts receives the validated console policy from the event loop.
-func (s *Source) Configure_ignored_vts(numbers []int) {
+// ConfigureIgnoredVts receives the validated console policy from the event loop.
+func (s *Source) ConfigureIgnoredVts(numbers []int) {
 	var mask uint64
 	for _, number := range numbers {
 		mask |= uint64(1) << uint(number)
@@ -65,7 +65,7 @@ func OpenSource() (*Source, error) {
 		changes.Close()
 		return nil, err
 	}
-	source := &Source{root: "/", state: query_state, usage: query_usage, changes: changes, watcher: watcher}
+	source := &Source{root: "/", state: queryState, usage: queryUsage, changes: changes, watcher: watcher}
 	if err := watcher.add(int(changes.Fd())); err != nil {
 		source.Close()
 		return nil, fmt.Errorf("watch foreground console: %w", err)
@@ -126,7 +126,7 @@ func (s *Source) State() (int, bool, bool, error) {
 // a ReadFile buffer for a device whose stat size is zero. All requests stay
 // UTF-32 aligned. A short or oversized screen still goes through Decode's
 // geometry check and the caller's bounded resize retry.
-func read_unicode(reader io.Reader, cells int) ([]byte, error) {
+func readUnicode(reader io.Reader, cells int) ([]byte, error) {
 	data := make([]byte, (cells+1)*4)
 	n, err := io.ReadFull(reader, data)
 	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
@@ -135,7 +135,7 @@ func read_unicode(reader io.Reader, cells int) ([]byte, error) {
 	return data[:n], err
 }
 
-func read_unicode_file(path string, cells int) ([]byte, error) {
+func readUnicodeFile(path string, cells int) ([]byte, error) {
 	started := time.Now()
 	defer func() { diagnostic.Timing("Unicode console read", started) }()
 	file, err := os.Open(path)
@@ -143,7 +143,7 @@ func read_unicode_file(path string, cells int) ([]byte, error) {
 		return nil, err
 	}
 	defer file.Close()
-	return read_unicode(file, cells)
+	return readUnicode(file, cells)
 }
 
 func readHeader(path string) ([]byte, error) {
@@ -157,7 +157,7 @@ func readHeader(path string) ([]byte, error) {
 	return header, err
 }
 
-func read_attributes_file(path string) ([]byte, error) {
+func readAttributesFile(path string) ([]byte, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -194,20 +194,20 @@ func (s *Source) read() (screen.Snapshot, error) {
 		if !textMode {
 			return screen.Snapshot{Terminal: number}, nil
 		}
-		header, err := read_attributes_file(filepath.Join(s.root, "dev", fmt.Sprintf("vcsa%d", number)))
+		header, err := readAttributesFile(filepath.Join(s.root, "dev", fmt.Sprintf("vcsa%d", number)))
 		if err != nil {
 			return screen.Snapshot{}, fmt.Errorf("read console header: %w", err)
 		}
-		text, err := read_unicode_file(filepath.Join(s.root, "dev", fmt.Sprintf("vcsu%d", number)), int(header[0])*int(header[1]))
+		text, err := readUnicodeFile(filepath.Join(s.root, "dev", fmt.Sprintf("vcsu%d", number)), int(header[0])*int(header[1]))
 		if err != nil {
 			return screen.Snapshot{}, fmt.Errorf("read Unicode console /dev/vcsu%d (a UTF-8 text VT is required): %w", number, err)
 		}
-		snapshot, err := decode_snapshot(number, header, text)
+		snapshot, err := decodeSnapshot(number, header, text)
 		if err != nil {
 			lastErr = err
 			continue
 		}
-		if err := decode_attributes(&snapshot, header); err != nil {
+		if err := decodeAttributes(&snapshot, header); err != nil {
 			lastErr = err
 			continue
 		}

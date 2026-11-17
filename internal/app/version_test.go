@@ -16,12 +16,12 @@ import (
 func TestVersionUsesReleaseMetadataInBothModes(t *testing.T) {
 	for _, terminalMode := range []bool{false, true} {
 		voice := &fakeVoice{}
-		a, err := new_application(context.Background(), &fakeSource{}, &fakeKeys{}, voice, RunOptions{Settings: config.Defaults(), TerminalMode: terminalMode})
+		a, err := newApplication(context.Background(), &fakeSource{}, &fakeKeys{}, voice, RunOptions{Settings: config.Defaults(), TerminalMode: terminalMode})
 		if err != nil {
 			t.Fatal(err)
 		}
 		defer a.ui.close()
-		a.handle_input(input.Decision{Command: command.Version, Interrupt: true})
+		a.handleInput(input.Decision{Command: command.Version, Interrupt: true})
 		if len(voice.messages) != 1 || voice.messages[0] != "Fenrir screen reader version "+version.Label() {
 			t.Fatal("spoken version differs from CLI metadata", voice.messages)
 		}

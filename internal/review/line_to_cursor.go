@@ -3,7 +3,7 @@
 
 package review
 
-func (r *Review) line_to_cursor() string {
-	r.result.After.Text = r.cursor_scope()
-	return r.screen_range(r.y*r.screen.Cols, r.y*r.screen.Cols+r.x)
+func (r *Review) lineToCursor() string {
+	r.result.After.Text = r.cursorScope()
+	return r.screenRange(r.y*r.screen.Cols, r.y*r.screen.Cols+r.x)
 }

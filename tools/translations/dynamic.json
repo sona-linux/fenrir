@@ -51,9 +51,6 @@
     "most",
     "all"
   ],
-  "internal/emoji/catalog.go": [
-    "All"
-  ],
   "internal/punctuation/text_processing.go": [
     "number"
   ],

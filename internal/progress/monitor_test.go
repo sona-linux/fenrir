@@ -44,7 +44,7 @@ func TestWholeRowThrottlingAndFinalValue(t *testing.T) {
 		t.Fatal(value, ok)
 	}
 	for percentage := 51; percentage <= 100; percentage++ {
-		next := snapshot("Download "+format_percent(percentage), "")
+		next := snapshot("Download "+formatPercent(percentage), "")
 		m.Update(after, next, -1)
 		after = next
 	}
@@ -152,4 +152,4 @@ func TestMultilineLongRowsAndActivity(t *testing.T) {
 	}
 }
 
-func format_percent(value int) string { return fmt.Sprint(value) + "%" }
+func formatPercent(value int) string { return fmt.Sprint(value) + "%" }

@@ -21,7 +21,7 @@ import (
 
 type unavailableIndentationSounds struct{ fakeSounds }
 
-func (f *unavailableIndentationSounds) Play_indentation(int) bool { return false }
+func (f *unavailableIndentationSounds) PlayIndentation(int) bool { return false }
 
 func TestReviewIndentationSpeechBeepCombinedFallbackAndSilence(t *testing.T) {
 	for _, mode := range []string{"none", "speech", "beeps", "both"} {
@@ -76,7 +76,7 @@ func TestQuickIndentationChoicesMenuCancelSaveAndRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	voice := &fakeVoice{}
-	quick := new_quick_settings("speech-dispatcher")
+	quick := newQuickSettings("speech-dispatcher")
 	quick.command(command.NextQuickCategory, &base, voice)
 	quick.command(command.NextQuickEntry, &base, voice)
 	for _, trial := range []struct {
@@ -96,9 +96,9 @@ func TestQuickIndentationChoicesMenuCancelSaveAndRestart(t *testing.T) {
 	if len(voice.parameters) != 0 || base.Reading.Indentation != "both" {
 		t.Fatal(base, voice.parameters)
 	}
-	ui := new_internal_ui(context.Background(), &fakeKeys{}, voice)
-	ui.open_settings(base, path, base)
-	receive_ui(t, ui)
+	ui := newInternalUi(context.Background(), &fakeKeys{}, voice)
+	ui.openSettings(base, path, base)
+	receiveUi(t, ui)
 	control := ui.session.Values()["reading.indentation"]
 	if control.Choices[control.Selected].ID != "both" {
 		t.Fatal("menu lost quick choice", control)

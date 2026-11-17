@@ -31,14 +31,14 @@ type speechPreviewResult struct {
 	err      error
 }
 
-func previewable_selection(driverID string) bool {
-	driver, err := speech.Find_driver(driverID)
+func previewableSelection(driverID string) bool {
+	driver, err := speech.FindDriver(driverID)
 	return err == nil && !driver.Hardware && driver.Voices != nil
 }
 
-// preview_menu_speech applies unsaved menu values to the running voice.
+// previewMenuSpeech applies unsaved menu values to the running voice.
 // Hardware synthesizers keep their explicit voice test instead.
-func (a *application) preview_menu_speech(selected config.Speech) {
+func (a *application) previewMenuSpeech(selected config.Speech) {
 	live := a.settings.live
 	if !a.settings.speechAvailable || a.speechPending || a.saver.busy || selected.Driver != live.Presentation.Speech.Driver {
 		return
@@ -51,31 +51,31 @@ func (a *application) preview_menu_speech(selected config.Speech) {
 	if !preview.active {
 		preview.active = true
 		preview.selection = live.Presentation.Speech
-		preview.parameters = speech_parameters(live)
+		preview.parameters = speechParameters(live)
 	}
 	if parameters != preview.parameters {
 		preview.parameters = parameters
 		a.voice.Configure(parameters)
 	}
-	if previewable_selection(selected.Driver) {
-		a.preview_selection(selected)
+	if previewableSelection(selected.Driver) {
+		a.previewSelection(selected)
 	}
 }
 
-func (a *application) preview_selection(selected config.Speech) {
+func (a *application) previewSelection(selected config.Speech) {
 	preview := &a.preview
 	if preview.busy {
 		preview.queued = &selected
 		return
 	}
-	if same_speech_selection(selected, preview.selection) {
+	if sameSpeechSelection(selected, preview.selection) {
 		return
 	}
 	preview.busy = true
 	go func() {
 		prepared, err := a.prepareSpeech(selected)
 		if err == nil {
-			err = a.replace_speech(prepared)
+			err = a.replaceSpeech(prepared)
 		}
 		select {
 		case preview.results <- speechPreviewResult{selected: selected, err: err}:
@@ -84,7 +84,7 @@ func (a *application) preview_selection(selected config.Speech) {
 	}()
 }
 
-func (a *application) speech_preview_result(result speechPreviewResult) {
+func (a *application) speechPreviewResult(result speechPreviewResult) {
 	preview := &a.preview
 	preview.busy = false
 	if result.err == nil {
@@ -94,7 +94,7 @@ func (a *application) speech_preview_result(result speechPreviewResult) {
 	}
 	if queued := preview.queued; queued != nil {
 		preview.queued = nil
-		a.preview_selection(*queued)
+		a.previewSelection(*queued)
 	}
 	if preview.busy {
 		return
@@ -103,8 +103,8 @@ func (a *application) speech_preview_result(result speechPreviewResult) {
 		preview.announce = ""
 		a.voice.Say(announce)
 	}
-	if same_speech_selection(preview.selection, a.settings.live.Presentation.Speech) &&
-		preview.parameters == speech_parameters(a.settings.live) {
+	if sameSpeechSelection(preview.selection, a.settings.live.Presentation.Speech) &&
+		preview.parameters == speechParameters(a.settings.live) {
 		preview.active = false
 	}
 	idle := preview.idle
@@ -114,28 +114,28 @@ func (a *application) speech_preview_result(result speechPreviewResult) {
 	}
 }
 
-// restore_speech_preview returns the running voice to the live settings.
-func (a *application) restore_speech_preview() {
+// restoreSpeechPreview returns the running voice to the live settings.
+func (a *application) restoreSpeechPreview() {
 	preview := &a.preview
 	if !preview.active {
 		return
 	}
 	live := a.settings.live
-	if parameters := speech_parameters(live); parameters != preview.parameters {
+	if parameters := speechParameters(live); parameters != preview.parameters {
 		preview.parameters = parameters
 		a.voice.Configure(parameters)
 	}
-	if previewable_selection(preview.selection.Driver) {
-		a.preview_selection(live.Presentation.Speech)
+	if previewableSelection(preview.selection.Driver) {
+		a.previewSelection(live.Presentation.Speech)
 	}
-	if !preview.busy && same_speech_selection(preview.selection, live.Presentation.Speech) {
+	if !preview.busy && sameSpeechSelection(preview.selection, live.Presentation.Speech) {
 		preview.active, preview.queued = false, nil
 	}
 }
 
-// after_speech_preview runs work once no preview candidate is in flight, so a
+// afterSpeechPreview runs work once no preview candidate is in flight, so a
 // save's own transport replacement cannot be overtaken by an older preview.
-func (a *application) after_speech_preview(run func()) bool {
+func (a *application) afterSpeechPreview(run func()) bool {
 	if !a.preview.busy {
 		return false
 	}
@@ -143,9 +143,9 @@ func (a *application) after_speech_preview(run func()) bool {
 	return true
 }
 
-// defer_preview_speech keeps only the newest menu announcement until the
+// deferPreviewSpeech keeps only the newest menu announcement until the
 // candidate connection is speaking.
-func (a *application) defer_preview_speech(text string) bool {
+func (a *application) deferPreviewSpeech(text string) bool {
 	if !a.preview.busy {
 		return false
 	}

@@ -28,7 +28,7 @@ func TestQuickAttributesChoicesMenuCancelSaveAndRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	voice := &fakeVoice{}
-	quick := new_quick_settings("speech-dispatcher")
+	quick := newQuickSettings("speech-dispatcher")
 	quick.command(command.NextQuickCategory, &base, voice)
 	for range 2 {
 		quick.command(command.NextQuickEntry, &base, voice)
@@ -50,9 +50,9 @@ func TestQuickAttributesChoicesMenuCancelSaveAndRestart(t *testing.T) {
 	if len(voice.parameters) != 0 || base.Reading.Attributes != "both" {
 		t.Fatal(base, voice.parameters)
 	}
-	ui := new_internal_ui(context.Background(), &fakeKeys{}, voice)
-	ui.open_settings(base, path, base)
-	receive_ui(t, ui)
+	ui := newInternalUi(context.Background(), &fakeKeys{}, voice)
+	ui.openSettings(base, path, base)
+	receiveUi(t, ui)
 	control := ui.session.Values()["reading.attributes"]
 	if control.Choices[control.Selected].ID != "both" {
 		t.Fatal("menu lost quick choice", control)

@@ -33,24 +33,24 @@ func TestVCSAAttributesUseNativeWordsAndKeepUnicode(t *testing.T) {
 	data := []byte{1, 2, 0, 0, 0, 0, 0, 0}
 	binary.NativeEndian.PutUint16(data[4:], 0x1741)
 	binary.NativeEndian.PutUint16(data[6:], 0x8742)
-	snapshot, err := decode_snapshot(2, data, text)
+	snapshot, err := decodeSnapshot(2, data, text)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := decode_attributes(&snapshot, data); err != nil {
+	if err := decodeAttributes(&snapshot, data); err != nil {
 		t.Fatal(err)
 	}
 	if string(snapshot.Cells) != "é界" || snapshot.Attributes[0] != (screen.Attribute{Foreground: screen.ColorIndexed | 7, Background: screen.ColorIndexed | 4}) || snapshot.Attributes[1] != (screen.Attribute{Foreground: screen.ColorIndexed | 7, Background: screen.ColorIndexed, Style: screen.ConsoleHigh}) {
 		t.Fatal("attributes corrupted Unicode or cell order", snapshot)
 	}
-	if got := presentation.Format_attributes(snapshot.Attributes[0], "fenrirFGColor|fenrirBGColor|fenrirBold|fenrirBlink"); got != "light gray|blue||" {
+	if got := presentation.FormatAttributes(snapshot.Attributes[0], "fenrirFGColor|fenrirBGColor|fenrirBold|fenrirBlink"); got != "light gray|blue||" {
 		t.Fatal(got)
 	}
-	if got := presentation.Format_attributes(snapshot.Attributes[1], "fenrirFGColor|fenrirBGColor|fenrirBold|fenrirBlink"); got != "light gray|black||" {
+	if got := presentation.FormatAttributes(snapshot.Attributes[1], "fenrirFGColor|fenrirBGColor|fenrirBold|fenrirBlink"); got != "light gray|black||" {
 		t.Fatal(got)
 	}
 	for _, invalid := range [][]byte{data[:4], data[:7], append(append([]byte{}, data...), 0)} {
-		if err := decode_attributes(&snapshot, invalid); err == nil {
+		if err := decodeAttributes(&snapshot, invalid); err == nil {
 			t.Fatal("accepted partial or oversized VCSA", invalid)
 		}
 	}
@@ -61,7 +61,7 @@ func TestDecodeUnicodeAndGeometry(t *testing.T) {
 	for index, value := range []uint32{'é', '界', 0, 0x110000} {
 		binary.NativeEndian.PutUint32(data[index*4:], value)
 	}
-	snapshot, err := decode_snapshot(2, []byte{2, 2, 1, 0}, data)
+	snapshot, err := decodeSnapshot(2, []byte{2, 2, 1, 0}, data)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,11 +69,11 @@ func TestDecodeUnicodeAndGeometry(t *testing.T) {
 		t.Fatalf("wrong Unicode: %+v", snapshot)
 	}
 	for _, header := range [][]byte{{}, {0, 2, 0, 0}, {2, 2, 2, 0}, {2, 2, 0, 2}} {
-		if _, err := decode_snapshot(1, header, data); err == nil {
+		if _, err := decodeSnapshot(1, header, data); err == nil {
 			t.Fatalf("accepted invalid header %v", header)
 		}
 	}
-	if _, err := decode_snapshot(1, []byte{2, 2, 0, 0}, data[:12]); err == nil {
+	if _, err := decodeSnapshot(1, []byte{2, 2, 0, 0}, data[:12]); err == nil {
 		t.Fatal("accepted resize mismatch")
 	}
 }

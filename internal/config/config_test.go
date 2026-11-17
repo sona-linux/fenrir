@@ -227,9 +227,9 @@ func TestAtomicSavePermissionsForSystemAndPersonalSettings(t *testing.T) {
 				if system {
 					// Exercise the system writer in a private directory, without
 					// writing to the installed configuration or requiring root.
-					return save_data_with_permissions(path, data, fileMode, dirMode)
+					return saveDataWithPermissions(path, data, fileMode, dirMode)
 				}
-				return save_data(path, data)
+				return saveData(path, data)
 			}
 			for _, data := range []string{"initial", "replacement"} {
 				if err := save([]byte(data)); err != nil {

@@ -45,7 +45,7 @@ func TestUnicodeReadBoundedAlignedAndComplete(t *testing.T) {
 	for _, size := range []int{0, 4, cells*4 - 4, cells * 4, cells*4 + 4, cells * 8} {
 		for _, limit := range []int{0, 128} {
 			reader := &unicodeReader{Reader: bytes.NewReader(make([]byte, size)), limit: limit}
-			data, err := read_unicode(reader, cells)
+			data, err := readUnicode(reader, cells)
 			if err != nil || len(data) != min(size, (cells+1)*4) {
 				t.Fatalf("size %d limit %d: got %d bytes, %v", size, limit, len(data), err)
 			}
@@ -66,7 +66,7 @@ type failedReader struct{}
 func (failedReader) Read([]byte) (int, error) { return 0, io.ErrClosedPipe }
 
 func TestUnicodeReadPreservesIOError(t *testing.T) {
-	if _, err := read_unicode(failedReader{}, 80*25); !errors.Is(err, io.ErrClosedPipe) {
+	if _, err := readUnicode(failedReader{}, 80*25); !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatalf("lost I/O error: %v", err)
 	}
 }

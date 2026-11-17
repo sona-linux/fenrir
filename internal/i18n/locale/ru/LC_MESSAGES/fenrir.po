@@ -97,7 +97,7 @@ msgstr "Инопланетянин"
 msgid "Alien monster"
 msgstr "Инопланетное чудовище"
 
-#: internal/emoji/catalog.go internal/emoji/catalog.go:37
+#: screenreader-common/emoji/picker.go
 msgid "All"
 msgstr "Все"
 
@@ -1018,11 +1018,11 @@ msgstr "Слон"
 msgid "Elf"
 msgstr "Эльф"
 
-#: internal/emoji/catalog.go:25 internal/emoji/catalog.go:38
+#: internal/emoji/catalog.go:25
 msgid "Emoji"
 msgstr "Эмодзи"
 
-#: internal/command/descriptions.go:55 internal/emoji/catalog.go:15
+#: internal/command/descriptions.go:55 internal/emoji/catalog.go:13
 msgid "Emoji Menu"
 msgstr "Меню эмодзи"
 
@@ -2777,7 +2777,7 @@ msgstr "Искры"
 msgid "Speech"
 msgstr "Речь"
 
-#: internal/speech/drivers.go:49
+#: internal/speech/drivers.go:50
 msgid "Speech Dispatcher"
 msgstr "Speech Dispatcher"
 

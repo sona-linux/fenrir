@@ -34,9 +34,9 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func settings_ui_application(t *testing.T, keys *fakeKeys, voice *fakeVoice, path string) *application {
+func settingsUiApplication(t *testing.T, keys *fakeKeys, voice *fakeVoice, path string) *application {
 	t.Helper()
-	a, err := new_application(context.Background(), &fakeSource{}, keys, voice, RunOptions{Settings: config.Defaults(), ConfigPath: path})
+	a, err := newApplication(context.Background(), &fakeSource{}, keys, voice, RunOptions{Settings: config.Defaults(), ConfigPath: path})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +44,7 @@ func settings_ui_application(t *testing.T, keys *fakeKeys, voice *fakeVoice, pat
 	return a
 }
 
-func receive_ui(t *testing.T, ui *internalUI) {
+func receiveUi(t *testing.T, ui *internalUI) {
 	t.Helper()
 	select {
 	case update := <-ui.updates:
@@ -62,22 +62,22 @@ func TestSettingsMenuCancelSaveAndReopen(t *testing.T) {
 				t.Fatal(err)
 			}
 			keys, voice := &fakeKeys{}, &fakeVoice{}
-			a := settings_ui_application(t, keys, voice, path)
+			a := settingsUiApplication(t, keys, voice, path)
 			ui := a.ui
-			ui.open_settings(config.Defaults(), path)
-			receive_ui(t, ui)
+			ui.openSettings(config.Defaults(), path)
+			receiveUi(t, ui)
 			if !ui.active || voice.messages[len(voice.messages)-1] != "Fenrir Menu. Presentation tab" {
 				t.Fatal(ui.active, voice.messages)
 			}
-			tab_to_control(t, ui, "speech.rate")
+			tabToControl(t, ui, "speech.rate")
 			ui.handle(interaction.Key{Name: "up"})
 			if action == "escape" {
 				ui.handle(interaction.Key{Name: "escape"})
 			} else {
-				tab_to_control(t, ui, map[string]string{"save": "ok", "cancel": "cancel"}[action])
+				tabToControl(t, ui, map[string]string{"save": "ok", "cancel": "cancel"}[action])
 				ui.handle(interaction.Key{Name: "enter"})
 				if action == "save" {
-					finish_persistence(t, a, false)
+					finishPersistence(t, a, false)
 				}
 			}
 			if ui.active || !reflect.DeepEqual(keys.captures, []bool{true, false}) {
@@ -94,9 +94,9 @@ func TestSettingsMenuCancelSaveAndReopen(t *testing.T) {
 			if err != nil || settings.Presentation.Speech.Rate != want {
 				t.Fatal("wrong persistence", settings, err)
 			}
-			ui.open_settings(config.Defaults(), path)
-			receive_ui(t, ui)
-			tab_to_control(t, ui, "speech.rate")
+			ui.openSettings(config.Defaults(), path)
+			receiveUi(t, ui)
+			tabToControl(t, ui, "speech.rate")
 			if ui.session.Values()["presentation.speech.rate"].Number != float64(want) {
 				t.Fatal("reopen did not reload settings")
 			}
@@ -199,10 +199,10 @@ func TestMenuSaveFailureRetainsEditsAndCapture(t *testing.T) {
 	if err := config.Save(path, config.Defaults()); err != nil {
 		t.Fatal(err)
 	}
-	a := settings_ui_application(t, &fakeKeys{}, &fakeVoice{}, path)
+	a := settingsUiApplication(t, &fakeKeys{}, &fakeVoice{}, path)
 	ui := a.ui
-	ui.open_settings(config.Defaults(), path)
-	receive_ui(t, ui)
+	ui.openSettings(config.Defaults(), path)
+	receiveUi(t, ui)
 	ui.handle(interaction.Key{Name: "tab"})
 	ui.handle(interaction.Key{Name: "space"}) // Speech enabled false.
 	other := config.Defaults()
@@ -211,7 +211,7 @@ func TestMenuSaveFailureRetainsEditsAndCapture(t *testing.T) {
 		t.Fatal(err)
 	}
 	ui.action("save", ui.session)
-	finish_persistence(t, a, true)
+	finishPersistence(t, a, true)
 	if !ui.active || ui.session == nil || ui.session.Values()["presentation.speech.enabled"].Checked {
 		t.Fatal("failed save lost draft or capture")
 	}
@@ -229,16 +229,16 @@ func TestMenuSaveFailureRetainsEditsAndCapture(t *testing.T) {
 func TestMenuRejectsStaleWorkerAndCaptureFailure(t *testing.T) {
 	keys := &fakeKeys{captureErr: errors.New("fixture capture denied")}
 	voice := &fakeVoice{}
-	ui := new_internal_ui(context.Background(), keys, voice)
-	ui.open_settings(config.Defaults(), filepath.Join(t.TempDir(), "settings.toml"))
+	ui := newInternalUi(context.Background(), keys, voice)
+	ui.openSettings(config.Defaults(), filepath.Join(t.TempDir(), "settings.toml"))
 	if ui.active || !strings.Contains(strings.Join(voice.messages, "|"), "capture denied") {
 		t.Fatal(ui.active, voice.messages)
 	}
 	keys.captureErr = nil
-	ui.open_settings(config.Defaults(), filepath.Join(t.TempDir(), "settings.toml"))
+	ui.openSettings(config.Defaults(), filepath.Join(t.TempDir(), "settings.toml"))
 	ui.close()
 	closedCount := len(voice.messages)
-	receive_ui(t, ui)
+	receiveUi(t, ui)
 	if ui.active || ui.session != nil || len(voice.messages) != closedCount {
 		t.Fatal("closed UI resurrected")
 	}
@@ -247,7 +247,7 @@ func TestMenuRejectsStaleWorkerAndCaptureFailure(t *testing.T) {
 func TestInternalUICloseUsesTitleWithoutLoadedSessionAndOnlyOnce(t *testing.T) {
 	for _, title := range []string{"Fenrir settings", "Actions"} {
 		keys, voice := &fakeKeys{}, &fakeVoice{}
-		ui := new_internal_ui(context.Background(), keys, voice)
+		ui := newInternalUi(context.Background(), keys, voice)
 		if _, err := ui.begin(title); err != nil {
 			t.Fatal(err)
 		}
@@ -265,9 +265,9 @@ func TestMenuOpenFailureClosesWithNameAndReportsError(t *testing.T) {
 		t.Fatal(err)
 	}
 	voice := &fakeVoice{}
-	ui := new_internal_ui(context.Background(), &fakeKeys{}, voice)
-	ui.open_settings(config.Defaults(), path)
-	receive_ui(t, ui)
+	ui := newInternalUi(context.Background(), &fakeKeys{}, voice)
+	ui.openSettings(config.Defaults(), path)
+	receiveUi(t, ui)
 	if ui.active || len(voice.messages) != 2 || voice.messages[0] != "Fenrir Menu closed" || !strings.Contains(voice.messages[1], "Could not open Fenrir Menu:") {
 		t.Fatal(ui.active, voice.messages)
 	}
@@ -348,11 +348,11 @@ func TestMenuAbortsOnTerminalChange(t *testing.T) {
 	}
 }
 
-// tab_to_control moves focus with Tab, as a user would, until id is focused.
-func tab_to_control(t *testing.T, ui *internalUI, id string) {
+// tabToControl moves focus with Tab, as a user would, until id is focused.
+func tabToControl(t *testing.T, ui *internalUI, id string) {
 	t.Helper()
 	for range 64 {
-		if control, ok := ui.session.Focused_control(); ok && control.ID == id {
+		if control, ok := ui.session.FocusedControl(); ok && control.ID == id {
 			return
 		}
 		ui.handle(interaction.Key{Name: "tab"})

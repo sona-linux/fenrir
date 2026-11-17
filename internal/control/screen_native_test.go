@@ -66,13 +66,13 @@ func TestNativeScreenReattachmentRoutesSayAndNotify(t *testing.T) {
 	if err != nil {
 		t.Skip("GNU Screen not installed")
 	}
-	options := private_options(t)
+	options := privateOptions(t)
 	// The shared owner and an unrelated old-window reader must never receive
 	// messages intended for the terminal displaying the reattached session.
 	t.Setenv("DISPLAY", ":fixture")
 	t.Setenv("WINDOWID", "old")
-	start_reader_process(t, options.Directory, "tty")
-	start_reader_process(t, options.Directory, "terminal")
+	startReaderProcess(t, options.Directory, "tty")
+	startReaderProcess(t, options.Directory, "terminal")
 	options.TerminalMode, options.WindowID = true, "current"
 	server, err := Open(context.Background(), options)
 	if err != nil {
@@ -117,7 +117,7 @@ func TestNativeScreenReattachmentRoutesSayAndNotify(t *testing.T) {
 		}
 		defer connection.Close()
 		connection.SetDeadline(time.Now().Add(3 * time.Second))
-		if err := json.NewEncoder(connection).Encode(processCommand{Path: server.main_path(), Text: text}); err != nil {
+		if err := json.NewEncoder(connection).Encode(processCommand{Path: server.mainPath(), Text: text}); err != nil {
 			t.Fatal(err)
 		}
 		var reply processReply
@@ -137,7 +137,7 @@ func TestNativeScreenReattachmentRoutesSayAndNotify(t *testing.T) {
 		time.Sleep(10 * time.Millisecond)
 	}
 	if reply := send("COMMAND SAY detached"); !strings.Contains(reply.Response, "unique attached reader") {
-		for pid := reply.PID; pid > 1; pid = parent_pid(pid) {
+		for pid := reply.PID; pid > 1; pid = parentPid(pid) {
 			command, _ := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", pid))
 			executable, _ := os.Readlink(fmt.Sprintf("/proc/%d/exe", pid))
 			t.Logf("ancestor %d command %q executable %q", pid, command, executable)
@@ -175,7 +175,7 @@ func TestNativeScreenReattachmentRoutesSayAndNotify(t *testing.T) {
 	for {
 		reply := send("COMMAND SAY attached")
 		if !strings.HasPrefix(reply.Response, "Remote routing failed:") {
-			check_receipt(t, reply, os.Getpid(), "COMMAND SAY attached")
+			checkReceipt(t, reply, os.Getpid(), "COMMAND SAY attached")
 			break
 		}
 		if time.Now().After(deadline) {
@@ -183,5 +183,5 @@ func TestNativeScreenReattachmentRoutesSayAndNotify(t *testing.T) {
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	check_receipt(t, send("COMMAND NOTIFY notification"), os.Getpid(), "COMMAND NOTIFY notification")
+	checkReceipt(t, send("COMMAND NOTIFY notification"), os.Getpid(), "COMMAND NOTIFY notification")
 }

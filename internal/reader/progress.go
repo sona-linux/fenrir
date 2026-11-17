@@ -26,13 +26,13 @@ import (
 )
 
 // Progress is independent of automatic reading and speech mute.
-func (r *Reader) Configure_progress(enabled bool) {
+func (r *Reader) ConfigureProgress(enabled bool) {
 	if r.progressEnabled != enabled {
 		r.progress.Reset()
 	}
 	r.progressEnabled = enabled
 }
-func (r *Reader) Next_progress(now time.Time) (float64, bool) {
+func (r *Reader) NextProgress(now time.Time) (float64, bool) {
 	if r.applicationActivity && r.progressEnabled {
 		// Use the existing spinner's fixed pitch, once every four seconds. This reports
 		// activity, not a guessed completion percentage, and needs no repaint.
@@ -45,19 +45,19 @@ func (r *Reader) Next_progress(now time.Time) (float64, bool) {
 	}
 	return r.progress.Next(now)
 }
-func (r *Reader) Reset_progress() { r.progress.Reset(); r.applicationActivity = false }
+func (r *Reader) ResetProgress() { r.progress.Reset(); r.applicationActivity = false }
 
-func (r *Reader) Progress_active() bool {
+func (r *Reader) ProgressActive() bool {
 	return r.applicationActivity && r.progressEnabled || r.progress.Active()
 }
 
-func (r *Reader) Note_deletion() { r.progressDeletionAt = time.Now() }
+func (r *Reader) NoteDeletion() { r.progressDeletionAt = time.Now() }
 
 // A recent deletion key alone is insufficient: match the actual cursor-row
 // deletion so background progress, including another row in the same snapshot,
 // remains available to the detector. The same evidence permits deletion echo
 // while automatic reading is disabled, without speaking other screen changes.
-func (r *Reader) match_deletion(previous, next screen.Snapshot) []rune {
+func (r *Reader) matchDeletion(previous, next screen.Snapshot) []rune {
 	if r.progressDeletionAt.IsZero() || time.Since(r.progressDeletionAt) > echoWindow || previous.Y != next.Y || next.X > previous.X {
 		return nil
 	}
@@ -75,7 +75,7 @@ func (r *Reader) match_deletion(previous, next screen.Snapshot) []rune {
 		count = beforeEnd - afterEnd
 	}
 	if count <= 0 || next.X+count > next.Cols || !slices.Equal(before[:next.X], after[:next.X]) ||
-		!slices.Equal(before[next.X+count:], after[next.X:next.Cols-count]) || !all_spaces(after[next.Cols-count:]) {
+		!slices.Equal(before[next.X+count:], after[next.X:next.Cols-count]) || !allSpaces(after[next.Cols-count:]) {
 		return nil
 	}
 	r.progressDeletionAt = time.Time{}

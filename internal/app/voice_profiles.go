@@ -12,7 +12,7 @@ import (
 	"git.stormux.org/storm/screenreader-common/voiceprofiles"
 )
 
-func (ui *internalUI) manage_profiles(action string, parent *interaction.Session, draft config.Settings, discovery preferences.Discovery, restore func(config.Settings)) {
+func (ui *internalUI) manageProfiles(action string, parent *interaction.Session, draft config.Settings, discovery preferences.Discovery, restore func(config.Settings)) {
 	ui.profileSequence++
 	sequence := ui.profileSequence
 	index := -1
@@ -28,7 +28,7 @@ func (ui *internalUI) manage_profiles(action string, parent *interaction.Session
 		if index < 0 || index >= len(draft.VoiceProfiles.Profiles) {
 			return
 		}
-		next, err := config.Apply_primary_voice(draft, draft.VoiceProfiles.Profiles[index])
+		next, err := config.ApplyPrimaryVoice(draft, draft.VoiceProfiles.Profiles[index])
 		if err != nil {
 			ui.failed("Could not select voice profile: {0}", err)
 			return
@@ -36,7 +36,7 @@ func (ui *internalUI) manage_profiles(action string, parent *interaction.Session
 		restore(next)
 		return
 	}
-	p := config.Primary_voice(draft)
+	p := config.PrimaryVoice(draft)
 	p.Name = ""
 	if p.Device == "" {
 		p.Device = "/dev/ttyUSB0"
@@ -62,8 +62,8 @@ func (ui *internalUI) manage_profiles(action string, parent *interaction.Session
 		}
 	}
 	open := func(catalog sd.Catalog) {
-		editor := voiceprofiles.New_editor(p, voiceprofiles.Drivers(), catalog)
-		child, err := interaction.New_session(editor.Form())
+		editor := voiceprofiles.NewEditor(p, voiceprofiles.Drivers(), catalog)
+		child, err := interaction.NewSession(editor.Form())
 		if err != nil {
 			ui.failed("Could not edit voice profiles: {0}", err)
 			return
@@ -72,7 +72,7 @@ func (ui *internalUI) manage_profiles(action string, parent *interaction.Session
 		ui.session = child
 		ui.returnToParent = func() { restore(draft) }
 		ui.changed = func(session *interaction.Session) {
-			editor.Refresh_session(session)
+			editor.RefreshSession(session)
 			if ui.previewSpeech == nil {
 				return
 			}
@@ -80,7 +80,7 @@ func (ui *internalUI) manage_profiles(action string, parent *interaction.Session
 			if err != nil {
 				return // An incomplete edit must leave the working voice available.
 			}
-			if next, err := config.Apply_primary_voice(draft, profile); err == nil {
+			if next, err := config.ApplyPrimaryVoice(draft, profile); err == nil {
 				ui.previewSpeech(next.Presentation.Speech)
 			}
 		}

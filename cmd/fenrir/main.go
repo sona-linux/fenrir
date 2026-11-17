@@ -19,6 +19,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -43,19 +44,19 @@ func main() {
 	i18n.Use(i18n.New(i18n.LocaleDir, i18n.Language()))
 	if os.Getenv(daemonStatusEnv) == "3" {
 		// Do not pass the private startup channel to scripts or synthesizers.
-		os.Unsetenv(daemonStatusEnv)
+		_ = os.Unsetenv(daemonStatusEnv) // Fails only for invalid names.
 		syscall.CloseOnExec(3)
 		statusFile := os.NewFile(3, "daemon startup")
-		os.Exit(run_daemon_child(os.Args[1:], os.Stdout, statusFile))
+		os.Exit(runDaemonChild(os.Args[1:], os.Stdout, statusFile))
 	}
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
 func run(args []string, stdout, stderr io.Writer) int {
-	return run_with_ready(args, stdout, stderr, nil)
+	return runWithReady(args, stdout, stderr, nil)
 }
 
-func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error) int {
+func runWithReady(args []string, stdout, stderr io.Writer, ready func() error) int {
 	flags := flag.NewFlagSet("fenrir", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	showVersion := flags.Bool("version", false, "print the version and release channel")
@@ -88,7 +89,7 @@ func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error)
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {
-		if err == flag.ErrHelp {
+		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
 		return 2
@@ -101,11 +102,11 @@ func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error)
 		fmt.Fprintln(stdout, "fenrir", version.Label())
 		return 0
 	}
-	if err := initialize_home(); err != nil {
+	if err := initializeHome(); err != nil {
 		fmt.Fprintln(stderr, "fenrir: settings:", err)
 		return 2
 	}
-	settings, path, err := load_settings(flags, *configPath, *rate, *module, devices, *keyboardLayout, *driver, *punctuationProfile)
+	settings, path, err := loadSettings(flags, *configPath, *rate, *module, devices, *keyboardLayout, *driver, *punctuationProfile)
 	if err != nil {
 		fmt.Fprintln(stderr, "fenrir: settings:", path, err)
 		return 2
@@ -122,14 +123,14 @@ func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error)
 		fmt.Fprintln(stderr, "fenrir: -x does not use keyboard.devices or --input-device")
 		return 2
 	}
-	bindings, bindingPath, err := load_keyboard(settings.Keyboard.Layout)
+	bindings, bindingPath, err := loadKeyboard(settings.Keyboard.Layout)
 	if err != nil {
 		fmt.Fprintln(stderr, "fenrir: keyboard layout:", bindingPath, err)
 		return 2
 	}
-	modifierRouter, modifierErr := input.New_router(bindings)
+	modifierRouter, modifierErr := input.NewRouter(bindings)
 	if modifierErr == nil {
-		modifierErr = modifierRouter.Configure_modifiers(settings.Keyboard.FenrirKeys, settings.General.ScriptKeys)
+		modifierErr = modifierRouter.ConfigureModifiers(settings.Keyboard.FenrirKeys, settings.General.ScriptKeys)
 	}
 	if modifierErr != nil {
 		fmt.Fprintln(stderr, "fenrir: keyboard modifiers:", modifierErr)
@@ -154,7 +155,7 @@ func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error)
 		logOutput, logLevel = file, slog.LevelDebug
 	}
 	if !*foreground && !*terminalMode && ready == nil {
-		return start_daemon(args, stderr)
+		return startDaemon(args, stderr)
 	}
 	if ready != nil && *debugFile == "" {
 		logOutput = io.Discard
@@ -172,12 +173,12 @@ func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error)
 		},
 	})))
 	slog.Info("reader starting", "pid", os.Getpid(), "terminal_mode", *terminalMode, "at", time.Now())
-	ctx, stop := termination_context()
+	ctx, stop := terminationContext()
 	defer stop()
 	if *terminalMode {
-		err = app.Start_terminal(ctx, settings, path, bindings)
+		err = app.StartTerminal(ctx, settings, path, bindings)
 	} else {
-		err = app.Start_with_ready(ctx, settings, path, bindings, ready)
+		err = app.StartWithReady(ctx, settings, path, bindings, ready)
 	}
 	if err != nil {
 		if *debugFile != "" {
@@ -190,7 +191,7 @@ func run_with_ready(args []string, stdout, stderr io.Writer, ready func() error)
 	return 0
 }
 
-func termination_context() (context.Context, func()) {
+func terminationContext() (context.Context, func()) {
 	ctx, cancel := context.WithCancel(context.Background())
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP, syscall.SIGQUIT, syscall.SIGTSTP)
@@ -211,7 +212,7 @@ func termination_context() (context.Context, func()) {
 	}
 }
 
-func load_keyboard(layout string) (input.Layout, string, error) {
+func loadKeyboard(layout string) (input.Layout, string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return input.Layout{}, "", err
@@ -221,19 +222,19 @@ func load_keyboard(layout string) (input.Layout, string, error) {
 		return input.Layout{}, "", err
 	}
 	bundledDirectory := filepath.Join(filepath.Dir(executable), "config", "keyboard")
-	paths, err := input.Layout_paths(layout, home, os.Geteuid(), bundledDirectory)
+	paths, err := input.LayoutPaths(layout, home, os.Geteuid(), bundledDirectory)
 	if err != nil {
 		return input.Layout{}, "", err
 	}
-	return input.Load_bindings(paths)
+	return input.LoadBindings(paths)
 }
 
-func load_settings(flags *flag.FlagSet, requested string, rate int, module string, devices []string, keyboardLayout string, driver string, punctuationProfile string) (config.Settings, string, error) {
+func loadSettings(flags *flag.FlagSet, requested string, rate int, module string, devices []string, keyboardLayout string, driver string, punctuationProfile string) (config.Settings, string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return config.Settings{}, "", err
 	}
-	settings, path, err := config.Load_startup(requested, config.Paths(home, os.Geteuid()))
+	settings, path, err := config.LoadStartup(requested, config.Paths(home, os.Geteuid()))
 	if err != nil {
 		return config.Settings{}, path, err
 	}
@@ -259,7 +260,7 @@ func load_settings(flags *flag.FlagSet, requested string, rate int, module strin
 // Service managers need not export HOME. Resolve it once before configuration
 // discovery so all resources and child processes use the effective account's
 // home, while preserving explicitly supplied environments (including sudo).
-func initialize_home() error {
+func initializeHome() error {
 	if os.Getenv("HOME") != "" {
 		return nil
 	}

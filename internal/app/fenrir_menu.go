@@ -27,15 +27,15 @@ import (
 	"strings"
 )
 
-func (ui *internalUI) open_settings(settings config.Settings, path string, liveQuick ...config.Settings) {
-	ui.open_settings_context(settings, path, nil, preferences.MenuTitle, "", liveQuick...)
+func (ui *internalUI) openSettings(settings config.Settings, path string, liveQuick ...config.Settings) {
+	ui.openSettingsContext(settings, path, nil, preferences.MenuTitle, "", liveQuick...)
 }
 
-func (ui *internalUI) open_application_settings(settings config.Settings, path string, base config.Settings, name string) {
-	ui.open_settings_context(settings, path, &base, i18n.Format("{0} application settings", name), i18n.Format("{0} application settings saved.", name))
+func (ui *internalUI) openApplicationSettings(settings config.Settings, path string, base config.Settings, name string) {
+	ui.openSettingsContext(settings, path, &base, i18n.Format("{0} application settings", name), i18n.Format("{0} application settings saved.", name))
 }
 
-func (ui *internalUI) open_settings_context(settings config.Settings, path string, applicationBase *config.Settings, title string, savedMessage string, liveQuick ...config.Settings) {
+func (ui *internalUI) openSettingsContext(settings config.Settings, path string, applicationBase *config.Settings, title string, savedMessage string, liveQuick ...config.Settings) {
 	generation, err := ui.begin(title)
 	if err != nil {
 		ui.failed("Could not open Fenrir Menu: {0}", err)
@@ -68,12 +68,12 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 		var doc *config.Document
 		var err error
 		if applicationBase != nil {
-			doc, err = config.Open_application_document(path, *applicationBase)
+			doc, err = config.OpenApplicationDocument(path, *applicationBase)
 			if err == nil {
 				doc.Settings = settings
 			}
 		} else {
-			doc, err = config.Open_document(path, settings)
+			doc, err = config.OpenDocument(path, settings)
 		}
 		if err != nil {
 			ui.post(uiUpdate{generation: generation, close: true, speech: i18n.Format("Could not open Fenrir Menu: {0}", err.Error())})
@@ -83,10 +83,10 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 			doc.Settings.Keyboard.FenrirKeys = append([]string(nil), settings.Keyboard.FenrirKeys...)
 		}
 		if len(liveQuick) != 0 {
-			copy_quick_settings(&doc.Settings, liveQuick[0])
+			copyQuickSettings(&doc.Settings, liveQuick[0])
 		}
 		if speechOverride != nil {
-			copy_speech_selection(&doc.Settings.Presentation.Speech, *speechOverride)
+			copySpeechSelection(&doc.Settings.Presentation.Speech, *speechOverride)
 		}
 		var discovery preferences.Discovery
 		if ui.discoverChoices != nil {
@@ -94,9 +94,9 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 		}
 		var session *interaction.Session
 		if applicationBase != nil {
-			session, err = preferences.New_application_session(doc.Settings, doc.Order, title, discovery.Choices(doc.Settings))
+			session, err = preferences.NewApplicationSession(doc.Settings, doc.Order, title, discovery.Choices(doc.Settings))
 		} else {
-			session, err = preferences.New_session(doc.Settings, doc.Order, discovery.Choices(doc.Settings))
+			session, err = preferences.NewSession(doc.Settings, doc.Order, discovery.Choices(doc.Settings))
 		}
 		if err != nil {
 			ui.post(uiUpdate{generation: generation, close: true, speech: i18n.Format("Could not open Fenrir Menu: {0}", err.Error())})
@@ -105,7 +105,7 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 		profileDraft := doc.Settings.VoiceProfiles.Clone()
 		baseReadSettings := preferences.Settings
 		if applicationBase != nil {
-			baseReadSettings = preferences.Application_settings
+			baseReadSettings = preferences.ApplicationSettings
 		}
 		readSettings := func(s *interaction.Session, base config.Settings) (config.Settings, error) {
 			next, err := baseReadSettings(s, base)
@@ -134,16 +134,16 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 			if ui.cancelTest != nil {
 				draft, err := readSettings(session, doc.Settings)
 				if err != nil || draft.Presentation.Speech != tested {
-					ui.stop_test()
+					ui.stopTest()
 				}
 			}
-			if !discovery.Refresh_speech(session, &previous) {
+			if !discovery.RefreshSpeech(session, &previous) {
 				return
 			}
 			driverID := previous.Presentation.Speech.Driver
 			if cached, ok := catalogs[driverID]; ok {
 				discovery = cached
-				discovery.Refresh_catalog(session, previous)
+				discovery.RefreshCatalog(session, previous)
 				return
 			}
 			discovery = preferences.Discovery{Driver: driverID}
@@ -166,7 +166,7 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 						return
 					}
 					discovery = result
-					discovery.Refresh_catalog(session, previous)
+					discovery.RefreshCatalog(session, previous)
 					previewSpeech(session)
 					if ui.catalog != nil {
 						ui.catalog(result)
@@ -183,21 +183,21 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 					return
 				}
 				selectedProfile := session.Values()["voice-profiles.profiles"].Selected
-				ui.manage_profiles(name, session, draft, discovery, func(next config.Settings) {
+				ui.manageProfiles(name, session, draft, discovery, func(next config.Settings) {
 					profileDraft = next.VoiceProfiles.Clone()
 					previous = next
-					restored, err := preferences.New_session(next, doc.Order, discovery.Choices(next))
+					restored, err := preferences.NewSession(next, doc.Order, discovery.Choices(next))
 					if err != nil {
 						ui.failed("Could not open Fenrir Menu: {0}", err)
 						return
 					}
-					restored.Focus_control("voice-profiles", "profiles")
+					restored.FocusControl("voice-profiles", "profiles")
 					if len(next.VoiceProfiles.Profiles) > len(draft.VoiceProfiles.Profiles) {
 						selectedProfile = len(next.VoiceProfiles.Profiles) - 1
 					}
 					restored.Select("voice-profiles", "profiles", min(selectedProfile, len(next.VoiceProfiles.Profiles)-1))
 					if len(next.VoiceProfiles.Profiles) == 0 {
-						restored.Focus_control("voice-profiles", "add")
+						restored.FocusControl("voice-profiles", "add")
 					}
 					if ui.session != nil {
 						ui.session.Close()
@@ -214,10 +214,10 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 			if name == "test-synthesizer" {
 				draft, err := readSettings(session, doc.Settings)
 				if err != nil {
-					ui.test_failed(err)
+					ui.testFailed(err)
 					return
 				}
-				ui.stop_test()
+				ui.stopTest()
 				testSequence++
 				sequence := testSequence
 				testCtx, cancel := context.WithCancel(ui.ctx)
@@ -247,7 +247,7 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 						}
 						ui.cancelTest = nil
 						if err != nil && !errors.Is(err, context.Canceled) {
-							ui.test_failed(err)
+							ui.testFailed(err)
 						}
 					}}
 					select {
@@ -265,7 +265,7 @@ func (ui *internalUI) open_settings_context(settings config.Settings, path strin
 				ui.failed("Could not save settings: {0}", err)
 				return
 			}
-			ui.stop_test()
+			ui.stopTest()
 			if ui.saveSettings(doc, draft, func(err error) {
 				if err != nil {
 					ui.update(uiUpdate{generation: generation, session: session, action: action, speech: i18n.Format("Could not save settings: {0}", err.Error())})

@@ -10,13 +10,13 @@ import (
 	"git.stormux.org/storm/fenrir/internal/presentation"
 )
 
-func (s *echoSpeaker) say_spelling(spelling presentation.Spelling) {
+func (s *echoSpeaker) saySpelling(spelling presentation.Spelling) {
 	for _, char := range spelling.Text {
 		if !spelling.Phonetic {
-			s.say_character(char)
+			s.sayCharacter(char)
 			continue
 		}
-		text := presentation.Phonetic_letter(char)
+		text := presentation.PhoneticLetter(char)
 		if text == "" {
 			text = presentation.Character(char)
 			if s.punctuation != nil {

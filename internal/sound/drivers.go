@@ -36,10 +36,10 @@ type Driver struct {
 // Drivers is the shared startup, validation and form registry. PipeWire uses
 // its PulseAudio service; explicit selections never switch drivers on failure.
 func Drivers() []Driver {
-	return []Driver{{ID: "pulse", Label: "PulseAudio", open: open_pulse}, {ID: "alsa", Label: "ALSA", open: open_alsa}}
+	return []Driver{{ID: "pulse", Label: "PulseAudio", open: openPulse}, {ID: "alsa", Label: "ALSA", open: openAlsa}}
 }
 
-func Find_driver(id string) (Driver, error) {
+func FindDriver(id string) (Driver, error) {
 	for _, driver := range Drivers() {
 		if driver.ID == id {
 			return driver, nil
@@ -48,8 +48,8 @@ func Find_driver(id string) (Driver, error) {
 	return Driver{}, fmt.Errorf("unknown sound driver %q", id)
 }
 
-func Validate_selection(driver, device string) error {
-	if _, err := Find_driver(driver); err != nil {
+func ValidateSelection(driver, device string) error {
+	if _, err := FindDriver(driver); err != nil {
 		return err
 	}
 	if strings.TrimSpace(device) == "" || strings.ContainsAny(device, "\x00\r\n") {

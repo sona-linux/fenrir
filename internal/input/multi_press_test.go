@@ -14,7 +14,7 @@ func TestTriplePressSequences(t *testing.T) {
 	for _, layout := range []string{"desktop", "laptop"} {
 		for _, modifierFirst := range []bool{false, true} {
 			t.Run(layout+"/"+map[bool]string{false: "key first", true: "modifier first"}[modifierFirst], func(t *testing.T) {
-				bindings, _, err := Load_bindings([]string{"../../config/keyboard/" + layout + ".toml"})
+				bindings, _, err := LoadBindings([]string{"../../config/keyboard/" + layout + ".toml"})
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -31,11 +31,11 @@ func TestTriplePressSequences(t *testing.T) {
 						bindings.Bindings[index].TripleCommand = command.CurrentLine
 					}
 				}
-				router, err := New_router(bindings)
+				router, err := NewRouter(bindings)
 				if err != nil {
 					t.Fatal(err)
 				}
-				if err := router.Set_multi_press_timeout(700 * time.Millisecond); err != nil {
+				if err := router.SetMultiPressTimeout(700 * time.Millisecond); err != nil {
 					t.Fatal(err)
 				}
 				now := time.Unix(1000, 0)
@@ -77,7 +77,7 @@ func TestTriplePressSequences(t *testing.T) {
 func TestTriplePressBoundariesAndInvalidation(t *testing.T) {
 	for _, scenario := range []string{"inside", "at boundary", "outside", "backward clock", "other chord", "typing", "numlock", "reset", "capture", "drop", "repair", "unchanged repair", "other device", "pass next", "reconfigure"} {
 		t.Run(scenario, func(t *testing.T) {
-			router, err := New_router(Layout{Bindings: []Binding{{Name: "Review", Keys: []string{"KP5"}, Command: command.CurrentWord, DoubleCommand: command.CurrentChar, TripleCommand: command.CurrentLine}, {Name: "Other", Keys: []string{"FENRIR", "KP5"}, Command: command.Time, DoubleCommand: command.Date}}})
+			router, err := NewRouter(Layout{Bindings: []Binding{{Name: "Review", Keys: []string{"KP5"}, Command: command.CurrentWord, DoubleCommand: command.CurrentChar, TripleCommand: command.CurrentLine}, {Name: "Other", Keys: []string{"FENRIR", "KP5"}, Command: command.Time, DoubleCommand: command.Date}}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -136,13 +136,13 @@ func TestTriplePressBoundariesAndInvalidation(t *testing.T) {
 			case "other device":
 				device = 2
 			case "pass next":
-				router.Pass_next()
+				router.PassNext()
 				if got := router.Key(1, KeyKP5, 1, false, false); !got.Forward || got.Command != "" {
 					t.Fatal(got)
 				}
 				router.Key(1, KeyKP5, 0, false, false)
 			case "reconfigure":
-				if err := router.Set_multi_press_timeout(500 * time.Millisecond); err != nil {
+				if err := router.SetMultiPressTimeout(500 * time.Millisecond); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -158,13 +158,13 @@ func TestTripleBindingValidation(t *testing.T) {
 		"version=1\n[[bindings]]\nname='Review'\nkeys=['KP5']\ncommand='current_word'\ntriple_command='current_line'\n",
 		"version=1\n[[bindings]]\nname='Review'\nkeys=['KP5']\ncommand='current_word'\ndouble_command='current_character'\ntriple_command='unknown'\n",
 	} {
-		if _, err := Decode_bindings([]byte(data)); err == nil {
+		if _, err := DecodeBindings([]byte(data)); err == nil {
 			t.Fatal("invalid triple accepted", data)
 		}
 	}
-	router := desktop_router(t)
+	router := desktopRouter(t)
 	for _, timeout := range []time.Duration{0, -time.Second, time.Millisecond - time.Nanosecond, 5*time.Second + time.Nanosecond} {
-		if err := router.Set_multi_press_timeout(timeout); err == nil {
+		if err := router.SetMultiPressTimeout(timeout); err == nil {
 			t.Fatal(timeout)
 		}
 	}
@@ -177,7 +177,7 @@ func TestRetainedFeatureKeyNames(t *testing.T) {
 			if bare {
 				keys = keys[1:]
 			}
-			_, err := New_router(Layout{Bindings: []Binding{{Name: "Retained key", Keys: keys, Command: command.Help}}})
+			_, err := NewRouter(Layout{Bindings: []Binding{{Name: "Retained key", Keys: keys, Command: command.Help}}})
 			wantValid := !bare || key == "KPMINUS" || key == "KPSLASH"
 			if (err == nil) != wantValid {
 				t.Fatal(key, bare, err)

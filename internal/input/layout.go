@@ -26,9 +26,9 @@ import (
 	"strings"
 )
 
-// Layout_paths keeps named TOML layouts in Fenrir's keyboard directories.
+// LayoutPaths keeps named TOML layouts in Fenrir's keyboard directories.
 // Explicit paths select exactly one file. The bundle is an on-disk runtime asset.
-func Layout_paths(layout, home string, uid int, bundledDirectory string) ([]string, error) {
+func LayoutPaths(layout, home string, uid int, bundledDirectory string) ([]string, error) {
 	if strings.TrimSpace(layout) == "" || strings.ContainsAny(layout, "\x00\r\n") {
 		return nil, fmt.Errorf("keyboard layout cannot be empty or contain control characters")
 	}
@@ -57,9 +57,9 @@ func Layout_paths(layout, home string, uid int, bundledDirectory string) ([]stri
 	return paths, nil
 }
 
-// Load_bindings selects one whole file. A malformed or unreadable candidate
+// LoadBindings selects one whole file. A malformed or unreadable candidate
 // stops loading; only absent named candidates advance to the next directory.
-func Load_bindings(paths []string) (Layout, string, error) {
+func LoadBindings(paths []string) (Layout, string, error) {
 	for _, path := range paths {
 		file, err := os.Open(path)
 		if errors.Is(err, os.ErrNotExist) {
@@ -76,7 +76,7 @@ func Load_bindings(paths []string) (Layout, string, error) {
 		if len(data) > 1<<20 {
 			return Layout{}, path, fmt.Errorf("keyboard layout exceeds 1 MiB")
 		}
-		bindings, err := Decode_bindings(data)
+		bindings, err := DecodeBindings(data)
 		return bindings, path, err
 	}
 	return Layout{}, "", fmt.Errorf("keyboard layout not found (searched %s)", strings.Join(paths, ", "))

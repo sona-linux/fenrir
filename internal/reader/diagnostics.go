@@ -33,7 +33,7 @@ type AttributeChange struct {
 	Before, After   screen.Attribute
 }
 
-func (r *Reader) trace_update(previous, next screen.Snapshot, switched bool, pendingInput int, path string, output []presentation.Message) {
+func (r *Reader) traceUpdate(previous, next screen.Snapshot, switched bool, pendingInput int, path string, output []presentation.Message) {
 	comparable := previous.Rows == next.Rows && previous.Cols == next.Cols &&
 		next.Rows > 0 && next.Cols > 0 && len(previous.Cells) == next.Rows*next.Cols && len(next.Cells) == len(previous.Cells)
 	previousAttributes := len(previous.Attributes) > 0 && len(previous.Attributes) == len(previous.Cells)

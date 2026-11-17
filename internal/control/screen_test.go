@@ -17,7 +17,7 @@ type screenFixture struct {
 	t                *testing.T
 }
 
-func new_screen_fixture(t *testing.T) screenFixture {
+func newScreenFixture(t *testing.T) screenFixture {
 	t.Helper()
 	f := screenFixture{root: t.TempDir(), t: t}
 	f.executable = filepath.Join(f.root, "screen")
@@ -72,7 +72,7 @@ func (f screenFixture) attach(pid, reader int, device string, sameExecutable boo
 func TestScreenAttachmentRouting(t *testing.T) {
 	for _, scenario := range []string{"attached", "detached", "other executable", "ambiguous", "duplicate displays", "reattached", "no reader", "wrong uid"} {
 		t.Run(scenario, func(t *testing.T) {
-			f := new_screen_fixture(t)
+			f := newScreenFixture(t)
 			uid := os.Geteuid()
 			readers := []instance{{PID: 300}, {PID: 400}}
 			if scenario != "detached" {
@@ -98,7 +98,7 @@ func TestScreenAttachmentRouting(t *testing.T) {
 				f.process(400, 1, 0, "reader", "")
 				f.attach(201, 400, "/dev/zero", true)
 			}
-			reader, handled, err := attached_screen_reader(f.root, []int{120, 100}, uid, readers)
+			reader, handled, err := attachedScreenReader(f.root, []int{120, 100}, uid, readers)
 			valid := scenario == "attached" || scenario == "duplicate displays" || scenario == "reattached"
 			if handled != (scenario != "wrong uid") || (err == nil && handled) != valid {
 				t.Fatal(reader, handled, err)
@@ -117,17 +117,17 @@ func TestScreenAttachmentRouting(t *testing.T) {
 }
 
 func TestScreenRoutingIgnoresEnvironmentWithoutServerAncestor(t *testing.T) {
-	f := new_screen_fixture(t)
+	f := newScreenFixture(t)
 	f.attach(200, 300, "/dev/null", true)
 	t.Setenv("STY", "100.session")
-	if _, handled, err := attached_screen_reader(f.root, []int{120}, os.Geteuid(), []instance{{PID: 300}}); handled || err != nil {
+	if _, handled, err := attachedScreenReader(f.root, []int{120}, os.Geteuid(), []instance{{PID: 300}}); handled || err != nil {
 		t.Fatal("environment selected an unrelated Screen session", handled, err)
 	}
 	// A broken ancestry cycle must terminate without choosing an unrelated reader.
 	f.process(301, 302, 0, "cycle", "")
 	f.process(302, 301, 0, "cycle", "")
 	f.attach(201, 301, "/dev/zero", true)
-	reader, handled, err := attached_screen_reader(f.root, []int{120, 100}, os.Geteuid(), []instance{{PID: 300}})
+	reader, handled, err := attachedScreenReader(f.root, []int{120, 100}, os.Geteuid(), []instance{{PID: 300}})
 	if !handled || err != nil || reader.PID != 300 {
 		t.Fatal(reader, handled, err)
 	}

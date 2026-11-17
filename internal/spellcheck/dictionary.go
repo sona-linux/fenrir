@@ -27,7 +27,7 @@ type EnchantDictionary struct {
 	native *C.SpellDictionary
 }
 
-func open_dictionary(language string) (Dictionary, error) {
+func openDictionary(language string) (Dictionary, error) {
 	if language == "" {
 		return nil, fmt.Errorf("the session has no spelling language")
 	}

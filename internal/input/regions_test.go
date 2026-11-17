@@ -13,7 +13,7 @@ import (
 
 func TestRegionChordsInBothLayoutsConsumeRepeatsAndEitherReleaseOrder(t *testing.T) {
 	for _, layout := range []string{"desktop", "laptop"} {
-		bindings, _, err := Load_bindings([]string{"../../config/keyboard/" + layout + ".toml"})
+		bindings, _, err := LoadBindings([]string{"../../config/keyboard/" + layout + ".toml"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -24,7 +24,7 @@ func TestRegionChordsInBothLayoutsConsumeRepeatsAndEitherReleaseOrder(t *testing
 			}
 			for _, modifierFirst := range []bool{false, true} {
 				for _, numLock := range []bool{false, true} {
-					router, err := New_router(bindings)
+					router, err := NewRouter(bindings)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -70,27 +70,27 @@ func TestRegionChordsInBothLayoutsConsumeRepeatsAndEitherReleaseOrder(t *testing
 
 func TestWindowDoublePressSurvivesX11AggregateControlSamples(t *testing.T) {
 	for _, modifier := range []uint16{KeyCtrl, KeyRightCtrl} {
-		bindings, _, err := Load_bindings([]string{"../../config/keyboard/laptop.toml"})
+		bindings, _, err := LoadBindings([]string{"../../config/keyboard/laptop.toml"})
 		if err != nil {
 			t.Fatal(err)
 		}
-		router, err := New_router(bindings)
+		router, err := NewRouter(bindings)
 		if err != nil {
 			t.Fatal(err)
 		}
 		now := time.Unix(1000, 0)
 		router.now = func() time.Time { return now }
 		for _, want := range []command.ID{command.SetWindow, command.ClearWindow} {
-			router.Observe_modifier(1, KeyCtrl, 0, false)
+			router.ObserveModifier(1, KeyCtrl, 0, false)
 			router.Key(0, KeyInsert, 1, false, false)
 			router.Key(0, modifier, 1, false, false)
-			router.Observe_modifier(1, KeyCtrl, 1, false)
+			router.ObserveModifier(1, KeyCtrl, 1, false)
 			if got := router.Key(0, 9, 1, false, false); got.Command != want || got.Forward {
 				t.Fatal("control modifier shadow broke double press", modifier, got, want)
 			}
 			router.Key(0, 9, 0, false, false)
 			router.Key(0, modifier, 0, false, false)
-			router.Observe_modifier(1, KeyCtrl, 0, false)
+			router.ObserveModifier(1, KeyCtrl, 0, false)
 			router.Key(0, KeyInsert, 0, false, false)
 			now = now.Add(100 * time.Millisecond)
 		}

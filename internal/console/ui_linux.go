@@ -88,7 +88,7 @@ func (k *Keyboards) Capture(enabled bool) (result error) {
 	return nil
 }
 
-func (k *Keyboards) ui_text(code uint16, decision input.Decision) error {
+func (k *Keyboards) uiText(code uint16, decision input.Decision) error {
 	if decision.UI == nil || decision.UI.Name != "" || k.uiMap == nil {
 		return nil
 	}

@@ -27,7 +27,7 @@ import (
 	"github.com/jfreymuth/pulse/proto"
 )
 
-func open_pulse(s *Service, _ string) error {
+func openPulse(s *Service, _ string) error {
 	options := []pulse.ClientOption{pulse.ClientApplicationName("Fenrir sounds"), pulse.ClientTimeout(500 * time.Millisecond)}
 	// Try the invoking user's session, then the bundled PipeWire helper's
 	// socket and the system-wide service, unless PULSE_SERVER selects a server.
@@ -37,7 +37,7 @@ func open_pulse(s *Service, _ string) error {
 		return fmt.Errorf("connect sound server: %w", err)
 	}
 	drainRequests := make(chan *notificationPlayback, 1)
-	read := func(samples []float32) (int, error) { return s.read_pulse_samples(samples, drainRequests) }
+	read := func(samples []float32) (int, error) { return s.readPulseSamples(samples, drainRequests) }
 	stream, err := client.NewPlayback(pulse.Float32Reader(read), pulse.PlaybackStereo, pulse.PlaybackSampleRate(sampleRate), pulse.PlaybackLatency(0.02), pulse.PlaybackMediaName("Fenrir sound cues"))
 	if err != nil {
 		client.Close()
@@ -59,7 +59,7 @@ func open_pulse(s *Service, _ string) error {
 			case <-s.done:
 				return
 			case request := <-drainRequests:
-				if err := s.drain_notification(request, s.drainBackend); err != nil {
+				if err := s.drainNotification(request, s.drainBackend); err != nil {
 					s.errors <- fmt.Errorf("notification sound drain: %w", err)
 					return
 				}

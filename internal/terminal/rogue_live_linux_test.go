@@ -36,7 +36,7 @@ func TestRogueLiveOverride(t *testing.T) {
 				if rows > 24 {
 					cols = 100
 				}
-				master, slave, err := open_pty(rows, cols)
+				master, slave, err := openPty(rows, cols)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -55,7 +55,7 @@ func TestRogueLiveOverride(t *testing.T) {
 				if err := syscall.SetNonblock(master, true); err != nil {
 					t.Fatal(err)
 				}
-				e, err := new_emulator(rows, cols)
+				e, err := newEmulator(rows, cols)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -82,7 +82,7 @@ func TestRogueLiveOverride(t *testing.T) {
 					if active {
 						s := e.snapshot(true, false)
 						frame = a.Observe(s)
-						for _, message := range r.Update_application(s, frame) {
+						for _, message := range r.UpdateApplication(s, frame) {
 							if message.Text != "" {
 								output = append(output, message.Text)
 							}
@@ -104,7 +104,7 @@ func TestRogueLiveOverride(t *testing.T) {
 				}
 				send := func(text string) {
 					t.Helper()
-					r.Note_input(true, false, false)
+					r.NoteInput(true, false, false)
 					if _, err := syscall.Write(master, []byte(text)); err != nil {
 						t.Fatal(err)
 					}

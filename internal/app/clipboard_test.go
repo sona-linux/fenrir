@@ -45,20 +45,20 @@ func (f *fakeTransfers) Results() <-chan clipboard.Result { return nil }
 func (f *fakeTransfers) Cancel()                          {}
 func (f *fakeTransfers) Close()                           {}
 
-func clipboard_fixture() (*clipboardHost, *fakeTransfers, *[]presentation.Message, *string) {
+func clipboardFixture() (*clipboardHost, *fakeTransfers, *[]presentation.Message, *string) {
 	settings := config.Defaults().Clipboard
 	settings.Sync = true
 	worker := &fakeTransfers{}
 	messages := []presentation.Message{}
 	echo := "last text"
-	host := new_clipboard(settings, reader.New(), worker, func(text string, cue presentation.Cue) {
+	host := newClipboard(settings, reader.New(), worker, func(text string, cue presentation.Cue) {
 		messages = append(messages, presentation.Message{Text: text, Cue: cue})
 	}, func() string { return echo })
 	return host, worker, &messages, &echo
 }
 
 func TestClipboardSyncStaleImportRetryAcknowledgementAndNoLoop(t *testing.T) {
-	host, worker, messages, echo := clipboard_fixture()
+	host, worker, messages, echo := clipboardFixture()
 	host.poll()
 	stale := worker.requests[0]
 	host.command(command.CopyLastEcho)
@@ -83,7 +83,7 @@ func TestClipboardSyncStaleImportRetryAcknowledgementAndNoLoop(t *testing.T) {
 	host.poll()
 	poll := worker.requests[len(worker.requests)-1]
 	host.result(clipboard.Result{Request: poll, Text: *echo})
-	if !host.history.At_first() || !host.history.At_last() || len(*messages) != 1 {
+	if !host.history.AtFirst() || !host.history.AtLast() || len(*messages) != 1 {
 		t.Fatal("own write reimported or sync spoke", *messages)
 	}
 	host.poll()
@@ -98,7 +98,7 @@ func TestClipboardSyncStaleImportRetryAcknowledgementAndNoLoop(t *testing.T) {
 }
 
 func TestClipboardManualImportsAndLateFeedback(t *testing.T) {
-	host, worker, messages, _ := clipboard_fixture()
+	host, worker, messages, _ := clipboardFixture()
 	host.settings.Sync = false
 	host.poll()
 	if len(worker.requests) != 0 {
@@ -127,11 +127,11 @@ func TestClipboardManualImportsAndLateFeedback(t *testing.T) {
 }
 
 func TestClipboardPendingManualTransferRetiresOnTargetChange(t *testing.T) {
-	host, worker, messages, _ := clipboard_fixture()
+	host, worker, messages, _ := clipboardFixture()
 	host.poll()
 	stale := worker.requests[0]
 	host.command(command.ImportXClipboard)
-	host.session_changed(3)
+	host.sessionChanged(3)
 	host.result(clipboard.Result{Request: stale, Text: "old session"})
 	if _, ok := host.history.Current(); ok || len(*messages) != 0 || len(worker.requests) != 1 {
 		t.Fatal("stale session changed clipboard", *messages, worker.requests)
@@ -139,7 +139,7 @@ func TestClipboardPendingManualTransferRetiresOnTargetChange(t *testing.T) {
 }
 
 func TestManualTransferQueuePreservesEveryExport(t *testing.T) {
-	host, worker, _, _ := clipboard_fixture()
+	host, worker, _, _ := clipboardFixture()
 	host.settings.Sync = false
 	host.add("text", true)
 	for range 3 {
@@ -158,8 +158,8 @@ func TestManualTransferQueuePreservesEveryExport(t *testing.T) {
 
 func TestPersistentClipboardLiveEnableResizeSelectionDisableAndClear(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "clipboard.json")
-	host, _, _, _ := clipboard_fixture()
-	host.historyStore = clipboard.New_persistence(path, false)
+	host, _, _, _ := clipboardFixture()
+	host.historyStore = clipboard.NewPersistence(path, false)
 	host.settings.Sync = false
 	host.add("old", true)
 	host.add("new", true)
@@ -170,7 +170,7 @@ func TestPersistentClipboardLiveEnableResizeSelectionDisableAndClear(t *testing.
 	if err := host.historyStore.Close(); err != nil {
 		t.Fatal(err)
 	}
-	store := clipboard.New_persistence(path, true)
+	store := clipboard.NewPersistence(path, true)
 	if store.LoadErr != nil || store.Initial.Selected != 1 || !reflect.DeepEqual(store.Initial.Entries, []string{"new", "old"}) {
 		t.Fatal(store.Initial, store.LoadErr)
 	}
@@ -189,7 +189,7 @@ func TestPersistentClipboardLiveEnableResizeSelectionDisableAndClear(t *testing.
 	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("disabling kept the saved file", err)
 	}
-	host.historyStore = clipboard.New_persistence(path, false)
+	host.historyStore = clipboard.NewPersistence(path, false)
 	settings.Persistent = true
 	host.configure(settings)
 	host.command(command.ClearClipboard)
@@ -203,12 +203,12 @@ func TestPersistentClipboardLiveEnableResizeSelectionDisableAndClear(t *testing.
 
 func TestPersistentClipboardStartupRestoresClipsAndRetainsSelection(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "tty.json")
-	store := clipboard.New_persistence(path, false)
+	store := clipboard.NewPersistence(path, false)
 	store.Enable(clipboard.Snapshot{Version: 1, Entries: []string{"new", "middle", "old"}, Selected: 1}, 200)
 	if err := store.Close(); err != nil {
 		t.Fatal(err)
 	}
-	store = clipboard.New_persistence(path, true)
+	store = clipboard.NewPersistence(path, true)
 	settings := config.Defaults()
 	settings.Clipboard.Persistent = true
 	settings.Clipboard.NumberOfClipboards = 2
@@ -228,21 +228,21 @@ func TestPersistentClipboardStartupRestoresClipsAndRetainsSelection(t *testing.T
 	if err := store.Close(); err != nil {
 		t.Fatal(err)
 	}
-	store = clipboard.New_persistence(path, true)
+	store = clipboard.NewPersistence(path, true)
 	if store.LoadErr != nil || !reflect.DeepEqual(store.Initial.Entries, []string{"new", "middle"}) || store.Initial.Selected != 1 {
 		t.Fatal("startup limit not applied on disk", store.Initial, store.LoadErr)
 	}
 	store.Close()
 }
 
-func apply_shared_history(t *testing.T, host *clipboardHost) {
+func applySharedHistory(t *testing.T, host *clipboardHost) {
 	t.Helper()
 	deadline := time.NewTimer(3 * time.Second)
 	defer deadline.Stop()
 	for {
 		select {
 		case update := <-host.historyStore.Updates():
-			host.history_update(update)
+			host.historyUpdate(update)
 			if update.Sequence == host.historyStore.Sequence() {
 				return
 			}
@@ -256,25 +256,25 @@ func apply_shared_history(t *testing.T, host *clipboardHost) {
 
 func TestSharedClipboardHostsKeepSelectionLocalAndRefreshSilently(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "clipboard.json")
-	first, _, firstMessages, _ := clipboard_fixture()
-	second, _, secondMessages, _ := clipboard_fixture()
+	first, _, firstMessages, _ := clipboardFixture()
+	second, _, secondMessages, _ := clipboardFixture()
 	for _, host := range []*clipboardHost{first, second} {
 		host.settings.Persistent = true
 		host.settings.Sync = false
-		host.historyStore = clipboard.New_persistence(path, true)
+		host.historyStore = clipboard.NewPersistence(path, true)
 		t.Cleanup(func() { host.historyStore.Close() })
 	}
 	first.add("older", true)
-	apply_shared_history(t, first)
-	apply_shared_history(t, second)
+	applySharedHistory(t, first)
+	applySharedHistory(t, second)
 	first.add("newer", true)
-	apply_shared_history(t, first)
-	apply_shared_history(t, second)
+	applySharedHistory(t, first)
+	applySharedHistory(t, second)
 	first.command(command.NextClipboard)
-	apply_shared_history(t, first)
+	applySharedHistory(t, first)
 	second.add("peer", true)
-	apply_shared_history(t, second)
-	apply_shared_history(t, first)
+	applySharedHistory(t, second)
+	applySharedHistory(t, first)
 	if got, _ := first.history.Current(); got != "older" {
 		t.Fatal("peer copy changed local selection", got)
 	}
@@ -286,8 +286,8 @@ func TestSharedClipboardHostsKeepSelectionLocalAndRefreshSilently(t *testing.T) 
 	}
 	beforeFirst, beforeSecond := len(*firstMessages), len(*secondMessages)
 	second.command(command.ClearClipboard)
-	apply_shared_history(t, second)
-	apply_shared_history(t, first)
+	applySharedHistory(t, second)
+	applySharedHistory(t, first)
 	if _, ok := first.history.Current(); ok {
 		t.Fatal("peer Clear kept local history")
 	}
@@ -296,24 +296,24 @@ func TestSharedClipboardHostsKeepSelectionLocalAndRefreshSilently(t *testing.T) 
 	}
 	// Pending local copies cannot be overwritten by an earlier refresh.
 	first.add("pending", true)
-	first.history_update(clipboard.HistoryUpdate{State: clipboard.Snapshot{Version: 1}, Enabled: true})
+	first.historyUpdate(clipboard.HistoryUpdate{State: clipboard.Snapshot{Version: 1}, Enabled: true})
 	if got, _ := first.history.Current(); got != "pending" {
 		t.Fatal("stale refresh replaced pending copy", got)
 	}
-	apply_shared_history(t, first)
+	applySharedHistory(t, first)
 }
 
 func TestDisabledClipboardClearDoesNotEnablePersistence(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "clipboard.json")
-	host, _, _, _ := clipboard_fixture()
-	host.historyStore = clipboard.New_persistence(path, false)
+	host, _, _, _ := clipboardFixture()
+	host.historyStore = clipboard.NewPersistence(path, false)
 	host.command(command.ClearClipboard)
 	if err := host.historyStore.Close(); err != nil {
 		t.Fatal(err)
 	}
 	select {
 	case update := <-host.historyStore.Updates():
-		host.history_update(update)
+		host.historyUpdate(update)
 	default:
 	}
 	if host.settings.Persistent {

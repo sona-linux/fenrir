@@ -19,8 +19,8 @@ package review
 
 func (r *Review) nextLine() string {
 	if r.y == r.screen.Rows-1 {
-		return r.screen_boundary(true)
+		return r.screenBoundary(true)
 	}
 	r.y++
-	return r.line_text()
+	return r.lineText()
 }

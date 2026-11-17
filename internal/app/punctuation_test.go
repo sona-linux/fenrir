@@ -30,12 +30,12 @@ func TestSharedSpeechPunctuationAndPreparedCharacterFeedback(t *testing.T) {
 		t.Fatal("clipboard echo lost original text", echo.last)
 	}
 	echo.punctuationLevel = "none"
-	echo.say_character('?')
+	echo.sayCharacter('?')
 	echo.Say("a/b")
 	echo.punctuationLevel = "all"
-	echo.say_character('?')
+	echo.sayCharacter('?')
 	echo.punctuationLevel = "some"
-	echo.say_character('?', " first character in cell path/to")
+	echo.sayCharacter('?', " first character in cell path/to")
 	if echo.last != "question? first character in cell path/to" {
 		t.Fatal("clipboard echo lost raw table header", echo.last)
 	}

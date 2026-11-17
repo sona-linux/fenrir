@@ -35,7 +35,7 @@ type Transport interface {
 	// naming so the shared punctuation processor's names are spoken once.
 	Say(string) error
 	Configure(Parameters) error
-	Set_pitch(int) error
+	SetPitch(int) error
 	Cancel() error
 	Close()
 }
@@ -134,15 +134,15 @@ func (s *Service) Say(text string) {
 	s.enqueue(utterance{text: text})
 }
 
-// Say_after keeps a cancellable sound prelude and its speech in one FIFO
+// SayAfter keeps a cancellable sound prelude and its speech in one FIFO
 // entry. Neither the prelude nor later speech runs on the input dispatcher.
-func (s *Service) Say_after(text string, before func(context.Context)) {
+func (s *Service) SayAfter(text string, before func(context.Context)) {
 	s.enqueue(utterance{text: text, before: before})
 }
 
-// Say_with_parameters previews one utterance without changing saved or live
+// SayWithParameters previews one utterance without changing saved or live
 // defaults. The serialized worker restores its latest normal parameters.
-func (s *Service) Say_with_parameters(text string, parameters Parameters) {
+func (s *Service) SayWithParameters(text string, parameters Parameters) {
 	if err := parameters.Validate(); err != nil {
 		s.fail(err)
 		return
@@ -150,9 +150,9 @@ func (s *Service) Say_with_parameters(text string, parameters Parameters) {
 	s.enqueue(utterance{text: text, parameters: &parameters})
 }
 
-// Say_with_pitch scopes the override and restoration to one queued request.
+// SayWithPitch scopes the override and restoration to one queued request.
 // Interruption discards both together; configuration never leaks into later speech.
-func (s *Service) Say_with_pitch(text string, pitch int) {
+func (s *Service) SayWithPitch(text string, pitch int) {
 	if pitch < -100 || pitch > 100 {
 		s.fail(errors.New("speech pitch must be between -100 and 100"))
 		return
@@ -193,7 +193,7 @@ func (s *Service) interrupt() {
 	signal(s.cancelWake)
 }
 
-func (s *Service) Toggle_mute() bool {
+func (s *Service) ToggleMute() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.closed {
@@ -217,7 +217,7 @@ func (s *Service) fail(err error) {
 
 // Recovery belongs to the delivery worker. Admission and cancellation never
 // wait for a new daemon, and speech from the outage is never replayed.
-func (s *Service) recover_transport(problem error, parameters *Parameters) bool {
+func (s *Service) recoverTransport(problem error, parameters *Parameters) bool {
 	reopener, ok := s.transport.(interface {
 		Reopen(context.Context) (Transport, error)
 	})
@@ -291,7 +291,7 @@ func (s *Service) deliver() {
 			return
 		case <-s.wake:
 		case fault := <-s.faults:
-			if fault.epoch == s.transportEpoch && !s.recover_transport(fault.err, currentParameters) {
+			if fault.epoch == s.transportEpoch && !s.recoverTransport(fault.err, currentParameters) {
 				return
 			}
 		}
@@ -307,7 +307,7 @@ func (s *Service) deliver() {
 				err := s.transport.Configure(parameters)
 				s.dispatch.Unlock()
 				if err != nil {
-					if !s.recover_transport(err, currentParameters) {
+					if !s.recoverTransport(err, currentParameters) {
 						return
 					}
 				}
@@ -379,7 +379,7 @@ func (s *Service) deliver() {
 			diagnostic.Timing("speech send", started, "generation", generation)
 			s.dispatch.Unlock()
 			if err != nil {
-				if !s.recover_transport(err, currentParameters) {
+				if !s.recoverTransport(err, currentParameters) {
 					return
 				}
 			}
@@ -401,14 +401,14 @@ func (s *Service) say(item utterance, normalPitch int, normalParameters *Paramet
 	if item.pitch == nil {
 		return s.transport.Say(item.text)
 	}
-	if err := s.transport.Set_pitch(*item.pitch); err != nil {
+	if err := s.transport.SetPitch(*item.pitch); err != nil {
 		return err
 	}
 	err := s.transport.Say(item.text)
-	return errors.Join(err, s.transport.Set_pitch(normalPitch))
+	return errors.Join(err, s.transport.SetPitch(normalPitch))
 }
 
-func (s *Service) cancel_transport() error {
+func (s *Service) cancelTransport() error {
 	s.transportMu.RLock()
 	defer s.transportMu.RUnlock()
 	if s.transport == nil {
@@ -448,12 +448,12 @@ func (s *Service) cancel() {
 			if !s.dispatch.TryLock() {
 				// Stop audible speech even while a stale send is blocked. A
 				// second cancel after that send finishes closes the late-send race.
-				_ = s.cancel_transport()
+				_ = s.cancelTransport()
 				s.dispatch.Lock()
 			}
 			// With dispatch held, no send can race this cancel. The usual
 			// idle-send path needs only this one acknowledgement.
-			_ = s.cancel_transport()
+			_ = s.cancelTransport()
 			diagnostic.Timing("speech cancel barrier", started, "generation", generation)
 			s.mu.Lock()
 			// Every intervening interrupt is covered: fresh sends have been

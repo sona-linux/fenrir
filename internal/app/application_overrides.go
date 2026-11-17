@@ -41,22 +41,22 @@ type applicationOverride struct {
 	initialized, recognized, exitPending bool
 }
 
-func (a *application) saves_unavailable() bool {
+func (a *application) savesUnavailable() bool {
 	return a.overrideTransition || a.overrideRestoreFailed || a.overrideFailed != nil || (a.overrideCurrent != nil && (!a.overrideCurrent.recognized || a.overrideCurrent.path == ""))
 }
 
-func (a *application) settings_path() string {
+func (a *application) settingsPath() string {
 	if a.overrideCurrent != nil {
 		return a.overrideCurrent.path
 	}
 	return a.options.ConfigPath
 }
 
-func (a *application) start_settings_save(path string, settings config.Settings) bool {
+func (a *application) startSettingsSave(path string, settings config.Settings) bool {
 	if selected := a.overrideCurrent; selected != nil {
 		base := selected.base
 		return a.saver.start(a.ctx, settings, func() error {
-			doc, err := config.Open_application_document(path, base)
+			doc, err := config.OpenApplicationDocument(path, base)
 			if err != nil {
 				return err
 			}
@@ -67,16 +67,16 @@ func (a *application) start_settings_save(path string, settings config.Settings)
 }
 
 // Profile reads are bounded and run off the event loop, like settings writes.
-func (a *application) load_application_profile(selected *applicationOverride) {
-	selected.base = config.Apply_application_settings(a.effective_settings(), a.settings_to_save())
+func (a *application) loadApplicationProfile(selected *applicationOverride) {
+	selected.base = config.ApplyApplicationSettings(a.effectiveSettings(), a.settingsToSave())
 	// Inherit the actual working selection, including startup fallback, rather
 	// than unavailable saved voices or selections for a next-launch backend.
-	copy_speech_selection(&selected.base.Presentation.Speech, a.settings.live.Presentation.Speech)
+	copySpeechSelection(&selected.base.Presentation.Speech, a.settings.live.Presentation.Speech)
 	selected.adapter.Configure(&selected.base)
 	path, base := selected.path, selected.base
 	a.overrideTransition = true
 	go func() {
-		doc, err := config.Open_application_document(path, base)
+		doc, err := config.OpenApplicationDocument(path, base)
 		select {
 		case a.overrideLoads <- func() {
 			a.overrideTransition = false
@@ -95,36 +95,36 @@ func (a *application) load_application_profile(selected *applicationOverride) {
 	}()
 }
 
-func (a *application) capture_override(terminal int) overrideSnapshot {
+func (a *application) captureOverride(terminal int) overrideSnapshot {
 	settings := a.settings
 	settings.remoteFields = maps.Clone(settings.remoteFields)
-	return overrideSnapshot{settings, a.quick.clone(), a.engine.Capture_terminal_session(terminal), a.muted, a.temporarySilence}
+	return overrideSnapshot{settings, a.quick.clone(), a.engine.CaptureTerminalSession(terminal), a.muted, a.temporarySilence}
 }
 
-func (a *application) install_override(saved overrideSnapshot, terminal int) {
+func (a *application) installOverride(saved overrideSnapshot, terminal int) {
 	live := saved.settings.live
 	live.Presentation.Speech.Enabled = !saved.muted
-	a.apply_remote_state(live, false)
+	a.applyRemoteState(live, false)
 	a.settings = saved.settings
 	*a.quick = saved.quick.clone()
 	a.muted, a.temporarySilence = saved.muted, saved.silence
-	a.configure_reader()
-	a.engine.Restore_session(saved.runtime, terminal)
+	a.configureReader()
+	a.engine.RestoreSession(saved.runtime, terminal)
 	a.spellSession++
-	a.reading_regions_changed()
+	a.readingRegionsChanged()
 }
 
 // A synthesizer selection can require asynchronous restoration. Until it
 // completes, no new context is installed and all settings mutations are gated.
-func (a *application) restore_override(done func()) bool {
-	return a.restore_override_result(func(err error) {
+func (a *application) restoreOverride(done func()) bool {
+	return a.restoreOverrideResult(func(err error) {
 		if err == nil {
 			done()
 		}
 	})
 }
 
-func (a *application) restore_override_result(done func(error)) bool {
+func (a *application) restoreOverrideResult(done func(error)) bool {
 	current := a.overrideCurrent
 	if current == nil {
 		current = a.overrideFailed
@@ -143,21 +143,21 @@ func (a *application) restore_override_result(done func(error)) bool {
 		return false
 	}
 	if a.overrideCurrent != nil {
-		current.temporary = a.capture_override(current.terminal)
+		current.temporary = a.captureOverride(current.terminal)
 	}
 	restore := func() {
-		a.install_override(current.underlying, current.terminal)
+		a.installOverride(current.underlying, current.terminal)
 		a.overrideCurrent = nil
 		a.overrideFailed = nil
 		current.adapter.Reset()
 		done(nil)
 	}
-	if same_speech_selection(a.settings.live.Presentation.Speech, current.underlying.settings.live.Presentation.Speech) {
+	if sameSpeechSelection(a.settings.live.Presentation.Speech, current.underlying.settings.live.Presentation.Speech) {
 		restore()
 		return true
 	}
 	a.overrideTransition = true
-	a.change_speech(current.underlying.settings.live.Presentation.Speech, func(err error) {
+	a.changeSpeech(current.underlying.settings.live.Presentation.Speech, func(err error) {
 		a.overrideTransition = false
 		if err != nil {
 			a.overrideRestoreFailed = true
@@ -165,8 +165,8 @@ func (a *application) restore_override_result(done func(error)) bool {
 			// prepared. Keep its actual current selection and retain the save
 			// guard until an explicit Default/selection retries restoration.
 			fallback := current.underlying
-			copy_speech_selection(&fallback.settings.live.Presentation.Speech, a.settings.live.Presentation.Speech)
-			a.install_override(fallback, current.terminal)
+			copySpeechSelection(&fallback.settings.live.Presentation.Speech, a.settings.live.Presentation.Speech)
+			a.installOverride(fallback, current.terminal)
 			a.overrideCurrent, a.overrideFailed = nil, current
 			current.adapter.Reset()
 			a.voice.Say(i18n.Format("Could not restore application settings: {0}", err.Error()))
@@ -178,7 +178,7 @@ func (a *application) restore_override_result(done func(error)) bool {
 	return false
 }
 
-func (a *application) select_override(id string) {
+func (a *application) selectOverride(id string) {
 	if a.saver.busy || a.speechPending || a.overrideTransition {
 		a.voice.Say(i18n.T("Settings are busy"))
 		return
@@ -187,13 +187,13 @@ func (a *application) select_override(id string) {
 	if terminal == 0 || !a.lastActive {
 		return
 	}
-	a.select_override_result(id, func(string) {})
+	a.selectOverrideResult(id, func(string) {})
 }
 
 // Completion means selected, not recognized or profile-loaded: launchers must
 // be able to select an override before starting the application. Callers check
 // the ID and busy/terminal gates before entering this path.
-func (a *application) select_override_result(id string, done func(string)) {
+func (a *application) selectOverrideResult(id string, done func(string)) {
 	terminal := a.lastTerminal
 	a.ui.close()
 	if a.preview.busy {
@@ -201,7 +201,7 @@ func (a *application) select_override_result(id string, done func(string)) {
 		return
 	}
 	a.overrideRestoreFailed = false // An explicit selection retries restoration.
-	a.restore_override_result(func(err error) {
+	a.restoreOverrideResult(func(err error) {
 		if err != nil {
 			done("Could not restore application settings: " + err.Error())
 			return
@@ -246,7 +246,7 @@ func (a *application) select_override_result(id string, done func(string)) {
 
 // Called before reader.Update so exit detection and restored settings affect
 // the first shell snapshot, rather than interpreting it with the old adapter.
-func (a *application) observe_override(next screen.Snapshot) (applicationoverrides.Frame, bool) {
+func (a *application) observeOverride(next screen.Snapshot) (applicationoverrides.Frame, bool) {
 	if a.overrideTransition || (a.saver.busy && len(a.overrides) != 0) {
 		return applicationoverrides.Frame{}, false
 	}
@@ -255,7 +255,7 @@ func (a *application) observe_override(next screen.Snapshot) (applicationoverrid
 	}
 	selected := a.overrides[next.Terminal]
 	if a.overrideCurrent != nil && (a.overrideCurrent != selected || !next.Active) {
-		if !a.restore_override(func() {}) {
+		if !a.restoreOverride(func() {}) {
 			return applicationoverrides.Frame{}, false
 		}
 	}
@@ -270,7 +270,7 @@ func (a *application) observe_override(next screen.Snapshot) (applicationoverrid
 	if !frame.Recognized || selected.exitPending {
 		selected.recognized = false
 		if a.overrideCurrent == selected {
-			if !a.restore_override(func() {}) {
+			if !a.restoreOverride(func() {}) {
 				return applicationoverrides.Frame{}, false
 			}
 		}
@@ -290,28 +290,28 @@ func (a *application) observe_override(next screen.Snapshot) (applicationoverrid
 			return applicationoverrides.Frame{}, false
 		}
 		if !selected.initialized && selected.profile == nil {
-			a.load_application_profile(selected)
+			a.loadApplicationProfile(selected)
 			return applicationoverrides.Frame{}, false
 		}
-		selected.underlying = a.capture_override(next.Terminal)
+		selected.underlying = a.captureOverride(next.Terminal)
 		if !selected.initialized {
-			settings := a.effective_settings()
+			settings := a.effectiveSettings()
 			selected.adapter.Configure(&settings)
-			settings = selected.profile.Apply_application(settings)
+			settings = selected.profile.ApplyApplication(settings)
 			activate := func() {
-				a.apply_remote_state(settings, false)
+				a.applyRemoteState(settings, false)
 				a.settings.saveDraft, a.settings.resetBase = selected.profile.Settings, selected.profile.Settings
 				a.settings.remoteFields = make(map[string]uint64)
 				a.settings.remoteRevision = 0
-				*a.quick = *new_quick_settings(settings.Presentation.Speech.Driver)
-				a.configure_reader()
-				a.engine.Clear_session_regions(next.Terminal)
+				*a.quick = *newQuickSettings(settings.Presentation.Speech.Driver)
+				a.configureReader()
+				a.engine.ClearSessionRegions(next.Terminal)
 				selected.initialized, selected.recognized = true, true
 				a.overrideCurrent = selected
 			}
-			if !same_speech_selection(settings.Presentation.Speech, a.settings.live.Presentation.Speech) {
+			if !sameSpeechSelection(settings.Presentation.Speech, a.settings.live.Presentation.Speech) {
 				a.overrideTransition = true
-				a.change_speech(settings.Presentation.Speech, func(err error) {
+				a.changeSpeech(settings.Presentation.Speech, func(err error) {
 					a.overrideTransition = false
 					if err != nil {
 						selected.adapter.Close()
@@ -328,22 +328,22 @@ func (a *application) observe_override(next screen.Snapshot) (applicationoverrid
 		} else {
 			// Numeric/runtime settings are synchronous. Speech selection is
 			// restored separately before resuming a suspended adapter.
-			if !same_speech_selection(a.settings.live.Presentation.Speech, selected.temporary.settings.live.Presentation.Speech) {
+			if !sameSpeechSelection(a.settings.live.Presentation.Speech, selected.temporary.settings.live.Presentation.Speech) {
 				a.overrideTransition = true
-				a.change_speech(selected.temporary.settings.live.Presentation.Speech, func(err error) {
+				a.changeSpeech(selected.temporary.settings.live.Presentation.Speech, func(err error) {
 					a.overrideTransition = false
 					if err != nil {
 						a.overrideRestoreFailed = true
 						a.voice.Say(i18n.Format("Could not restore application settings: {0}", err.Error()))
 						return
 					}
-					a.install_override(selected.temporary, next.Terminal)
+					a.installOverride(selected.temporary, next.Terminal)
 					selected.adapter.Reset()
 					a.overrideCurrent = selected
 				})
 				return applicationoverrides.Frame{}, false
 			}
-			a.install_override(selected.temporary, next.Terminal)
+			a.installOverride(selected.temporary, next.Terminal)
 		}
 		a.overrideCurrent = selected
 	}
@@ -351,7 +351,7 @@ func (a *application) observe_override(next screen.Snapshot) (applicationoverrid
 	return frame, true
 }
 
-func (a *application) open_applications() {
+func (a *application) openApplications() {
 	if a.saver.busy || a.speechPending || a.overrideTransition {
 		a.voice.Say(i18n.T("Settings are busy"))
 		return
@@ -362,7 +362,7 @@ func (a *application) open_applications() {
 	if selected := a.overrides[a.lastTerminal]; selected != nil {
 		position = slices.Index(ids, selected.id)
 	}
-	session, err := interaction.New_session(interaction.Form{Type: interaction.TabForm, Title: "Applications", Tabs: []interaction.Tab{{ID: "applications", Label: "Applications", Controls: []interaction.Control{
+	session, err := interaction.NewSession(interaction.Form{Type: interaction.TabForm, Title: "Applications", Tabs: []interaction.Tab{{ID: "applications", Label: "Applications", Controls: []interaction.Control{
 		{ID: "application", Label: "Application", Kind: interaction.List, Items: items, Selected: position, Action: "activate"},
 		{ID: "copy_alias", Label: "Copy alias to clipboard", Kind: interaction.Button, Action: "copy_alias"},
 		{ID: "cancel", Label: "Cancel", Kind: interaction.Button, Action: "cancel"},
@@ -385,11 +385,11 @@ func (a *application) open_applications() {
 		if action == "activate" {
 			selected := session.Values()["applications.application"].Selected
 			a.ui.close()
-			a.select_override(ids[selected])
+			a.selectOverride(ids[selected])
 		}
 		if action == "copy_alias" {
 			selected := session.Values()["applications.application"].Selected
-			text := application_alias(ids[selected], a.settings.live.Remote.SocketFile)
+			text := applicationAlias(ids[selected], a.settings.live.Remote.SocketFile)
 			if text == "" {
 				a.voice.Say(i18n.T("Default has no application alias"))
 				return

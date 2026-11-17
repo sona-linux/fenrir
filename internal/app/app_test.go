@@ -108,9 +108,9 @@ type fakeSounds struct {
 	missing     map[presentation.Cue]bool
 }
 
-func (f *fakeSounds) Set_volume(volume float64) { f.volume = volume }
+func (f *fakeSounds) SetVolume(volume float64) { f.volume = volume }
 
-func (f *fakeSounds) Play_wait(_ context.Context, cue presentation.Cue) error {
+func (f *fakeSounds) PlayWait(_ context.Context, cue presentation.Cue) error {
 	f.Play(cue)
 	return nil
 }
@@ -122,16 +122,16 @@ func (f *fakeSounds) Play(cue presentation.Cue) bool {
 	f.cues = append(f.cues, cue)
 	return true
 }
-func (f *fakeSounds) Play_progress(value float64) bool {
+func (f *fakeSounds) PlayProgress(value float64) bool {
 	f.progress = append(f.progress, value)
 	return true
 }
-func (f *fakeSounds) Play_indentation(level int) bool {
+func (f *fakeSounds) PlayIndentation(level int) bool {
 	f.indentation = append(f.indentation, level)
 	return true
 }
-func (f *fakeSounds) Clear_progress()      {}
-func (f *fakeSounds) Discard_progress()    {}
+func (f *fakeSounds) ClearProgress()       {}
+func (f *fakeSounds) DiscardProgress()     {}
 func (f *fakeSounds) Errors() <-chan error { return f.errors }
 
 func TestSoundFailureDoesNotStopInputOrSpeech(t *testing.T) {
@@ -267,11 +267,11 @@ func TestStartupAndUnmuteUseSoundOrSpeech(t *testing.T) {
 func TestTemporarySilenceDropsOutputUntilFreshKeypress(t *testing.T) {
 	for _, enabled := range []bool{false, true} {
 		for _, restoreKey := range []uint16{input.KeyShift, input.KeyKP8, 30} {
-			bindings, _, err := input.Load_bindings([]string{"../../config/keyboard/desktop.toml"})
+			bindings, _, err := input.LoadBindings([]string{"../../config/keyboard/desktop.toml"})
 			if err != nil {
 				t.Fatal(err)
 			}
-			router, err := input.New_router(bindings)
+			router, err := input.NewRouter(bindings)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -502,13 +502,13 @@ func (f *fakeKeys) Capture(enabled bool) error {
 	}
 	return f.captureErr
 }
-func (f *fakeKeys) Update_modifiers(reader, script []string) (bool, error) {
+func (f *fakeKeys) UpdateModifiers(reader, script []string) (bool, error) {
 	if f.updateModifiers != nil {
 		return f.updateModifiers(reader, script)
 	}
 	return true, nil
 }
-func (f *fakeKeys) Pass_next()   { f.passed = true }
+func (f *fakeKeys) PassNext()    { f.passed = true }
 func (f *fakeKeys) Close() error { f.closed = true; return nil }
 
 type fakeVoice struct {
@@ -524,11 +524,11 @@ func (f *fakeVoice) Configure(parameters speech.Parameters) {
 	f.parameters = append(f.parameters, parameters)
 }
 
-func (f *fakeVoice) Say_with_pitch(text string, pitch int) {
+func (f *fakeVoice) SayWithPitch(text string, pitch int) {
 	f.Say(text)
 }
 
-func (f *fakeVoice) Say_after(text string, before func(context.Context)) {
+func (f *fakeVoice) SayAfter(text string, before func(context.Context)) {
 	if !f.muted {
 		before(context.Background())
 		f.Say(text)
@@ -544,7 +544,7 @@ func (f *fakeVoice) Say(text string) {
 	}
 }
 func (f *fakeVoice) Interrupt()           { f.interrupts++ }
-func (f *fakeVoice) Toggle_mute() bool    { f.muted = !f.muted; return f.muted }
+func (f *fakeVoice) ToggleMute() bool     { f.muted = !f.muted; return f.muted }
 func (f *fakeVoice) Errors() <-chan error { return f.errors }
 func (f *fakeVoice) Close()               {}
 

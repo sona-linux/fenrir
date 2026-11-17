@@ -40,14 +40,20 @@ libraries for libevdev, X11, libvterm, and ALSA. See `README.md` for runtime dep
 - `./fenrir -x`: run in an X11 terminal with `DISPLAY` and `WINDOWID` available.
 - `go test ./...`: run the Go test suite.
 - `go test ./internal/reader`: run a focused package's tests.
+- `go vet ./...`: check common Go errors.
+- `golangci-lint run ./...`: run the lint gate in `.golangci.yml` (the same
+  policy as Cthulhu and common). Build the linter with a Go at least as new as
+  the project's, or it reports typecheck errors.
 - `go run ./tools/translations check`: validate extracted messages and catalogs; requires GNU gettext.
 
 ## Coding Style & Naming Conventions
 
-Format Go changes with `gofmt` and preserve tab indentation. Follow neighboring
-code: camelCase locals, snake_case helpers, and capitalized exported identifiers
-where required by Go visibility. Preserve existing license headers. Keep changes
-focused and use existing configuration and presentation APIs.
+Follow Go conventions: `gofmt -s`, Effective Go, and Go Code Review Comments.
+Exported names are PascalCase and unexported names are camelCase, including
+functions and methods. Do not use snake_case identifiers. Initialisms keep one
+case (`ID`, `URL`). Handle errors or discard them explicitly with `_ =` and a
+short reason. Preserve existing license headers. Keep changes focused and use
+existing configuration and presentation APIs.
 
 Keep interface messages translatable through `internal/i18n`; exclude screen
 contents and protocol identifiers. After message changes, run

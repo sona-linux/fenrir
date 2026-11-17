@@ -27,7 +27,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 )
 
-func desktop_data(t *testing.T) []byte {
+func desktopData(t *testing.T) []byte {
 	t.Helper()
 	data, err := os.ReadFile("../../config/keyboard/desktop.toml")
 	if err != nil {
@@ -36,13 +36,13 @@ func desktop_data(t *testing.T) []byte {
 	return data
 }
 
-func desktop_router(t *testing.T) Router {
+func desktopRouter(t *testing.T) Router {
 	t.Helper()
-	bindings, err := Decode_bindings(desktop_data(t))
+	bindings, err := DecodeBindings(desktopData(t))
 	if err != nil {
 		t.Fatal(err)
 	}
-	router, err := New_router(bindings)
+	router, err := NewRouter(bindings)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,18 +52,18 @@ func desktop_router(t *testing.T) Router {
 func TestRuntimeLayoutsAreIndependentAndRetainedAcrossReset(t *testing.T) {
 	root := t.TempDir()
 	path := filepath.Join(root, "custom.toml")
-	if err := os.WriteFile(path, []byte(strings.Replace(string(desktop_data(t)), `keys = ["FENRIR", "F"]`, `keys = ["FENRIR", "G"]`, 1)), 0600); err != nil {
+	if err := os.WriteFile(path, []byte(strings.Replace(string(desktopData(t)), `keys = ["FENRIR", "F"]`, `keys = ["FENRIR", "G"]`, 1)), 0600); err != nil {
 		t.Fatal(err)
 	}
-	bindings, selected, err := Load_bindings([]string{path})
+	bindings, selected, err := LoadBindings([]string{path})
 	if err != nil || selected != path {
 		t.Fatal(selected, err)
 	}
-	custom, err := New_router(bindings)
+	custom, err := NewRouter(bindings)
 	if err != nil {
 		t.Fatal(err)
 	}
-	desktop := desktop_router(t)
+	desktop := desktopRouter(t)
 	for range 2 {
 		custom.Key(0, KeyInsert, 1, false, false)
 		if got := custom.Key(0, 34, 1, false, false); got.Command != command.FenrirMenu || got.Forward {
@@ -80,14 +80,14 @@ func TestRuntimeLayoutsAreIndependentAndRetainedAcrossReset(t *testing.T) {
 	}
 	// Editing the file affects the next load, without rebuilding or mutating
 	// an already running router.
-	if err := os.WriteFile(path, desktop_data(t), 0600); err != nil {
+	if err := os.WriteFile(path, desktopData(t), 0600); err != nil {
 		t.Fatal(err)
 	}
-	updated, _, err := Load_bindings([]string{path})
+	updated, _, err := LoadBindings([]string{path})
 	if err != nil {
 		t.Fatal(err)
 	}
-	reloaded, err := New_router(updated)
+	reloaded, err := NewRouter(updated)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -100,7 +100,7 @@ func TestRuntimeLayoutsAreIndependentAndRetainedAcrossReset(t *testing.T) {
 func TestBothLayoutsProvideAllClipboardCommands(t *testing.T) {
 	want := []command.ID{command.SetMark, command.RemoveMarks, command.MarkedText, command.CopyMarked, command.CopyLastEcho, command.CurrentClipboard, command.PreviousClipboard, command.NextClipboard, command.FirstClipboard, command.LastClipboard, command.ClearClipboard, command.PasteClipboard, command.ImportClipboard, command.ExportClipboard, command.ImportXClipboard, command.ExportXClipboard}
 	for _, layout := range []string{"desktop", "laptop"} {
-		bindings, _, err := Load_bindings([]string{"../../config/keyboard/" + layout + ".toml"})
+		bindings, _, err := LoadBindings([]string{"../../config/keyboard/" + layout + ".toml"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -121,13 +121,13 @@ func TestPythonTrackingChordsConsumePressRepeatAndBothReleases(t *testing.T) {
 		layout string
 		key    uint16
 	}{{"desktop", 55}, {"laptop", 21}} {
-		bindings, _, err := Load_bindings([]string{"../../config/keyboard/" + fixture.layout + ".toml"})
+		bindings, _, err := LoadBindings([]string{"../../config/keyboard/" + fixture.layout + ".toml"})
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, modifierFirst := range []bool{false, true} {
 			for _, numLock := range []bool{false, true} {
-				router, err := New_router(bindings)
+				router, err := NewRouter(bindings)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -153,7 +153,7 @@ func TestPythonTrackingChordsConsumePressRepeatAndBothReleases(t *testing.T) {
 }
 
 func TestLaptopRuntimeLayoutAndModifierChords(t *testing.T) {
-	bindings, _, err := Load_bindings([]string{"../../config/keyboard/laptop.toml"})
+	bindings, _, err := LoadBindings([]string{"../../config/keyboard/laptop.toml"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -164,7 +164,7 @@ func TestLaptopRuntimeLayoutAndModifierChords(t *testing.T) {
 		{23, 0, command.CurrentLine}, {22, KeyShift, command.Top}, {36, KeyCtrl, command.FirstText},
 		{52, KeyShift, command.Position}, {KeyF, 0, command.FenrirMenu},
 	} {
-		router, err := New_router(bindings)
+		router, err := NewRouter(bindings)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -184,21 +184,21 @@ func TestLaptopRuntimeLayoutAndModifierChords(t *testing.T) {
 
 func TestLayoutPathSelection(t *testing.T) {
 	home, bundle := t.TempDir(), t.TempDir()
-	paths, err := Layout_paths("laptop", home, 1000, bundle)
+	paths, err := LayoutPaths("laptop", home, 1000, bundle)
 	if err != nil || !reflect.DeepEqual(paths, []string{filepath.Join(home, ".local/share/stormux/fenrirscreenreader/keyboard/laptop.toml"), "/etc/fenrirscreenreader/keyboard/laptop.toml", filepath.Join(bundle, "laptop.toml")}) {
 		t.Fatal(paths, err)
 	}
-	paths, err = Layout_paths("desktop.toml", home, 0, bundle)
+	paths, err = LayoutPaths("desktop.toml", home, 0, bundle)
 	if err != nil || len(paths) != 2 || paths[0] != "/etc/fenrirscreenreader/keyboard/desktop.toml" {
 		t.Fatal(paths, err)
 	}
 	path := filepath.Join(t.TempDir(), "custom.toml")
-	paths, err = Layout_paths(path, home, 1000, bundle)
+	paths, err = LayoutPaths(path, home, 1000, bundle)
 	if err != nil || !reflect.DeepEqual(paths, []string{path}) {
 		t.Fatal(paths, err)
 	}
 	for _, value := range []string{"", "desktop.conf", "../desktop", "../desktop.conf", "\x00"} {
-		if _, err := Layout_paths(value, home, 1000, bundle); err == nil {
+		if _, err := LayoutPaths(value, home, 1000, bundle); err == nil {
 			t.Fatal("invalid selection", value)
 		}
 	}
@@ -207,38 +207,38 @@ func TestLayoutPathSelection(t *testing.T) {
 func TestInvalidLayoutNeverFallsThroughOrMerges(t *testing.T) {
 	root := t.TempDir()
 	bad, good := filepath.Join(root, "bad.toml"), filepath.Join(root, "desktop.toml")
-	if err := os.WriteFile(good, desktop_data(t), 0600); err != nil {
+	if err := os.WriteFile(good, desktopData(t), 0600); err != nil {
 		t.Fatal(err)
 	}
 	for _, data := range []string{"version=1\n", "version=1\nunknown=true\n", strings.Repeat("#", (1<<20)+1)} {
 		if err := os.WriteFile(bad, []byte(data), 0600); err != nil {
 			t.Fatal(err)
 		}
-		if _, selected, err := Load_bindings([]string{bad, good}); err == nil || selected != bad {
+		if _, selected, err := LoadBindings([]string{bad, good}); err == nil || selected != bad {
 			t.Fatal("bad layout ignored", selected, err)
 		}
 	}
-	if _, _, err := Load_bindings([]string{filepath.Join(root, "missing.toml")}); err == nil {
+	if _, _, err := LoadBindings([]string{filepath.Join(root, "missing.toml")}); err == nil {
 		t.Fatal("missing layout accepted")
 	}
-	if _, selected, err := Load_bindings([]string{filepath.Join(root, "missing.toml"), good}); err != nil || selected != good {
+	if _, selected, err := LoadBindings([]string{filepath.Join(root, "missing.toml"), good}); err != nil || selected != good {
 		t.Fatal(selected, err)
 	}
 	base := "version=1\n[[bindings]]\nname='Example'\nkeys=%s\ncommand='help'\n"
 	for _, keys := range []string{`['FENRIR','FENRIR','F']`, `['CTRL','F']`, `['A']`, `['FENRIR','UNKNOWN','F']`} {
-		if _, err := Decode_bindings([]byte(strings.Replace(base, "%s", keys, 1))); err == nil {
+		if _, err := DecodeBindings([]byte(strings.Replace(base, "%s", keys, 1))); err == nil {
 			t.Fatal("unsupported chord accepted", keys)
 		}
 	}
 	duplicate := strings.Replace(base, "%s", "['FENRIR','SHIFT','F']", 1) + "[[bindings]]\nname='Duplicate'\nkeys=['SHIFT','FENRIR','F']\ncommand='quit'\n"
-	if _, err := Decode_bindings([]byte(duplicate)); err == nil {
+	if _, err := DecodeBindings([]byte(duplicate)); err == nil {
 		t.Fatal("reordered duplicate modifiers accepted")
 	}
 }
 
 func TestQuickSettingsChordsInBothLayouts(t *testing.T) {
 	for _, layout := range []string{"desktop", "laptop"} {
-		bindings, _, err := Load_bindings([]string{"../../config/keyboard/" + layout + ".toml"})
+		bindings, _, err := LoadBindings([]string{"../../config/keyboard/" + layout + ".toml"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -261,7 +261,7 @@ func TestQuickSettingsChordsInBothLayouts(t *testing.T) {
 			{KeyDown, false, true, command.PreviousQuickValue},
 			{31, true, false, command.SaveSettings},
 		} {
-			router, err := New_router(bindings)
+			router, err := NewRouter(bindings)
 			if err != nil {
 				t.Fatal(err)
 			}

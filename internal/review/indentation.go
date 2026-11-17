@@ -12,5 +12,5 @@ func (r *Review) Indentation() (int, bool) {
 	if !r.ready {
 		return 0, false
 	}
-	return presentation.Indentation_level(r.screen.Line(r.y))
+	return presentation.IndentationLevel(r.screen.Line(r.y))
 }

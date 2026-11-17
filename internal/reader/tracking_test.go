@@ -36,8 +36,8 @@ func TestCursorNavigationWithStatusChanges(t *testing.T) {
 	r.Command(command.NextLine)
 	after := fixture("Message one", "Message two", "2/2 messages")
 	after.Y = 1
-	r.Note_input(true, false, false)
-	want := []presentation.Message{presentation.Character_message('2'), {Text: "Message two"}}
+	r.NoteInput(true, false, false)
+	want := []presentation.Message{presentation.CharacterMessage('2'), {Text: "Message two"}}
 	if got := r.Update(after); !reflect.DeepEqual(got, want) {
 		t.Fatal("status line hid focused message", got)
 	}
@@ -46,7 +46,7 @@ func TestCursorNavigationWithStatusChanges(t *testing.T) {
 	}
 	// Cursor feedback disabled still leaves incoming text available.
 	r.Configure(true, false)
-	if got := r.Update(before); !reflect.DeepEqual(got, []presentation.Message{presentation.Character_message('1')}) {
+	if got := r.Update(before); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('1')}) {
 		t.Fatal("cursor setting suppressed status output", got)
 	}
 	// New command output commonly leaves the cursor on an unchanged blank row.
@@ -61,8 +61,8 @@ func TestCursorNavigationWithStatusChanges(t *testing.T) {
 
 func TestTrackingCycleDefaultsAndReview(t *testing.T) {
 	r := New()
-	if r.Tracking_mode() != "cursor" {
-		t.Fatal(r.Tracking_mode())
+	if r.TrackingMode() != "cursor" {
+		t.Fatal(r.TrackingMode())
 	}
 	r.Update(fixture("one | two"))
 	for range 2 {
@@ -72,11 +72,11 @@ func TestTrackingCycleDefaultsAndReview(t *testing.T) {
 			}
 		}
 	}
-	r.Configure_tracking("table")
+	r.ConfigureTracking("table")
 	if got := r.Command(command.CurrentWord).Text; got != "one Column 1" {
 		t.Fatal("table command was not dispatched", got)
 	}
-	r.Configure_tracking("cursor")
+	r.ConfigureTracking("cursor")
 	if got := r.Command(command.CurrentWord).Text; got != "one" {
 		t.Fatal("leaving table mode broke ordinary review", got)
 	}
@@ -85,7 +85,7 @@ func TestTrackingCycleDefaultsAndReview(t *testing.T) {
 func TestTableHeadersAfterCommandOutputAndExplicitClear(t *testing.T) {
 	r := New()
 	r.Update(fixture("$ free -h", "", "", "", ""))
-	r.Configure_tracking("table")
+	r.ConfigureTracking("table")
 	next := fixture("$ free -h", "      total used", "Mem:     12    3", "Swap:     4    0", "$ ")
 	next.Y = 4
 	if output := r.Update(next); len(output) == 0 || r.review.Active() {
@@ -97,12 +97,12 @@ func TestTableHeadersAfterCommandOutputAndExplicitClear(t *testing.T) {
 	if got := r.Command(command.NextWord).Text; got != "12 total" {
 		t.Fatal("command output headers were not available through reader dispatch", got)
 	}
-	r.Clear_marks()
+	r.ClearMarks()
 	if got := r.Command(command.CurrentWord).Text; got != "12 Column 2" {
 		t.Fatal("reader clear did not clear headers", got)
 	}
 	r.Command(command.PreviousLine)
-	r.Set_mark()
+	r.SetMark()
 	r.Command(command.NextLine)
 	if got := r.Command(command.CurrentWord).Text; got != "12 total" {
 		t.Fatal("manual selection after clear failed through reader dispatch", got)
@@ -122,7 +122,7 @@ func TestHighlightSelectionAndSuppression(t *testing.T) {
 		return next
 	}
 	r := New()
-	r.Configure_tracking("highlight")
+	r.ConfigureTracking("highlight")
 	r.Update(selectRow(0))
 	next := selectRow(1)
 	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{{Text: "Second message"}}) {
@@ -158,7 +158,7 @@ func TestReviewCursorExitPolicyPreservesMuttWorkflowAndPassiveReview(t *testing.
 	for _, leave := range []bool{false, true} {
 		for _, id := range []command.ID{command.CurrentLine, command.CurrentWord, command.NextChar, command.LastText, command.Top, command.Bottom} {
 			r := New()
-			r.Configure_review(true, true, leave, true)
+			r.ConfigureReview(true, true, leave, true)
 			before := fixture("First message", "Second message", "status")
 			r.Update(before)
 			r.Command(id)
@@ -169,7 +169,7 @@ func TestReviewCursorExitPolicyPreservesMuttWorkflowAndPassiveReview(t *testing.
 				t.Fatal("passive movement left review", id)
 			}
 			next.Y = 0
-			r.Note_input(true, false, false)
+			r.NoteInput(true, false, false)
 			r.Update(next)
 			if r.review.Active() == leave {
 				t.Fatal("cursor exit policy ignored", id, leave)
@@ -186,11 +186,11 @@ func TestReviewCursorExitPolicyPreservesMuttWorkflowAndPassiveReview(t *testing.
 
 func TestScreenExitPolicyIsIndependentOfRecentApplicationInput(t *testing.T) {
 	r := New()
-	r.Configure_review(true, true, true, false)
+	r.ConfigureReview(true, true, true, false)
 	before := fixture("first", "second")
 	r.Update(before)
 	r.Command(command.Bottom)
-	r.Note_input(true, false, false)
+	r.NoteInput(true, false, false)
 	next := before
 	next.Terminal++
 	next.Y = 1

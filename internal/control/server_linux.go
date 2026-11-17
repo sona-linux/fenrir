@@ -76,7 +76,7 @@ type Server struct {
 	done         chan struct{}
 }
 
-func (s *Server) main_path() string {
+func (s *Server) mainPath() string {
 	if s.options.Directory != "" {
 		return filepath.Join(s.options.Directory, filepath.Base(MainSocket))
 	}
@@ -84,15 +84,15 @@ func (s *Server) main_path() string {
 }
 
 func Open(ctx context.Context, options Options) (*Server, error) {
-	return open_server(ctx, options, nil)
+	return openServer(ctx, options, nil)
 }
 
 // Keep process inspection injectable so fixture readers can exclude the host's
 // terminal ancestry while retaining real sockets, credentials and handoffs.
-func open_server(ctx context.Context, options Options, lookup screenLookup) (*Server, error) {
+func openServer(ctx context.Context, options Options, lookup screenLookup) (*Server, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	s := &Server{ctx: ctx, cancel: cancel, options: options, screenReader: lookup, requests: make(chan Request, 32), clients: make(chan struct{}, 8), done: make(chan struct{})}
-	paths := []string{filepath.Join(filepath.Dir(s.main_path()), fmt.Sprintf("fenrirscreenreader-%d.sock", os.Getpid())), s.main_path()}
+	paths := []string{filepath.Join(filepath.Dir(s.mainPath()), fmt.Sprintf("fenrirscreenreader-%d.sock", os.Getpid())), s.mainPath()}
 	if options.SocketFile != "" {
 		paths = []string{options.SocketFile}
 	}
@@ -114,7 +114,7 @@ func open_server(ctx context.Context, options Options, lookup screenLookup) (*Se
 	for _, endpoint := range s.endpoints {
 		s.workers.Go(func() { s.accept(endpoint) })
 	}
-	s.workers.Go(s.refresh_registry)
+	s.workers.Go(s.refreshRegistry)
 	return s, nil
 }
 
@@ -132,7 +132,7 @@ func listen(path string) (endpoint, error) {
 			return endpoint{}, fmt.Errorf("%w %s", errSocketBusy, path)
 		}
 		if errors.Is(dialErr, syscall.EACCES) {
-			return endpoint{}, fmt.Errorf("%w %s: %v", errSocketBusy, path, dialErr)
+			return endpoint{}, fmt.Errorf("%w %s: %w", errSocketBusy, path, dialErr)
 		}
 		if !errors.Is(dialErr, syscall.ECONNREFUSED) {
 			return endpoint{}, fmt.Errorf("cannot establish remote socket is stale: %s: %w", path, dialErr)
@@ -165,7 +165,7 @@ func listen(path string) (endpoint, error) {
 	// checked by the application before any request may mutate reader state.
 	if err := os.Chmod(path, 0666); err != nil {
 		listener.Close()
-		os.Remove(path)
+		_ = os.Remove(path) // Best effort; the chmod error is reported.
 		return endpoint{}, err
 	}
 	info, err := os.Lstat(path)
@@ -239,7 +239,7 @@ func peer(connection *net.UnixConn) (int, int, error) {
 	return int(credentials.Pid), int(credentials.Uid), nil
 }
 
-func read_request(connection *net.UnixConn, data []byte) (string, error) {
+func readRequest(connection *net.UnixConn, data []byte) (string, error) {
 	_ = connection.SetReadDeadline(time.Now().Add(250 * time.Millisecond))
 	var buffer [8130]byte
 	if len(data) > 8129 {
@@ -253,7 +253,7 @@ func read_request(connection *net.UnixConn, data []byte) (string, error) {
 		}
 		if err != nil {
 			var timeout net.Error
-			if err != io.EOF && !(errors.As(err, &timeout) && timeout.Timeout() && len(data) > 0) {
+			if !errors.Is(err, io.EOF) && !(errors.As(err, &timeout) && timeout.Timeout() && len(data) > 0) {
 				return "", err
 			}
 			break
@@ -276,9 +276,9 @@ func (s *Server) handle(connection *net.UnixConn, path string) {
 	// Route before consuming request bytes. A handed-off descriptor carries
 	// both the caller's kernel credentials and the caller's original request.
 	var routingErr error
-	if path == s.main_path() {
+	if path == s.mainPath() {
 		var target string
-		target, routingErr = s.route_target(pid, uid)
+		target, routingErr = s.routeTarget(pid, uid)
 		if routingErr == nil && target != "" {
 			routingErr = handoff(connection, target)
 			if routingErr == nil {
@@ -286,20 +286,20 @@ func (s *Server) handle(connection *net.UnixConn, path string) {
 			}
 		}
 	}
-	text, forwarded, err := receive_request(connection)
+	text, forwarded, err := receiveRequest(connection)
 	if forwarded != nil {
 		defer forwarded.Close()
 		connection = forwarded
 		pid, uid, err = peer(connection)
 		if err == nil {
 			// Handoffs never nest and never supply replacement request text.
-			text, err = read_request(connection, nil)
+			text, err = readRequest(connection, nil)
 		}
 	}
 	if err != nil || text == "" {
 		return
 	}
-	if is_list(text) {
+	if isList(text) {
 		_ = connection.SetWriteDeadline(time.Now().Add(250 * time.Millisecond))
 		_, _ = io.WriteString(connection, s.list()+"\n")
 		return
@@ -332,7 +332,7 @@ func (s *Server) handle(connection *net.UnixConn, path string) {
 	}
 }
 
-func is_list(text string) bool {
+func isList(text string) bool {
 	switch strings.ToUpper(text) {
 	case "LS", "LIST", "COMMAND LS", "COMMAND LIST":
 		return true

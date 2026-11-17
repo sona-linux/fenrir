@@ -12,7 +12,7 @@ import (
 )
 
 func TestLargeVoiceCatalogAndSilentPreparation(t *testing.T) {
-	server := new_fake_server(t, false)
+	server := newFakeServer(t, false)
 	server.mu.Lock()
 	for index := range 14805 {
 		server.voices = append(server.voices, fmt.Sprintf("Voice %d\ten-US\tnone", index))
@@ -60,7 +60,7 @@ func TestBoundedRepliesAndInjection(t *testing.T) {
 }
 
 func TestCandidateRejectionLeavesOriginalClientUsable(t *testing.T) {
-	server := new_fake_server(t, false)
+	server := newFakeServer(t, false)
 	original, err := Open(Options{Socket: server.path})
 	if err != nil {
 		t.Fatal(err)
@@ -76,7 +76,7 @@ func TestCandidateRejectionLeavesOriginalClientUsable(t *testing.T) {
 	if err := original.Say("still working"); err != nil {
 		t.Fatal(err)
 	}
-	wait_event(t, server.events, "say:still working")
+	waitEvent(t, server.events, "say:still working")
 }
 
 func TestCatalogPreservesEspeakVoiceWhitespace(t *testing.T) {
@@ -84,10 +84,10 @@ func TestCatalogPreservesEspeakVoiceWhitespace(t *testing.T) {
 	if err != nil || len(voices) != 1 || voices[0].Name != "Cherokee " {
 		t.Fatal(voices, err)
 	}
-	if err := Validate_selection("espeak-ng", "chr", "Cherokee "); err != nil {
+	if err := ValidateSelection("espeak-ng", "chr", "Cherokee "); err != nil {
 		t.Fatal(err)
 	}
-	if err := Validate_selection("espeak-ng", "chr", "   "); err == nil {
+	if err := ValidateSelection("espeak-ng", "chr", "   "); err == nil {
 		t.Fatal("accepted whitespace-only name")
 	}
 }

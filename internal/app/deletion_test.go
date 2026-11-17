@@ -19,7 +19,7 @@ func TestDeletionThroughSharedRouterWithAutoreadOff(t *testing.T) {
 	for _, key := range []uint16{input.KeyBackspace, input.KeyDelete} {
 		for _, mode := range []string{"enabled", "muted", "temporary silence", "speech disabled"} {
 			t.Run(mode+"/"+map[uint16]string{input.KeyBackspace: "backspace", input.KeyDelete: "delete"}[key], func(t *testing.T) {
-				router, err := input.New_router(input.Layout{Bindings: []input.Binding{{Name: "Quit", Keys: []string{"FENRIR", "Q"}, Command: command.Quit}}})
+				router, err := input.NewRouter(input.Layout{Bindings: []input.Binding{{Name: "Quit", Keys: []string{"FENRIR", "Q"}, Command: command.Quit}}})
 				if err != nil {
 					t.Fatal(err)
 				}

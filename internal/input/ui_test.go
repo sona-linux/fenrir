@@ -25,7 +25,7 @@ import (
 )
 
 func TestMenuChordAndCaptureSwallowEveryKey(t *testing.T) {
-	router := desktop_router(t)
+	router := desktopRouter(t)
 	router.Key(1, KeyInsert, 1, false, false)
 	if got := router.Key(1, KeyF, 1, false, false); got.Command != command.FenrirMenu || got.Forward {
 		t.Fatal(got)
@@ -46,11 +46,11 @@ func TestMenuChordAndCaptureSwallowEveryKey(t *testing.T) {
 }
 
 func TestCaptureClearsPassNextAndDrainsHeldKeys(t *testing.T) {
-	router := desktop_router(t)
+	router := desktopRouter(t)
 	if !router.Key(1, KeyCtrl, 1, false, false).Forward {
 		t.Fatal("fixture modifier not forwarded")
 	}
-	router.Pass_next()
+	router.PassNext()
 	router.Capture(true)
 	if len(router.Forwarded(1)) != 0 {
 		t.Fatal("forwarded state survived capture")
@@ -76,7 +76,7 @@ func TestCaptureClearsPassNextAndDrainsHeldKeys(t *testing.T) {
 }
 
 func TestCapturedModifiersRepeatAndSync(t *testing.T) {
-	router := desktop_router(t)
+	router := desktopRouter(t)
 	router.Capture(true)
 	if got := router.Key(3, KeyCtrl, 1, false, false); !got.Interrupt || got.Forward || got.UI != nil {
 		t.Fatal("captured Control did not stop speech", got)
@@ -103,7 +103,7 @@ func TestCapturedModifiersRepeatAndSync(t *testing.T) {
 }
 
 func TestDesktopTOMLValidated(t *testing.T) {
-	bindings, err := Decode_bindings(desktop_data(t))
+	bindings, err := DecodeBindings(desktopData(t))
 	if err != nil || len(bindings.Bindings) == 0 {
 		t.Fatal(bindings, err)
 	}
@@ -111,14 +111,14 @@ func TestDesktopTOMLValidated(t *testing.T) {
 		{"version = 1", "version = 2"}, {"fenrir_menu", "unknown"},
 		{"\"FENRIR\", \"F\"", "\"FENRIR\", \"UNKNOWN\""},
 	} {
-		if _, err := Decode_bindings([]byte(strings.Replace(string(desktop_data(t)), replacement.old, replacement.new, 1))); err == nil {
+		if _, err := DecodeBindings([]byte(strings.Replace(string(desktopData(t)), replacement.old, replacement.new, 1))); err == nil {
 			t.Fatal("invalid layout accepted", replacement)
 		}
 	}
 }
 
 func TestCapturedPageKeysReachInternalUI(t *testing.T) {
-	router := desktop_router(t)
+	router := desktopRouter(t)
 	router.Capture(true)
 	for _, step := range []struct {
 		code uint16

@@ -24,9 +24,9 @@ import (
 	"git.stormux.org/storm/fenrir/internal/presentation"
 )
 
-// screen_range reads a half-open range of screen cells, retaining row breaks
+// screenRange reads a half-open range of screen cells, retaining row breaks
 // and indentation while omitting terminal padding. It never moves either cursor.
-func (r *Review) screen_range(start, end int) string {
+func (r *Review) screenRange(start, end int) string {
 	var lines []string
 	for start < end {
 		rowEnd := min((start/r.screen.Cols+1)*r.screen.Cols, end)

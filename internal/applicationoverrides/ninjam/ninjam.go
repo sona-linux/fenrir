@@ -45,7 +45,7 @@ func (a *Adapter) Close() { a.Reset(); a.latest = "" }
 
 // PageUp/PageDown browse existing chat. Rebaseline the next redraw instead of
 // announcing it as incoming traffic. Linux input key codes are protocol data.
-func (a *Adapter) Note_key(key uint16) {
+func (a *Adapter) NoteKey(key uint16) {
 	if key == 104 || key == 109 {
 		a.historyNavigation = true
 		a.historyAt = time.Now()
@@ -100,7 +100,7 @@ func (a *Adapter) Observe(next screen.Snapshot) applicationoverrides.Frame {
 	stable := a.previous.Active && a.previous.Terminal == next.Terminal && a.previous.Generation == next.Generation && a.previous.Rows == next.Rows && a.previous.Cols == next.Cols
 	chatHeight := max(next.Rows/4, 4)
 	chatTop := next.Rows - 2 - chatHeight
-	focusID, focusText, volumePan := selected_control(next, chatTop)
+	focusID, focusText, volumePan := selectedControl(next, chatTop)
 	if next.Y == next.Rows-3 {
 		focusID, focusText = "chat", i18n.T("Chat message")
 		frame.Input = &screen.Region{Left: 0, Top: next.Y, Right: next.Cols - 1, Bottom: next.Y}
@@ -121,10 +121,10 @@ func (a *Adapter) Observe(next screen.Snapshot) applicationoverrides.Frame {
 			before, after := strings.Fields(a.volumePan), strings.Fields(volumePan)
 			var changed []string
 			if before[0] != after[0] {
-				changed = append(changed, spoken_volume(after[0]))
+				changed = append(changed, spokenVolume(after[0]))
 			}
 			if before[1] != after[1] {
-				changed = append(changed, spoken_pan(after[1]))
+				changed = append(changed, spokenPan(after[1]))
 			}
 			spoken = strings.Join(changed, " ")
 		}
@@ -134,14 +134,14 @@ func (a *Adapter) Observe(next screen.Snapshot) applicationoverrides.Frame {
 		frame.Updates = append(frame.Updates, presentation.Message{Text: instruction})
 	}
 
-	chat := chat_lines(next, chatTop+1, next.Rows-4)
+	chat := chatLines(next, chatTop+1, next.Rows-4)
 	if stable && len(chat) == 0 && len(a.chat) != 0 {
 		// A transient cleared chat area during redraw is not new history.
 		chat = slices.Clone(a.chat)
 	}
 	historyNavigation := a.historyNavigation && time.Since(a.historyAt) < 2*time.Second
 	if stable && !historyNavigation {
-		for _, text := range appended_lines(a.chat, chat) {
+		for _, text := range appendedLines(a.chat, chat) {
 			frame.Updates = append(frame.Updates, presentation.Message{Text: text})
 			a.latest = text
 		}
@@ -194,7 +194,7 @@ func fields(line []rune) []field {
 	return result
 }
 
-func selected_control(snapshot screen.Snapshot, chatTop int) (string, string, string) {
+func selectedControl(snapshot screen.Snapshot, chatTop int) (string, string, string) {
 	if len(snapshot.Attributes) != len(snapshot.Cells) {
 		return "", "", ""
 	}
@@ -267,7 +267,7 @@ func selected_control(snapshot screen.Snapshot, chatTop int) (string, string, st
 			default:
 				if parts := strings.Fields(value); len(parts) == 2 && strings.HasSuffix(parts[0], "dB") {
 					volumePan = value
-					value = i18n.Format("Volume and pan {0}", spoken_volume(parts[0])+" "+spoken_pan(parts[1]))
+					value = i18n.Format("Volume and pan {0}", spokenVolume(parts[0])+" "+spokenPan(parts[1]))
 				}
 				if len(controls) >= 5 && index == 0 {
 					value = i18n.Format("Channel name {0}", value)
@@ -295,7 +295,7 @@ func selected_control(snapshot screen.Snapshot, chatTop int) (string, string, st
 }
 
 // Keep signs and pan directions audible regardless of the punctuation profile.
-func spoken_volume(value string) string {
+func spokenVolume(value string) string {
 	if strings.HasPrefix(value, "-") {
 		return i18n.Format("minus {0}", value[1:])
 	}
@@ -305,7 +305,7 @@ func spoken_volume(value string) string {
 	return value
 }
 
-func spoken_pan(value string) string {
+func spokenPan(value string) string {
 	if value == "center" {
 		return i18n.T("center")
 	}
@@ -318,7 +318,7 @@ func spoken_pan(value string) string {
 	return value
 }
 
-func chat_lines(snapshot screen.Snapshot, first, last int) []string {
+func chatLines(snapshot screen.Snapshot, first, last int) []string {
 	var result []string
 	previousFull := false
 	for row := first; row <= last; row++ {
@@ -338,7 +338,7 @@ func chat_lines(snapshot screen.Snapshot, first, last int) []string {
 	return result
 }
 
-func appended_lines(previous, next []string) []string {
+func appendedLines(previous, next []string) []string {
 	if slices.Equal(previous, next) {
 		return nil
 	}

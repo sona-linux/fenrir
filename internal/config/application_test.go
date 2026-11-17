@@ -13,7 +13,7 @@ import (
 func TestApplicationDocumentSparseInheritanceAndExplicitValues(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "applications", "ninjam.toml")
 	base := Defaults()
-	doc, err := Open_application_document(path, base)
+	doc, err := OpenApplicationDocument(path, base)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +34,7 @@ func TestApplicationDocumentSparseInheritanceAndExplicitValues(t *testing.T) {
 	// A new ordinary voice is inherited; explicitly saved rate/echo survive.
 	base.Presentation.Speech.Voice = "New default"
 	base.Presentation.Speech.Rate = 12
-	doc, err = Open_application_document(path, base)
+	doc, err = OpenApplicationDocument(path, base)
 	if err != nil || doc.Settings.Presentation.Speech.Voice != "New default" || !doc.Settings.Keyboard.WordEcho {
 		t.Fatal(doc, err)
 	}
@@ -42,14 +42,14 @@ func TestApplicationDocumentSparseInheritanceAndExplicitValues(t *testing.T) {
 		t.Fatal(err)
 	}
 	base.Presentation.Speech.Rate = 60
-	doc, err = Open_application_document(path, base)
+	doc, err = OpenApplicationDocument(path, base)
 	if err != nil || doc.Settings.Presentation.Speech.Rate != 12 {
 		t.Fatal("explicit value equal to previous base lost", doc, err)
 	}
 	session := base
 	session.Presentation.Speech.Enabled = false
 	session.Reading.Automatic = false
-	effective := doc.Apply_application(session)
+	effective := doc.ApplyApplication(session)
 	if effective.Presentation.Speech.Enabled || effective.Reading.Automatic || effective.Presentation.Speech.Rate != 12 {
 		t.Fatal("session state overwritten", effective)
 	}
@@ -70,14 +70,14 @@ func TestApplicationDocumentRejectsInvalidProfilesAndExternalChanges(t *testing.
 		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := Open_application_document(path, Defaults()); err == nil {
+		if _, err := OpenApplicationDocument(path, Defaults()); err == nil {
 			t.Fatal("invalid profile accepted", data)
 		}
 	}
 	if err := os.WriteFile(path, []byte("[presentation.speech]\nrate = 10\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	doc, err := Open_application_document(path, Defaults())
+	doc, err := OpenApplicationDocument(path, Defaults())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestApplicationVoiceSelectionSavedTogether(t *testing.T) {
 	base := Defaults()
 	base.Presentation.Speech.Module = "original-module"
 	base.Presentation.Speech.Language = "en"
-	doc, err := Open_application_document(path, base)
+	doc, err := OpenApplicationDocument(path, base)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,7 +110,7 @@ func TestApplicationVoiceSelectionSavedTogether(t *testing.T) {
 	}
 	base.Presentation.Speech.Module = "different-module"
 	base.Presentation.Speech.Language = "fr"
-	doc, err = Open_application_document(path, base)
+	doc, err = OpenApplicationDocument(path, base)
 	if err != nil || doc.Settings.Presentation.Speech.Module != "original-module" || doc.Settings.Presentation.Speech.Language != "en" || doc.Settings.Presentation.Speech.Voice != "Application voice" {
 		t.Fatal("coupled voice selection changed", doc, err)
 	}

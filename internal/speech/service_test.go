@@ -35,7 +35,7 @@ type recordingTransport struct {
 	once    sync.Once
 }
 
-func new_recording_transport() *recordingTransport {
+func newRecordingTransport() *recordingTransport {
 	return &recordingTransport{changed: make(chan string, 64), release: make(chan struct{})}
 }
 
@@ -55,7 +55,7 @@ func (f *recordingTransport) Say(text string) error {
 	return nil
 }
 
-func (f *recordingTransport) Set_pitch(pitch int) error {
+func (f *recordingTransport) SetPitch(pitch int) error {
 	f.record(fmt.Sprintf("pitch:%d", pitch))
 	return nil
 }
@@ -69,17 +69,17 @@ func (f *recordingTransport) unblock() { f.once.Do(func() { close(f.release) }) 
 func (f *recordingTransport) Close()   { f.unblock() }
 
 func TestConfigurationSurvivesInterruptAndMuteBeforeFeedback(t *testing.T) {
-	fake := new_recording_transport()
+	fake := newRecordingTransport()
 	service := New(fake)
 	defer service.Close()
 	service.Say("old")
-	wait_event(t, fake.changed, "say:old")
+	waitEvent(t, fake.changed, "say:old")
 	service.Configure(Parameters{Rate: 70, Pitch: 10, Volume: 90})
 	service.Interrupt()
 	service.Configure(Parameters{Rate: 90, Pitch: 20, Volume: 80})
 	service.Say("new feedback")
 	fake.unblock()
-	wait_event(t, fake.changed, "sent:new feedback")
+	waitEvent(t, fake.changed, "sent:new feedback")
 	fake.mu.Lock()
 	events := append([]string(nil), fake.events...)
 	fake.mu.Unlock()
@@ -95,22 +95,22 @@ func TestConfigurationSurvivesInterruptAndMuteBeforeFeedback(t *testing.T) {
 	if configured < 0 || configured >= spoken {
 		t.Fatal(events)
 	}
-	service.Toggle_mute()
+	service.ToggleMute()
 	service.Configure(Parameters{Rate: 100, Pitch: 0, Volume: 100})
-	wait_event(t, fake.changed, "configure:100:0:100")
-	service.Toggle_mute()
+	waitEvent(t, fake.changed, "configure:100:0:100")
+	service.ToggleMute()
 	service.Say("unmuted feedback")
-	wait_event(t, fake.changed, "sent:unmuted feedback")
+	waitEvent(t, fake.changed, "sent:unmuted feedback")
 }
 
 func TestParameterPreviewRestoresNormalParametersBeforeLaterSpeech(t *testing.T) {
-	fake := new_recording_transport()
+	fake := newRecordingTransport()
 	service := New(fake)
 	defer service.Close()
 	service.Configure(Parameters{Rate: 40, Pitch: 10, Volume: 90})
-	service.Say_with_parameters("preview", Parameters{Rate: -20, Pitch: 30, Volume: 50})
+	service.SayWithParameters("preview", Parameters{Rate: -20, Pitch: 30, Volume: 50})
 	service.Say("normal")
-	wait_event(t, fake.changed, "sent:normal")
+	waitEvent(t, fake.changed, "sent:normal")
 	fake.mu.Lock()
 	defer fake.mu.Unlock()
 	want := []string{"configure:40:10:90", "configure:-20:30:50", "say:preview", "sent:preview", "configure:40:10:90", "say:normal", "sent:normal"}
@@ -120,13 +120,13 @@ func TestParameterPreviewRestoresNormalParametersBeforeLaterSpeech(t *testing.T)
 }
 
 func TestCapitalPitchRestoresBeforeFollowingSpeech(t *testing.T) {
-	fake := new_recording_transport()
+	fake := newRecordingTransport()
 	service := New(fake)
 	defer service.Close()
 	service.Configure(Parameters{Rate: 80, Pitch: 10, Volume: 100})
-	service.Say_with_pitch("E", 60)
+	service.SayWithPitch("E", 60)
 	service.Say("e")
-	wait_event(t, fake.changed, "sent:e")
+	waitEvent(t, fake.changed, "sent:e")
 	fake.mu.Lock()
 	defer fake.mu.Unlock()
 	want := []string{"configure:80:10:100", "pitch:60", "say:E", "sent:E", "pitch:10", "say:e", "sent:e"}
@@ -136,20 +136,20 @@ func TestCapitalPitchRestoresBeforeFollowingSpeech(t *testing.T) {
 }
 
 func TestInterruptedCapitalDoesNotLeakPitchOrReplayQueuedCapital(t *testing.T) {
-	fake := new_recording_transport()
+	fake := newRecordingTransport()
 	service := New(fake)
 	defer service.Close()
 	service.Configure(Parameters{Rate: 80, Pitch: -10, Volume: 100})
-	service.Say_with_pitch("old", 60)
-	wait_event(t, fake.changed, "say:old")
-	service.Say_with_pitch("discarded", 70)
+	service.SayWithPitch("old", 60)
+	waitEvent(t, fake.changed, "say:old")
+	service.SayWithPitch("discarded", 70)
 	service.Interrupt()
 	service.Configure(Parameters{Rate: 90, Pitch: 20, Volume: 100})
-	service.Say_with_pitch("E", 80)
+	service.SayWithPitch("E", 80)
 	service.Say("fresh")
-	wait_event(t, fake.changed, "cancel")
+	waitEvent(t, fake.changed, "cancel")
 	fake.unblock()
-	wait_event(t, fake.changed, "sent:fresh")
+	waitEvent(t, fake.changed, "sent:fresh")
 	fake.mu.Lock()
 	defer fake.mu.Unlock()
 	joined := strings.Join(fake.events, "|")
@@ -158,7 +158,7 @@ func TestInterruptedCapitalDoesNotLeakPitchOrReplayQueuedCapital(t *testing.T) {
 	}
 }
 
-func wait_event(t *testing.T, events <-chan string, expected string) {
+func waitEvent(t *testing.T, events <-chan string, expected string) {
 	t.Helper()
 	timeout := time.NewTimer(2 * time.Second)
 	defer timeout.Stop()
@@ -175,15 +175,15 @@ func wait_event(t *testing.T, events <-chan string, expected string) {
 }
 
 func TestPassiveSpeechIsFIFOWithoutCancellation(t *testing.T) {
-	fake := new_recording_transport()
+	fake := newRecordingTransport()
 	s := New(fake)
 	defer s.Close()
 	s.Say("old")
-	wait_event(t, fake.changed, "say:old")
+	waitEvent(t, fake.changed, "say:old")
 	s.Say("second")
 	s.Say("third")
 	fake.unblock()
-	wait_event(t, fake.changed, "sent:third")
+	waitEvent(t, fake.changed, "sent:third")
 	fake.mu.Lock()
 	defer fake.mu.Unlock()
 	if want := []string{"say:old", "sent:old", "say:second", "sent:second", "say:third", "sent:third"}; !reflect.DeepEqual(fake.events, want) {
@@ -192,12 +192,12 @@ func TestPassiveSpeechIsFIFOWithoutCancellation(t *testing.T) {
 }
 
 func TestIdleInterruptNeedsOnlyOneCancellation(t *testing.T) {
-	fake := new_recording_transport()
+	fake := newRecordingTransport()
 	s := New(fake)
 	defer s.Close()
 	s.Interrupt()
 	s.Say("fresh")
-	wait_event(t, fake.changed, "sent:fresh")
+	waitEvent(t, fake.changed, "sent:fresh")
 	fake.mu.Lock()
 	defer fake.mu.Unlock()
 	want := []string{"cancel", "say:fresh", "sent:fresh"}
@@ -207,18 +207,18 @@ func TestIdleInterruptNeedsOnlyOneCancellation(t *testing.T) {
 }
 
 func TestInterruptCancelsBlockedSendAndGatesFreshSpeech(t *testing.T) {
-	fake := new_recording_transport()
+	fake := newRecordingTransport()
 	s := New(fake)
 	defer s.Close()
 	s.Say("old")
-	wait_event(t, fake.changed, "say:old")
+	waitEvent(t, fake.changed, "say:old")
 	s.Say("discarded")
 	s.Interrupt()
 	s.Say("fresh")
 	// This must arrive while Say is blocked, before its acknowledgement.
-	wait_event(t, fake.changed, "cancel")
+	waitEvent(t, fake.changed, "cancel")
 	fake.unblock()
-	wait_event(t, fake.changed, "sent:fresh")
+	waitEvent(t, fake.changed, "sent:fresh")
 	fake.mu.Lock()
 	defer fake.mu.Unlock()
 	want := []string{"say:old", "cancel", "sent:old", "cancel", "say:fresh", "sent:fresh"}
@@ -228,22 +228,22 @@ func TestInterruptCancelsBlockedSendAndGatesFreshSpeech(t *testing.T) {
 }
 
 func TestMuteDiscardsSuppressedSpeechAndUnmuteDoesNotReplay(t *testing.T) {
-	fake := new_recording_transport()
+	fake := newRecordingTransport()
 	s := New(fake)
 	defer s.Close()
 	s.Say("old")
-	wait_event(t, fake.changed, "say:old")
+	waitEvent(t, fake.changed, "say:old")
 	s.Say("discarded")
-	if !s.Toggle_mute() {
+	if !s.ToggleMute() {
 		t.Fatal("mute failed")
 	}
 	s.Say("suppressed")
-	if s.Toggle_mute() {
+	if s.ToggleMute() {
 		t.Fatal("unmute failed")
 	}
 	s.Say("fresh")
 	fake.unblock()
-	wait_event(t, fake.changed, "sent:fresh")
+	waitEvent(t, fake.changed, "sent:fresh")
 	fake.mu.Lock()
 	defer fake.mu.Unlock()
 	for _, event := range fake.events {
@@ -269,22 +269,22 @@ func (f *gatedCancelTransport) Cancel() error {
 	return nil
 }
 
-func (f *gatedCancelTransport) open_gate() { f.gateOnce.Do(func() { close(f.gate) }) }
-func (f *gatedCancelTransport) Close()     { f.open_gate(); f.recordingTransport.Close() }
+func (f *gatedCancelTransport) openGate() { f.gateOnce.Do(func() { close(f.gate) }) }
+func (f *gatedCancelTransport) Close()    { f.openGate(); f.recordingTransport.Close() }
 
 func TestRapidInterruptsDoNotRecancelSettledGeneration(t *testing.T) {
-	fake := &gatedCancelTransport{recordingTransport: new_recording_transport(), gate: make(chan struct{})}
+	fake := &gatedCancelTransport{recordingTransport: newRecordingTransport(), gate: make(chan struct{})}
 	s := New(fake)
 	defer s.Close()
 	s.Say("old")
-	wait_event(t, fake.changed, "say:old")
+	waitEvent(t, fake.changed, "say:old")
 	s.Interrupt()
-	wait_event(t, fake.changed, "cancel:1")
+	waitEvent(t, fake.changed, "cancel:1")
 	s.Interrupt() // Leaves a wake token while cancellation is already running.
 	s.Say("fresh")
-	fake.open_gate()
+	fake.openGate()
 	fake.unblock()
-	wait_event(t, fake.changed, "sent:fresh")
+	waitEvent(t, fake.changed, "sent:fresh")
 	s.Close()
 	if got := fake.calls.Load(); got != 2 {
 		t.Fatalf("intervening interrupts should share the blocked-send barrier, got %d cancels", got)
@@ -292,19 +292,19 @@ func TestRapidInterruptsDoNotRecancelSettledGeneration(t *testing.T) {
 }
 
 func TestInterruptsDuringIdleCancelShareOneBarrier(t *testing.T) {
-	fake := &gatedCancelTransport{recordingTransport: new_recording_transport(), gate: make(chan struct{})}
+	fake := &gatedCancelTransport{recordingTransport: newRecordingTransport(), gate: make(chan struct{})}
 	s := New(fake)
 	defer s.Close()
 	s.Interrupt()
-	wait_event(t, fake.changed, "cancel:1")
+	waitEvent(t, fake.changed, "cancel:1")
 	for range 20 {
 		s.Interrupt()
 		s.Say("discarded")
 	}
 	s.Interrupt()
 	s.Say("fresh")
-	fake.open_gate()
-	wait_event(t, fake.changed, "sent:fresh")
+	fake.openGate()
+	waitEvent(t, fake.changed, "sent:fresh")
 	s.Close()
 	if got := fake.calls.Load(); got != 1 {
 		t.Fatalf("idle cancellation should cover intervening input, got %d calls", got)

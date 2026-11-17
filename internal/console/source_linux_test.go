@@ -106,7 +106,7 @@ func TestSourceWaitsForConsoleOwner(t *testing.T) {
 			if _, active, _, err := source.State(); !errors.Is(err, problem) || active {
 				t.Fatal("usage failure permitted a target probe", active, err)
 			}
-			source.Configure_ignored_vts([]int{terminal})
+			source.ConfigureIgnoredVts([]int{terminal})
 			if _, active, _, err := source.State(); err != nil || active {
 				t.Fatal("ignored console queried usage", active, err)
 			}
@@ -219,7 +219,7 @@ func TestSourceUsesActiveVTAndSkipsGraphics(t *testing.T) {
 		t.Fatal("source dropped attributes", snapshot.Attributes)
 	}
 	allowedState := source.state
-	source.Configure_ignored_vts([]int{2, 7, 8, 10})
+	source.ConfigureIgnoredVts([]int{2, 7, 8, 10})
 	source.state = func(string) (bool, bool, bool, error) {
 		t.Fatal("queried ignored console")
 		return true, false, false, nil
@@ -231,7 +231,7 @@ func TestSourceUsesActiveVTAndSkipsGraphics(t *testing.T) {
 	if err != nil || snapshot.Terminal != 2 || snapshot.Active || len(snapshot.Cells) != 0 || len(snapshot.Attributes) != 0 {
 		t.Fatal("ignored VT retained screen data", snapshot, err)
 	}
-	source.Configure_ignored_vts(nil)
+	source.ConfigureIgnoredVts(nil)
 	source.state = allowedState
 	snapshot, err = source.Read()
 	if err != nil || !snapshot.Active || string(snapshot.Cells) != "界a" || !snapshot.NumLock || !snapshot.CapsLock {

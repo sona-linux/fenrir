@@ -11,7 +11,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func accept_event(t *testing.T, a *Adapter, event Event) {
+func acceptEvent(t *testing.T, a *Adapter, event Event) {
 	t.Helper()
 	event.Version, event.Session, event.Epoch = 1, "fixture-session", 1
 	if err := a.Accept(event); err != nil {
@@ -21,21 +21,21 @@ func accept_event(t *testing.T, a *Adapter, event Event) {
 
 func TestCompleteChunksDeduplicationHistoryAndStatus(t *testing.T) {
 	a := &Adapter{}
-	accept_event(t, a, Event{Kind: "status", Status: "working"})
-	accept_event(t, a, Event{Kind: "message", ID: "first", Text: "Whole ", Parts: 2})
+	acceptEvent(t, a, Event{Kind: "status", Status: "working"})
+	acceptEvent(t, a, Event{Kind: "message", ID: "first", Text: "Whole ", Parts: 2})
 	if frame := a.Observe(screen.Snapshot{}); len(frame.Updates) != 0 {
 		t.Fatal("partial message spoken")
 	}
-	accept_event(t, a, Event{Kind: "message", ID: "first", Text: "reply", Part: 1, Parts: 2})
+	acceptEvent(t, a, Event{Kind: "message", ID: "first", Text: "reply", Part: 1, Parts: 2})
 	frame := a.Observe(screen.Snapshot{})
 	if !frame.OwnsPresentation || len(frame.Updates) != 1 || frame.Updates[0].Text != "Whole reply" {
 		t.Fatal(frame)
 	}
-	accept_event(t, a, Event{Kind: "message", ID: "first", Text: "Whole reply", Parts: 1})
+	acceptEvent(t, a, Event{Kind: "message", ID: "first", Text: "Whole reply", Parts: 1})
 	if len(a.Observe(screen.Snapshot{}).Updates) != 0 {
 		t.Fatal("duplicate spoken")
 	}
-	accept_event(t, a, Event{Kind: "message", ID: "second", Text: "Old reply", Parts: 1, Baseline: true})
+	acceptEvent(t, a, Event{Kind: "message", ID: "second", Text: "Old reply", Parts: 1, Baseline: true})
 	if len(a.Observe(screen.Snapshot{}).Updates) != 0 {
 		t.Fatal("baseline spoken")
 	}
@@ -52,7 +52,7 @@ func TestCompleteChunksDeduplicationHistoryAndStatus(t *testing.T) {
 	if got, _ := a.Command(command.ReadLiveRegion2); got.Text != "Whole reply" {
 		t.Fatal("suspension lost history")
 	}
-	accept_event(t, a, Event{Kind: "status", Status: "closed"})
+	acceptEvent(t, a, Event{Kind: "status", Status: "closed"})
 	if a.Observe(screen.Snapshot{}).Recognized {
 		t.Fatal("exit retained presentation ownership")
 	}
@@ -60,7 +60,7 @@ func TestCompleteChunksDeduplicationHistoryAndStatus(t *testing.T) {
 
 func TestRejectInterleavedSessionOutOfOrderAndOversize(t *testing.T) {
 	a := &Adapter{}
-	accept_event(t, a, Event{Kind: "status", Status: "idle"})
+	acceptEvent(t, a, Event{Kind: "status", Status: "idle"})
 	if err := a.Accept(Event{Version: 1, Epoch: 1, Session: "another-session", Kind: "status", Status: "working"}); err == nil {
 		t.Fatal("another session attached")
 	}
@@ -74,8 +74,8 @@ func TestRejectInterleavedSessionOutOfOrderAndOversize(t *testing.T) {
 
 func TestConversationSwitchRejectsPreviousFollower(t *testing.T) {
 	a := &Adapter{}
-	accept_event(t, a, Event{Kind: "status", Status: "working"})
-	accept_event(t, a, Event{Kind: "message", ID: "old", Text: "Previous conversation", Parts: 1})
+	acceptEvent(t, a, Event{Kind: "status", Status: "working"})
+	acceptEvent(t, a, Event{Kind: "message", ID: "old", Text: "Previous conversation", Parts: 1})
 	if err := a.Accept(Event{Version: 1, Epoch: 2, Session: "new-session", Kind: "status", Status: "idle"}); err != nil {
 		t.Fatal(err)
 	}

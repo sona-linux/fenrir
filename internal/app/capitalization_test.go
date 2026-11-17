@@ -18,7 +18,7 @@ type capitalVoice struct {
 	pitches []int
 }
 
-func (v *capitalVoice) Say_with_pitch(text string, pitch int) {
+func (v *capitalVoice) SayWithPitch(text string, pitch int) {
 	v.pitches = append(v.pitches, pitch)
 	v.Say(text)
 }
@@ -41,7 +41,7 @@ func TestCapitalChoicesAreIndependentAndKeepOriginalEcho(t *testing.T) {
 				return true
 			}}
 			for _, char := range "EÉeé1?" {
-				echo.say_character(char)
+				echo.sayCharacter(char)
 			}
 			prefix := ""
 			if settings.Reading.SayCapForCapitals {
@@ -66,7 +66,7 @@ func TestCapitalChoicesAreIndependentAndKeepOriginalEcho(t *testing.T) {
 					t.Fatal(cue)
 				}
 			}
-			echo.say_character('E', " first character in cell Subject")
+			echo.sayCharacter('E', " first character in cell Subject")
 			if echo.last != "E first character in cell Subject" {
 				t.Fatal("capital indication leaked into clipboard echo", echo.last)
 			}
@@ -85,7 +85,7 @@ func TestCapitalPitchFollowsLiveNormalPitch(t *testing.T) {
 	echo := &echoSpeaker{Speaker: voice, settings: &settings}
 	for _, trial := range []struct{ normal, capital int }{{0, 60}, {30, 70}, {90, 100}, {-80, 60}} {
 		settings.Presentation.Speech.Pitch = trial.normal
-		echo.say_character('A')
+		echo.sayCharacter('A')
 		if got := voice.pitches[len(voice.pitches)-1]; got != trial.capital {
 			t.Fatal(trial, got)
 		}

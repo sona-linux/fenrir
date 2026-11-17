@@ -9,8 +9,8 @@ import (
 )
 
 func TestInternalUIClipboardCutFailurePasteAndSecretClose(t *testing.T) {
-	ui := new_internal_ui(context.Background(), &fakeKeys{}, &fakeVoice{})
-	s, err := interaction.New_session(interaction.Form{Type: interaction.TabForm, Title: "Edit", Tabs: []interaction.Tab{{ID: "p", Label: "Page", Controls: []interaction.Control{{ID: "e", Label: "Text", Kind: interaction.Entry, Text: "one two"}, {ID: "password", Label: "Password", Kind: interaction.Entry, Secret: true, Text: "private"}}}}})
+	ui := newInternalUi(context.Background(), &fakeKeys{}, &fakeVoice{})
+	s, err := interaction.NewSession(interaction.Form{Type: interaction.TabForm, Title: "Edit", Tabs: []interaction.Tab{{ID: "p", Label: "Page", Controls: []interaction.Control{{ID: "e", Label: "Text", Kind: interaction.Entry, Text: "one two"}, {ID: "password", Label: "Password", Kind: interaction.Entry, Secret: true, Text: "private"}}}}})
 	if err != nil {
 		t.Fatal(err)
 	}

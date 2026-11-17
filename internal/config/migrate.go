@@ -24,9 +24,9 @@ import (
 	"github.com/pelletier/go-toml/v2"
 )
 
-// decode_v1 is the explicit migration boundary for the prototype's flat
+// decodeV1 is the explicit migration boundary for the prototype's flat
 // speech/sound tables. Unknown keys and mixed old/new schemas are rejected.
-func decode_v1(data []byte) (Settings, error) {
+func decodeV1(data []byte) (Settings, error) {
 	defaults := Defaults()
 	type oldSpeech struct {
 		Enabled bool   `toml:"enabled"`
@@ -61,7 +61,7 @@ func decode_v1(data []byte) (Settings, error) {
 
 // Version 2 briefly exposed Socket under Presentation. Migrate it away without
 // carrying an endpoint override into either runtime settings or future saves.
-func decode_v2(data []byte) (Settings, error) {
+func decodeV2(data []byte) (Settings, error) {
 	defaults := Defaults()
 	var old struct {
 		Version      int    `toml:"version"`

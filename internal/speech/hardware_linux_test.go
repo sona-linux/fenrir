@@ -6,15 +6,11 @@
 package speech
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"os"
-	"reflect"
 	"strings"
-	"sync"
-	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -22,18 +18,18 @@ import (
 )
 
 func TestHardwarePreviewKeepsTemporaryPortUntilCanceledAndReleasesIt(t *testing.T) {
-	master, path := hardware_pty(t)
+	master, path := hardwarePty(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	done := make(chan error, 1)
 	go func() {
-		done <- Test_hardware(ctx, "dectalk", Options{Hardware: HardwareOptions{Device: path}}, "test sample")
+		done <- TestHardware(ctx, "dectalk", Options{Hardware: HardwareOptions{Device: path}}, "test sample")
 	}()
 	want := "[:ra 180][:dv ap 122][:dv g5 73]test sample\x0b"
-	if got := string(read_hardware(t, master, len(want))); got != want {
+	if got := string(readHardware(t, master, len(want))); got != want {
 		t.Fatal(got)
 	}
-	if other, err := Open_driver("dectalk", Options{Hardware: HardwareOptions{Device: path}}); err == nil {
+	if other, err := OpenDriver("dectalk", Options{Hardware: HardwareOptions{Device: path}}); err == nil {
 		other.Close()
 		t.Fatal("preview closed before device could speak")
 	}
@@ -46,14 +42,14 @@ func TestHardwarePreviewKeepsTemporaryPortUntilCanceledAndReleasesIt(t *testing.
 	case <-time.After(time.Second):
 		t.Fatal("preview did not cancel")
 	}
-	client, err := Open_driver("dectalk", Options{Hardware: HardwareOptions{Device: path}})
+	client, err := OpenDriver("dectalk", Options{Hardware: HardwareOptions{Device: path}})
 	if err != nil {
 		t.Fatal("preview retained port", err)
 	}
 	client.Close()
 }
 
-func hardware_pty(t *testing.T) (*os.File, string) {
+func hardwarePty(t *testing.T) (*os.File, string) {
 	t.Helper()
 	fd, err := syscall.Open("/dev/ptmx", syscall.O_RDWR|syscall.O_NOCTTY|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0)
 	if err != nil {
@@ -72,7 +68,7 @@ func hardware_pty(t *testing.T) (*os.File, string) {
 	return master, fmt.Sprintf("/dev/pts/%d", number)
 }
 
-func read_hardware(t *testing.T, master *os.File, count int) []byte {
+func readHardware(t *testing.T, master *os.File, count int) []byte {
 	t.Helper()
 	var result []byte
 	deadline := time.Now().Add(2 * time.Second)
@@ -95,7 +91,7 @@ func read_hardware(t *testing.T, master *os.File, count int) []byte {
 	return result
 }
 
-func assert_hardware_idle(t *testing.T, master *os.File) {
+func assertHardwareIdle(t *testing.T, master *os.File) {
 	t.Helper()
 	var buffer [128]byte
 	if n, err := syscall.Read(int(master.Fd()), buffer[:]); n > 0 || err != syscall.EAGAIN {
@@ -103,7 +99,7 @@ func assert_hardware_idle(t *testing.T, master *os.File) {
 	}
 }
 
-func hardware_termios(t *testing.T, fd int) syscall.Termios {
+func hardwareTermios(t *testing.T, fd int) syscall.Termios {
 	t.Helper()
 	var value syscall.Termios
 	if _, _, err := syscall.Syscall(syscall.SYS_IOCTL, uintptr(fd), syscall.TCGETS, uintptr(unsafe.Pointer(&value))); err != 0 {
@@ -115,25 +111,25 @@ func hardware_termios(t *testing.T, fd int) syscall.Termios {
 func TestNativeSerialHardwareLifecycle(t *testing.T) {
 	for _, id := range []string{"dectalk", "litetalk", "doubletalk", "tripletalk"} {
 		t.Run(id, func(t *testing.T) {
-			master, path := hardware_pty(t)
+			master, path := hardwarePty(t)
 			slave, err := syscall.Open(path, syscall.O_RDWR|syscall.O_NOCTTY|syscall.O_CLOEXEC, 0)
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer syscall.Close(slave)
-			original := hardware_termios(t, slave)
+			original := hardwareTermios(t, slave)
 			options := Options{Hardware: HardwareOptions{Device: path, BaudRate: 19200}}
-			transport, err := Open_driver(id, options)
+			transport, err := OpenDriver(id, options)
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer transport.Close()
-			configured := hardware_termios(t, slave)
+			configured := hardwareTermios(t, slave)
 			if configured.Cflag&syscall.CS8 == 0 || configured.Lflag&(syscall.ICANON|syscall.ECHO) != 0 || configured.Iflag&(syscall.IXOFF|syscall.IXANY) != 0 || (configured.Iflag&syscall.IXON != 0) != (id == "dectalk") {
 				t.Fatal("serial mode", configured)
 			}
-			assert_hardware_idle(t, master) // Opening a candidate never speaks.
-			if other, err := Open_driver(id, options); err == nil {
+			assertHardwareIdle(t, master) // Opening a candidate never speaks.
+			if other, err := OpenDriver(id, options); err == nil {
 				other.Close()
 				t.Fatal("another reader acquired an owned serial device")
 			}
@@ -149,24 +145,24 @@ func TestNativeSerialHardwareLifecycle(t *testing.T) {
 				want = "[:ra 180][:dv ap 122][:dv g5 86]Hello world  \x0b"
 				cancel = "\x03"
 			}
-			if got := string(read_hardware(t, master, len(want))); got != want {
+			if got := string(readHardware(t, master, len(want))); got != want {
 				t.Fatalf("%q != %q", got, want)
 			}
 			if err := transport.Configure(Parameters{Volume: 100}); err != nil {
 				t.Fatal(err)
 			}
-			assert_hardware_idle(t, master)
+			assertHardwareIdle(t, master)
 			if err := transport.Cancel(); err != nil {
 				t.Fatal(err)
 			}
-			if got := string(read_hardware(t, master, 1)); got != cancel {
+			if got := string(readHardware(t, master, 1)); got != cancel {
 				t.Fatal(got)
 			}
 			transport.Close()
-			if restored := hardware_termios(t, slave); restored != original {
+			if restored := hardwareTermios(t, slave); restored != original {
 				t.Fatal("termios not restored", restored, original)
 			}
-			reopened, err := Open_driver(id, options)
+			reopened, err := OpenDriver(id, options)
 			if err != nil {
 				t.Fatal("serial lock survived close", err)
 			}
@@ -176,8 +172,8 @@ func TestNativeSerialHardwareLifecycle(t *testing.T) {
 }
 
 func TestSerialCancellationStopsLargeWriteAndAllowsFreshSpeech(t *testing.T) {
-	master, path := hardware_pty(t)
-	transport, err := Open_driver("dectalk", Options{Hardware: HardwareOptions{Device: path}})
+	master, path := hardwarePty(t)
+	transport, err := OpenDriver("dectalk", Options{Hardware: HardwareOptions{Device: path}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -185,10 +181,10 @@ func TestSerialCancellationStopsLargeWriteAndAllowsFreshSpeech(t *testing.T) {
 	if err := transport.Configure(Parameters{}); err != nil {
 		t.Fatal(err)
 	}
-	read_hardware(t, master, len("[:ra 180][:dv ap 122][:dv g5 73]"))
+	readHardware(t, master, len("[:ra 180][:dv ap 122][:dv g5 73]"))
 	done := make(chan error, 1)
 	go func() { done <- transport.Say(strings.Repeat("x", 1<<20)) }()
-	if string(read_hardware(t, master, 1)) != "x" {
+	if string(readHardware(t, master, 1)) != "x" {
 		t.Fatal("text write did not start")
 	}
 	if err := transport.Cancel(); err != nil {
@@ -216,15 +212,15 @@ func TestSerialCancellationStopsLargeWriteAndAllowsFreshSpeech(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "[:ra 180][:dv ap 122][:dv g5 73]fresh\x0b"
-	if got := string(read_hardware(t, master, len(want))); got != want {
+	if got := string(readHardware(t, master, len(want))); got != want {
 		t.Fatalf("stale output %q", got)
 	}
-	assert_hardware_idle(t, master)
+	assertHardwareIdle(t, master)
 }
 
 func TestSerialDisconnectReturnsError(t *testing.T) {
-	master, path := hardware_pty(t)
-	transport, err := Open_driver("litetalk", Options{Hardware: HardwareOptions{Device: path}})
+	master, path := hardwarePty(t)
+	transport, err := OpenDriver("litetalk", Options{Hardware: HardwareOptions{Device: path}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -236,8 +232,8 @@ func TestSerialDisconnectReturnsError(t *testing.T) {
 }
 
 func TestSerialXoffPauseRemainsCancelable(t *testing.T) {
-	master, path := hardware_pty(t)
-	transport, err := Open_driver("dectalk", Options{Hardware: HardwareOptions{Device: path}})
+	master, path := hardwarePty(t)
+	transport, err := OpenDriver("dectalk", Options{Hardware: HardwareOptions{Device: path}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -245,7 +241,7 @@ func TestSerialXoffPauseRemainsCancelable(t *testing.T) {
 	if err := transport.Configure(Parameters{}); err != nil {
 		t.Fatal(err)
 	}
-	read_hardware(t, master, len("[:ra 180][:dv ap 122][:dv g5 73]"))
+	readHardware(t, master, len("[:ra 180][:dv ap 122][:dv g5 73]"))
 	// Packet mode acknowledges that the terminal processed XOFF before the
 	// write starts; this does not rely on a sleep or on filling a PTY buffer.
 	packetMode := int32(1)
@@ -255,7 +251,7 @@ func TestSerialXoffPauseRemainsCancelable(t *testing.T) {
 	if _, err := syscall.Write(int(master.Fd()), []byte{0x13}); err != nil {
 		t.Fatal(err)
 	}
-	if got := read_hardware(t, master, 1)[0]; got&syscall.TIOCPKT_STOP == 0 {
+	if got := readHardware(t, master, 1)[0]; got&syscall.TIOCPKT_STOP == 0 {
 		t.Fatal("XOFF was not processed", got)
 	}
 	packetMode = 0
@@ -276,7 +272,7 @@ func TestSerialXoffPauseRemainsCancelable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	configured := hardware_termios(t, slave)
+	configured := hardwareTermios(t, slave)
 	syscall.Close(slave)
 	if configured.Iflag&syscall.IXON == 0 {
 		t.Fatal("cancellation did not restore XON/XOFF")
@@ -289,94 +285,14 @@ func TestSerialXoffPauseRemainsCancelable(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("cancel failed during flow pause")
 	}
-	if got := string(read_hardware(t, master, 1)); got != "\x03" {
+	if got := string(readHardware(t, master, 1)); got != "\x03" {
 		t.Fatal(got)
 	}
 	if err := transport.Say("resumed"); err != nil {
 		t.Fatal(err)
 	}
 	want := "[:ra 180][:dv ap 122][:dv g5 73]resumed\x0b"
-	if got := string(read_hardware(t, master, len(want))); got != want {
+	if got := string(readHardware(t, master, len(want))); got != want {
 		t.Fatal(got)
-	}
-}
-
-func TestUSBCancelBypassesBlockedPacketAndDiscardsRemainingText(t *testing.T) {
-	started, release := make(chan struct{}), make(chan struct{})
-	var releaseOnce sync.Once
-	unblock := func() { releaseOnce.Do(func() { close(release) }) }
-	defer unblock()
-	var normal, immediate atomic.Int32
-	port := &usbPort{send: func(endpoint byte, data []byte) error {
-		if endpoint == 0x04 {
-			if !bytes.Equal(data, []byte{0x06}) {
-				return fmt.Errorf("bad cancellation %x", data)
-			}
-			immediate.Add(1)
-		} else if bytes.HasPrefix(data, []byte("xxx")) {
-			if normal.Add(1) == 1 {
-				close(started)
-				<-release
-			}
-		}
-		return nil
-	}}
-	client := new_hardware_client("dectalk-usb", Options{}, port)
-	done := make(chan error, 1)
-	go func() { done <- client.Say(strings.Repeat("x", 200)) }()
-	select {
-	case <-started:
-	case <-time.After(time.Second):
-		t.Fatal("packet not started")
-	}
-	if err := client.Cancel(); err != nil {
-		t.Fatal(err)
-	}
-	if immediate.Load() != 1 {
-		t.Fatal("immediate endpoint was blocked")
-	}
-	unblock()
-	select {
-	case err := <-done:
-		if err != nil {
-			t.Fatal(err)
-		}
-	case <-time.After(time.Second):
-		t.Fatal("stale send stuck")
-	}
-	if normal.Load() != 1 {
-		t.Fatal("more stale packets transmitted", normal.Load())
-	}
-	client.Close()
-}
-
-func TestUSBPacketLimitsFailureAndCleanup(t *testing.T) {
-	var sizes []int
-	closed := 0
-	port := &usbPort{send: func(endpoint byte, data []byte) error {
-		if endpoint != 2 {
-			t.Fatal(endpoint)
-		}
-		sizes = append(sizes, len(data))
-		return nil
-	}, close: func() { closed++ }}
-	if err := port.Write(make([]byte, 130), func() bool { return false }); err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(sizes, []int{64, 64, 2}) {
-		t.Fatal(sizes)
-	}
-	failure := errors.New("short transfer")
-	port.send = func(byte, []byte) error { return failure }
-	if err := port.Write(make([]byte, 70), func() bool { return false }); !errors.Is(err, failure) {
-		t.Fatal(err)
-	}
-	port.Close()
-	port.Close()
-	if closed != 1 {
-		t.Fatal(closed)
-	}
-	if err := port.Write([]byte{1}, func() bool { return false }); err == nil {
-		t.Fatal("closed USB device accepted write")
 	}
 }

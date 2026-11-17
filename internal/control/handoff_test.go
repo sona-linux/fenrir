@@ -12,14 +12,14 @@ import (
 	"testing"
 )
 
-func socket_pair(t *testing.T, path string) (*net.UnixConn, *net.UnixConn) {
+func socketPair(t *testing.T, path string) (*net.UnixConn, *net.UnixConn) {
 	t.Helper()
 	listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { listener.Close() })
-	client := connect_remote(t, path)
+	client := connectRemote(t, path)
 	server, err := listener.AcceptUnix()
 	if err != nil {
 		t.Fatal(err)
@@ -29,8 +29,8 @@ func socket_pair(t *testing.T, path string) (*net.UnixConn, *net.UnixConn) {
 }
 
 func TestHandoffReadsOriginalCallerBytesAndRejectsInvalidDescriptors(t *testing.T) {
-	options := private_options(t)
-	caller, original := socket_pair(t, filepath.Join(options.Directory, "caller.sock"))
+	options := privateOptions(t)
+	caller, original := socketPair(t, filepath.Join(options.Directory, "caller.sock"))
 	if _, err := io.WriteString(caller, "COMMAND SAY original\n"); err != nil {
 		t.Fatal(err)
 	}
@@ -55,12 +55,12 @@ func TestHandoffReadsOriginalCallerBytesAndRejectsInvalidDescriptors(t *testing.
 		{"header", "INVALID\n", []int{int(file.Fd())}, false},
 	} {
 		t.Run(trial.name, func(t *testing.T) {
-			sender, receiver := socket_pair(t, filepath.Join(options.Directory, trial.name+".sock"))
+			sender, receiver := socketPair(t, filepath.Join(options.Directory, trial.name+".sock"))
 			if _, _, err := sender.WriteMsgUnix([]byte(trial.header), syscall.UnixRights(trial.fds...), nil); err != nil {
 				t.Fatal(err)
 			}
 			_ = sender.CloseWrite()
-			_, forwarded, err := receive_request(receiver)
+			_, forwarded, err := receiveRequest(receiver)
 			if !trial.valid {
 				if forwarded != nil {
 					forwarded.Close()
@@ -78,7 +78,7 @@ func TestHandoffReadsOriginalCallerBytesAndRejectsInvalidDescriptors(t *testing.
 			if err != nil || pid != os.Getpid() || uid != os.Geteuid() {
 				t.Fatal("caller credentials changed", pid, uid, err)
 			}
-			text, err := read_request(forwarded, nil)
+			text, err := readRequest(forwarded, nil)
 			if err != nil || text != "COMMAND SAY original" {
 				t.Fatal("handoff substituted caller bytes", text, err)
 			}

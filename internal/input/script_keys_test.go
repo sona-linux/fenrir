@@ -24,8 +24,8 @@ import (
 
 func TestScriptChordsModifiersRepeatsAndReleaseOrders(t *testing.T) {
 	for _, releaseModifierFirst := range []bool{true, false} {
-		router := new_script_router(t, []string{"KEY_COMPOSE"}, []ScriptBinding{{ID: "script:music", Keys: []string{"KEY_SCRIPT", "KEY_SHIFT", "KEY_U"}}})
-		compose, _ := Key_code("KEY_COMPOSE")
+		router := newScriptRouter(t, []string{"KEY_COMPOSE"}, []ScriptBinding{{ID: "script:music", Keys: []string{"KEY_SCRIPT", "KEY_SHIFT", "KEY_U"}}})
+		compose, _ := KeyCode("KEY_COMPOSE")
 		for _, key := range []uint16{compose, KeyRightShift} {
 			if result := router.Key(0, key, 1, false, false); result.Forward || result.Command != "" {
 				t.Fatal(result)
@@ -52,22 +52,22 @@ func TestScriptChordsModifiersRepeatsAndReleaseOrders(t *testing.T) {
 	}
 }
 
-func new_script_router(t *testing.T, keys []string, bindings []ScriptBinding) Router {
+func newScriptRouter(t *testing.T, keys []string, bindings []ScriptBinding) Router {
 	t.Helper()
-	router, err := New_router(Layout{Bindings: []Binding{{Name: "Quit", Keys: []string{"FENRIR", "Q"}, Command: command.Quit}}})
+	router, err := NewRouter(Layout{Bindings: []Binding{{Name: "Quit", Keys: []string{"FENRIR", "Q"}, Command: command.Quit}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := router.Configure_scripts(keys, bindings); err != nil {
+	if err := router.ConfigureScripts(keys, bindings); err != nil {
 		t.Fatal(err)
 	}
 	return router
 }
 
 func TestScriptRoutingHandoffPassNextAndUnbound(t *testing.T) {
-	router := new_script_router(t, []string{"KEY_F12"}, []ScriptBinding{{ID: "script:a", Keys: []string{"KEY_SCRIPT", "KEY_A"}}})
-	f12, _ := Key_code("KEY_F12")
-	router.Pass_next()
+	router := newScriptRouter(t, []string{"KEY_F12"}, []ScriptBinding{{ID: "script:a", Keys: []string{"KEY_SCRIPT", "KEY_A"}}})
+	f12, _ := KeyCode("KEY_F12")
+	router.PassNext()
 	if result := router.Key(0, f12, 1, false, false); !result.Forward {
 		t.Fatal(result)
 	}

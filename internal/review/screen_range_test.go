@@ -79,8 +79,8 @@ func TestScreenRangesPreferDetachedReviewAndKeepTableScope(t *testing.T) {
 	snapshot.X, snapshot.Y = 7, 0
 	review.Update(snapshot)
 	review.Execute(command.CurrentChar)
-	review.Set_mark()
-	review.Set_table_mode(true)
+	review.SetMark()
+	review.SetTableMode(true)
 	review.Execute(command.NextLine)
 	// Application cursor moves while detached review stays on the second row.
 	snapshot.X, snapshot.Y = 0, 2

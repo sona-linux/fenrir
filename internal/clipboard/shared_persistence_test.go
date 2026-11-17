@@ -34,7 +34,7 @@ func TestSharedClipboardProcess(t *testing.T) {
 	if path == "" {
 		return
 	}
-	store := New_persistence(path, true)
+	store := NewPersistence(path, true)
 	current := sharedReply{State: store.Initial, Enabled: store.InitialEnabled}
 	if store.LoadErr != nil {
 		current.Error = store.LoadErr.Error()
@@ -114,7 +114,7 @@ type sharedProcess struct {
 	decoder *json.Decoder
 }
 
-func start_shared_process(t *testing.T, path string) *sharedProcess {
+func startSharedProcess(t *testing.T, path string) *sharedProcess {
 	t.Helper()
 	command := exec.Command(os.Args[0], "-test.run=^TestSharedClipboardProcess$")
 	command.Env = append(os.Environ(), "FENRIR_CLIPBOARD_PROCESS_PATH="+path)
@@ -196,7 +196,7 @@ func (p *sharedProcess) await(t *testing.T, entries []string, enabled bool) shar
 
 func TestPersistentClipboardSharesAcrossProcessesAndClearCannotResurrect(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "terminal.json")
-	first, second := start_shared_process(t, path), start_shared_process(t, path)
+	first, second := startSharedProcess(t, path), startSharedProcess(t, path)
 	first.action(t, sharedCommand{Action: "add", Text: "first"})
 	second.await(t, []string{"first"}, true)
 	second.action(t, sharedCommand{Action: "add", Text: "second"})
@@ -224,7 +224,7 @@ func TestPersistentClipboardSharesAcrossProcessesAndClearCannotResurrect(t *test
 	first.await(t, []string{"retained"}, true)
 	first.action(t, sharedCommand{Action: "quit"})
 	second.action(t, sharedCommand{Action: "add", Text: "survivor"})
-	third := start_shared_process(t, path)
+	third := startSharedProcess(t, path)
 	third.await(t, []string{"survivor", "retained"}, true)
 	if err := second.command.Process.Kill(); err != nil {
 		t.Fatal(err)
@@ -235,7 +235,7 @@ func TestPersistentClipboardSharesAcrossProcessesAndClearCannotResurrect(t *test
 
 func TestPersistentClipboardConcurrentProcessCopiesKeepBothUpdates(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "terminal.json")
-	first, second := start_shared_process(t, path), start_shared_process(t, path)
+	first, second := startSharedProcess(t, path), startSharedProcess(t, path)
 	var group sync.WaitGroup
 	for _, process := range []*sharedProcess{first, second} {
 		group.Add(1)
@@ -247,7 +247,7 @@ func TestPersistentClipboardConcurrentProcessCopiesKeepBothUpdates(t *testing.T)
 		}()
 	}
 	group.Wait()
-	state, err := load_history(path)
+	state, err := loadHistory(path)
 	if err != nil || len(state.Entries) != 8 {
 		t.Fatal("lost concurrent copies", state, err)
 	}
@@ -263,7 +263,7 @@ func TestPersistentClipboardConcurrentProcessCopiesKeepBothUpdates(t *testing.T)
 }
 
 func TestPersistentClipboardRefreshRetainsLocalSelectionAndDuplicateIdentity(t *testing.T) {
-	history := New_history(5)
+	history := NewHistory(5)
 	history.Add("same")
 	history.Add("middle")
 	history.Add("same")
@@ -284,7 +284,7 @@ func TestPersistentClipboardRefreshRetainsLocalSelectionAndDuplicateIdentity(t *
 
 func TestPersistenceQueuedEnableThenClearStillParticipates(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "terminal.json")
-	store := New_persistence(path, false)
+	store := NewPersistence(path, false)
 	store.Enable(Snapshot{Version: 1, Entries: []string{"old"}}, 200)
 	store.Clear()
 	store.Add("fresh", 200)
@@ -313,7 +313,7 @@ func TestPersistenceQueuedEnableThenClearStillParticipates(t *testing.T) {
 
 func TestPersistenceDuplicateXImportsAreOneEntryButCopiesRemainDistinct(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "terminal.json")
-	first, second := New_persistence(path, true), New_persistence(path, true)
+	first, second := NewPersistence(path, true), NewPersistence(path, true)
 	first.Import("shared X text", 200)
 	if err := first.Close(); err != nil {
 		t.Fatal(err)
@@ -323,7 +323,7 @@ func TestPersistenceDuplicateXImportsAreOneEntryButCopiesRemainDistinct(t *testi
 	if err := second.Close(); err != nil {
 		t.Fatal(err)
 	}
-	state, err := load_history(path)
+	state, err := loadHistory(path)
 	if err != nil || !reflect.DeepEqual(state.Entries, []string{"shared X text", "shared X text"}) {
 		t.Fatal(state, err)
 	}

@@ -30,8 +30,6 @@ import (
 	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 )
 
-const commandTimeout = 5 * time.Second
-
 type Rejection = sd.Rejection
 
 type Options struct {
@@ -65,7 +63,7 @@ type Client struct {
 	closeOnce sync.Once
 }
 
-func option_context(options Options) context.Context {
+func optionContext(options Options) context.Context {
 	if options.context != nil {
 		return options.context
 	}
@@ -80,7 +78,7 @@ func Open(options Options) (*Client, error) {
 			return nil, fmt.Errorf("speech pitch and volume must be between -100 and 100")
 		}
 	}
-	if err := Validate_selection(options.Module, options.Language, options.Voice); err != nil {
+	if err := ValidateSelection(options.Module, options.Language, options.Voice); err != nil {
 		return nil, err
 	}
 	backend := sd.NewWithSettings(options.Socket, sd.Settings{
@@ -89,7 +87,7 @@ func Open(options Options) (*Client, error) {
 		OutputModule: options.Module, Language: options.Language, SynthesisVoice: options.Voice,
 		Punctuation: "NONE", Capitalization: "NONE",
 	})
-	if err := backend.Connect(option_context(options)); err != nil {
+	if err := backend.Connect(optionContext(options)); err != nil {
 		backend.Close(context.Background())
 		return nil, err
 	}
@@ -107,7 +105,7 @@ func (c *Client) Configure(parameters Parameters) error {
 	}
 	return c.client.Configure(context.Background(), &parameters.Rate, &parameters.Pitch, &parameters.Volume)
 }
-func (c *Client) Set_pitch(pitch int) error {
+func (c *Client) SetPitch(pitch int) error {
 	return c.client.Configure(context.Background(), nil, &pitch, nil)
 }
 func (c *Client) Say(text string) error {
@@ -119,9 +117,12 @@ func (c *Client) Say(text string) error {
 	return c.client.SpeakText(context.Background(), text)
 }
 func (c *Client) Cancel() error { return c.client.Cancel(context.Background()) }
-func (c *Client) Close()        { c.closeOnce.Do(func() { c.client.Shutdown(context.Background()) }) }
-func (c *Client) abort()        { c.client.Abort() }
+func (c *Client) Close() {
+	// Shutdown is best-effort teardown; there is no caller to report to.
+	c.closeOnce.Do(func() { _ = c.client.Shutdown(context.Background()) })
+}
+func (c *Client) abort() { c.client.Abort() }
 
-func connect_options(options Options) (*sd.Query, error) {
-	return sd.OpenQuery(option_context(options), options.Socket, options.autospawn, true)
+func connectOptions(options Options) (*sd.Query, error) {
+	return sd.OpenQuery(optionContext(options), options.Socket, options.autospawn, true)
 }

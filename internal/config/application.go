@@ -14,9 +14,9 @@ import (
 	"github.com/pelletier/go-toml/v2"
 )
 
-// Application_setting admits only settings which can be applied and restored
+// ApplicationSetting admits only settings which can be applied and restored
 // without changing devices, routing, storage, or other process-wide services.
-func Application_setting(path string) bool {
+func ApplicationSetting(path string) bool {
 	switch path {
 	case "presentation.speech.enabled", "presentation.speech.rate", "presentation.speech.pitch", "presentation.speech.volume", "presentation.speech.module", "presentation.speech.language", "presentation.speech.voice",
 		"presentation.sound.enabled", "presentation.sound.volume", "presentation.progress.enabled",
@@ -34,11 +34,11 @@ func Application_setting(path string) bool {
 	return false
 }
 
-// Open_application_document overlays a sparse, current-schema profile on the
+// OpenApplicationDocument overlays a sparse, current-schema profile on the
 // application's inherited settings. Missing files inherit everything.
-func Open_application_document(path string, base Settings) (*Document, error) {
+func OpenApplicationDocument(path string, base Settings) (*Document, error) {
 	doc := &Document{Settings: base, path: path, applicationBase: &base, applicationFields: make(map[string]bool)}
-	data, err := read_document(path)
+	data, err := readDocument(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return doc, nil
 	}
@@ -59,7 +59,7 @@ func Open_application_document(path string, base Settings) (*Document, error) {
 				}
 				continue
 			}
-			if !Application_setting(path) {
+			if !ApplicationSetting(path) {
 				return fmt.Errorf("setting %s is not supported in application profiles", path)
 			}
 			doc.applicationFields[path] = true
@@ -79,19 +79,19 @@ func Open_application_document(path string, base Settings) (*Document, error) {
 	return doc, nil
 }
 
-// Apply_application preserves inherited session state for every omitted field.
-func (d *Document) Apply_application(base Settings) Settings {
+// ApplyApplication preserves inherited session state for every omitted field.
+func (d *Document) ApplyApplication(base Settings) Settings {
 	for path := range d.applicationFields {
-		setting_value(reflect.ValueOf(&base).Elem(), path).Set(setting_value(reflect.ValueOf(d.Settings), path))
+		settingValue(reflect.ValueOf(&base).Elem(), path).Set(settingValue(reflect.ValueOf(d.Settings), path))
 	}
 	return base
 }
 
-func (d *Document) save_application(settings Settings) error {
+func (d *Document) saveApplication(settings Settings) error {
 	fields := make(map[string]any)
 	selectionChanged := false
 	for _, path := range []string{"presentation.speech.module", "presentation.speech.language", "presentation.speech.voice"} {
-		selectionChanged = selectionChanged || d.applicationFields[path] || !reflect.DeepEqual(setting_value(reflect.ValueOf(settings), path).Interface(), setting_value(reflect.ValueOf(*d.applicationBase), path).Interface())
+		selectionChanged = selectionChanged || d.applicationFields[path] || !reflect.DeepEqual(settingValue(reflect.ValueOf(settings), path).Interface(), settingValue(reflect.ValueOf(*d.applicationBase), path).Interface())
 	}
 	var visit func(reflect.Value, reflect.Value, string)
 	visit = func(value, base reflect.Value, prefix string) {
@@ -103,7 +103,7 @@ func (d *Document) save_application(settings Settings) error {
 				continue
 			}
 			speechSelection := selectionChanged && (path == "presentation.speech.module" || path == "presentation.speech.language" || path == "presentation.speech.voice")
-			if !Application_setting(path) || (!speechSelection && !d.applicationFields[path] && reflect.DeepEqual(child.Interface(), inherited.Interface())) {
+			if !ApplicationSetting(path) || (!speechSelection && !d.applicationFields[path] && reflect.DeepEqual(child.Interface(), inherited.Interface())) {
 				continue
 			}
 			parts := strings.Split(path, ".")
@@ -122,14 +122,14 @@ func (d *Document) save_application(settings Settings) error {
 	if err != nil {
 		return err
 	}
-	return save_data(d.path, data)
+	return saveData(d.path, data)
 }
 
-// Apply_application_settings copies the supported live settings only. Inherited
+// ApplyApplicationSettings copies the supported live settings only. Inherited
 // next-launch choices must never replace the running backend or layout.
-func Apply_application_settings(base Settings, source Settings) Settings {
+func ApplyApplicationSettings(base Settings, source Settings) Settings {
 	for _, definition := range Definitions() {
-		if Application_setting(definition.Path) {
+		if ApplicationSetting(definition.Path) {
 			if err := definition.Set(&base, definition.Value(source)); err != nil {
 				panic(err)
 			}

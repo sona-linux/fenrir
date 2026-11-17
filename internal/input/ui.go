@@ -41,7 +41,7 @@ func (r *Router) Capture(enabled bool) {
 
 func (r *Router) Captured() bool { return r.captured }
 
-func (r *Router) ui_key(code uint16) Decision {
+func (r *Router) uiKey(code uint16) Decision {
 	key := &interaction.Key{
 		Shift: r.down(KeyShift) || r.down(KeyRightShift),
 		Ctrl:  r.down(KeyCtrl) || r.down(KeyRightCtrl),

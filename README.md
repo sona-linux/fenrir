@@ -406,6 +406,9 @@ gettext installed, run this read-only check from the checkout root:
 go run ./tools/translations check
 ```
 
+To add a language or update a catalog, see the
+[translation guide](https://git.stormux.org/storm/screenreader-common/src/branch/master/TRANSLATIONS.md), shared with Cthulhu.
+
 ## Development
 
 Run the Go tests from the checkout root:
@@ -483,7 +486,7 @@ The Default choice remains available even when no named profiles are saved.
 Removing a preset leaves the configured primary voice in place. Application
 settings do not edit the global preset catalog.
 
-Profiles and their editor are shared through `screenreader-common v0.7.0`,
+Profiles and their editor are shared through `screenreader-common v0.8.0`,
 pinned for standalone builds. A sibling Go workspace can use local shared-module
 changes during development.
 

@@ -111,7 +111,7 @@ func TestSpeechSpawnUsesConfiguredExecutableAndReportsRefusal(t *testing.T) {
 
 func TestExistingSpeechServerDoesNotInvokeSpawn(t *testing.T) {
 	t.Setenv("SPEECHD_CMD", "/nonexistent/speech-dispatcher")
-	server := new_fake_server(t, false)
+	server := newFakeServer(t, false)
 	client, err := Open(Options{Socket: server.path})
 	if err != nil {
 		t.Fatal(err)
@@ -140,10 +140,10 @@ func TestDiscoveryDoesNotSpawn(t *testing.T) {
 	if _, err := Discover(options); err == nil {
 		t.Fatal("expected connection failure")
 	}
-	if _, err := discover_modules(options); err == nil {
+	if _, err := discoverModules(options); err == nil {
 		t.Fatal("expected connection failure")
 	}
-	if _, err := discover_voices(options); err == nil {
+	if _, err := discoverVoices(options); err == nil {
 		t.Fatal("expected connection failure")
 	}
 	if _, err := os.Stat(marker); !os.IsNotExist(err) {

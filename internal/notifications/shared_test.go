@@ -17,14 +17,14 @@ import (
 	"time"
 )
 
-func test_client(t *testing.T, namespace string) *Client {
+func testClient(t *testing.T, namespace string) *Client {
 	t.Helper()
 	c := New(context.Background(), os.Geteuid(), namespace)
 	t.Cleanup(c.Close)
 	return c
 }
 
-func wait_history(t *testing.T, c *Client, want int) Snapshot {
+func waitHistory(t *testing.T, c *Client, want int) Snapshot {
 	t.Helper()
 	deadline := time.NewTimer(5 * time.Second)
 	defer deadline.Stop()
@@ -41,10 +41,10 @@ func wait_history(t *testing.T, c *Client, want int) Snapshot {
 }
 
 func TestSharedHistoryConcurrentPublishingBoundAndSingleCue(t *testing.T) {
-	namespace := fmt.Sprintf(".%x", random_id())
+	namespace := fmt.Sprintf(".%x", randomId())
 	var clients []*Client
 	for range 4 {
-		clients = append(clients, test_client(t, namespace))
+		clients = append(clients, testClient(t, namespace))
 	}
 	var workers sync.WaitGroup
 	for index, client := range clients {
@@ -56,7 +56,7 @@ func TestSharedHistoryConcurrentPublishingBoundAndSingleCue(t *testing.T) {
 	}
 	workers.Wait()
 	for _, client := range clients {
-		wait_history(t, client, Limit)
+		waitHistory(t, client, Limit)
 	}
 	// Reconcile after reaching the limit: all replicas must agree on the same
 	// newest 100 IDs rather than just having the same length.
@@ -75,7 +75,7 @@ func TestSharedHistoryConcurrentPublishingBoundAndSingleCue(t *testing.T) {
 	}
 	accepted := make(chan bool, len(clients))
 	for _, client := range clients {
-		workers.Go(func() { accepted <- client.Claim_sound(context.Background()) })
+		workers.Go(func() { accepted <- client.ClaimSound(context.Background()) })
 	}
 	workers.Wait()
 	close(accepted)
@@ -89,59 +89,59 @@ func TestSharedHistoryConcurrentPublishingBoundAndSingleCue(t *testing.T) {
 		t.Fatal("multiple readers admitted the notification cue", count)
 	}
 	for _, client := range clients {
-		if client.Claim_sound(context.Background()) {
+		if client.ClaimSound(context.Background()) {
 			t.Fatal("a repeated cue escaped the shared cooldown")
 		}
 	}
 }
 
 func TestCoordinatorTakeoverAndHistoryLifetime(t *testing.T) {
-	namespace := fmt.Sprintf(".%x", random_id())
-	owner := test_client(t, namespace)
+	namespace := fmt.Sprintf(".%x", randomId())
+	owner := testClient(t, namespace)
 	owner.Publish("Before takeover", time.Now())
-	if !owner.Claim_sound(context.Background()) {
+	if !owner.ClaimSound(context.Background()) {
 		t.Fatal("first cue was rejected")
 	}
-	survivor := test_client(t, namespace)
-	wait_history(t, survivor, 1)
+	survivor := testClient(t, namespace)
+	waitHistory(t, survivor, 1)
 	// Synchronize the cue timestamp before terminating the coordinator.
 	if _, err := survivor.exchange(context.Background(), false); err != nil {
 		t.Fatal(err)
 	}
 	owner.Close()
-	if survivor.Claim_sound(context.Background()) {
+	if survivor.ClaimSound(context.Background()) {
 		t.Fatal("coordinator exit reset the cooldown")
 	}
 	survivor.Publish("After takeover", time.Now())
 	if _, err := survivor.exchange(context.Background(), false); err != nil {
 		t.Fatal(err)
 	}
-	joining := test_client(t, namespace)
-	wait_history(t, joining, 2)
+	joining := testClient(t, namespace)
+	waitHistory(t, joining, 2)
 	survivor.Close()
 	joining.Close()
-	fresh := test_client(t, namespace)
+	fresh := testClient(t, namespace)
 	if _, err := fresh.exchange(context.Background(), false); err != nil {
 		t.Fatal(err)
 	}
-	if len(fresh.Snapshot().Entries) != 0 || !fresh.Claim_sound(context.Background()) {
+	if len(fresh.Snapshot().Entries) != 0 || !fresh.ClaimSound(context.Background()) {
 		t.Fatal("history or cooldown survived the last reader")
 	}
 }
 
 func TestCoordinatorExitFlushesNotificationToSurvivingReader(t *testing.T) {
-	namespace := fmt.Sprintf(".%x", random_id())
-	owner := test_client(t, namespace)
+	namespace := fmt.Sprintf(".%x", randomId())
+	owner := testClient(t, namespace)
 	if _, err := owner.exchange(context.Background(), false); err != nil {
 		t.Fatal(err)
 	}
-	survivor := test_client(t, namespace)
+	survivor := testClient(t, namespace)
 	if _, err := survivor.exchange(context.Background(), false); err != nil {
 		t.Fatal(err)
 	}
 	owner.Publish("Immediately before exit", time.Now())
 	owner.Close()
-	wait_history(t, survivor, 1)
+	waitHistory(t, survivor, 1)
 	if _, err := survivor.exchange(context.Background(), false); err != nil {
 		t.Fatal(err)
 	}
@@ -151,8 +151,8 @@ func TestCoordinatorExitFlushesNotificationToSurvivingReader(t *testing.T) {
 }
 
 func TestMutedSoundRequestsUseSharedCooldown(t *testing.T) {
-	namespace := fmt.Sprintf(".%x", random_id())
-	first, second := test_client(t, namespace), test_client(t, namespace)
+	namespace := fmt.Sprintf(".%x", randomId())
+	first, second := testClient(t, namespace), testClient(t, namespace)
 	played := make(chan struct{}, 4)
 	play := func(context.Context) { played <- struct{}{} }
 	first.Sound(play)
@@ -170,16 +170,16 @@ func TestMutedSoundRequestsUseSharedCooldown(t *testing.T) {
 }
 
 func TestCanceledClaimDoesNotConsumeCooldownAndNamespacesStaySeparate(t *testing.T) {
-	namespace := fmt.Sprintf(".%x", random_id())
-	first := test_client(t, namespace)
-	second := test_client(t, namespace+".other")
+	namespace := fmt.Sprintf(".%x", randomId())
+	first := testClient(t, namespace)
+	second := testClient(t, namespace+".other")
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if first.Claim_sound(ctx) {
+	if first.ClaimSound(ctx) {
 		t.Fatal("canceled cue was accepted")
 	}
 	first.Publish("Private history", time.Now())
-	if !first.Claim_sound(context.Background()) || !second.Claim_sound(context.Background()) {
+	if !first.ClaimSound(context.Background()) || !second.ClaimSound(context.Background()) {
 		t.Fatal("unrelated histories shared a cooldown")
 	}
 	if len(second.Snapshot().Entries) != 0 {
@@ -188,8 +188,8 @@ func TestCanceledClaimDoesNotConsumeCooldownAndNamespacesStaySeparate(t *testing
 }
 
 func TestBrokerRejectsInvalidFramesAndAdmitsCueAfterCooldown(t *testing.T) {
-	namespace := fmt.Sprintf(".%x", random_id())
-	c := test_client(t, namespace)
+	namespace := fmt.Sprintf(".%x", randomId())
+	c := testClient(t, namespace)
 	if _, err := c.exchange(context.Background(), false); err != nil {
 		t.Fatal(err)
 	}
@@ -217,7 +217,7 @@ func TestBrokerRejectsInvalidFramesAndAdmitsCueAfterCooldown(t *testing.T) {
 	b.mu.Lock()
 	b.state.LastSound = time.Now().Add(-SoundInterval)
 	b.mu.Unlock()
-	if !c.Claim_sound(context.Background()) {
+	if !c.ClaimSound(context.Background()) {
 		t.Fatal("expired cooldown did not admit a cue")
 	}
 }
@@ -266,7 +266,7 @@ type notificationProcess struct {
 	stopped bool
 }
 
-func start_process(t *testing.T, namespace string) *notificationProcess {
+func startProcess(t *testing.T, namespace string) *notificationProcess {
 	t.Helper()
 	command := exec.Command(os.Args[0], "-test.run=^TestNotificationProcess$")
 	command.Env = append(os.Environ(), "FENRIR_NOTIFICATION_PROCESS="+namespace)
@@ -327,21 +327,21 @@ func (p *notificationProcess) stop(t *testing.T) {
 func TestFourProcessesShareHistoryAndCooldownAcrossCoordinatorExit(t *testing.T) {
 	for _, crash := range []bool{false, true} {
 		t.Run(fmt.Sprintf("crash=%v", crash), func(t *testing.T) {
-			check_four_processes(t, crash)
+			checkFourProcesses(t, crash)
 		})
 	}
 }
 
-func check_four_processes(t *testing.T, crash bool) {
+func checkFourProcesses(t *testing.T, crash bool) {
 	t.Helper()
-	namespace := fmt.Sprintf(".%x", random_id())
-	processes := []*notificationProcess{start_process(t, namespace)}
+	namespace := fmt.Sprintf(".%x", randomId())
+	processes := []*notificationProcess{startProcess(t, namespace)}
 	want := processes[0].send(t, processRequest{Publish: "One targeted notification", Claim: true})
 	if len(want.State.Entries) != 1 || !want.Allowed {
 		t.Fatal(want)
 	}
 	for range 3 {
-		processes = append(processes, start_process(t, namespace))
+		processes = append(processes, startProcess(t, namespace))
 	}
 	for _, process := range processes[1:] {
 		got := process.send(t, processRequest{Claim: true})

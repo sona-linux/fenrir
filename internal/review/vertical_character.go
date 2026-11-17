@@ -8,20 +8,20 @@ import (
 	"git.stormux.org/storm/fenrir/internal/presentation"
 )
 
-func (r *Review) vertical_character(direction int) string {
+func (r *Review) verticalCharacter(direction int) string {
 	nextRow := r.y + direction
 	if nextRow < 0 {
-		return r.screen_boundary(false)
+		return r.screenBoundary(false)
 	}
 	if nextRow >= r.screen.Rows {
-		return r.screen_boundary(true)
+		return r.screenBoundary(true)
 	}
 	r.y = nextRow
 	// Snapshots retain terminal padding, so a short or blank row need not
 	// clamp the column. Table review also retains the selected cell: an
 	// absolute column outside it must not read a neighbouring cell instead.
 	if r.tableMode {
-		cells := r.current_table_cells()
+		cells := r.currentTableCells()
 		if r.tableColumn >= len(cells) {
 			return i18n.T("no table data")
 		}

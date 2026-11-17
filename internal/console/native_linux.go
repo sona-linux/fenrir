@@ -77,27 +77,27 @@ import (
 	"git.stormux.org/storm/fenrir/internal/input"
 )
 
-func kernel_error(code C.int) error {
+func kernelError(code C.int) error {
 	if code >= 0 {
 		return nil
 	}
 	return syscall.Errno(-code)
 }
 
-func query_usage(path string) (uint16, error) {
+func queryUsage(path string) (uint16, error) {
 	file, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOCTTY, 0)
 	if err != nil {
 		return 0, err
 	}
 	defer file.Close()
 	var mask C.ushort
-	if err := kernel_error(C.console_usage(C.int(file.Fd()), &mask)); err != nil {
+	if err := kernelError(C.console_usage(C.int(file.Fd()), &mask)); err != nil {
 		return 0, err
 	}
 	return uint16(mask), nil
 }
 
-func query_state(path string) (bool, bool, bool, error) {
+func queryState(path string) (bool, bool, bool, error) {
 	file, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOCTTY, 0)
 	if err != nil {
 		return false, false, false, err
@@ -105,7 +105,7 @@ func query_state(path string) (bool, bool, bool, error) {
 	defer file.Close()
 	var mode C.int
 	var leds C.uchar
-	if err := kernel_error(C.console_state(C.int(file.Fd()), &mode, &leds)); err != nil {
+	if err := kernelError(C.console_state(C.int(file.Fd()), &mode, &leds)); err != nil {
 		return false, false, false, err
 	}
 	return mode == C.KD_TEXT, leds&C.LED_NUM != 0, leds&C.LED_CAP != 0, nil
@@ -120,13 +120,13 @@ type Device struct {
 	syncing bool
 }
 
-func open_device(path string) (*Device, error) {
+func openDevice(path string) (*Device, error) {
 	fd, err := syscall.Open(path, syscall.O_RDWR|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0)
 	if err != nil {
 		return nil, err
 	}
 	device := &Device{path: path, fd: fd}
-	if err := kernel_error(C.libevdev_new_from_fd(C.int(fd), &device.dev)); err != nil {
+	if err := kernelError(C.libevdev_new_from_fd(C.int(fd), &device.dev)); err != nil {
 		syscall.Close(fd)
 		return nil, err
 	}
@@ -142,21 +142,21 @@ func (d *Device) keyboard() bool {
 	return has(C.KEY_A) && has(C.KEY_Z) && has(C.KEY_ENTER) || has(C.KEY_KP7) && has(C.KEY_KP5) && has(C.KEY_KP1)
 }
 
-func (d *Device) create_forwarder() error {
+func (d *Device) createForwarder() error {
 	name := C.CString("fenrir forwarding " + filepath.Base(d.path))
 	defer C.free(unsafe.Pointer(name))
 	C.libevdev_set_name(d.dev, name)
 	// The physical keyboard already generates repeats. A second repeating
 	// virtual device would duplicate them.
 	C.libevdev_disable_event_type(d.dev, C.EV_REP)
-	if err := kernel_error(C.libevdev_uinput_create_from_device(d.dev, C.LIBEVDEV_UINPUT_OPEN_MANAGED, &d.virtual)); err != nil {
+	if err := kernelError(C.libevdev_uinput_create_from_device(d.dev, C.LIBEVDEV_UINPUT_OPEN_MANAGED, &d.virtual)); err != nil {
 		return err
 	}
 	return syscall.SetNonblock(int(C.libevdev_uinput_get_fd(d.virtual)), true)
 }
 
 func (d *Device) forward(eventType, code uint16, value int32) error {
-	return kernel_error(C.libevdev_uinput_write_event(d.virtual, C.uint(eventType), C.uint(code), C.int(value)))
+	return kernelError(C.libevdev_uinput_write_event(d.virtual, C.uint(eventType), C.uint(code), C.int(value)))
 }
 
 func (d *Device) held() bool {
@@ -178,7 +178,7 @@ func (d *Device) release(router *input.Router) error {
 	}
 	router.Drop(d.fd)
 	if d.grabbed {
-		errs = append(errs, kernel_error(C.libevdev_grab(d.dev, C.LIBEVDEV_UNGRAB)))
+		errs = append(errs, kernelError(C.libevdev_grab(d.dev, C.LIBEVDEV_UNGRAB)))
 		d.grabbed = false
 	}
 	return errors.Join(errs...)
@@ -205,7 +205,7 @@ type Keyboards struct {
 	uiMap    *os.File
 }
 
-func Open_keyboards(paths []string, router input.Router) (*Keyboards, error) {
+func OpenKeyboards(paths []string, router input.Router) (*Keyboards, error) {
 	watcher, err := newReadinessWatcher(syscall.EPOLLIN)
 	if err != nil {
 		return nil, fmt.Errorf("watch keyboards: %w", err)
@@ -227,10 +227,10 @@ func (k *Keyboards) Scan() error {
 	if len(paths) == 0 {
 		paths, _ = filepath.Glob("/dev/input/event*")
 	}
-	return k.scan_paths(paths)
+	return k.scanPaths(paths)
 }
 
-func (k *Keyboards) scan_paths(paths []string) error {
+func (k *Keyboards) scanPaths(paths []string) error {
 	started := time.Now()
 	probed, skipped := 0, 0
 	defer func() { diagnostic.Timing("keyboard scan", started, "probed", probed, "cached", skipped) }()
@@ -244,14 +244,14 @@ func (k *Keyboards) scan_paths(paths []string) error {
 		if k.devices[path] != nil {
 			continue
 		}
-		identity, statErr := device_identity(path)
+		identity, statErr := statDeviceIdentity(path)
 		if cached, ok := k.rejected[path]; ok && statErr == nil && cached == identity {
 			rejected[path] = cached
 			skipped++
 			continue
 		}
 		probed++
-		device, err := open_device(path)
+		device, err := openDevice(path)
 		if err != nil {
 			if len(k.paths) != 0 {
 				return fmt.Errorf("open keyboard %s: %w", path, err)
@@ -263,20 +263,20 @@ func (k *Keyboards) scan_paths(paths []string) error {
 			// opens remain retryable; hotplug creates a different node identity.
 			var stat syscall.Stat_t
 			if err := syscall.Fstat(device.fd, &stat); err == nil {
-				rejected[path] = identity_from_stat(&stat)
+				rejected[path] = identityFromStat(&stat)
 			}
-			device.close(&k.router)
+			_ = device.close(&k.router) // Rejected device; nothing to report.
 			if len(k.paths) != 0 {
 				return fmt.Errorf("%s is not a supported keyboard", path)
 			}
 			continue
 		}
-		if err := device.create_forwarder(); err != nil {
-			device.close(&k.router)
+		if err := device.createForwarder(); err != nil {
+			_ = device.close(&k.router) // The setup error is reported instead.
 			return fmt.Errorf("create uinput forwarder for %s (is /dev/uinput available?): %w", path, err)
 		}
 		if err := k.watcher.add(device.fd); err != nil {
-			device.close(&k.router)
+			_ = device.close(&k.router) // The setup error is reported instead.
 			return fmt.Errorf("watch keyboard %s: %w", path, err)
 		}
 		k.devices[path] = device
@@ -284,7 +284,7 @@ func (k *Keyboards) scan_paths(paths []string) error {
 	return nil
 }
 
-func (k *Keyboards) Pass_next() { k.router.Pass_next() }
+func (k *Keyboards) PassNext() { k.router.PassNext() }
 
 // Events wakes the application when a keyboard is readable, without reading it.
 // A nil event means readiness; a non-nil event is a fatal watcher error.
@@ -308,9 +308,9 @@ func (k *Keyboards) Close() error {
 	return errors.Join(errs...)
 }
 
-// Update_modifiers waits for every keyboard to release its old chord before
+// UpdateModifiers waits for every keyboard to release its old chord before
 // replacing the router; the existing evdev grabs remain owned throughout.
-func (k *Keyboards) Update_modifiers(fenrirKeys, scriptKeys []string) (bool, error) {
+func (k *Keyboards) UpdateModifiers(fenrirKeys, scriptKeys []string) (bool, error) {
 	if k.router.Captured() || !k.router.Idle() {
 		return false, nil
 	}
@@ -320,7 +320,7 @@ func (k *Keyboards) Update_modifiers(fenrirKeys, scriptKeys []string) (bool, err
 		}
 	}
 	candidate := k.router
-	if err := candidate.Configure_modifiers(fenrirKeys, scriptKeys); err != nil {
+	if err := candidate.ConfigureModifiers(fenrirKeys, scriptKeys); err != nil {
 		return false, err
 	}
 	k.router = candidate
@@ -341,7 +341,7 @@ func (k *Keyboards) Poll(textMode, numLock bool, handle func(input.Decision)) er
 	for path, device := range k.devices {
 		drained, err := k.drain(device, numLock, handle)
 		if errors.Is(err, syscall.ENODEV) || errors.Is(err, syscall.EIO) {
-			device.close(&k.router)
+			_ = device.close(&k.router) // The device is already gone.
 			delete(k.devices, path)
 			continue
 		}
@@ -356,7 +356,7 @@ func (k *Keyboards) Poll(textMode, numLock bool, handle func(input.Decision)) er
 		// Wait for all physical keys to be released before taking ownership.
 		// This avoids stealing half a Ctrl+Alt+Fn chord at a VT switch.
 		if textMode && !device.grabbed && drained && !device.held() {
-			if err := kernel_error(C.libevdev_grab(device.dev, C.LIBEVDEV_GRAB)); err != nil {
+			if err := kernelError(C.libevdev_grab(device.dev, C.LIBEVDEV_GRAB)); err != nil {
 				return fmt.Errorf("grab %s (another reader may own it): %w", path, err)
 			}
 			// A press can race the last read and EVIOCGRAB. Refresh the kernel
@@ -365,7 +365,7 @@ func (k *Keyboards) Poll(textMode, numLock bool, handle func(input.Decision)) er
 			code := C.libevdev_next_event(device.dev, C.LIBEVDEV_READ_FLAG_FORCE_SYNC, &event)
 			if code < 0 {
 				C.libevdev_grab(device.dev, C.LIBEVDEV_UNGRAB)
-				return kernel_error(code)
+				return kernelError(code)
 			}
 			device.syncing = true
 			ready, err := k.drain(device, numLock, handle)
@@ -405,7 +405,7 @@ func (k *Keyboards) drain(device *Device, numLock bool, handle func(input.Decisi
 			return true, device.feedback()
 		}
 		if code < 0 {
-			return false, kernel_error(code)
+			return false, kernelError(code)
 		}
 		if code == C.LIBEVDEV_READ_STATUS_SYNC && !device.syncing {
 			device.syncing = true
@@ -420,7 +420,7 @@ func (k *Keyboards) drain(device *Device, numLock bool, handle func(input.Decisi
 				diagnostic.Timing("keyboard event age", time.UnixMicro(int64(C.input_event_time_us(&event))))
 			}
 			decision = k.router.Key(device.fd, uint16(event.code), int32(event.value), numLock, device.syncing)
-			if err := k.ui_text(uint16(event.code), decision); err != nil {
+			if err := k.uiText(uint16(event.code), decision); err != nil {
 				return false, err
 			}
 		}
@@ -429,7 +429,7 @@ func (k *Keyboards) drain(device *Device, numLock bool, handle func(input.Decisi
 			if err != nil {
 				return false, err
 			}
-			toggleErr := kernel_error(C.toggle_caps_lock(C.int(file.Fd())))
+			toggleErr := kernelError(C.toggle_caps_lock(C.int(file.Fd())))
 			if err := errors.Join(toggleErr, file.Close()); err != nil {
 				return false, err
 			}
@@ -454,14 +454,14 @@ func (d *Device) feedback() error {
 			return nil
 		}
 		if code < 0 {
-			return kernel_error(code)
+			return kernelError(code)
 		}
 		if event._type == C.EV_LED {
 			value := C.enum_libevdev_led_value(C.LIBEVDEV_LED_OFF)
 			if event.value != 0 {
 				value = C.LIBEVDEV_LED_ON
 			}
-			if err := kernel_error(C.libevdev_kernel_set_led_value(d.dev, C.uint(event.code), value)); err != nil {
+			if err := kernelError(C.libevdev_kernel_set_led_value(d.dev, C.uint(event.code), value)); err != nil {
 				return err
 			}
 		}

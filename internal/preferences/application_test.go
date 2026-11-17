@@ -11,7 +11,7 @@ import (
 
 func TestApplicationSettingsOnlyExposeRestorableControls(t *testing.T) {
 	base := config.Defaults()
-	session, err := New_application_session(base, nil, "Ninjam application settings")
+	session, err := NewApplicationSession(base, nil, "Ninjam application settings")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,9 +24,9 @@ func TestApplicationSettingsOnlyExposeRestorableControls(t *testing.T) {
 	if _, exists := values["presentation.speech.voice"]; !exists {
 		t.Fatal("voice control missing")
 	}
-	tab_to_control(t, session, "speech.rate")
+	tabToControl(t, session, "speech.rate")
 	session.Handle(interaction.Key{Name: "up"})
-	saved, err := Application_settings(session, base)
+	saved, err := ApplicationSettings(session, base)
 	if err != nil || saved.Presentation.Speech.Rate != base.Presentation.Speech.Rate+10 || saved.Keyboard.Layout != base.Keyboard.Layout {
 		t.Fatal(saved, err)
 	}

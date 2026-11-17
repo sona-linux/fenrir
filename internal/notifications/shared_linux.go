@@ -74,7 +74,7 @@ type Client struct {
 // readers; production uses the empty namespace and the kernel account ID.
 func New(ctx context.Context, uid int, namespace string) *Client {
 	ctx, cancel := context.WithCancel(ctx)
-	c := &Client{UID: uid, id: fmt.Sprintf("%x", random_id()), address: fmt.Sprintf("@fenrir-notifications.%d%s", uid, namespace), ctx: ctx, cancel: cancel,
+	c := &Client{UID: uid, id: fmt.Sprintf("%x", randomId()), address: fmt.Sprintf("@fenrir-notifications.%d%s", uid, namespace), ctx: ctx, cancel: cancel,
 		wake: make(chan struct{}, 1), updates: make(chan struct{}, 1), sounds: make(chan func(context.Context), 1), done: make(chan struct{})}
 	go c.run()
 	return c
@@ -93,11 +93,11 @@ func (c *Client) Publish(text string, received time.Time) {
 	if text == "" {
 		return
 	}
-	c.adopt(Snapshot{Entries: []Entry{{ID: fmt.Sprintf("%x", random_id()), Text: text, Received: received.UTC()}}})
+	c.adopt(Snapshot{Entries: []Entry{{ID: fmt.Sprintf("%x", randomId()), Text: text, Received: received.UTC()}}})
 	signal(c.wake)
 }
 
-func random_id() [16]byte {
+func randomId() [16]byte {
 	var id [16]byte
 	// crypto/rand.Read cannot return an error with the Go version we require.
 	_, _ = rand.Read(id[:])
@@ -122,9 +122,9 @@ func (c *Client) adopt(state Snapshot) {
 	}
 }
 
-// Claim_sound fails closed if coordination is unavailable. Notification speech
+// ClaimSound fails closed if coordination is unavailable. Notification speech
 // never depends on its success, and history synchronization cannot call speech.
-func (c *Client) Claim_sound(ctx context.Context) bool {
+func (c *Client) ClaimSound(ctx context.Context) bool {
 	if last := c.Snapshot().LastSound; !last.IsZero() && time.Since(last) < SoundInterval {
 		return false
 	}
@@ -160,7 +160,7 @@ func (c *Client) run() {
 		case <-c.wake:
 		case <-tick.C:
 		case play := <-c.sounds:
-			if c.Claim_sound(c.ctx) {
+			if c.ClaimSound(c.ctx) {
 				play(c.ctx)
 			}
 		}
@@ -215,7 +215,7 @@ func (c *Client) transact(ctx context.Context, claim, leaving bool) (response, e
 	defer connection.Close()
 	stopConnection := context.AfterFunc(ctx, func() { connection.Close() })
 	defer stopConnection()
-	uid, err := peer_uid(connection.(*net.UnixConn))
+	uid, err := peerUid(connection.(*net.UnixConn))
 	if err != nil || uid != c.UID && uid != 0 {
 		return result, fmt.Errorf("notification coordinator belongs to another account")
 	}
@@ -287,7 +287,7 @@ func (b *broker) serve() {
 }
 
 func (b *broker) handle(connection *net.UnixConn) {
-	uid, err := peer_uid(connection)
+	uid, err := peerUid(connection)
 	if err != nil || uid != 0 && uid != b.uid {
 		return
 	}
@@ -357,7 +357,7 @@ replicate:
 	b.workers.Wait()
 }
 
-func peer_uid(connection *net.UnixConn) (int, error) {
+func peerUid(connection *net.UnixConn) (int, error) {
 	raw, err := connection.SyscallConn()
 	if err != nil {
 		return -1, err

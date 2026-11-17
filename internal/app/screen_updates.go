@@ -27,14 +27,14 @@ import (
 	"git.stormux.org/storm/fenrir/internal/spellcheck"
 )
 
-func (a *application) read_screen() error {
+func (a *application) readScreen() error {
 	started := time.Now()
 	snapshot, err := a.source.Read()
 	diagnostic.Timing("screen capture", started)
 	if err != nil {
 		return err
 	}
-	a.share_notification_history(snapshot.Terminal, snapshot.Active)
+	a.shareNotificationHistory(snapshot.Terminal, snapshot.Active)
 	if a.lastTerminal == 0 {
 		if snapshot.Active {
 			a.present(i18n.T("Start Fenrir"), presentation.Ready)
@@ -48,19 +48,19 @@ func (a *application) read_screen() error {
 	}
 	if a.cues != nil && (sessionChanged || a.lastTerminal != 0 &&
 		(snapshot.Generation != a.lastGeneration || snapshot.Rows != a.lastRows || snapshot.Cols != a.lastCols)) {
-		a.cues.Clear_progress()
+		a.cues.ClearProgress()
 	}
 	if sessionChanged {
 		a.voice.Interrupt()
 		a.ui.close()
-		a.clipboards.session_changed(snapshot.Terminal)
+		a.clipboards.sessionChanged(snapshot.Terminal)
 		if a.options.ScriptRunner != nil {
 			a.scriptGeneration = a.options.ScriptRunner.Cancel()
 		}
 	}
 	a.clipboards.terminal = snapshot.Terminal
 	a.lastSnapshot = snapshot
-	frame, ready := a.observe_override(snapshot)
+	frame, ready := a.observeOverride(snapshot)
 	if !ready {
 		a.lastTerminal, a.lastActive = snapshot.Terminal, snapshot.Active
 		a.lastGeneration, a.lastRows, a.lastCols = snapshot.Generation, snapshot.Rows, snapshot.Cols
@@ -68,18 +68,18 @@ func (a *application) read_screen() error {
 		return nil
 	}
 	updated := time.Now()
-	output := a.engine.Update_application(snapshot, frame)
+	output := a.engine.UpdateApplication(snapshot, frame)
 	if a.options.Spellcheck != nil && a.settings.live.Reading.Spellcheck && !a.ui.active && !a.muted && !a.temporarySilence {
-		for _, word := range a.engine.Completed_words() {
+		for _, word := range a.engine.CompletedWords() {
 			a.options.Spellcheck.Submit(spellcheck.Request{Operation: spellcheck.Automatic, Word: word, Generation: a.spellSession, Revision: a.spellFeedback})
 		}
 	}
-	restoreLine := a.prompts.Observe(a.engine.Automatic_snapshot())
+	restoreLine := a.prompts.Observe(a.engine.AutomaticSnapshot())
 	restored := a.temporarySilence && !a.muted && !a.ui.active && restoreLine != ""
 	if restored {
 		a.temporarySilence = false
 		a.present(i18n.T("Speech restored"), presentation.SpeechOn)
-		if a.engine.Automatic_reading() {
+		if a.engine.AutomaticReading() {
 			a.present(restoreLine, "")
 		}
 	}
@@ -99,11 +99,11 @@ func (a *application) read_screen() error {
 	if !a.ui.active && !restored {
 		for _, message := range output {
 			if message.Attributes != nil {
-				a.present_attributes(message)
+				a.presentAttributes(message)
 			} else if message.Indentation != nil {
-				a.present_indentation(message)
+				a.presentIndentation(message)
 			} else if message.Character != nil && !a.temporarySilence {
-				a.voice.say_character(*message.Character)
+				a.voice.sayCharacter(*message.Character)
 			} else {
 				a.present(message.Text, message.Cue)
 			}
@@ -112,32 +112,32 @@ func (a *application) read_screen() error {
 	a.lastTerminal, a.lastActive = snapshot.Terminal, snapshot.Active
 	a.lastGeneration, a.lastRows, a.lastCols = snapshot.Generation, snapshot.Rows, snapshot.Cols
 	a.lastNumLock = snapshot.NumLock
-	a.play_progress()
+	a.playProgress()
 	return nil
 }
 
-func (a *application) poll_input(inputReady bool) error {
+func (a *application) pollInput(inputReady bool) error {
 	tty, active, numLock, err := a.source.State()
 	if err != nil {
 		return err
 	}
 	changed := tty != a.lastTerminal || active != a.lastActive
 	if changed {
-		if err := a.read_screen(); err != nil {
+		if err := a.readScreen(); err != nil {
 			return err
 		}
 		active, numLock = a.lastActive, a.lastNumLock
 	}
 	if inputReady || changed {
-		if err := a.keyboards.Poll(active, numLock, a.handle_input); err != nil {
+		if err := a.keyboards.Poll(active, numLock, a.handleInput); err != nil {
 			return err
 		}
 	}
-	a.apply_pending_modifiers()
+	a.applyPendingModifiers()
 	return nil
 }
 
-func (a *application) screen_event(err error) error {
+func (a *application) screenEvent(err error) error {
 	if err != nil {
 		return fmt.Errorf("screen watcher failed: %w", err)
 	}
@@ -149,7 +149,7 @@ func (a *application) screen_event(err error) error {
 		if err != nil {
 			return fmt.Errorf("keyboard watcher failed: %w", err)
 		}
-		if err := a.poll_input(true); err != nil {
+		if err := a.pollInput(true); err != nil {
 			return err
 		}
 	default:
@@ -158,11 +158,11 @@ func (a *application) screen_event(err error) error {
 		return nil
 	}
 	previousTTY, previousText := a.lastTerminal, a.lastActive
-	if err := a.read_screen(); err != nil {
+	if err := a.readScreen(); err != nil {
 		return err
 	}
 	if previousTTY != a.lastTerminal || previousText != a.lastActive {
-		if err := a.keyboards.Poll(a.lastActive, a.lastNumLock, a.handle_input); err != nil {
+		if err := a.keyboards.Poll(a.lastActive, a.lastNumLock, a.handleInput); err != nil {
 			return err
 		}
 	}

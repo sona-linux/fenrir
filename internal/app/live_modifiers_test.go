@@ -28,7 +28,7 @@ func TestSavedModifiersWaitForMenuCloseAndIdleKeys(t *testing.T) {
 		}
 		return idle, nil
 	}}
-	a, err := new_application(context.Background(), source, keys, voice, RunOptions{Settings: base})
+	a, err := newApplication(context.Background(), source, keys, voice, RunOptions{Settings: base})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,22 +36,22 @@ func TestSavedModifiersWaitForMenuCloseAndIdleKeys(t *testing.T) {
 	saved.Keyboard.FenrirKeys = []string{"KEY_CAPSLOCK"}
 	saved.General.ScriptKeys = []string{"KEY_META"}
 	a.ui.active = true
-	a.apply_saved_settings(saved, false)
-	a.apply_pending_modifiers()
+	a.applySavedSettings(saved, false)
+	a.applyPendingModifiers()
 	if calls != 0 || a.settings.pendingModifiers == nil {
 		t.Fatal("changed during modal capture")
 	}
 	a.ui.active = false
-	a.apply_pending_modifiers()
+	a.applyPendingModifiers()
 	if calls != 1 || !reflect.DeepEqual(a.settings.live.Keyboard.FenrirKeys, base.Keyboard.FenrirKeys) || !reflect.DeepEqual(a.settings.live.General.ScriptKeys, base.General.ScriptKeys) {
 		t.Fatal("changed while held", a.settings.live)
 	}
 	idle = true
-	a.apply_pending_modifiers()
+	a.applyPendingModifiers()
 	if calls != 2 || a.settings.pendingModifiers != nil || !reflect.DeepEqual(a.settings.live.Keyboard.FenrirKeys, saved.Keyboard.FenrirKeys) || !reflect.DeepEqual(a.settings.live.General.ScriptKeys, saved.General.ScriptKeys) {
 		t.Fatal("new keys not applied", a.settings.live)
 	}
-	a.apply_pending_modifiers()
+	a.applyPendingModifiers()
 	if calls != 2 {
 		t.Fatal("update repeated after success")
 	}
@@ -63,14 +63,14 @@ func TestModifierApplyFailureKeepsPreviousRuntimeAndAllowsRetry(t *testing.T) {
 	source := &fakeSource{snapshot: screen.Snapshot{Terminal: 1, Active: true}}
 	voice := &fakeVoice{}
 	keys := &fakeKeys{updateModifiers: func([]string, []string) (bool, error) { return false, errors.New("fixture grab conflict") }}
-	a, err := new_application(context.Background(), source, keys, voice, RunOptions{Settings: base})
+	a, err := newApplication(context.Background(), source, keys, voice, RunOptions{Settings: base})
 	if err != nil {
 		t.Fatal(err)
 	}
 	saved := base
 	saved.Keyboard.FenrirKeys = []string{"KEY_META"}
-	a.apply_saved_settings(saved, false)
-	a.apply_pending_modifiers()
+	a.applySavedSettings(saved, false)
+	a.applyPendingModifiers()
 	if a.settings.pendingModifiers != nil || !reflect.DeepEqual(a.settings.live.Keyboard.FenrirKeys, base.Keyboard.FenrirKeys) || !reflect.DeepEqual(a.settings.saveDraft.Keyboard.FenrirKeys, saved.Keyboard.FenrirKeys) {
 		t.Fatal(a.settings)
 	}
@@ -78,8 +78,8 @@ func TestModifierApplyFailureKeepsPreviousRuntimeAndAllowsRetry(t *testing.T) {
 		t.Fatal(voice.messages)
 	}
 	keys.updateModifiers = func([]string, []string) (bool, error) { return true, nil }
-	a.apply_saved_settings(saved, false)
-	a.apply_pending_modifiers()
+	a.applySavedSettings(saved, false)
+	a.applyPendingModifiers()
 	if !reflect.DeepEqual(a.settings.live.Keyboard.FenrirKeys, saved.Keyboard.FenrirKeys) {
 		t.Fatal("retry failed")
 	}

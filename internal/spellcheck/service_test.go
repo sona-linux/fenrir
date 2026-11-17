@@ -30,7 +30,7 @@ func (*TestDictionary) Suggest(string) ([]string, error) {
 }
 func (*TestDictionary) Close() {}
 
-func receive_result(t *testing.T, service *Service, request Request) Result {
+func receiveResult(t *testing.T, service *Service, request Request) Result {
 	t.Helper()
 	if !service.Submit(request) {
 		t.Fatal("request not accepted")
@@ -81,18 +81,18 @@ func TestGlobalExceptionsPersistenceRemoveAndFailedWriteIsolation(t *testing.T) 
 	path := filepath.Join(t.TempDir(), "spelling", "exceptions.json")
 	dict := &TestDictionary{}
 	options := Options{Language: "en_US", ExceptionsPath: path, OpenDictionary: func(string) (Dictionary, error) { return dict, nil }}
-	service := New_service(context.Background(), options)
+	service := NewService(context.Background(), options)
 	defer service.Close()
-	if got := receive_result(t, service, Request{Word: "helo"}); got.Correct || !reflect.DeepEqual(got.Suggestions, []string{"hello", "help", "held"}) {
+	if got := receiveResult(t, service, Request{Word: "helo"}); got.Correct || !reflect.DeepEqual(got.Suggestions, []string{"hello", "help", "held"}) {
 		t.Fatal(got)
 	}
 	for _, word := range []string{"Fenrir", "Café"} {
-		if got := receive_result(t, service, Request{Operation: Add, Word: word}); got.Err != nil {
+		if got := receiveResult(t, service, Request{Operation: Add, Word: word}); got.Err != nil {
 			t.Fatal(got)
 		}
 	}
 	for _, operation := range []Operation{Inspect, Automatic} {
-		if got := receive_result(t, service, Request{Operation: operation, Word: "FENRIR"}); !got.Correct || len(got.Suggestions) != 0 {
+		if got := receiveResult(t, service, Request{Operation: operation, Word: "FENRIR"}); !got.Correct || len(got.Suggestions) != 0 {
 			t.Fatal(got)
 		}
 	}
@@ -105,15 +105,15 @@ func TestGlobalExceptionsPersistenceRemoveAndFailedWriteIsolation(t *testing.T) 
 	}
 	service.Close()
 	options.Language = "de_DE"
-	service = New_service(context.Background(), options)
+	service = NewService(context.Background(), options)
 	defer service.Close()
-	if got := receive_result(t, service, Request{Word: "café"}); !got.Correct {
+	if got := receiveResult(t, service, Request{Word: "café"}); !got.Correct {
 		t.Fatal("exception was language-specific", got)
 	}
-	if got := receive_result(t, service, Request{Operation: Remove, Word: "Fenrir"}); got.Err != nil || !reflect.DeepEqual(got.Exceptions, []string{"Café"}) {
+	if got := receiveResult(t, service, Request{Operation: Remove, Word: "Fenrir"}); got.Err != nil || !reflect.DeepEqual(got.Exceptions, []string{"Café"}) {
 		t.Fatal(got)
 	}
-	if got := receive_result(t, service, Request{Word: "Fenrir"}); got.Correct {
+	if got := receiveResult(t, service, Request{Word: "Fenrir"}); got.Correct {
 		t.Fatal("removed exception accepted", got)
 	}
 	// Replace the parent with a file so failure is deterministic even as root.
@@ -123,16 +123,16 @@ func TestGlobalExceptionsPersistenceRemoveAndFailedWriteIsolation(t *testing.T) 
 	if err := os.WriteFile(filepath.Dir(path), []byte("blocked"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if got := receive_result(t, service, Request{Operation: Add, Word: "wrongword"}); got.Err == nil {
+	if got := receiveResult(t, service, Request{Operation: Add, Word: "wrongword"}); got.Err == nil {
 		t.Fatal("failed write announced success", got)
 	}
-	if got := receive_result(t, service, Request{Word: "wrongword"}); got.Correct {
+	if got := receiveResult(t, service, Request{Word: "wrongword"}); got.Correct {
 		t.Fatal("failed addition changed memory", got)
 	}
-	if got := receive_result(t, service, Request{Operation: Remove, Word: "Café"}); got.Err == nil {
+	if got := receiveResult(t, service, Request{Operation: Remove, Word: "Café"}); got.Err == nil {
 		t.Fatal(got)
 	}
-	if got := receive_result(t, service, Request{Word: "café"}); !got.Correct {
+	if got := receiveResult(t, service, Request{Word: "café"}); !got.Correct {
 		t.Fatal("failed removal changed memory", got)
 	}
 }
@@ -151,10 +151,10 @@ func TestPATHCommandsBuiltinsAndNeverExecute(t *testing.T) {
 		t.Fatal(err)
 	}
 	dict := &TestDictionary{}
-	service := New_service(context.Background(), Options{ExceptionsPath: filepath.Join(root, "exceptions.json"), OpenDictionary: func(string) (Dictionary, error) { return dict, nil }})
+	service := NewService(context.Background(), Options{ExceptionsPath: filepath.Join(root, "exceptions.json"), OpenDictionary: func(string) (Dictionary, error) { return dict, nil }})
 	defer service.Close()
 	for _, word := range []string{"tac", "cd", "readarray", "ulimit"} {
-		if got := receive_result(t, service, Request{Operation: Automatic, Word: word}); !got.Correct {
+		if got := receiveResult(t, service, Request{Operation: Automatic, Word: word}); !got.Correct {
 			t.Fatal(word, got)
 		}
 	}
@@ -162,35 +162,35 @@ func TestPATHCommandsBuiltinsAndNeverExecute(t *testing.T) {
 		t.Fatal(dict.calls)
 	}
 	for _, word := range []string{"notexecutable", "directory", "typo"} {
-		if got := receive_result(t, service, Request{Operation: Automatic, Word: word}); got.Correct {
+		if got := receiveResult(t, service, Request{Operation: Automatic, Word: word}); got.Correct {
 			t.Fatal(word, got)
 		}
 	}
 	if _, err := os.Stat(marker); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("command executed", err)
 	}
-	if got := receive_result(t, service, Request{Word: "tac"}); got.Correct {
+	if got := receiveResult(t, service, Request{Word: "tac"}); got.Correct {
 		t.Fatal("manual lexical check skipped", got)
 	}
 }
 
 func TestMissingDictionaryStillAllowsExceptionManagement(t *testing.T) {
-	service := New_service(context.Background(), Options{ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (Dictionary, error) { return nil, errors.New("missing dictionary") }})
+	service := NewService(context.Background(), Options{ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (Dictionary, error) { return nil, errors.New("missing dictionary") }})
 	defer service.Close()
-	if got := receive_result(t, service, Request{Word: "hello"}); got.Available || got.DictionaryError == nil || got.Correct {
+	if got := receiveResult(t, service, Request{Word: "hello"}); got.Available || got.DictionaryError == nil || got.Correct {
 		t.Fatal(got)
 	}
-	if got := receive_result(t, service, Request{Operation: Add, Word: "Fenrir"}); got.Err != nil {
+	if got := receiveResult(t, service, Request{Operation: Add, Word: "Fenrir"}); got.Err != nil {
 		t.Fatal(got)
 	}
-	if got := receive_result(t, service, Request{Word: "fenrir"}); !got.Correct {
+	if got := receiveResult(t, service, Request{Word: "fenrir"}); !got.Correct {
 		t.Fatal(got)
 	}
 }
 
 func TestSlowDictionaryDoesNotBlockInputSubmissionOrShutdown(t *testing.T) {
 	gate := make(chan struct{})
-	service := New_service(context.Background(), Options{ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (Dictionary, error) { return &TestDictionary{gate: gate}, nil }})
+	service := NewService(context.Background(), Options{ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (Dictionary, error) { return &TestDictionary{gate: gate}, nil }})
 	started := time.Now()
 	for range 100 {
 		service.Submit(Request{Operation: Automatic, Word: "helo"})
@@ -206,7 +206,7 @@ func TestSlowDictionaryDoesNotBlockInputSubmissionOrShutdown(t *testing.T) {
 }
 
 func TestActualEnchantDictionaryAndRankedSuggestions(t *testing.T) {
-	dict, err := open_dictionary("en_US")
+	dict, err := openDictionary("en_US")
 	if err != nil {
 		t.Skip(err)
 	}
@@ -220,7 +220,7 @@ func TestActualEnchantDictionaryAndRankedSuggestions(t *testing.T) {
 	if suggestions, err := dict.Suggest("helo"); err != nil || len(suggestions) == 0 {
 		t.Fatal(suggestions, err)
 	}
-	if dict, err := open_dictionary("zz_ZZ"); err == nil {
+	if dict, err := openDictionary("zz_ZZ"); err == nil {
 		dict.Close()
 		t.Fatal("missing dictionary accepted")
 	}

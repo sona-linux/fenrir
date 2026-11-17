@@ -15,7 +15,7 @@ func TestPromptSettingsValidationAndSave(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(t.TempDir(), "settings.toml")
-	doc, err := Open_document(path, settings)
+	doc, err := OpenDocument(path, settings)
 	if err != nil {
 		t.Fatal(err)
 	}

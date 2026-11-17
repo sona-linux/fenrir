@@ -61,7 +61,7 @@ func run(ctx context.Context, source Source, keyboards Keyboards, voices Speaker
 	if len(options) > 0 {
 		opts = options[0]
 	}
-	a, err := new_application(ctx, source, keyboards, voices, opts)
+	a, err := newApplication(ctx, source, keyboards, voices, opts)
 	if err != nil {
 		return err
 	}
@@ -111,12 +111,12 @@ func (a *application) loop(ticks <-chan time.Time) error {
 	}
 	clipboardTick := time.NewTicker(500 * time.Millisecond)
 	defer clipboardTick.Stop()
-	if err := a.read_screen(); err != nil {
+	if err := a.readScreen(); err != nil {
 		return err
 	}
 	scan := time.NewTicker(time.Second)
 	defer scan.Stop()
-	if err := a.poll_input(true); err != nil {
+	if err := a.pollInput(true); err != nil {
 		return err
 	}
 	if a.options.Ready != nil {
@@ -134,53 +134,53 @@ func (a *application) loop(ticks <-chan time.Time) error {
 		}
 		select {
 		case <-notificationUpdates:
-			a.refresh_notification_history()
+			a.refreshNotificationHistory()
 		case discovery := <-a.speechChoices:
 			a.quick.discovery = discovery
 		case loaded := <-a.overrideLoads:
 			loaded()
 		case result := <-a.preview.results:
-			a.speech_preview_result(result)
+			a.speechPreviewResult(result)
 		case result := <-a.speechResults:
-			a.speech_result(result)
+			a.speechResult(result)
 			if len(a.overrides) != 0 || a.overrideCurrent != nil {
 				a.overrideDirty = true
 			}
 		case result := <-spellResults:
-			if err := a.poll_input(false); err != nil {
+			if err := a.pollInput(false); err != nil {
 				return err
 			}
-			a.spellcheck_result(result)
+			a.spellcheckResult(result)
 		case err := <-a.saver.results:
-			a.settings_save_result(err)
+			a.settingsSaveResult(err)
 			a.overrideDirty = true
 			a.quitting = a.quitAfterSave
 		case result := <-scriptResults:
-			if err := a.poll_input(false); err != nil {
+			if err := a.pollInput(false); err != nil {
 				return err
 			}
-			a.script_result(result)
+			a.scriptResult(result)
 		case request := <-remoteRequests:
-			if err := a.poll_input(false); err != nil {
+			if err := a.pollInput(false); err != nil {
 				return err
 			}
-			a.remote_request(request)
+			a.remoteRequest(request)
 		case err := <-historyErrors:
 			slog.Warn("clipboard history update failed", "error", err, "at", time.Now())
 			a.present(err.Error(), presentation.Error)
 		case update := <-historyUpdates:
-			a.clipboards.history_update(update)
+			a.clipboards.historyUpdate(update)
 			a.settings.live.Clipboard.Persistent = a.clipboards.settings.Persistent
 			a.settings.saveDraft.Clipboard.Persistent = a.clipboards.settings.Persistent
 		case result := <-clipboardResults:
-			if err := a.poll_input(false); err != nil {
+			if err := a.pollInput(false); err != nil {
 				return err
 			}
 			a.clipboards.result(result)
 		case <-clipboardTick.C:
 			a.clipboards.poll()
 		case update := <-a.ui.updates:
-			if err := a.poll_input(false); err != nil {
+			if err := a.pollInput(false); err != nil {
 				return err
 			}
 			a.ui.update(update)
@@ -192,14 +192,14 @@ func (a *application) loop(ticks <-chan time.Time) error {
 			slog.Warn("sound disabled", "error", err, "at", time.Now())
 			soundErrors, a.cues = nil, nil
 		case err := <-a.source.Events():
-			if err := a.screen_event(err); err != nil {
+			if err := a.screenEvent(err); err != nil {
 				return err
 			}
 		case err := <-a.keyboards.Events():
 			if err != nil {
 				return fmt.Errorf("keyboard watcher failed: %w", err)
 			}
-			if err := a.poll_input(true); err != nil {
+			if err := a.pollInput(true); err != nil {
 				return err
 			}
 		case <-scan.C:
@@ -207,20 +207,20 @@ func (a *application) loop(ticks <-chan time.Time) error {
 				return err
 			}
 			// Acquire newly discovered idle keyboards before their first key.
-			if err := a.poll_input(true); err != nil {
+			if err := a.pollInput(true); err != nil {
 				return err
 			}
 		case <-ticks:
 			if a.overrideDirty {
 				a.overrideDirty = false
-				if err := a.read_screen(); err != nil {
+				if err := a.readScreen(); err != nil {
 					return err
 				}
 			}
-			if err := a.poll_input(false); err != nil {
+			if err := a.pollInput(false); err != nil {
 				return err
 			}
-			a.play_progress()
+			a.playProgress()
 			a.spellMenu.poll()
 		}
 	}

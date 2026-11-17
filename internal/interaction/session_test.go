@@ -24,15 +24,15 @@ import (
 
 func TestInvalidNumberUpDownStepRejected(t *testing.T) {
 	for _, step := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
-		form := test_form()
+		form := testForm()
 		form.Tabs[0].Controls[1].UpDownStep = step
-		if _, err := New_session(form); err == nil {
+		if _, err := NewSession(form); err == nil {
 			t.Fatalf("invalid Up/Down step %v accepted", step)
 		}
 	}
 }
 
-func test_form() Form {
+func testForm() Form {
 	return Form{Type: TabForm, Title: "Settings", Tabs: []Tab{
 		{ID: "speech", Label: "Speech", Controls: []Control{
 			{ID: "enabled", Label: "Speech enabled", Kind: CheckBox, Checked: true},
@@ -46,8 +46,8 @@ func test_form() Form {
 }
 
 func TestTabFormTraversalControlsAndIsolation(t *testing.T) {
-	form := test_form()
-	session, err := New_session(form)
+	form := testForm()
+	session, err := NewSession(form)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -134,7 +134,7 @@ func TestTabFormTraversalControlsAndIsolation(t *testing.T) {
 
 func TestListCategoryFormReturnsSelectionWithoutSideEffects(t *testing.T) {
 	form := Form{Type: TabForm, Title: "Picker", Tabs: []Tab{{ID: "category", Label: "Category", Controls: []Control{{ID: "items", Label: "Items", Kind: List, Items: []string{"First", "Second"}, Action: "choose"}}}}}
-	session, err := New_session(form)
+	session, err := NewSession(form)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,9 +154,9 @@ func TestListCategoryFormReturnsSelectionWithoutSideEffects(t *testing.T) {
 }
 
 func TestUnknownFormTypeRejected(t *testing.T) {
-	form := test_form()
+	form := testForm()
 	form.Type = "unknown"
-	if _, err := New_session(form); err == nil {
+	if _, err := NewSession(form); err == nil {
 		t.Fatal("unknown form type accepted")
 	}
 }

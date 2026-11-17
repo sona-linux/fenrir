@@ -7,7 +7,7 @@ package interaction
 import "testing"
 
 func TestListPrefixSearch(t *testing.T) {
-	session, err := New_session(Form{Type: TabForm, Title: "Picker", Tabs: []Tab{{ID: "items", Label: "Items", Controls: []Control{
+	session, err := NewSession(Form{Type: TabForm, Title: "Picker", Tabs: []Tab{{ID: "items", Label: "Items", Controls: []Control{
 		{ID: "list", Label: "Item", Kind: List, Items: []string{"Default", "NetworkManager", "Ninjam", "Éclair"}, Action: "choose"},
 		{ID: "cancel", Label: "Cancel", Kind: Button, Action: "cancel"},
 	}}}})

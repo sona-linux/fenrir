@@ -24,7 +24,7 @@ import (
 func (r *Review) bottom() string {
 	r.x, r.y = 0, r.screen.Rows-1
 	if r.tableMode {
-		r.sync_table_column()
+		r.syncTableColumn()
 	}
 	return i18n.T("Bottom")
 }

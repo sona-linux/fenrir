@@ -27,18 +27,18 @@ import (
 )
 
 func TestHistoryLimitUnicodeWrappingAndClear(t *testing.T) {
-	history := New_history(2)
+	history := NewHistory(2)
 	for _, text := range []string{"old", "é界\nnext", "new"} {
 		if err := history.Add(text); err != nil {
 			t.Fatal(err)
 		}
 	}
 	history.Move(-1)
-	if text, ok := history.Current(); !ok || text != "é界\nnext" || !history.At_last() {
+	if text, ok := history.Current(); !ok || text != "é界\nnext" || !history.AtLast() {
 		t.Fatal(text, ok)
 	}
 	history.Move(1)
-	if text, _ := history.Current(); text != "new" || !history.At_first() {
+	if text, _ := history.Current(); text != "new" || !history.AtFirst() {
 		t.Fatal(text)
 	}
 	history.Last()
@@ -60,7 +60,7 @@ func TestHistoryLimitUnicodeWrappingAndClear(t *testing.T) {
 func TestDisplaySelectionDoesNotFallThroughAndDiscoversHigherNumbers(t *testing.T) {
 	root := t.TempDir()
 	for _, fixture := range []struct{ configured, current, want string }{{":8", ":7", ":8"}, {"", ":7", ":7"}} {
-		targets, err := Display_candidates(fixture.configured, fixture.current, "/test/auth", root, "/does-not-exist")
+		targets, err := DisplayCandidates(fixture.configured, fixture.current, "/test/auth", root, "/does-not-exist")
 		if err != nil || len(targets) != 1 || targets[0] != (Target{fixture.want, "/test/auth"}) {
 			t.Fatal(targets, err)
 		}
@@ -73,7 +73,7 @@ func TestDisplaySelectionDoesNotFallThroughAndDiscoversHigherNumbers(t *testing.
 	if err := os.WriteFile(filepath.Join(root, "X3"), nil, 0600); err != nil {
 		t.Fatal(err)
 	}
-	targets, err := Display_candidates("", "", "", root, root)
+	targets, err := DisplayCandidates("", "", "", root, root)
 	if err != nil || len(targets) != 1 || targets[0].Display != ":42" {
 		t.Fatal(targets, err)
 	}
@@ -82,7 +82,7 @@ func TestDisplaySelectionDoesNotFallThroughAndDiscoversHigherNumbers(t *testing.
 		t.Fatal(err)
 	}
 	defer other.Close()
-	if _, err := Display_candidates("", "", "", root, root); err == nil {
+	if _, err := DisplayCandidates("", "", "", root, root); err == nil {
 		t.Fatal("silently chose among multiple desktops")
 	}
 }
@@ -91,32 +91,32 @@ func TestFileRoundTripBoundsPrivacyAndNonregularInput(t *testing.T) {
 	root := t.TempDir()
 	path := filepath.Join(root, "clipboard")
 	text := "é界\nsecond line\n"
-	if err := write_file(path, text); err != nil {
+	if err := writeFile(path, text); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := read_file(path); err != nil || got != text {
+	if got, err := readFile(path); err != nil || got != text {
 		t.Fatal(got, err)
 	}
 	info, err := os.Stat(path)
 	if err != nil || info.Mode().Perm() != 0600 {
 		t.Fatal(info, err)
 	}
-	if err := write_file(path, strings.Repeat("x", MaxBytes+1)); err == nil {
+	if err := writeFile(path, strings.Repeat("x", MaxBytes+1)); err == nil {
 		t.Fatal("oversize export accepted")
 	}
-	if got, _ := read_file(path); got != text {
+	if got, _ := readFile(path); got != text {
 		t.Fatal("failed export changed original")
 	}
 	if err := syscall.Mkfifo(filepath.Join(root, "fifo"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := read_file(filepath.Join(root, "fifo")); err == nil {
+	if _, err := readFile(filepath.Join(root, "fifo")); err == nil {
 		t.Fatal("FIFO accepted")
 	}
 	if err := os.WriteFile(path, []byte{0xff}, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := read_file(path); err == nil {
+	if _, err := readFile(path); err == nil {
 		t.Fatal("invalid UTF-8 imported")
 	}
 }

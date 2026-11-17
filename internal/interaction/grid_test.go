@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func grid_form() Form {
+func gridForm() Form {
 	return Form{Type: TabForm, Title: "Picker", Tabs: []Tab{{ID: "one", Label: "One", Controls: []Control{{
 		ID: "grid", Label: "Items", Kind: Grid, Columns: 3, Action: "choose",
 		Choices: []Choice{{ID: "a", Label: "Apple"}, {ID: "b", Label: "Bat"}, {ID: "c", Label: "Cat"},
@@ -18,7 +18,7 @@ func grid_form() Form {
 }
 
 func TestGridNavigationRaggedRowsAndActivation(t *testing.T) {
-	session, err := New_session(grid_form())
+	session, err := NewSession(gridForm())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,7 +28,7 @@ func TestGridNavigationRaggedRowsAndActivation(t *testing.T) {
 		{"up", "d"}, {"left", "c"}, {"home", "a"}, {"left", "a"}, {"end", "é"}, {"right", "é"},
 	} {
 		session.Handle(Key{Name: trial.key})
-		control, _ := session.Focused_control()
+		control, _ := session.FocusedControl()
 		if got := control.Choices[control.Selected].ID; got != trial.want {
 			t.Fatalf("%s: got %s, want %s", trial.key, got, trial.want)
 		}
@@ -40,8 +40,8 @@ func TestGridNavigationRaggedRowsAndActivation(t *testing.T) {
 }
 
 func TestGridPrefixEmptyResultsUnicodeAndIsolation(t *testing.T) {
-	form := grid_form()
-	session, err := New_session(form)
+	form := gridForm()
+	session, err := NewSession(form)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +50,7 @@ func TestGridPrefixEmptyResultsUnicodeAndIsolation(t *testing.T) {
 		t.Fatal(got)
 	}
 	session.Handle(Key{Name: "right"})
-	control, _ := session.Focused_control()
+	control, _ := session.FocusedControl()
 	if control.Selected != 5 {
 		t.Fatal("filtered selection lost catalog index", control)
 	}
@@ -70,7 +70,7 @@ func TestGridPrefixEmptyResultsUnicodeAndIsolation(t *testing.T) {
 		t.Fatal(got)
 	}
 	session.Handle(Key{Name: "backspace"})
-	control, _ = session.Focused_control()
+	control, _ = session.FocusedControl()
 	if control.Text != "" || form.Tabs[0].Controls[0].Selected != 0 || form.Tabs[0].Controls[0].Text != "" {
 		t.Fatal("Unicode deletion or form isolation failed", control)
 	}
@@ -80,14 +80,14 @@ func TestGridPrefixEmptyResultsUnicodeAndIsolation(t *testing.T) {
 }
 
 func TestGridValidation(t *testing.T) {
-	form := grid_form()
+	form := gridForm()
 	form.Tabs[0].Controls[0].Columns = 0
-	if _, err := New_session(form); err == nil {
+	if _, err := NewSession(form); err == nil {
 		t.Fatal("zero-width grid accepted")
 	}
-	form = grid_form()
+	form = gridForm()
 	form.Tabs[0].Controls[0].Choices[1].ID = "a"
-	if _, err := New_session(form); err == nil {
+	if _, err := NewSession(form); err == nil {
 		t.Fatal("duplicate values accepted")
 	}
 }
@@ -102,11 +102,11 @@ func TestGridSpeechDetailOptions(t *testing.T) {
 		{false, true, "Bat. 2 of 7", "Japan. 2 of 2"},
 		{false, false, "Bat", "Japan"},
 	} {
-		session, err := New_session(grid_form())
+		session, err := NewSession(gridForm())
 		if err != nil {
 			t.Fatal(err)
 		}
-		session.Configure_grid(trial.coordinates, trial.position)
+		session.ConfigureGrid(trial.coordinates, trial.position)
 		session.Handle(Key{Name: "tab"})
 		if got := session.Handle(Key{Name: "right"}).Speech; got != trial.want {
 			t.Fatalf("%+v: %q", trial, got)

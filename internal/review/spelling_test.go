@@ -77,9 +77,9 @@ func TestTableSpellingKeepsCellScopeAndExcludesHeaders(t *testing.T) {
 	var review Review
 	snapshot := fixture("Name|Subject|Empty", "Same|A book!||Tail")
 	review.Update(snapshot)
-	review.Set_table_mode(true)
+	review.SetTableMode(true)
 	review.Execute(command.CurrentWord)
-	review.Set_mark()
+	review.SetMark()
 	review.Execute(command.NextLine)
 	review.Execute(command.NextWord)
 	if got := review.Execute(command.CurrentWord).Text; got != "A book! Subject" {

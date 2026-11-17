@@ -12,7 +12,7 @@ import (
 
 func TestBundledSpellingPressesAndHeldActions(t *testing.T) {
 	for _, layout := range []string{"desktop", "laptop"} {
-		bindings, _, err := Load_bindings([]string{"../../config/keyboard/" + layout + ".toml"})
+		bindings, _, err := LoadBindings([]string{"../../config/keyboard/" + layout + ".toml"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -24,7 +24,7 @@ func TestBundledSpellingPressesAndHeldActions(t *testing.T) {
 			{KeyKP8, 23, []command.ID{command.CurrentLine, command.SpellLine, command.PhoneticLine, command.CurrentLine}},
 			{KeyKP2, 51, []command.ID{command.CurrentChar, command.PhoneticChar, command.CurrentChar}},
 		} {
-			router, err := New_router(bindings)
+			router, err := NewRouter(bindings)
 			if err != nil {
 				t.Fatal(err)
 			}

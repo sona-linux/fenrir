@@ -14,7 +14,7 @@ import (
 )
 
 func TestCategorySelectionAndIndependentSearches(t *testing.T) {
-	session, err := New_session()
+	session, err := NewSession()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,12 +42,12 @@ func TestCategorySelectionAndIndependentSearches(t *testing.T) {
 	if value, _, _ := Selection(session); value != "🇯🇵" {
 		t.Fatal("All search/selection not retained", value)
 	}
-	other, err := New_session()
+	other, err := NewSession()
 	if err != nil {
 		t.Fatal(err)
 	}
 	other.Handle(interaction.Key{Name: "tab"})
-	control, controlOK := other.Focused_control()
+	control, controlOK := other.FocusedControl()
 	value, _, selectionOK := Selection(other)
 	if !controlOK || control.Text != "" || !selectionOK || value == "🇯🇵" {
 		t.Fatal("new session inherited previous search")
@@ -57,7 +57,7 @@ func TestCategorySelectionAndIndependentSearches(t *testing.T) {
 func TestBundledTranslationSearchPreservesEmoji(t *testing.T) {
 	previous := i18n.Use(i18n.New(t.TempDir(), "de"))
 	t.Cleanup(func() { i18n.Use(previous) })
-	session, err := New_session()
+	session, err := NewSession()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +117,7 @@ func TestExpandedCatalogCategoriesAndUniqueEmojiIDs(t *testing.T) {
 }
 
 func TestKissMarkSearch(t *testing.T) {
-	session, err := New_session()
+	session, err := NewSession()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,7 +128,7 @@ func TestKissMarkSearch(t *testing.T) {
 	}
 	previous := i18n.Use(i18n.New(t.TempDir(), "de"))
 	t.Cleanup(func() { i18n.Use(previous) })
-	localized, err := New_session()
+	localized, err := NewSession()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +140,7 @@ func TestKissMarkSearch(t *testing.T) {
 }
 
 func TestNewCategoryNavigation(t *testing.T) {
-	session, err := New_session()
+	session, err := NewSession()
 	if err != nil {
 		t.Fatal(err)
 	}

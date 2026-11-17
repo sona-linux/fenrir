@@ -31,15 +31,15 @@ func TestLoginPromptStartupAndDelayedActivation(t *testing.T) {
 			modes = append(modes, active)
 			return nil
 		}}
-		a, err := new_application(context.Background(), source, keys, voice, RunOptions{Settings: config.Defaults()})
+		a, err := newApplication(context.Background(), source, keys, voice, RunOptions{Settings: config.Defaults()})
 		if err != nil {
 			t.Fatal(err)
 		}
 		t.Cleanup(a.ui.close)
-		if err := a.read_screen(); err != nil {
+		if err := a.readScreen(); err != nil {
 			t.Fatal(err)
 		}
-		if err := a.poll_input(true); err != nil {
+		if err := a.pollInput(true); err != nil {
 			t.Fatal(err)
 		}
 		if terminal == 2 {
@@ -47,7 +47,7 @@ func TestLoginPromptStartupAndDelayedActivation(t *testing.T) {
 				t.Fatal("unused console was captured or read", a.lastActive, voice.messages)
 			}
 			source.snapshot = prompt
-			if err := a.poll_input(false); err != nil {
+			if err := a.pollInput(false); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -67,7 +67,7 @@ type policySource struct {
 	ignoredVTs []int
 }
 
-func (s *policySource) Configure_ignored_vts(numbers []int) {
+func (s *policySource) ConfigureIgnoredVts(numbers []int) {
 	s.ignoredVTs = append([]int(nil), numbers...)
 }
 
@@ -92,18 +92,18 @@ func TestRemoteIgnoredVTListsAreAtomic(t *testing.T) {
 		"SET screen#ignore_screen=7, 8,10;speech#enabled=False",
 		"SET screen#ignore_screen=7, 8,10,speech#enabled=False",
 	} {
-		updated, err := remote_settings(base, text)
+		updated, err := remoteSettings(base, text)
 		if err != nil || !reflect.DeepEqual(updated.Screen.IgnoredVTs, []int{7, 8, 10}) || updated.Presentation.Speech.Enabled {
 			t.Fatal("lost list or following assignment", updated, err)
 		}
 	}
 	for _, value := range []string{"0", "64", "-1", "7,7", "7,", "7,,8", "tty7", "7;unknown#setting=True"} {
-		failed, err := remote_settings(base, "SET speech#enabled=False;screen#ignore_screen="+value)
+		failed, err := remoteSettings(base, "SET speech#enabled=False;screen#ignore_screen="+value)
 		if err == nil || !reflect.DeepEqual(failed, base) || !reflect.DeepEqual(base.Screen.IgnoredVTs, []int{2, 3}) {
 			t.Fatal("invalid list partially applied", value, failed, base, err)
 		}
 	}
-	updated, err := remote_settings(base, "SET screen#ignore_screen=")
+	updated, err := remoteSettings(base, "SET screen#ignore_screen=")
 	if err != nil || len(updated.Screen.IgnoredVTs) != 0 {
 		t.Fatal("empty list did not clear policy", updated.Screen, err)
 	}
@@ -120,15 +120,15 @@ func TestIgnoredVTStartupRemoteReleaseRecoveryAndTerminalIsolation(t *testing.T)
 			modes = append(modes, active)
 			return nil
 		}}
-		a, err := new_application(context.Background(), source, keys, voice, RunOptions{Settings: settings, TerminalMode: terminalMode})
+		a, err := newApplication(context.Background(), source, keys, voice, RunOptions{Settings: settings, TerminalMode: terminalMode})
 		if err != nil {
 			t.Fatal(err)
 		}
 		t.Cleanup(a.ui.close)
-		if err := a.read_screen(); err != nil {
+		if err := a.readScreen(); err != nil {
 			t.Fatal(err)
 		}
-		if err := a.poll_input(true); err != nil {
+		if err := a.pollInput(true); err != nil {
 			t.Fatal(err)
 		}
 		if a.lastActive != terminalMode || (!terminalMode && len(voice.messages) != 0) {
@@ -137,7 +137,7 @@ func TestIgnoredVTStartupRemoteReleaseRecoveryAndTerminalIsolation(t *testing.T)
 		request := func(uid int, text string) string {
 			t.Helper()
 			replies := make(chan string, 1)
-			a.remote_request(control.Request{UID: uid, Text: "SETTING " + text, Reply: replies})
+			a.remoteRequest(control.Request{UID: uid, Text: "SETTING " + text, Reply: replies})
 			return <-replies
 		}
 		if reply := request(os.Geteuid()+1, "SET screen#ignore_screen="); reply == "" || !reflect.DeepEqual(a.settings.live.Screen, settings.Screen) {
@@ -146,15 +146,15 @@ func TestIgnoredVTStartupRemoteReleaseRecoveryAndTerminalIsolation(t *testing.T)
 		if reply := request(os.Geteuid(), "SET screen#ignore_screen="); reply != "" {
 			t.Fatal(reply)
 		}
-		if err := a.poll_input(true); err != nil || !a.lastActive {
+		if err := a.pollInput(true); err != nil || !a.lastActive {
 			t.Fatal("did not recover after remote clear", err)
 		}
-		a.ui.open_tutorial(nil, nil, nil)
+		a.ui.openTutorial(nil, nil, nil)
 		interrupts := voice.interrupts
 		if reply := request(os.Geteuid(), "SET screen#ignore_screen=2,7,8,10"); reply != "" {
 			t.Fatal(reply)
 		}
-		if err := a.poll_input(false); err != nil {
+		if err := a.pollInput(false); err != nil {
 			t.Fatal(err)
 		}
 		if !terminalMode && (a.lastActive || a.ui.active || voice.interrupts <= interrupts || !reflect.DeepEqual(keys.captures, []bool{true, false})) {
@@ -164,7 +164,7 @@ func TestIgnoredVTStartupRemoteReleaseRecoveryAndTerminalIsolation(t *testing.T)
 			t.Fatal("console policy affected X11 session")
 		}
 		source.snapshot.Terminal = 3
-		if err := a.poll_input(false); err != nil || !a.lastActive {
+		if err := a.pollInput(false); err != nil || !a.lastActive {
 			t.Fatal("allowed VT did not resume", err)
 		}
 		if !terminalMode && !reflect.DeepEqual(modes, []bool{false, true, false, true}) {
@@ -173,8 +173,8 @@ func TestIgnoredVTStartupRemoteReleaseRecoveryAndTerminalIsolation(t *testing.T)
 		// Applying a saved draft uses the same policy; quick-save must retain it.
 		saved := settings
 		saved.Screen.IgnoredVTs = []int{3}
-		a.apply_saved_settings(saved, false)
-		if err := a.poll_input(false); err != nil || a.lastActive != terminalMode {
+		a.applySavedSettings(saved, false)
+		if err := a.pollInput(false); err != nil || a.lastActive != terminalMode {
 			t.Fatal("saved policy was not applied", err, a.lastActive)
 		}
 		if !reflect.DeepEqual(a.settings.saveDraft.Screen.IgnoredVTs, []int{3}) {

@@ -49,15 +49,15 @@ type iconMap struct {
 	Icons map[presentation.Cue]string `toml:"icons"`
 }
 
-// Validate_theme accepts a single pack name or an absolute pack directory.
-func Validate_theme(theme string) error {
+// ValidateTheme accepts a single pack name or an absolute pack directory.
+func ValidateTheme(theme string) error {
 	if strings.TrimSpace(theme) == "" || strings.ContainsAny(theme, "\x00\r\n") || theme == "." || theme == ".." || (!filepath.IsAbs(theme) && filepath.Base(theme) != theme) {
 		return fmt.Errorf("sound theme must be a name or an absolute directory")
 	}
 	return nil
 }
 
-func Theme_paths(home, theme string) []string {
+func ThemePaths(home, theme string) []string {
 	if filepath.IsAbs(theme) {
 		return []string{theme}
 	}
@@ -71,11 +71,11 @@ func Theme_paths(home, theme string) []string {
 	)
 }
 
-// Theme_names is used by the settings worker, never by the input/audio loop.
+// ThemeNames is used by the settings worker, never by the input/audio loop.
 // Limit directory enumeration; retain saved choices separately in the form.
-func Theme_names(home string) []string {
+func ThemeNames(home string) []string {
 	names := map[string]bool{"default": true}
-	for _, path := range Theme_paths(home, "default") {
+	for _, path := range ThemePaths(home, "default") {
 		directory, err := os.Open(filepath.Dir(path))
 		if err != nil {
 			continue
@@ -83,7 +83,7 @@ func Theme_names(home string) []string {
 		entries, _ := directory.ReadDir(256)
 		directory.Close()
 		for _, entry := range entries {
-			if entry.IsDir() && Validate_theme(entry.Name()) == nil {
+			if entry.IsDir() && ValidateTheme(entry.Name()) == nil {
 				names[entry.Name()] = true
 			}
 		}
@@ -100,7 +100,7 @@ func Theme_names(home string) []string {
 
 // Load and resample once, before input grabs. No disk or decoding work belongs
 // on the input loop or the audio callback. Python soundicons.conf is not read.
-func load_theme(roots []string) (map[presentation.Cue]*clip, error) {
+func loadTheme(roots []string) (map[presentation.Cue]*clip, error) {
 	var root string
 	for _, candidate := range roots {
 		info, err := os.Stat(candidate)
@@ -146,7 +146,7 @@ func load_theme(roots []string) (map[presentation.Cue]*clip, error) {
 		if name == "" || filepath.Base(name) != name || name == "." || name == ".." {
 			return nil, fmt.Errorf("sound cue %q requires a filename in the theme directory", cue)
 		}
-		item, err := decode_file(filepath.Join(root, name))
+		item, err := decodeFile(filepath.Join(root, name))
 		if err != nil {
 			problems = append(problems, fmt.Errorf("%s: %w", cue, err))
 			continue
@@ -156,7 +156,7 @@ func load_theme(roots []string) (map[presentation.Cue]*clip, error) {
 	return clips, errors.Join(problems...)
 }
 
-func decode_file(path string) (*clip, error) {
+func decodeFile(path string) (*clip, error) {
 	file, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -169,5 +169,5 @@ func decode_file(path string) (*clip, error) {
 	if !info.Mode().IsRegular() || info.Size() > 4<<20 {
 		return nil, fmt.Errorf("sound must be a regular WAV file at most 4 MiB")
 	}
-	return decode_wav(io.LimitReader(file, (4<<20)+1))
+	return decodeWav(io.LimitReader(file, (4<<20)+1))
 }

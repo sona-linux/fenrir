@@ -5,10 +5,10 @@ package review
 
 import "git.stormux.org/storm/fenrir/internal/i18n"
 
-func (r *Review) screen_first_character() string {
+func (r *Review) screenFirstCharacter() string {
 	r.x, r.y = 0, 0
 	if r.tableMode {
-		r.sync_table_column()
+		r.syncTableColumn()
 	}
 	return r.currentCharacter() + " " + i18n.T("first character in screen")
 }

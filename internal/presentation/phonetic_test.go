@@ -14,7 +14,7 @@ func TestPythonPhoneticNamesAndUnicodeFallback(t *testing.T) {
 		{'w', "whiskey"}, {'W', "Whiskey"}, {'x', "x ray"}, {'X', "X ray"},
 		{'É', ""}, {'界', ""}, {'1', ""}, {'?', ""}, {' ', ""},
 	} {
-		if got := Phonetic_letter(trial.char); got != trial.want {
+		if got := PhoneticLetter(trial.char); got != trial.want {
 			t.Fatal(trial, got)
 		}
 	}

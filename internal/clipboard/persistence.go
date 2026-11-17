@@ -25,7 +25,7 @@ type Snapshot struct {
 	Selected int      `json:"selected"`
 }
 
-func History_path(home string, terminalMode bool) string {
+func HistoryPath(home string, terminalMode bool) string {
 	if terminalMode {
 		return filepath.Join(home, ".local/state/fenrir/clipboard/terminal.json")
 	}
@@ -36,13 +36,13 @@ func (h *History) Snapshot() Snapshot {
 	return Snapshot{Version: 1, Entries: append([]string{}, h.entries...), Selected: h.index}
 }
 
-func validate_snapshot(state Snapshot) error {
+func validateSnapshot(state Snapshot) error {
 	if state.Version != 1 || len(state.Entries) > 10000 || state.Selected < 0 || (len(state.Entries) == 0 && state.Selected != 0) || (len(state.Entries) > 0 && state.Selected >= len(state.Entries)) {
 		return fmt.Errorf("invalid clipboard history")
 	}
 	total := 0
 	for _, text := range state.Entries {
-		if err := Validate_text(text); err != nil {
+		if err := ValidateText(text); err != nil {
 			return err
 		}
 		total += len(text)
@@ -54,7 +54,7 @@ func validate_snapshot(state Snapshot) error {
 }
 
 func (h *History) Restore(state Snapshot) error {
-	if err := validate_snapshot(state); err != nil {
+	if err := validateSnapshot(state); err != nil {
 		return err
 	}
 	h.entries = append([]string(nil), state.Entries[:min(len(state.Entries), h.limit)]...)
@@ -70,8 +70,8 @@ func (h *History) Resize(limit int) {
 
 // A stable lock inode serializes only individual transactions. Closing it
 // releases ownership; another reader can immediately read, update or clear.
-func acquire_history(path string, create bool) (*os.File, error) {
-	if err := private_directory(filepath.Dir(path), create); err != nil {
+func acquireHistory(path string, create bool) (*os.File, error) {
+	if err := privateDirectory(filepath.Dir(path), create); err != nil {
 		if !create && errors.Is(err, os.ErrNotExist) {
 			return nil, nil
 		}
@@ -95,7 +95,7 @@ func acquire_history(path string, create bool) (*os.File, error) {
 		err = nil
 	}
 	if err == nil {
-		err = remove_temporary_history(path)
+		err = removeTemporaryHistory(path)
 	}
 	if err != nil {
 		file.Close()
@@ -104,7 +104,7 @@ func acquire_history(path string, create bool) (*os.File, error) {
 	return file, nil
 }
 
-func private_directory(path string, create bool) error {
+func privateDirectory(path string, create bool) error {
 	if create {
 		if err := os.MkdirAll(path, 0700); err != nil {
 			return err
@@ -120,9 +120,9 @@ func private_directory(path string, create bool) error {
 	return nil
 }
 
-func load_history(path string) (Snapshot, error) {
+func loadHistory(path string) (Snapshot, error) {
 	empty := Snapshot{Version: 1}
-	if err := private_directory(filepath.Dir(path), false); err != nil {
+	if err := privateDirectory(filepath.Dir(path), false); err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return empty, nil
 		}
@@ -154,14 +154,14 @@ func load_history(path string) (Snapshot, error) {
 	if err := json.Unmarshal(data, &state); err != nil {
 		return empty, fmt.Errorf("invalid clipboard history JSON")
 	}
-	if err := validate_snapshot(state); err != nil {
+	if err := validateSnapshot(state); err != nil {
 		return empty, err
 	}
 	return state, nil
 }
 
-func save_history(path string, state Snapshot) error {
-	if err := validate_snapshot(state); err != nil {
+func saveHistory(path string, state Snapshot) error {
+	if err := validateSnapshot(state); err != nil {
 		return err
 	}
 	data, err := json.Marshal(state)
@@ -171,7 +171,7 @@ func save_history(path string, state Snapshot) error {
 	if len(data) > maxHistoryBytes {
 		return fmt.Errorf("clipboard history exceeds 64 MiB")
 	}
-	if err := private_directory(filepath.Dir(path), true); err != nil {
+	if err := privateDirectory(filepath.Dir(path), true); err != nil {
 		return err
 	}
 	// Do not replace symlinks, devices or directories supplied at the destination.
@@ -186,7 +186,8 @@ func save_history(path string, state Snapshot) error {
 	if err != nil {
 		return err
 	}
-	defer os.Remove(file.Name())
+	// After a successful rename the temporary name no longer exists.
+	defer func() { _ = os.Remove(file.Name()) }()
 	_, writeErr := file.Write(data)
 	err = errors.Join(writeErr, file.Sync(), file.Close())
 	if err != nil {
@@ -195,11 +196,11 @@ func save_history(path string, state Snapshot) error {
 	if err := os.Rename(file.Name(), path); err != nil {
 		return err
 	}
-	return sync_directory(filepath.Dir(path))
+	return syncDirectory(filepath.Dir(path))
 }
 
-func remove_history(path string) error {
-	if err := private_directory(filepath.Dir(path), false); err != nil {
+func removeHistory(path string) error {
+	if err := privateDirectory(filepath.Dir(path), false); err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return nil
 		}
@@ -212,10 +213,10 @@ func remove_history(path string) error {
 	if err != nil {
 		return err
 	}
-	return sync_directory(filepath.Dir(path))
+	return syncDirectory(filepath.Dir(path))
 }
 
-func sync_directory(path string) error {
+func syncDirectory(path string) error {
 	dir, err := os.Open(path)
 	if err != nil {
 		return err
@@ -225,7 +226,7 @@ func sync_directory(path string) error {
 
 // A killed process can leave an atomic-write temporary file. Only clean this
 // history's own files after acquiring its lock, including when clearing it.
-func remove_temporary_history(path string) error {
+func removeTemporaryHistory(path string) error {
 	entries, err := os.ReadDir(filepath.Dir(path))
 	if err != nil {
 		return err

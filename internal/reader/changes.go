@@ -29,10 +29,10 @@ import (
 func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presentation.Message) {
 	if slices.Equal(previous.Cells, next.Cells) {
 		if cursorEcho && next.Y != previous.Y {
-			return []presentation.Message{presentation.Line_message(next, next.Y)}
+			return []presentation.Message{presentation.LineMessage(next, next.Y)}
 		}
 		if cursorEcho && next.X != previous.X {
-			return []presentation.Message{presentation.Character_message(next.Line(next.Y)[next.X])}
+			return []presentation.Message{presentation.CharacterMessage(next.Line(next.Y)[next.X])}
 		}
 		return nil
 	}
@@ -41,7 +41,7 @@ func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presenta
 	// body while moving the cursor onto an already drawn button row.
 	if cursorEcho && next.Y != previous.Y && strings.TrimSpace(next.Text(next.Y)) != "" && slices.Equal(previous.Line(next.Y), next.Line(next.Y)) {
 		defer func() {
-			output = append(output, presentation.Line_message(next, next.Y))
+			output = append(output, presentation.LineMessage(next, next.Y))
 		}()
 	}
 	// Match a scroll as one shift so old lines aren't read a second time.
@@ -69,7 +69,7 @@ func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presenta
 	}
 	scrollStart, scrollEnd := 0, 0
 	if len(changedRows) > 1 {
-		scrollStart, scrollEnd = screen.Scrolled_overlap(previous, next)
+		scrollStart, scrollEnd = screen.ScrolledOverlap(previous, next)
 		kept := changedRows[:0]
 		for _, row := range changedRows {
 			if row < scrollStart || row >= scrollEnd {
@@ -87,7 +87,7 @@ func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presenta
 			slices.Equal(before[:next.X], after[:next.X]) && strings.TrimRight(string(before[previous.X:]), " ") == strings.TrimRight(string(after[next.X:]), " ") {
 			removed := before[next.X:previous.X]
 			if len(removed) == 1 {
-				return []presentation.Message{presentation.Character_message(removed[0])}
+				return []presentation.Message{presentation.CharacterMessage(removed[0])}
 			}
 			return []presentation.Message{{Text: string(removed)}}
 		}
@@ -103,7 +103,7 @@ func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presenta
 		inserted := after[start:endAfter]
 		if len(inserted) != 0 && strings.TrimSpace(string(inserted)) != "" {
 			if len(inserted) == 1 {
-				return []presentation.Message{presentation.Character_message(inserted[0])}
+				return []presentation.Message{presentation.CharacterMessage(inserted[0])}
 			}
 			return []presentation.Message{{Text: string(inserted)}}
 		}

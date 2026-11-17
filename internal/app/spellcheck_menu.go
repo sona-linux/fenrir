@@ -24,7 +24,7 @@ type spellcheckMenu struct {
 	busy                 bool
 }
 
-func word_choices(words []string) []interaction.Choice {
+func wordChoices(words []string) []interaction.Choice {
 	choices := make([]interaction.Choice, 0, len(words))
 	for _, word := range words {
 		choices = append(choices, interaction.Choice{ID: word, Label: word, Literal: true})
@@ -41,7 +41,7 @@ func (h *spellcheckMenu) open(word string) {
 	}
 	h.generation, h.source, h.deleted, h.busy = generation, spellcheck.Word(word), "", false
 	h.revision++
-	session, err := interaction.New_session(interaction.Form{Type: interaction.TabForm, Title: spellcheckTitle, Tabs: []interaction.Tab{
+	session, err := interaction.NewSession(interaction.Form{Type: interaction.TabForm, Title: spellcheckTitle, Tabs: []interaction.Tab{
 		{ID: "suggestions", Label: "Suggestions", Controls: []interaction.Control{
 			{ID: "word", Label: "Word", Kind: interaction.Entry, Text: h.source, Action: "check_word"},
 			{ID: "suggestions", Label: "Suggestions", Kind: interaction.Grid, Columns: 6, Action: "copy_word"},
@@ -58,7 +58,7 @@ func (h *spellcheckMenu) open(word string) {
 		ui.failed("Could not open Spellcheck Menu: {0}", err)
 		return
 	}
-	ui.configure_session(session)
+	ui.configureSession(session)
 	ui.session, ui.action = session, h.action
 	ui.changed = func(session *interaction.Session) {
 		source := session.Values()["suggestions.word"].Text
@@ -66,7 +66,7 @@ func (h *spellcheckMenu) open(word string) {
 			h.source = source
 			h.revision++
 			h.due = time.Now().Add(150 * time.Millisecond)
-			session.Set_choices("suggestions", "suggestions", nil)
+			session.SetChoices("suggestions", "suggestions", nil)
 		}
 	}
 	ui.voice.Say(session.Open())
@@ -96,7 +96,7 @@ func (h *spellcheckMenu) action(action string, session *interaction.Session) {
 		return
 	}
 	if action == "copy_word" {
-		control, ok := session.Focused_control()
+		control, ok := session.FocusedControl()
 		if !ok || control.Selected < 0 || control.Selected >= len(control.Choices) {
 			return
 		}
@@ -116,7 +116,7 @@ func (h *spellcheckMenu) action(action string, session *interaction.Session) {
 	case "add_word":
 		word = session.Values()["exceptions.word"].Text
 	case "remove_word":
-		control, ok := session.Focused_control()
+		control, ok := session.FocusedControl()
 		if !ok || control.Selected < 0 || control.Selected >= len(control.Choices) {
 			return
 		}
@@ -163,15 +163,15 @@ func (h *spellcheckMenu) result(result spellcheck.Result) {
 		} else if strings.EqualFold(h.deleted, result.Word) {
 			h.deleted = ""
 		}
-		ui.session.Set_choices("exceptions", "exceptions", word_choices(result.Exceptions))
+		ui.session.SetChoices("exceptions", "exceptions", wordChoices(result.Exceptions))
 		// An exception change may alter the source word's status immediately.
 		h.revision++
 		h.due = time.Now().Add(150 * time.Millisecond)
 		ui.voice.Say(i18n.Format(message, result.Word))
 		return
 	}
-	ui.session.Set_choices("exceptions", "exceptions", word_choices(result.Exceptions))
-	ui.session.Set_choices("suggestions", "suggestions", word_choices(result.Suggestions))
+	ui.session.SetChoices("exceptions", "exceptions", wordChoices(result.Exceptions))
+	ui.session.SetChoices("suggestions", "suggestions", wordChoices(result.Suggestions))
 	if result.Err != nil {
 		ui.failed("Could not check spelling: {0}", result.Err)
 		return

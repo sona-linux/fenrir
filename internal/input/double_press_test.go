@@ -19,11 +19,11 @@ func TestTimeDateDoublePress(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				bindings, err := Decode_bindings(data)
+				bindings, err := DecodeBindings(data)
 				if err != nil {
 					t.Fatal(err)
 				}
-				router, err := New_router(bindings)
+				router, err := NewRouter(bindings)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -73,7 +73,7 @@ func TestTimeDateDoublePress(t *testing.T) {
 				case "other device":
 					device = 2
 				case "pass next":
-					router.Pass_next()
+					router.PassNext()
 					if got := router.Key(1, keyT, 1, false, false); !got.Forward || got.Command != "" {
 						t.Fatal(got)
 					}
@@ -95,7 +95,7 @@ func TestTimeDateDoublePress(t *testing.T) {
 
 func TestDoubleCommandValidationAndRemapping(t *testing.T) {
 	for _, doubleCommand := range []command.ID{command.Date, "unknown"} {
-		router, err := New_router(Layout{Bindings: []Binding{{Name: "Clock", Keys: []string{"FENRIR", "G"}, Command: command.Time, DoubleCommand: doubleCommand}}})
+		router, err := NewRouter(Layout{Bindings: []Binding{{Name: "Clock", Keys: []string{"FENRIR", "G"}, Command: command.Time, DoubleCommand: doubleCommand}}})
 		if doubleCommand == "unknown" {
 			if err == nil {
 				t.Fatal("unknown double command accepted")

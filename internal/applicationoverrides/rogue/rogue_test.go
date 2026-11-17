@@ -80,7 +80,7 @@ func TestNamedRegionsAndVisibleMap(t *testing.T) {
 func TestMessagesHealthAndHungerWithoutMapChatter(t *testing.T) {
 	a := &rogue.Adapter{}
 	r := reader.New()
-	update := func(s screen.Snapshot) []string { return texts(r.Update_application(s, a.Observe(s))) }
+	update := func(s screen.Snapshot) []string { return texts(r.UpdateApplication(s, a.Observe(s))) }
 	update(game(24, 80, "", initialStatus))
 	if got := update(game(24, 80, "", initialStatus)); len(got) != 0 {
 		t.Fatal("idle chatter", got)
@@ -200,14 +200,14 @@ func TestDialogsAndContextBoundaries(t *testing.T) {
 func TestRawReviewStillReadsActualMap(t *testing.T) {
 	a, r := &rogue.Adapter{}, reader.New()
 	s := game(24, 80, "", initialStatus)
-	r.Update_application(s, a.Observe(s))
+	r.UpdateApplication(s, a.Observe(s))
 	if got := r.Command(command.CurrentLine); !strings.Contains(got.Text, "@") {
 		t.Fatal(got)
 	}
-	r.Note_input(true, false, false)
+	r.NoteInput(true, false, false)
 	s = game(24, 80, "", initialStatus)
 	s.Line(5)[10], s.Line(5)[11], s.X = '.', '@', 11
-	if got := texts(r.Update_application(s, a.Observe(s))); len(got) != 0 {
+	if got := texts(r.UpdateApplication(s, a.Observe(s))); len(got) != 0 {
 		t.Fatal("movement spoke map", got)
 	}
 }

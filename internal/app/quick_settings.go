@@ -48,8 +48,8 @@ type quickSettings struct {
 	fields           map[string]uint64
 }
 
-func new_quick_settings(driverID string) *quickSettings {
-	driver, _ := speech.Find_driver(driverID) // Startup settings are validated.
+func newQuickSettings(driverID string) *quickSettings {
+	driver, _ := speech.FindDriver(driverID) // Startup settings are validated.
 	var sections []config.Section
 	var visit func([]config.Section)
 	visit = func(groups []config.Section) {
@@ -61,7 +61,7 @@ func new_quick_settings(driverID string) *quickSettings {
 	visit(config.Sections())
 	menu := &quickSettings{definitions: make(map[string]config.Definition)}
 	var categories []quicksettings.Category
-	for _, section := range config.Ordered_sections(sections, []string{"presentation.speech", "reading", "keyboard"}) {
+	for _, section := range config.OrderedSections(sections, []string{"presentation.speech", "reading", "keyboard"}) {
 		category := quicksettings.Category{ID: section.ID, Label: section.Label}
 		for _, definition := range section.Settings {
 			if definition.ChoiceSource == "speech-module" && driver.Modules == nil {
@@ -78,7 +78,7 @@ func new_quick_settings(driverID string) *quickSettings {
 			case definition.Kind == reflect.Bool:
 				entry.Kind = quicksettings.Toggle
 			case definition.ChoiceSource != "":
-				entry.Kind, entry.EmptyIsDefault = quicksettings.Choice, speech_choice(definition.ChoiceSource)
+				entry.Kind, entry.EmptyIsDefault = quicksettings.Choice, speechChoice(definition.ChoiceSource)
 			default:
 				// Python's 0.05 normalized step on the 200-point SSIP scale.
 				entry.Kind, entry.Min, entry.Max, entry.Step = quicksettings.Range, int(definition.Min), int(definition.Max), 10
@@ -114,7 +114,7 @@ type quickHost struct {
 
 func (h quickHost) Value(entry quicksettings.Entry) quicksettings.Value {
 	if entry.ID == "voice-profile" {
-		return quicksettings.Value{Choice: h.quick.voice_profile_choice(*h.settings)}
+		return quicksettings.Value{Choice: h.quick.voiceProfileChoice(*h.settings)}
 	}
 	switch value := h.quick.definitions[entry.ID].Value(*h.settings).(type) {
 	case bool:
@@ -129,16 +129,16 @@ func (h quickHost) Value(entry quicksettings.Entry) quicksettings.Value {
 
 func (h quickHost) Options(entry quicksettings.Entry) []quicksettings.Option {
 	if entry.ID == "voice-profile" {
-		return h.settings.VoiceProfiles.Quick_options(config.Primary_voice(*h.settings), h.quick.savedVoice)
+		return h.settings.VoiceProfiles.QuickOptions(config.PrimaryVoice(*h.settings), h.quick.savedVoice)
 	}
 	definition := h.quick.definitions[entry.ID]
 	choices := definition.Choices(*h.settings)
-	if speech_choice(definition.ChoiceSource) {
+	if speechChoice(definition.ChoiceSource) {
 		choices = h.quick.discovery.Choices(*h.settings)[entry.ID]
 	}
 	options := make([]quicksettings.Option, 0, len(choices))
 	for _, choice := range choices {
-		options = append(options, quicksettings.Option{ID: choice.ID, Label: choice.Label, Literal: speech_choice(definition.ChoiceSource) && choice.ID != ""})
+		options = append(options, quicksettings.Option{ID: choice.ID, Label: choice.Label, Literal: speechChoice(definition.ChoiceSource) && choice.ID != ""})
 	}
 	return options
 }
@@ -161,9 +161,9 @@ func (h quickHost) set(entry quicksettings.Entry, value quicksettings.Value, set
 
 // Overlay only the curated quick settings, preserving file-only and session
 // choices such as automatic reading, mute and the attribute feedback override.
-func copy_quick_settings(target *config.Settings, source config.Settings) {
+func copyQuickSettings(target *config.Settings, source config.Settings) {
 	for _, definition := range config.Definitions() {
-		if definition.QuickLabel != "" && !speech_choice(definition.ChoiceSource) {
+		if definition.QuickLabel != "" && !speechChoice(definition.ChoiceSource) {
 			if err := definition.Set(target, definition.Value(source)); err != nil {
 				panic(err)
 			}
@@ -171,7 +171,7 @@ func copy_quick_settings(target *config.Settings, source config.Settings) {
 	}
 }
 
-func speech_parameters(settings config.Settings) speech.Parameters {
+func speechParameters(settings config.Settings) speech.Parameters {
 	voice := settings.Presentation.Speech
 	return speech.Parameters{Rate: voice.Rate, Pitch: voice.Pitch, Volume: voice.Volume}
 }
@@ -192,7 +192,7 @@ func (q *quickSettings) command(id command.ID, settings *config.Settings, voice 
 	if !ok {
 		return false
 	}
-	fresh := new_quick_settings(settings.Presentation.Speech.Driver)
+	fresh := newQuickSettings(settings.Presentation.Speech.Driver)
 	// Always offered so "Default" can restore the saved voice without profiles.
 	for index := range fresh.categories {
 		if fresh.categories[index].ID == "presentation.speech" {
@@ -211,12 +211,12 @@ func (q *quickSettings) command(id command.ID, settings *config.Settings, voice 
 		return true
 	}
 	if result.Entry.ID == "voice-profile" {
-		p, ok := settings.VoiceProfiles.Quick_profile(result.Value.Choice, q.savedVoice)
+		p, ok := settings.VoiceProfiles.QuickProfile(result.Value.Choice, q.savedVoice)
 		if !ok {
 			voice.Say(i18n.T("Choose a saved voice profile"))
 			return true
 		}
-		candidate, err := config.Apply_primary_voice(*settings, p)
+		candidate, err := config.ApplyPrimaryVoice(*settings, p)
 		if err != nil {
 			voice.Say(err.Error())
 			return true
@@ -246,11 +246,11 @@ func (q *quickSettings) command(id command.ID, settings *config.Settings, voice 
 			enabled := settings.Presentation.Speech.Enabled
 			settings.Presentation.Speech = candidate.Presentation.Speech
 			settings.Presentation.Speech.Enabled = enabled
-			voice.Configure(speech_parameters(*settings))
+			voice.Configure(speechParameters(*settings))
 			q.changed = true
 			q.selectionChanged = true
 			for _, path := range []string{"presentation.speech.driver", "presentation.speech.hardware_device", "presentation.speech.hardware_baud_rate", "presentation.speech.module", "presentation.speech.language", "presentation.speech.voice", "presentation.speech.rate", "presentation.speech.pitch", "presentation.speech.volume"} {
-				q.mark_changed(path)
+				q.markChanged(path)
 			}
 			if present {
 				voice.Say(result.Text)
@@ -259,7 +259,7 @@ func (q *quickSettings) command(id command.ID, settings *config.Settings, voice 
 		return true
 	}
 	definition := q.definitions[result.Entry.ID]
-	if speech_choice(definition.ChoiceSource) && q.selectSpeech != nil {
+	if speechChoice(definition.ChoiceSource) && q.selectSpeech != nil {
 		candidate := *settings
 		host.set(result.Entry, result.Value, &candidate)
 		if definition.ChoiceSource == "speech-module" {
@@ -277,11 +277,11 @@ func (q *quickSettings) command(id command.ID, settings *config.Settings, voice 
 				}
 				return
 			}
-			copy_speech_selection(&settings.Presentation.Speech, candidate.Presentation.Speech)
+			copySpeechSelection(&settings.Presentation.Speech, candidate.Presentation.Speech)
 			q.changed = true
 			q.selectionChanged = true
 			for _, path := range []string{"presentation.speech.module", "presentation.speech.language", "presentation.speech.voice"} {
-				q.mark_changed(path)
+				q.markChanged(path)
 			}
 			if present {
 				voice.Say(result.Text)
@@ -291,15 +291,15 @@ func (q *quickSettings) command(id command.ID, settings *config.Settings, voice 
 	}
 	host.set(result.Entry, result.Value, settings)
 	if result.Entry.Kind == quicksettings.Range {
-		voice.Configure(speech_parameters(*settings))
+		voice.Configure(speechParameters(*settings))
 	}
 	q.changed = true
-	q.mark_changed(result.Entry.ID)
+	q.markChanged(result.Entry.ID)
 	voice.Say(result.Text)
 	return true
 }
 
-func (q *quickSettings) mark_changed(path string) {
+func (q *quickSettings) markChanged(path string) {
 	if q.fields == nil {
 		q.fields = make(map[string]uint64)
 	}
@@ -320,7 +320,7 @@ type settingsSaver struct {
 
 func (s *settingsSaver) save(ctx context.Context, path string, settings config.Settings) bool {
 	return s.start(ctx, settings, func() error {
-		doc, err := config.Open_document(path, settings)
+		doc, err := config.OpenDocument(path, settings)
 		if err != nil {
 			return err
 		}
@@ -355,8 +355,8 @@ func (s *settingsSaver) result(err error, voice Speaker) {
 	voice.Say(i18n.T("Settings saved."))
 }
 
-// voice_profile_choice names the matching profile, then the saved voice, and
+// voiceProfileChoice names the matching profile, then the saved voice, and
 // otherwise reports a custom session voice.
-func (q *quickSettings) voice_profile_choice(settings config.Settings) string {
-	return settings.VoiceProfiles.Quick_choice(config.Primary_voice(settings), q.savedVoice)
+func (q *quickSettings) voiceProfileChoice(settings config.Settings) string {
+	return settings.VoiceProfiles.QuickChoice(config.PrimaryVoice(settings), q.savedVoice)
 }

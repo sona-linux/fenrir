@@ -37,31 +37,31 @@ type Choices map[string][]config.Choice
 
 const MenuTitle = "Fenrir Menu"
 
-func New_session(settings config.Settings, order []string, discovered ...Choices) (*interaction.Session, error) {
-	return new_session(settings, order, MenuTitle, false, discovered...)
+func NewSession(settings config.Settings, order []string, discovered ...Choices) (*interaction.Session, error) {
+	return newSession(settings, order, MenuTitle, false, discovered...)
 }
 
-func New_application_session(settings config.Settings, order []string, title string, discovered ...Choices) (*interaction.Session, error) {
-	return new_session(settings, order, title, true, discovered...)
+func NewApplicationSession(settings config.Settings, order []string, title string, discovered ...Choices) (*interaction.Session, error) {
+	return newSession(settings, order, title, true, discovered...)
 }
 
-func new_session(settings config.Settings, order []string, title string, application bool, discovered ...Choices) (*interaction.Session, error) {
+func newSession(settings config.Settings, order []string, title string, application bool, discovered ...Choices) (*interaction.Session, error) {
 	if err := settings.Validate(); err != nil {
 		return nil, err
 	}
 	form := interaction.Form{Type: interaction.TabForm, Title: title}
-	for _, section := range config.Ordered_sections(config.Sections(), order) {
+	for _, section := range config.OrderedSections(config.Sections(), order) {
 		if section.Label == "" {
 			continue
 		}
 		tab := interaction.Tab{ID: section.ID, Label: section.Label}
-		var append_section func(config.Section, string) error
-		append_section = func(section config.Section, group string) error {
+		var appendSection func(config.Section, string) error
+		appendSection = func(section config.Section, group string) error {
 			for _, definition := range section.Settings {
-				if application && !config.Application_setting(definition.Path) {
+				if application && !config.ApplicationSetting(definition.Path) {
 					continue
 				}
-				control, err := make_control(definition, settings, discovered)
+				control, err := makeControl(definition, settings, discovered)
 				if err != nil {
 					return err
 				}
@@ -69,25 +69,25 @@ func new_session(settings config.Settings, order []string, title string, applica
 				control.Group = group
 				tab.Controls = append(tab.Controls, control)
 			}
-			for _, child := range config.Ordered_sections(section.Sections, order) {
+			for _, child := range config.OrderedSections(section.Sections, order) {
 				label := child.Label
 				if group != "" {
 					label = group + ". " + label
 				}
-				if err := append_section(child, label); err != nil {
+				if err := appendSection(child, label); err != nil {
 					return err
 				}
 			}
 			if section.ID == "keyboard" && !application {
-				tab.Controls = append(tab.Controls, modifier_controls(settings)...)
+				tab.Controls = append(tab.Controls, modifierControls(settings)...)
 			}
 			if section.ID == "presentation.speech" {
-				driver, _ := speech.Find_driver(settings.Presentation.Speech.Driver)
+				driver, _ := speech.FindDriver(settings.Presentation.Speech.Driver)
 				tab.Controls = append(tab.Controls, interaction.Control{ID: "speech.test", Label: "Test synthesizer", Group: "Speech", Kind: interaction.Button, Action: "test-synthesizer", Hidden: !driver.Hardware})
 			}
 			return nil
 		}
-		if err := append_section(section, ""); err != nil {
+		if err := appendSection(section, ""); err != nil {
 			return nil, err
 		}
 		if len(tab.Controls) == 0 {
@@ -103,10 +103,10 @@ func new_session(settings config.Settings, order []string, title string, applica
 			interaction.Control{ID: "cancel", Label: "Cancel", Kind: interaction.Button, Action: "cancel"})
 		form.Tabs = append(form.Tabs, profiles)
 	}
-	return interaction.New_session(form)
+	return interaction.NewSession(form)
 }
 
-func make_control(definition config.Definition, settings config.Settings, discovered []Choices) (interaction.Control, error) {
+func makeControl(definition config.Definition, settings config.Settings, discovered []Choices) (interaction.Control, error) {
 	control := interaction.Control{Label: definition.Label, Hidden: !definition.Available(settings)}
 	value := definition.Value(settings)
 	if definition.ChoiceSource != "" {
@@ -164,14 +164,14 @@ func make_control(definition config.Definition, settings config.Settings, discov
 }
 
 func Settings(session *interaction.Session, base config.Settings) (config.Settings, error) {
-	return settings_values(session, base, false)
+	return settingsValues(session, base, false)
 }
 
-func Application_settings(session *interaction.Session, base config.Settings) (config.Settings, error) {
-	return settings_values(session, base, true)
+func ApplicationSettings(session *interaction.Session, base config.Settings) (config.Settings, error) {
+	return settingsValues(session, base, true)
 }
 
-func settings_values(session *interaction.Session, base config.Settings, application bool) (config.Settings, error) {
+func settingsValues(session *interaction.Session, base config.Settings, application bool) (config.Settings, error) {
 	values := session.Values()
 	// Visibility follows the form's selected driver, including unsaved switches.
 	driver, hasDriver := values["presentation.speech.driver"]
@@ -182,7 +182,7 @@ func settings_values(session *interaction.Session, base config.Settings, applica
 		base.Presentation.Speech.Driver = driver.Choices[driver.Selected].ID
 	}
 	for _, definition := range config.Definitions() {
-		if !definition.Available(base) || (application && !config.Application_setting(definition.Path)) {
+		if !definition.Available(base) || (application && !config.ApplicationSetting(definition.Path)) {
 			continue
 		}
 		control, ok := values[definition.Path]
@@ -230,7 +230,7 @@ func settings_values(session *interaction.Session, base config.Settings, applica
 		}
 	}
 	if !application {
-		if err := modifier_settings(values, &base); err != nil {
+		if err := modifierSettings(values, &base); err != nil {
 			return config.Settings{}, err
 		}
 	}

@@ -31,6 +31,6 @@ const (
 	FlatForm = shared.FlatForm
 )
 
-func New_session(form Form) (*Session, error) {
+func NewSession(form Form) (*Session, error) {
 	return shared.NewSession(form, shared.Messages{Translate: i18n.T})
 }

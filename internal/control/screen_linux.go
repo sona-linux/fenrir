@@ -17,11 +17,11 @@ import (
 // its current display processes through the server's open terminal devices,
 // then use their reader ancestry. No Screen commands or init services are used.
 // procRoot is explicit so device, ownership and ambiguity cases can be tested.
-func attached_screen_reader(procRoot string, ancestors []int, uid int, readers []instance) (instance, bool, error) {
+func attachedScreenReader(procRoot string, ancestors []int, uid int, readers []instance) (instance, bool, error) {
 	for _, pid := range ancestors {
 		processPath := filepath.Join(procRoot, strconv.Itoa(pid))
 		info, err := os.Stat(processPath)
-		if err != nil || !owned_by(info, uid) {
+		if err != nil || !ownedBy(info, uid) {
 			continue
 		}
 		command, err := os.ReadFile(filepath.Join(processPath, "cmdline"))
@@ -37,18 +37,18 @@ func attached_screen_reader(procRoot string, ancestors []int, uid int, readers [
 		if err != nil {
 			continue
 		}
-		reader, err := screen_display_reader(procRoot, processPath, uid, executable, readers)
+		reader, err := screenDisplayReader(procRoot, processPath, uid, executable, readers)
 		return reader, true, err
 	}
 	return instance{}, false, nil
 }
 
-func owned_by(info os.FileInfo, uid int) bool {
+func ownedBy(info os.FileInfo, uid int) bool {
 	stat, ok := info.Sys().(*syscall.Stat_t)
 	return ok && int(stat.Uid) == uid
 }
 
-func screen_display_reader(procRoot, serverPath string, uid int, executable os.FileInfo, readers []instance) (instance, error) {
+func screenDisplayReader(procRoot, serverPath string, uid int, executable os.FileInfo, readers []instance) (instance, error) {
 	fdPath := filepath.Join(serverPath, "fd")
 	files, err := os.ReadDir(fdPath)
 	if err != nil {
@@ -79,14 +79,14 @@ func screen_display_reader(procRoot, serverPath string, uid int, executable os.F
 		}
 		path := filepath.Join(procRoot, process.Name())
 		info, err := os.Stat(path)
-		if err != nil || !owned_by(info, uid) {
+		if err != nil || !ownedBy(info, uid) {
 			continue
 		}
 		data, err := os.ReadFile(filepath.Join(path, "stat"))
 		if err != nil {
 			continue
 		}
-		_, tty := process_parent_tty(data)
+		_, tty := processParentTty(data)
 		if tty == 0 || !displays[tty] {
 			continue
 		}
@@ -113,7 +113,7 @@ func screen_display_reader(procRoot, serverPath string, uid int, executable os.F
 			if err != nil {
 				break
 			}
-			ancestor, _ = process_parent_tty(data)
+			ancestor, _ = processParentTty(data)
 		}
 	}
 	if len(matches) == 1 {
@@ -124,7 +124,7 @@ func screen_display_reader(procRoot, serverPath string, uid int, executable os.F
 	return instance{}, fmt.Errorf("Screen session does not identify a unique attached reader; use its private socket")
 }
 
-func process_parent_tty(data []byte) (int, uint32) {
+func processParentTty(data []byte) (int, uint32) {
 	end := bytes.LastIndexByte(data, ')')
 	if end < 0 {
 		return 0, 0

@@ -10,13 +10,13 @@ import (
 
 func TestAttributeBindingsNumLockRepeatsAndRelease(t *testing.T) {
 	for _, layout := range []string{"desktop", "laptop"} {
-		bindings, _, err := Load_bindings([]string{"../../config/keyboard/" + layout + ".toml"})
+		bindings, _, err := LoadBindings([]string{"../../config/keyboard/" + layout + ".toml"})
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, numLock := range []bool{false, true} {
 			for _, modifierFirst := range []bool{false, true} {
-				router, err := New_router(bindings)
+				router, err := NewRouter(bindings)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -62,13 +62,13 @@ func TestAttributeBindingsNumLockRepeatsAndRelease(t *testing.T) {
 
 func TestAttributeToggleChordBothLayoutsNumLockAndReleases(t *testing.T) {
 	for _, layout := range []string{"desktop", "laptop"} {
-		bindings, _, err := Load_bindings([]string{"../../config/keyboard/" + layout + ".toml"})
+		bindings, _, err := LoadBindings([]string{"../../config/keyboard/" + layout + ".toml"})
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, numLock := range []bool{false, true} {
 			for _, modifierFirst := range []bool{false, true} {
-				router, err := New_router(bindings)
+				router, err := NewRouter(bindings)
 				if err != nil {
 					t.Fatal(err)
 				}

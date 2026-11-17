@@ -70,7 +70,7 @@ func TestNinjamLiveOverride(t *testing.T) {
 	}
 	defer trace.Close()
 	encoder := json.NewEncoder(trace)
-	master, slave, err := open_pty(24, 100)
+	master, slave, err := openPty(24, 100)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,7 +90,7 @@ func TestNinjamLiveOverride(t *testing.T) {
 	if err := syscall.SetNonblock(master, true); err != nil {
 		t.Fatal(err)
 	}
-	emulator, err := new_emulator(24, 100)
+	emulator, err := newEmulator(24, 100)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +121,7 @@ func TestNinjamLiveOverride(t *testing.T) {
 		snapshot := emulator.snapshot(true, false)
 		if adapter != nil {
 			frame := adapter.Observe(snapshot)
-			for _, message := range engine.Update_application(snapshot, frame) {
+			for _, message := range engine.UpdateApplication(snapshot, frame) {
 				if message.Text != "" {
 					output = append(output, message.Text)
 					if err := encoder.Encode(map[string]any{"at": time.Now().UTC(), "text": message.Text}); err != nil {
@@ -192,12 +192,12 @@ func TestNinjamLiveOverride(t *testing.T) {
 	})
 	saveScreen("connected-screen")
 	adapter = &ninjam.Adapter{}
-	engine.Configure_tracking("highlight")
+	engine.ConfigureTracking("highlight")
 	pump()
 	if focus() != "Master unmuted" {
 		t.Fatal("initial master control:", focus())
 	}
-	send := func(data string) { engine.Note_input(true, false, false); write(data) }
+	send := func(data string) { engine.NoteInput(true, false, false); write(data) }
 	send("\r")
 	waitFor("master muted", 2*time.Second, func() bool { return focus() == "Master muted" })
 	send("\r")
@@ -263,7 +263,7 @@ func TestNinjamLiveOverride(t *testing.T) {
 	send("\r")
 	waitFor("local muted", 2*time.Second, func() bool { return strings.HasSuffix(focus(), " muted") && !strings.HasSuffix(focus(), " unmuted") })
 	if os.Getenv("FENRIR_NINJAM_TEST_PEER") == "1" {
-		peerStep, peerFocus, peerWrite := start_ninjam_live_peer(t, program, host+":"+port, preload, root)
+		peerStep, peerFocus, peerWrite := startNinjamLivePeer(t, program, host+":"+port, preload, root)
 		peerPump = peerStep
 		waitFor("silent test peer channel", 12*time.Second, func() bool { return strings.Contains(screenText(), "Peer Fixture") })
 		for count := 0; count < 64 && !strings.Contains(focus(), "channel Peer Fixture"); count++ {
@@ -378,9 +378,9 @@ func TestNinjamLiveOverride(t *testing.T) {
 	t.Log("PASS: live master/local mute, volume/pan, navigation after review, quiet meters, rename/input prompts, resize, private incoming chat, semantic region reads, and shell return")
 }
 
-// start_ninjam_live_peer adds a clocked-silence test channel, never a microphone.
+// startNinjamLivePeer adds a clocked-silence test channel, never a microphone.
 // It exists only in the explicit two-account test and is cleaned up by t.Cleanup.
-func start_ninjam_live_peer(t *testing.T, program, address, preload, root string) (func(), func() string, func(string)) {
+func startNinjamLivePeer(t *testing.T, program, address, preload, root string) (func(), func() string, func(string)) {
 	t.Helper()
 	directory, err := os.MkdirTemp(root, "peer-")
 	if err != nil {
@@ -390,7 +390,7 @@ func start_ninjam_live_peer(t *testing.T, program, address, preload, root string
 	if err := os.WriteFile(filepath.Join(directory, "ninjam.config"), []byte(configuration), 0600); err != nil {
 		t.Fatal(err)
 	}
-	master, slave, err := open_pty(24, 100)
+	master, slave, err := openPty(24, 100)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -410,7 +410,7 @@ func start_ninjam_live_peer(t *testing.T, program, address, preload, root string
 	if err := syscall.SetNonblock(master, true); err != nil {
 		t.Fatal(err)
 	}
-	emulator, err := new_emulator(24, 100)
+	emulator, err := newEmulator(24, 100)
 	if err != nil {
 		t.Fatal(err)
 	}

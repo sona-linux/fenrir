@@ -24,10 +24,10 @@ import (
 
 func (r *Review) currentLine() string {
 	r.x = 0
-	return r.line_text()
+	return r.lineText()
 }
 
-func (r *Review) line_text() string {
+func (r *Review) lineText() string {
 	if strings.TrimSpace(r.screen.Text(r.y)) == "" {
 		r.result.Cue = presentation.Blank
 	}

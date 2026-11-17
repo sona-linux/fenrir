@@ -12,9 +12,9 @@ import (
 
 const DefaultMultiPressTimeout = 200 * time.Millisecond
 
-// Set_multi_press_timeout changes the window between consecutive fresh presses.
+// SetMultiPressTimeout changes the window between consecutive fresh presses.
 // It preserves bindings and physical key ownership, but starts a new sequence.
-func (r *Router) Set_multi_press_timeout(timeout time.Duration) error {
+func (r *Router) SetMultiPressTimeout(timeout time.Duration) error {
 	if timeout < time.Millisecond || timeout > 5*time.Second {
 		return fmt.Errorf("multi-press timeout must be between 1 and 5000 milliseconds")
 	}
@@ -23,7 +23,7 @@ func (r *Router) Set_multi_press_timeout(timeout time.Duration) error {
 	return nil
 }
 
-func (r *Router) multi_press(device int, combo chord, id command.ID, scriptChord bool) command.ID {
+func (r *Router) multiPress(device int, combo chord, id command.ID, scriptChord bool) command.ID {
 	if scriptChord || id == "" || r.doubleBindings[combo] == "" {
 		r.lastPress = time.Time{}
 		return id

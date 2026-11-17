@@ -24,7 +24,7 @@ type pcmOutput interface {
 	close()
 }
 
-func (s *Service) start_pcm(pcm pcmOutput) {
+func (s *Service) startPcm(pcm pcmOutput) {
 	drained := make(chan error, 1)
 	s.closeBackend = pcm.close
 	s.drainBackend = func(ctx context.Context) error {
@@ -38,7 +38,7 @@ func (s *Service) start_pcm(pcm pcmOutput) {
 		}
 	}
 	s.workers.Go(func() {
-		err := s.run_pcm(pcm)
+		err := s.runPcm(pcm)
 		drained <- err
 		if err != nil && !s.closed.Load() {
 			select {
@@ -49,7 +49,7 @@ func (s *Service) start_pcm(pcm pcmOutput) {
 	})
 }
 
-func (s *Service) run_pcm(pcm pcmOutput) error {
+func (s *Service) runPcm(pcm pcmOutput) error {
 	// Pace even a virtual PCM such as ALSA's null sink. No busy silence loop,
 	// and the same cancellation and cue priority apply to both audio drivers.
 	tick := time.NewTicker(audioPeriod)
@@ -61,12 +61,12 @@ func (s *Service) run_pcm(pcm pcmOutput) error {
 			return nil
 		case <-tick.C:
 		}
-		count, err := s.read_samples(samples)
-		if err == errNotificationDrain {
+		count, err := s.readSamples(samples)
+		if errors.Is(err, errNotificationDrain) {
 			request := s.draining
 			s.draining = nil
-			if err := s.drain_notification(request, func(ctx context.Context) error {
-				if err := s.drain_pcm(ctx, pcm); err != nil {
+			if err := s.drainNotification(request, func(ctx context.Context) error {
+				if err := s.drainPcm(ctx, pcm); err != nil {
 					return err
 				}
 				return pcm.prepare()
@@ -75,21 +75,21 @@ func (s *Service) run_pcm(pcm pcmOutput) error {
 			}
 			continue
 		}
-		if err == pulse.EndOfData {
+		if errors.Is(err, pulse.EndOfData) {
 			ctx, cancel := context.WithTimeout(context.Background(), pcmTimeout)
 			defer cancel()
-			return s.drain_pcm(ctx, pcm)
+			return s.drainPcm(ctx, pcm)
 		}
 		if err != nil {
 			return err
 		}
-		if err := s.write_pcm(pcm, samples[:count]); err != nil {
+		if err := s.writePcm(pcm, samples[:count]); err != nil {
 			return err
 		}
 	}
 }
 
-func (s *Service) write_pcm(pcm pcmOutput, samples []float32) error {
+func (s *Service) writePcm(pcm pcmOutput, samples []float32) error {
 	ctx, cancel := context.WithTimeout(context.Background(), pcmTimeout)
 	defer cancel()
 	for len(samples) > 0 {
@@ -117,26 +117,26 @@ func (s *Service) write_pcm(pcm pcmOutput, samples []float32) error {
 		case err == nil && count > 0:
 			continue
 		}
-		if err := s.wait_pcm(ctx); err != nil {
+		if err := s.waitPcm(ctx); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (s *Service) drain_pcm(ctx context.Context, pcm pcmOutput) error {
+func (s *Service) drainPcm(ctx context.Context, pcm pcmOutput) error {
 	for {
 		err := pcm.drain()
 		if !errors.Is(err, syscall.EAGAIN) && !errors.Is(err, syscall.EINTR) {
 			return err
 		}
-		if err := s.wait_pcm(ctx); err != nil {
+		if err := s.waitPcm(ctx); err != nil {
 			return err
 		}
 	}
 }
 
-func (s *Service) wait_pcm(ctx context.Context) error {
+func (s *Service) waitPcm(ctx context.Context) error {
 	timer := time.NewTimer(audioPeriod)
 	defer timer.Stop()
 	select {

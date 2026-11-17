@@ -9,11 +9,11 @@ import (
 	"time"
 )
 
-// Test_hardware opens a temporary client; it never replaces the reader's
+// TestHardware opens a temporary client; it never replaces the reader's
 // transport. Keep the connection while the device speaks: Close cancels its
 // buffer, and these devices provide no speech-completion acknowledgement.
-func Test_hardware(ctx context.Context, driverID string, options Options, text string) error {
-	driver, err := Find_driver(driverID)
+func TestHardware(ctx context.Context, driverID string, options Options, text string) error {
+	driver, err := FindDriver(driverID)
 	if err != nil {
 		return err
 	}
@@ -25,7 +25,7 @@ func Test_hardware(ctx context.Context, driverID string, options Options, text s
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	client, err := Open_driver(driverID, options)
+	client, err := OpenDriver(driverID, options)
 	if err != nil {
 		return err
 	}

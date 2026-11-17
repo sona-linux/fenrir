@@ -9,10 +9,10 @@ import (
 )
 
 func TestEmptyAndRefreshedGridKeepsFocusSearchAndLiteralWords(t *testing.T) {
-	form := grid_form()
+	form := gridForm()
 	form.Tabs[0].Controls[0].Choices = nil
 	form.Tabs[0].Controls[0].DeleteAction = "remove"
-	session, err := New_session(form)
+	session, err := NewSession(form)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -21,10 +21,10 @@ func TestEmptyAndRefreshedGridKeepsFocusSearchAndLiteralWords(t *testing.T) {
 		t.Fatal(got)
 	}
 	session.Handle(Key{Text: "c"})
-	session.Set_choices("one", "grid", []Choice{{ID: "cat", Label: "cat", Literal: true}, {ID: "car", Label: "car", Literal: true}})
+	session.SetChoices("one", "grid", []Choice{{ID: "cat", Label: "cat", Literal: true}, {ID: "car", Label: "car", Literal: true}})
 	session.Handle(Key{Name: "right"})
-	session.Set_choices("one", "grid", []Choice{{ID: "car", Label: "car", Literal: true}, {ID: "cat", Label: "cat", Literal: true}})
-	control, _ := session.Focused_control()
+	session.SetChoices("one", "grid", []Choice{{ID: "car", Label: "car", Literal: true}, {ID: "cat", Label: "cat", Literal: true}})
+	control, _ := session.FocusedControl()
 	if control.Text != "c" || control.Choices[control.Selected].ID != "car" {
 		t.Fatal(control)
 	}
@@ -34,13 +34,13 @@ func TestEmptyAndRefreshedGridKeepsFocusSearchAndLiteralWords(t *testing.T) {
 	if got := session.Handle(Key{Name: "delete"}); got.Action != "remove" {
 		t.Fatal(got)
 	}
-	session.Set_choices("one", "grid", nil)
+	session.SetChoices("one", "grid", nil)
 	if !strings.Contains(session.Describe(), "No matches") {
 		t.Fatal(session.Describe())
 	}
 	// Updating a grid must own its choices, independently of worker buffers.
 	choices := []Choice{{ID: "cat", Label: "cat", Literal: true}}
-	session.Set_choices("one", "grid", choices)
+	session.SetChoices("one", "grid", choices)
 	choices[0].Label = "wrong"
 	if !strings.Contains(session.Describe(), "cat") {
 		t.Fatal(session.Describe())

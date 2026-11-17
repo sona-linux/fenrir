@@ -17,7 +17,7 @@ type Voice = sd.Voice
 // server default, and per-module errors.
 type Catalog = sd.Discovery
 
-func Validate_selection(module, language, voice string) error {
+func ValidateSelection(module, language, voice string) error {
 	return sd.ValidSelection(module, language, voice)
 }
 
@@ -26,38 +26,38 @@ func Validate_selection(module, language, voice string) error {
 // retain successful modules and mark unavailable voice lists explicitly.
 func Discover(options Options) (Catalog, error) {
 	result := Catalog{Voices: map[string][]Voice{}, Errors: map[string]error{}}
-	w, err := connect_options(options)
+	w, err := connectOptions(options)
 	if err != nil {
 		return result, err
 	}
 	defer w.Close()
-	ctx, cancel := context.WithTimeout(option_context(options), 4*time.Second)
+	ctx, cancel := context.WithTimeout(optionContext(options), 4*time.Second)
 	defer cancel()
 	return sd.DiscoverQuery(ctx, w)
 }
 
-var Normalize_language = sd.NormalizeLanguage
-var Language_voices = sd.LanguageVoices
+var NormalizeLanguage = sd.NormalizeLanguage
+var LanguageVoices = sd.LanguageVoices
 
 // Prepare checks membership because SSIP SET may accept unknown synthesis
 // names without verifying them. The resulting client has not spoken anything.
 func Prepare(driver string, options Options) (Transport, error) {
-	return Prepare_context(context.Background(), driver, options)
+	return PrepareContext(context.Background(), driver, options)
 }
 
-// Prepare_context bounds discovery and connection setup together.
-func Prepare_context(ctx context.Context, driver string, options Options) (Transport, error) {
+// PrepareContext bounds discovery and connection setup together.
+func PrepareContext(ctx context.Context, driver string, options Options) (Transport, error) {
 	options.context = ctx
-	if err := Validate_selection(options.Module, options.Language, options.Voice); err != nil {
+	if err := ValidateSelection(options.Module, options.Language, options.Voice); err != nil {
 		return nil, err
 	}
-	d, err := Find_driver(driver)
+	d, err := FindDriver(driver)
 	if err != nil {
 		return nil, err
 	}
 	if d.Voices == nil {
 		if options.Module == "" && options.Language == "" && options.Voice == "" {
-			return Open_driver_context(ctx, driver, options)
+			return OpenDriverContext(ctx, driver, options)
 		}
 		return nil, fmt.Errorf("speech driver does not support voice discovery")
 	}
@@ -84,33 +84,33 @@ func Prepare_context(ctx context.Context, driver string, options Options) (Trans
 	}
 	languageFound, voiceFound := options.Language == "", options.Voice == ""
 	for _, voice := range voices {
-		languageMatches := options.Language == "" || Normalize_language(voice.Language) == Normalize_language(options.Language)
+		languageMatches := options.Language == "" || NormalizeLanguage(voice.Language) == NormalizeLanguage(options.Language)
 		languageFound = languageFound || languageMatches
 		voiceFound = voiceFound || voice.Name == options.Voice && languageMatches
 	}
 	if !languageFound || !voiceFound {
 		return nil, fmt.Errorf("speech language or voice is unavailable for module %q", options.Module)
 	}
-	return Open_driver_context(ctx, driver, options)
+	return OpenDriverContext(ctx, driver, options)
 }
 
 // A live change queries only its target, so a slow unrelated module cannot
 // consume its discovery budget or prevent selecting a working synthesizer.
-func discover_voices(options Options) ([]Voice, error) {
-	if err := Validate_selection(options.Module, options.Language, options.Voice); err != nil {
+func discoverVoices(options Options) ([]Voice, error) {
+	if err := ValidateSelection(options.Module, options.Language, options.Voice); err != nil {
 		return nil, err
 	}
-	w, err := connect_options(options)
+	w, err := connectOptions(options)
 	if err != nil {
 		return nil, err
 	}
 	defer w.Close()
 	if options.Module != "" {
-		if _, err = w.Command(option_context(options), "SET SELF OUTPUT_MODULE "+options.Module); err != nil {
+		if _, err = w.Command(optionContext(options), "SET SELF OUTPUT_MODULE "+options.Module); err != nil {
 			return nil, err
 		}
 	}
-	rows, err := w.Command(option_context(options), "LIST SYNTHESIS_VOICES")
+	rows, err := w.Command(optionContext(options), "LIST SYNTHESIS_VOICES")
 	if err != nil {
 		return nil, err
 	}

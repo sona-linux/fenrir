@@ -62,18 +62,18 @@ type Service struct {
 // Open may return a usable service plus warnings for missing individual cues.
 // Availability failures are nonfatal to speech and keyboard operation.
 func Open(roots []string, options Options) (*Service, error) {
-	if err := Validate_selection(options.Driver, options.Device); err != nil {
+	if err := ValidateSelection(options.Driver, options.Device); err != nil {
 		return nil, err
 	}
 	volume := options.Volume
 	if math.IsNaN(volume) || math.IsInf(volume, 0) || volume < 0 || volume > 1 {
 		return nil, fmt.Errorf("sound volume must be between 0.0 and 1.0")
 	}
-	clips, warning := load_theme(roots)
+	clips, warning := loadTheme(roots)
 	// Generated tones remain available even without an installed sound pack.
-	s := &Service{clips: clips, tones: progress_clips(), indentationTones: indentation_clips(), errors: make(chan error, 1), done: make(chan struct{})}
-	s.Set_volume(volume)
-	driver, _ := Find_driver(options.Driver)
+	s := &Service{clips: clips, tones: progressClips(), indentationTones: indentationClips(), errors: make(chan error, 1), done: make(chan struct{})}
+	s.SetVolume(volume)
+	driver, _ := FindDriver(options.Driver)
 	if err := driver.open(s, options.Device); err != nil {
 		return nil, errors.Join(warning, err)
 	}
@@ -82,9 +82,9 @@ func Open(roots []string, options Options) (*Service, error) {
 
 func (s *Service) Errors() <-chan error { return s.errors }
 
-// Set_volume applies a validated 0..1 gain to the next audio buffer, including
+// SetVolume applies a validated 0..1 gain to the next audio buffer, including
 // any cue or progress tone already playing. Cached samples remain unchanged.
-func (s *Service) Set_volume(volume float64) {
+func (s *Service) SetVolume(volume float64) {
 	s.volume.Store(math.Float32bits(float32(volume)))
 }
 
@@ -123,13 +123,13 @@ func (s *Service) Play(cue presentation.Cue) bool {
 	return false
 }
 
-func (s *Service) read_samples(samples []float32) (int, error) {
+func (s *Service) readSamples(samples []float32) (int, error) {
 	clear(samples)
 	if s.closed.Load() {
 		return len(samples), nil
 	}
 	// Notification cues retain their tail despite ordinary cue updates. Their
-	// boundary drains the device before speech is released by Play_wait.
+	// boundary drains the device before speech is released by PlayWait.
 	if s.current != nil && s.current.notification != nil {
 		request := s.current.notification
 		if request.ctx.Err() != nil || s.finishing.Load() {
@@ -139,7 +139,7 @@ func (s *Service) read_samples(samples []float32) (int, error) {
 			s.draining, s.current = request, nil
 			return 0, errNotificationDrain
 		}
-		return s.copy_samples(samples)
+		return s.copySamples(samples)
 	}
 	if s.cancelProgress.Swap(false) && s.progressing {
 		s.current, s.progressing = nil, false
@@ -168,10 +168,10 @@ func (s *Service) read_samples(samples []float32) (int, error) {
 		s.current = nil
 		return 0, pulse.EndOfData
 	}
-	return s.copy_samples(samples)
+	return s.copySamples(samples)
 }
 
-func (s *Service) copy_samples(samples []float32) (int, error) {
+func (s *Service) copySamples(samples []float32) (int, error) {
 	if s.current != nil {
 		count := copy(samples, s.current.samples[s.offset:])
 		volume := math.Float32frombits(s.volume.Load())
@@ -198,7 +198,7 @@ func (s *Service) Finish(ctx context.Context) error {
 	if s == nil || s.closed.Load() || s.finishing.Swap(true) {
 		return nil
 	}
-	s.Clear_progress()
+	s.ClearProgress()
 	item := s.clips[presentation.Stopped]
 	if item == nil || math.Float32frombits(s.volume.Load()) == 0 {
 		return nil
@@ -228,7 +228,7 @@ func (s *Service) Close() {
 	}
 	s.pending.Store(nil)
 	s.notification.Store(nil)
-	s.Clear_progress()
+	s.ClearProgress()
 	s.startup.Store(nil)
 	if s.done != nil {
 		close(s.done)

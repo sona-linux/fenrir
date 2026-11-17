@@ -87,7 +87,7 @@ func TestControlsHaveContextAndState(t *testing.T) {
 func TestFocusChatMetersAndValueReflow(t *testing.T) {
 	a := &ninjam.Adapter{}
 	r := reader.New()
-	update := func(s screen.Snapshot) []string { return texts(r.Update_application(s, a.Observe(s))) }
+	update := func(s screen.Snapshot) []string { return texts(r.UpdateApplication(s, a.Observe(s))) }
 	update(snapshot(0, " ", "0.0dB center", "<Username> first"))
 	got := update(snapshot(1, " ", "0.0dB center", "<Username> first", "<Username> second"))
 	if !slices.Equal(got, []string{"Master Volume and pan 0.0dB center", "<Username> second"}) {
@@ -115,13 +115,13 @@ func TestReviewResumesOnlyOnApplicationNavigation(t *testing.T) {
 	for _, direct := range []bool{false, true} {
 		a, r := &ninjam.Adapter{}, reader.New()
 		s := snapshot(0, " ", "0.0dB center", "<Username> old")
-		r.Update_application(s, a.Observe(s))
+		r.UpdateApplication(s, a.Observe(s))
 		r.Command(command.CurrentLine)
 		if direct {
-			r.Note_input(true, false, false)
+			r.NoteInput(true, false, false)
 		}
 		s = snapshot(1, " ", "0.0dB center", "<Username> old", "<Username> new")
-		got := texts(r.Update_application(s, a.Observe(s)))
+		got := texts(r.UpdateApplication(s, a.Observe(s)))
 		want := []string{"<Username> new"}
 		if direct {
 			want = append([]string{"Master Volume and pan 0.0dB center"}, want...)
@@ -139,7 +139,7 @@ func TestChatScrollPagingRepetitionAndResize(t *testing.T) {
 	if got := texts(frame.Updates); !slices.Equal(got, []string{"<Username> d"}) {
 		t.Fatal("repeated message", got)
 	}
-	a.Note_key(104)
+	a.NoteKey(104)
 	// An interval update can arrive before the application's history redraw.
 	a.Observe(snapshot(0, " ", "0.0dB center", "<Username> b", "<Username> c", "<Username> d", "<Username> d"))
 	frame = a.Observe(snapshot(0, " ", "0.0dB center", "<Username> old", "<Username> b", "<Username> c", "<Username> d"))
@@ -161,19 +161,19 @@ func TestChatAlongsideTypingAndMutedAutomaticReading(t *testing.T) {
 	a, r := &ninjam.Adapter{}, reader.New()
 	s := snapshot(-1, " ", "0.0dB center", "<Username> old")
 	s.Y = 21
-	r.Update_application(s, a.Observe(s))
-	r.Note_input(true, true, false)
+	r.UpdateApplication(s, a.Observe(s))
+	r.NoteInput(true, true, false)
 	s = snapshot(-1, " ", "0.0dB center", "<Username> old", "<Username> incoming")
 	s.Y, s.X = 21, 1
 	s.Line(21)[0] = 'a'
-	got := texts(r.Update_application(s, a.Observe(s)))
+	got := texts(r.UpdateApplication(s, a.Observe(s)))
 	if !slices.Equal(got, []string{"a", "<Username> incoming"}) {
 		t.Fatal(got)
 	}
 	r.Configure(false, true)
 	s = snapshot(-1, " ", "0.0dB center", "<Username> incoming", "<Username> silent")
 	s.Y = 21
-	if got := texts(r.Update_application(s, a.Observe(s))); len(got) != 0 {
+	if got := texts(r.UpdateApplication(s, a.Observe(s))); len(got) != 0 {
 		t.Fatal(got)
 	}
 	if result, _ := a.Command(command.ReadLiveRegion1); result.Text != "<Username> silent" {
@@ -269,7 +269,7 @@ func TestVolumeAndPanAnnounceOnlyChangedComponent(t *testing.T) {
 			}
 			update := func(value string, chat ...string) []string {
 				s := makeSnapshot(value, chat...)
-				return texts(r.Update_application(s, a.Observe(s)))
+				return texts(r.UpdateApplication(s, a.Observe(s)))
 			}
 			update("0.0dB center", "<Username> old")
 			for _, trial := range []struct{ value, want string }{

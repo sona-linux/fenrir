@@ -17,11 +17,11 @@ import (
 	"time"
 )
 
-func Exceptions_path(home string) string {
+func ExceptionsPath(home string) string {
 	return filepath.Join(home, ".local/share/stormux/fenrirscreenreader/spelling/exceptions.json")
 }
 
-func load_exceptions(path string) (map[string]string, error) {
+func loadExceptions(path string) (map[string]string, error) {
 	words := make(map[string]string)
 	file, err := os.Open(path)
 	if errors.Is(err, os.ErrNotExist) {
@@ -43,7 +43,7 @@ func load_exceptions(path string) (map[string]string, error) {
 		return nil, err
 	}
 	for _, word := range entries {
-		if !valid_word(word) {
+		if !validWord(word) {
 			return nil, fmt.Errorf("invalid exceptions file")
 		}
 		words[strings.ToLower(word)] = word
@@ -51,7 +51,7 @@ func load_exceptions(path string) (map[string]string, error) {
 	return words, nil
 }
 
-func exception_list(words map[string]string) []string {
+func exceptionList(words map[string]string) []string {
 	entries := make([]string, 0, len(words))
 	for _, word := range words {
 		entries = append(entries, word)
@@ -62,7 +62,7 @@ func exception_list(words map[string]string) []string {
 
 // Each edit reloads the latest list while holding a stable, per-file lock.
 // Atomic replacement alone cannot protect against another reader's stale copy.
-func update_exceptions(ctx context.Context, path string, operation Operation, word string) (map[string]string, error) {
+func updateExceptions(ctx context.Context, path string, operation Operation, word string) (map[string]string, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return nil, err
 	}
@@ -99,7 +99,7 @@ func update_exceptions(ctx context.Context, path string, operation Operation, wo
 		case <-timer.C:
 		}
 	}
-	words, err := load_exceptions(path)
+	words, err := loadExceptions(path)
 	if err != nil {
 		return nil, err
 	}
@@ -109,14 +109,14 @@ func update_exceptions(ctx context.Context, path string, operation Operation, wo
 	} else {
 		delete(words, key)
 	}
-	if err := save_exceptions(path, words); err != nil {
+	if err := saveExceptions(path, words); err != nil {
 		return nil, err
 	}
 	return words, nil
 }
 
-func save_exceptions(path string, words map[string]string) error {
-	data, err := json.MarshalIndent(exception_list(words), "", "  ")
+func saveExceptions(path string, words map[string]string) error {
+	data, err := json.MarshalIndent(exceptionList(words), "", "  ")
 	if err != nil {
 		return err
 	}
@@ -131,7 +131,8 @@ func save_exceptions(path string, words map[string]string) error {
 	if err != nil {
 		return err
 	}
-	defer os.Remove(file.Name())
+	// After a successful rename the temporary name no longer exists.
+	defer func() { _ = os.Remove(file.Name()) }()
 	if _, err := file.Write(append(data, '\n')); err != nil {
 		file.Close()
 		return err

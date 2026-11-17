@@ -76,13 +76,13 @@ type uiUpdate struct {
 	close      bool
 }
 
-func new_internal_ui(ctx context.Context, keys Keyboards, voice Speaker) *internalUI {
+func newInternalUi(ctx context.Context, keys Keyboards, voice Speaker) *internalUI {
 	ui := &internalUI{ctx: ctx, keys: keys, voice: voice, updates: make(chan uiUpdate, 8)}
-	ui.testSpeech = ui.test_synthesizer
+	ui.testSpeech = ui.testSynthesizer
 	return ui
 }
 
-func (ui *internalUI) stop_test() {
+func (ui *internalUI) stopTest() {
 	if ui.cancelTest != nil {
 		ui.cancelTest()
 		ui.cancelTest = nil
@@ -93,7 +93,7 @@ func (ui *internalUI) begin(name string) (uint64, error) {
 	if err := ui.keys.Capture(true); err != nil {
 		return 0, err
 	}
-	ui.stop_test()
+	ui.stopTest()
 	ui.generation++
 	if ui.session != nil {
 		ui.session.Close()
@@ -109,7 +109,7 @@ func (ui *internalUI) close() {
 	if !ui.active {
 		return
 	}
-	ui.stop_test()
+	ui.stopTest()
 	if ui.tutorial != nil {
 		if err := ui.keys.Capture(false); err != nil {
 			slog.Error("release tutorial capture", "error", err, "at", time.Now())
@@ -182,10 +182,10 @@ func (ui *internalUI) update(update uiUpdate) {
 	}
 }
 
-func (ui *internalUI) configure_session(session *interaction.Session) {
+func (ui *internalUI) configureSession(session *interaction.Session) {
 	if ui.gridSettings != nil {
 		settings := ui.gridSettings()
-		session.Configure_grid(settings.AnnounceGridCoordinates, settings.AnnounceItemPosition)
+		session.ConfigureGrid(settings.AnnounceGridCoordinates, settings.AnnounceItemPosition)
 	}
 }
 
@@ -201,7 +201,7 @@ func (ui *internalUI) handle(key interaction.Key) {
 	if ui.session == nil {
 		return
 	} // Loading or saving still owns every key.
-	ui.configure_session(ui.session)
+	ui.configureSession(ui.session)
 	result := ui.session.Handle(key)
 	if result.Paste {
 		text, ok := "", false

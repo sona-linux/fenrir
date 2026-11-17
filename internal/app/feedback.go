@@ -38,7 +38,7 @@ func (a *application) present(text string, cue presentation.Cue) {
 	}
 }
 
-func (a *application) present_speech_state() {
+func (a *application) presentSpeechState() {
 	if a.muted {
 		a.play(presentation.SpeechOff)
 	} else {
@@ -46,20 +46,20 @@ func (a *application) present_speech_state() {
 	}
 }
 
-func (a *application) present_indentation(message presentation.Message) {
+func (a *application) presentIndentation(message presentation.Message) {
 	if a.temporarySilence || a.muted {
 		return
 	}
 	accepted := false
 	if message.Indentation != nil && a.settings.live.Presentation.Sound.Enabled && a.settings.live.Presentation.Sound.Volume > 0 && a.cues != nil {
-		accepted = a.cues.Play_indentation(message.Indentation.Level)
+		accepted = a.cues.PlayIndentation(message.Indentation.Level)
 	}
 	if !accepted || message.Indentation.Speech {
 		a.voice.Say(message.Text)
 	}
 }
 
-func (a *application) present_attributes(message presentation.Message) {
+func (a *application) presentAttributes(message presentation.Message) {
 	if a.temporarySilence || a.muted {
 		return
 	}
@@ -69,22 +69,22 @@ func (a *application) present_attributes(message presentation.Message) {
 	}
 }
 
-func (a *application) play_progress() {
+func (a *application) playProgress() {
 	if a.ui.active {
-		a.engine.Reset_progress()
+		a.engine.ResetProgress()
 	}
 	if a.cues != nil {
 		if a.ui.active {
-			a.cues.Clear_progress()
-		} else if !a.engine.Progress_active() {
+			a.cues.ClearProgress()
+		} else if !a.engine.ProgressActive() {
 			// A passive redraw can reset detection halfway through a beep.
 			// Discard stale waiting tones, but let the current one finish.
-			a.cues.Discard_progress()
+			a.cues.DiscardProgress()
 		}
 	}
 	if !a.ui.active && a.settings.live.Presentation.Sound.Enabled && a.cues != nil {
-		if value, ok := a.engine.Next_progress(time.Now()); ok {
-			if a.cues.Play_progress(value) {
+		if value, ok := a.engine.NextProgress(time.Now()); ok {
+			if a.cues.PlayProgress(value) {
 				diagnostic.Record("progress tone", "percentage", value)
 			}
 		}

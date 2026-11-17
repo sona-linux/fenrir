@@ -18,9 +18,9 @@ type Discovery struct {
 	Err     error
 }
 
-// Discover_choices runs only in a worker, never on the input loop.
-func Discover_choices(settings config.Settings) Discovery {
-	driver, err := speech.Find_driver(settings.Presentation.Speech.Driver)
+// DiscoverChoices runs only in a worker, never on the input loop.
+func DiscoverChoices(settings config.Settings) Discovery {
+	driver, err := speech.FindDriver(settings.Presentation.Speech.Driver)
 	if err == nil {
 		err = driver.Availability()
 	}
@@ -46,7 +46,7 @@ func (d Discovery) Choices(settings config.Settings) Choices {
 	for _, module := range d.Catalog.Modules {
 		modules = append(modules, config.Choice{ID: module, Label: module})
 	}
-	result["presentation.speech.module"] = preserve_choice(modules, selected.Module, d.Err)
+	result["presentation.speech.module"] = preserveChoice(modules, selected.Module, d.Err)
 	voices := d.Catalog.Voices[selected.Module]
 	err := d.Err
 	if moduleErr := d.Catalog.Errors[selected.Module]; moduleErr != nil {
@@ -60,10 +60,10 @@ func (d Discovery) Choices(settings config.Settings) Choices {
 			seen[voice.Language] = true
 		}
 	}
-	result["presentation.speech.language"] = preserve_choice(languages, selected.Language, err)
+	result["presentation.speech.language"] = preserveChoice(languages, selected.Language, err)
 	filtered := voices
 	if selected.Language != "" {
-		filtered = speech.Language_voices(voices, selected.Language)
+		filtered = speech.LanguageVoices(voices, selected.Language)
 	} else {
 		espeak := strings.Contains(strings.ToLower(selected.Module), "espeak")
 		if selected.Module == "" {
@@ -75,7 +75,7 @@ func (d Discovery) Choices(settings config.Settings) Choices {
 			}
 		}
 		if espeak {
-			filtered = speech.Language_voices(voices, "")
+			filtered = speech.LanguageVoices(voices, "")
 		}
 	}
 	voiceChoices := []config.Choice{{ID: "", Label: "default"}}
@@ -88,11 +88,11 @@ func (d Discovery) Choices(settings config.Settings) Choices {
 			voiceChoices = append(voiceChoices, config.Choice{ID: voice.Name, Label: voice.Name})
 		}
 	}
-	result["presentation.speech.voice"] = preserve_choice(voiceChoices, selected.Voice, err)
+	result["presentation.speech.voice"] = preserveChoice(voiceChoices, selected.Voice, err)
 	return result
 }
 
-func preserve_choice(choices []config.Choice, saved string, err error) []config.Choice {
+func preserveChoice(choices []config.Choice, saved string, err error) []config.Choice {
 	if err != nil {
 		choices[0].Unavailable = err.Error()
 	}
@@ -106,10 +106,10 @@ func preserve_choice(choices []config.Choice, saved string, err error) []config.
 	return append(choices, config.Choice{ID: saved, Label: saved, Unavailable: reason})
 }
 
-// Refresh_speech updates driver visibility and dependent choices. Driver changes
+// RefreshSpeech updates driver visibility and dependent choices. Driver changes
 // keep hidden edits; module/language changes clear their dependent selections.
 // The result tells the host when a different driver's catalog may be needed.
-func (d Discovery) Refresh_speech(session *interaction.Session, previous *config.Settings) bool {
+func (d Discovery) RefreshSpeech(session *interaction.Session, previous *config.Settings) bool {
 	next := *previous
 	values := session.Values()
 	for path, target := range map[string]*string{
@@ -132,11 +132,11 @@ func (d Discovery) Refresh_speech(session *interaction.Session, previous *config
 	driverChanged := next.Presentation.Speech.Driver != previous.Presentation.Speech.Driver
 	*previous = next
 	if driverChanged {
-		driver, _ := speech.Find_driver(next.Presentation.Speech.Driver)
-		session.Set_hidden("presentation", "speech.test", !driver.Hardware)
+		driver, _ := speech.FindDriver(next.Presentation.Speech.Driver)
+		session.SetHidden("presentation", "speech.test", !driver.Hardware)
 		for _, definition := range config.Definitions() {
 			if definition.SpeechCapability != "" {
-				session.Set_hidden("presentation", strings.TrimPrefix(definition.Path, "presentation."), !definition.Available(next))
+				session.SetHidden("presentation", strings.TrimPrefix(definition.Path, "presentation."), !definition.Available(next))
 			}
 		}
 		// Keep each backend's hidden selections intact while another driver is
@@ -152,27 +152,27 @@ func (d Discovery) Refresh_speech(session *interaction.Session, previous *config
 	next.Presentation.Speech.Voice = ""
 	choices := d.Choices(next)
 	if moduleChanged {
-		session.Replace_choices("presentation", "speech.language", interaction_choices(choices["presentation.speech.language"]), "")
+		session.ReplaceChoices("presentation", "speech.language", interactionChoices(choices["presentation.speech.language"]), "")
 	}
-	session.Replace_choices("presentation", "speech.voice", interaction_choices(choices["presentation.speech.voice"]), "")
+	session.ReplaceChoices("presentation", "speech.voice", interactionChoices(choices["presentation.speech.voice"]), "")
 	*previous = next
 	return false
 }
 
-// Refresh_catalog applies a worker result to the current selector draft. It
+// RefreshCatalog applies a worker result to the current selector draft. It
 // never moves focus or resets a selection made while discovery was pending.
-func (d Discovery) Refresh_catalog(session *interaction.Session, selected config.Settings) {
+func (d Discovery) RefreshCatalog(session *interaction.Session, selected config.Settings) {
 	choices := d.Choices(selected)
 	for path, value := range map[string]string{
 		"presentation.speech.module":   selected.Presentation.Speech.Module,
 		"presentation.speech.language": selected.Presentation.Speech.Language,
 		"presentation.speech.voice":    selected.Presentation.Speech.Voice,
 	} {
-		session.Replace_choices("presentation", strings.TrimPrefix(path, "presentation."), interaction_choices(choices[path]), value)
+		session.ReplaceChoices("presentation", strings.TrimPrefix(path, "presentation."), interactionChoices(choices[path]), value)
 	}
 }
 
-func interaction_choices(choices []config.Choice) []interaction.Choice {
+func interactionChoices(choices []config.Choice) []interaction.Choice {
 	result := make([]interaction.Choice, 0, len(choices))
 	for _, choice := range choices {
 		result = append(result, interaction.Choice{ID: choice.ID, Label: choice.Label, Unavailable: choice.Unavailable})

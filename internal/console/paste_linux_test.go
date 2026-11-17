@@ -52,7 +52,7 @@ func TestConsolePasteRejectsChangedTargetAndFailedInjection(t *testing.T) {
 	if err := source.Paste(context.Background(), "text", 2); err == nil {
 		t.Fatal("failed TIOCSTI reported success")
 	}
-	source.Configure_ignored_vts([]int{2})
+	source.ConfigureIgnoredVts([]int{2})
 	if err := source.Paste(context.Background(), "text", 2); err == nil || !strings.Contains(err.Error(), "active VT changed") {
 		t.Fatal("paste attempted injection into ignored VT", err)
 	}
@@ -60,7 +60,7 @@ func TestConsolePasteRejectsChangedTargetAndFailedInjection(t *testing.T) {
 	if err != nil || len(data) != 0 {
 		t.Fatal("paste wrote to terminal output", data, err)
 	}
-	source.Configure_ignored_vts(nil)
+	source.ConfigureIgnoredVts(nil)
 	source.usage = func(string) (uint16, error) { return 3, nil }
 	source.state = func(string) (bool, bool, bool, error) {
 		t.Fatal("paste queried unused target")

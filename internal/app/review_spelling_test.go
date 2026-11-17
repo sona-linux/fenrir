@@ -33,7 +33,7 @@ func TestSpellingPreservesRunesAndNamesWithoutDoubleProcessing(t *testing.T) {
 				echo := &echoSpeaker{Speaker: voice, settings: &settings, punctuation: processor, punctuationLevel: level,
 					play: func(presentation.Cue) bool { beeps++; return true }}
 				const source = "A book!?É界🙂\t"
-				echo.say_spelling(presentation.Spelling{Text: source, Phonetic: true})
+				echo.saySpelling(presentation.Spelling{Text: source, Phonetic: true})
 				prefix := ""
 				if settings.Reading.SayCapForCapitals {
 					prefix = "cap "
@@ -43,7 +43,7 @@ func TestSpellingPreservesRunesAndNamesWithoutDoubleProcessing(t *testing.T) {
 					t.Fatal(profile, level, choices, got, voice.pitches, beeps)
 				}
 				voice.messages = nil
-				echo.say_spelling(presentation.Spelling{Text: source})
+				echo.saySpelling(presentation.Spelling{Text: source})
 				want[0], want[2], want[3], want[4], want[5] = prefix+"A", "b", "o", "o", "k"
 				if got := strings.Join(voice.messages, "|"); got != strings.Join(want, "|") {
 					t.Fatal(profile, level, got)

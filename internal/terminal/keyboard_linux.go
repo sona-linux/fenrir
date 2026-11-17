@@ -40,11 +40,11 @@ type Keyboard struct{ session *Session }
 
 func (k *Keyboard) Events() <-chan error { return k.session.inputEvents }
 func (k *Keyboard) Scan() error          { return nil }
-func (k *Keyboard) Pass_next()           { k.session.router.Pass_next() }
+func (k *Keyboard) PassNext()            { k.session.router.PassNext() }
 func (k *Keyboard) Capture(enabled bool) error {
 	s := k.session
 	if enabled && !s.grabbed {
-		status, err := s.capture_keyboard()
+		status, err := s.captureKeyboard()
 		if err != nil {
 			return err
 		}
@@ -72,19 +72,19 @@ func (k *Keyboard) Close() error {
 	return nil
 }
 
-// Update_modifiers applies only between complete chords and outside modal capture.
+// UpdateModifiers applies only between complete chords and outside modal capture.
 // The native transaction retains the previous grabs if any new grab is refused.
-func (k *Keyboard) Update_modifiers(fenrirKeys, scriptKeys []string) (bool, error) {
+func (k *Keyboard) UpdateModifiers(fenrirKeys, scriptKeys []string) (bool, error) {
 	s := k.session
 	if s.router.Captured() || s.grabbed || s.captureBlocked || len(s.held) != 0 || len(s.replayed) != 0 {
 		return false, nil
 	}
 	candidate := s.router
-	if err := candidate.Configure_modifiers(fenrirKeys, scriptKeys); err != nil {
+	if err := candidate.ConfigureModifiers(fenrirKeys, scriptKeys); err != nil {
 		return false, err
 	}
 	var keys []C.int
-	for _, key := range append(candidate.Reader_keys(), candidate.Script_keys()...) {
+	for _, key := range append(candidate.ReaderKeys(), candidate.ScriptKeys()...) {
 		keys = append(keys, C.int(key))
 	}
 	var keyPointer *C.int
@@ -92,7 +92,7 @@ func (k *Keyboard) Update_modifiers(fenrirKeys, scriptKeys []string) (bool, erro
 		keyPointer = &keys[0]
 	}
 	status := C.terminal_x_update_keys(s.x, keyPointer, C.int(len(keys)))
-	if err := native_error(status); err != nil {
+	if err := nativeError(status); err != nil {
 		return false, fmt.Errorf("update X11 modifier keys: %w", err)
 	}
 	if status != 0 {
@@ -102,11 +102,11 @@ func (k *Keyboard) Update_modifiers(fenrirKeys, scriptKeys []string) (bool, erro
 	return true, nil
 }
 
-// capture_keyboard treats desktop/focus contention as a refused chord, not a
+// captureKeyboard treats desktop/focus contention as a refused chord, not a
 // terminal-session failure. Keep modal intent while discarding stale key state.
-func (s *Session) capture_keyboard() (int, error) {
+func (s *Session) captureKeyboard() (int, error) {
 	status := C.terminal_x_consume(s.x)
-	if err := native_error(status); err != nil {
+	if err := nativeError(status); err != nil {
 		return 0, fmt.Errorf("acquire X11 terminal keyboard: %w", err)
 	}
 	if status == 0 {
@@ -139,7 +139,7 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 		if code == 0 {
 			break
 		}
-		if err := native_error(code); err != nil {
+		if err := nativeError(code); err != nil {
 			return fmt.Errorf("X11 terminal input: %w", err)
 		}
 		if event._type != 1 {
@@ -176,7 +176,7 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 				value = 1
 			}
 			if modifier.key != key {
-				s.router.Observe_modifier(1, modifier.key, value, numLock)
+				s.router.ObserveModifier(1, modifier.key, value, numLock)
 			}
 		}
 		value := int32(event.value)
@@ -186,7 +186,7 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 			}
 		}
 		decision := s.router.Key(0, key, value, numLock, false)
-		if key == input.KeyCapsLock && s.router.Caps_modifier() {
+		if key == input.KeyCapsLock && s.router.CapsModifier() {
 			if value == 1 {
 				s.capsConsumed = !decision.Forward
 				s.capsRestore = uint32(event.state)&2 != 0
@@ -197,7 +197,7 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 				if s.capsRestore {
 					enabled = 1
 				}
-				if err := native_error(C.terminal_x_caps_lock(s.x, enabled)); err != nil {
+				if err := nativeError(C.terminal_x_caps_lock(s.x, enabled)); err != nil {
 					return err
 				}
 			}
@@ -206,14 +206,14 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 			}
 		}
 		if decision.ToggleCapsLock {
-			if err := native_error(C.terminal_x_toggle_caps(s.x)); err != nil {
+			if err := nativeError(C.terminal_x_toggle_caps(s.x)); err != nil {
 				return err
 			}
 		}
 		// Acquire before dispatch: a failed capture must not execute a command
 		// or open a form from a partial, stale chord.
 		if event.value == 1 && !decision.Forward && !s.grabbed {
-			status, err := s.capture_keyboard()
+			status, err := s.captureKeyboard()
 			if err != nil {
 				return err
 			}
@@ -254,5 +254,5 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 	if s.captureBlocked && C.terminal_x_keys_down(s.x) == 0 {
 		s.captureBlocked = false
 	}
-	return s.relay_input()
+	return s.relayInput()
 }

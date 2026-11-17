@@ -38,13 +38,13 @@ func TestPythonFilenameGrammar(t *testing.T) {
 		{"keys__-__KEY_A__+__KEY_B", []string{"KEY_A", "KEY_B", "KEY_SCRIPT"}},
 		{"media__-__KEY_PLAYPAUSE", []string{"KEY_PLAYPAUSE", "KEY_SCRIPT"}},
 	} {
-		script, ok := Parse_filename(fixture.name)
+		script, ok := ParseFilename(fixture.name)
 		if !ok || !reflect.DeepEqual(script.Keys, fixture.keys) {
 			t.Fatal(fixture.name, script, ok)
 		}
 	}
 	for _, name := range []string{"__hidden__-__KEY_A.sh", ".hidden__-__KEY_A", "bad__-__KEY_A__-__KEY_B", "bad__-__KEY_NO_SUCH_KEY", "bad__-__KEY_A__+__", "unbound.sh"} {
-		if _, ok := Parse_filename(name); ok {
+		if _, ok := ParseFilename(name); ok {
 			t.Fatal("accepted invalid filename", name)
 		}
 	}
@@ -77,7 +77,7 @@ func TestPythonDiscoveryPrecedenceVariantsAndConflicts(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(local, "directory__-__KEY_F.sh"), 0700); err != nil {
 		t.Fatal(err)
 	}
-	result, problems := Discover([]string{filepath.Join(root, "missing"), local, system}, map[string]bool{input.Script_chord([]string{"KEY_D", "KEY_SCRIPT"}): true})
+	result, problems := Discover([]string{filepath.Join(root, "missing"), local, system}, map[string]bool{input.ScriptChord([]string{"KEY_D", "KEY_SCRIPT"}): true})
 	if len(problems) != 0 {
 		t.Fatal(problems)
 	}

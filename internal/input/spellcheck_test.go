@@ -10,12 +10,12 @@ import (
 
 func TestSpellcheckChordCaptureReleaseAndHeldDelete(t *testing.T) {
 	for _, layout := range []string{"desktop", "laptop"} {
-		bindings, _, err := Load_bindings([]string{"../../config/keyboard/" + layout + ".toml"})
+		bindings, _, err := LoadBindings([]string{"../../config/keyboard/" + layout + ".toml"})
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, releases := range [][]uint16{{KeyInsert, 31}, {31, KeyInsert}} {
-			router, err := New_router(bindings)
+			router, err := NewRouter(bindings)
 			if err != nil {
 				t.Fatal(err)
 			}

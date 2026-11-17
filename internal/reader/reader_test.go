@@ -42,10 +42,10 @@ func fixture(lines ...string) screen.Snapshot {
 func TestAutomaticTypingDeletionCursorAndScroll(t *testing.T) {
 	before, after := fixture("$ ", ""), fixture("$ a", "")
 	before.X, after.X = 2, 3
-	if got := changes(before, after, true); !reflect.DeepEqual(got, []presentation.Message{presentation.Character_message('a')}) {
+	if got := changes(before, after, true); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('a')}) {
 		t.Fatal(got)
 	}
-	if got := changes(after, before, true); !reflect.DeepEqual(got, []presentation.Message{presentation.Character_message('a')}) {
+	if got := changes(after, before, true); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('a')}) {
 		t.Fatal(got)
 	}
 	before, after = fixture("first", "second", "third"), fixture("second", "third", "fourth")
@@ -81,21 +81,21 @@ func TestReviewSurvivesStationaryUpdatesAndExitsOnCursorMovement(t *testing.T) {
 		t.Fatal("stationary application cursor reset review", got)
 	}
 	next := fixture("alpha", "omega!")
-	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{presentation.Character_message('!')}) {
+	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('!')}) {
 		t.Fatal("review suppressed new output", got)
 	}
 	if !r.review.Active() {
 		t.Fatal("text change without cursor movement left review")
 	}
 	next.Y = 1
-	r.Note_input(true, false, false)
+	r.NoteInput(true, false, false)
 	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{{Text: "omega!"}}) || r.review.Active() {
 		t.Fatal("vertical cursor movement did not restore line feedback", got)
 	}
 	r.Command(command.CurrentLine)
 	next.X = 1
-	r.Note_input(true, false, false)
-	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{presentation.Character_message('m')}) || r.review.Active() {
+	r.NoteInput(true, false, false)
+	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('m')}) || r.review.Active() {
 		t.Fatal("horizontal cursor movement did not restore character feedback", got)
 	}
 }
@@ -108,7 +108,7 @@ func TestCursorMovementLeavesReviewWithFeedbackDisabled(t *testing.T) {
 		r.Update(s)
 		r.Command(command.CurrentLine)
 		s.Y = 1
-		r.Note_input(true, false, false)
+		r.NoteInput(true, false, false)
 		if got := r.Update(s); len(got) != 0 || r.review.Active() {
 			t.Fatal("disabled feedback changed review exit behavior", options, got, r.review.Active())
 		}
@@ -127,10 +127,10 @@ func TestCursorMovementPreservesReviewWithoutRecentApplicationInput(t *testing.T
 			r.Command(command.CurrentLine)
 			switch testCase {
 			case "reader command":
-				r.Note_input(true, false, false)
-				r.Note_input(false, false, false) // A reader paste is not application input.
+				r.NoteInput(true, false, false)
+				r.NoteInput(false, false, false) // A reader paste is not application input.
 			case "expired input":
-				r.Note_input(true, false, false)
+				r.NoteInput(true, false, false)
 				r.applicationInputAt = time.Now().Add(-time.Second)
 			}
 			s.Y = 1
@@ -189,7 +189,7 @@ func TestReadingSettingsPreserveReviewAndNewOutput(t *testing.T) {
 	}
 	changed := fixture("alpha", "omega!")
 	changed.Y = 1
-	if got := r.Update(changed); !reflect.DeepEqual(got, []presentation.Message{presentation.Character_message('!')}) {
+	if got := r.Update(changed); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('!')}) {
 		t.Fatal("cursor echo setting suppressed new output", got)
 	}
 }
@@ -210,7 +210,7 @@ func TestBackspaceSpeaksRemovedTextWithoutDeletedLabel(t *testing.T) {
 			before.X, after.X = 2+len([]rune(testCase.text)), 2
 			want := []presentation.Message{{Text: testCase.want}}
 			if chars := []rune(testCase.text); len(chars) == 1 {
-				want = []presentation.Message{presentation.Character_message(chars[0])}
+				want = []presentation.Message{presentation.CharacterMessage(chars[0])}
 			}
 			if got := changes(before, after, true); !reflect.DeepEqual(got, want) {
 				t.Fatalf("got %v, want %q", got, testCase.want)
@@ -238,7 +238,7 @@ func TestScrollWithBlankAndUnicodeWhitespaceRows(t *testing.T) {
 	}
 	before, after := fixture("a", "", ""), fixture("", "", "")
 	before.X = 1
-	if got := changes(before, after, true); !reflect.DeepEqual(got, []presentation.Message{presentation.Character_message('a')}) {
+	if got := changes(before, after, true); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('a')}) {
 		t.Fatalf("deleting last character on blank screen: %v", got)
 	}
 }

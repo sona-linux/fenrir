@@ -20,7 +20,7 @@ import (
 func TestNinjamOverrideTerminalPresentation(t *testing.T) {
 	for _, monochrome := range []bool{false, true} {
 		t.Run(fmt.Sprint(monochrome), func(t *testing.T) {
-			e, err := new_emulator(24, 100)
+			e, err := newEmulator(24, 100)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -49,7 +49,7 @@ func TestNinjamOverrideTerminalPresentation(t *testing.T) {
 				e.feed([]byte("\x1b[17;1HCHAT\x1b[20;1H<Username> old\x1b[21;1H" + chat + "\x1b[23;1H#####\x1b[24;1H[QUIT NINJAM] : fixture.invalid : 120.0BPM 16BPI\x1b[24;1H"))
 				s := e.snapshot(true, false)
 				var result []string
-				for _, message := range r.Update_application(s, a.Observe(s)) {
+				for _, message := range r.UpdateApplication(s, a.Observe(s)) {
 					if message.Text != "" {
 						result = append(result, message.Text)
 					}
@@ -60,7 +60,7 @@ func TestNinjamOverrideTerminalPresentation(t *testing.T) {
 				t.Fatal(got)
 			}
 			r.Command(command.CurrentLine)
-			r.Note_input(true, false, false)
+			r.NoteInput(true, false, false)
 			if got := paint(1, "0.0dB center", "<Username> new"); !slices.Equal(got, []string{"Master Volume and pan 0.0dB center", "<Username> new"}) {
 				t.Fatal(got)
 			}

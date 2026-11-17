@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-func (r *Reader) Configure_attributes(mode, format string) {
+func (r *Reader) ConfigureAttributes(mode, format string) {
 	// Configuration is the saved/quick-menu choice. Reapplying unchanged
 	// settings must not overwrite the shortcut's temporary session state.
 	if mode != r.attributeConfigured {
@@ -21,10 +21,10 @@ func (r *Reader) Configure_attributes(mode, format string) {
 		}
 	}
 	r.attributeFormat = format
-	r.review.Configure_attributes(format)
+	r.review.ConfigureAttributes(format)
 }
 
-func (r *Reader) toggle_attributes() string {
+func (r *Reader) toggleAttributes() string {
 	if r.attributeMode == "" || r.attributeMode == "none" {
 		r.attributeMode = r.attributeResumeMode
 		if r.attributeMode == "" {
@@ -36,7 +36,7 @@ func (r *Reader) toggle_attributes() string {
 	return i18n.T("announcement of attributes disabled")
 }
 
-func (r *Reader) attribute_feedback(announce bool) *presentation.Message {
+func (r *Reader) attributeFeedback(announce bool) *presentation.Message {
 	attribute, valid := r.review.Attribute()
 	if !valid {
 		r.attributeKnown = false
@@ -52,7 +52,7 @@ func (r *Reader) attribute_feedback(announce bool) *presentation.Message {
 	if attribute.Default() && r.attributeMode == "beeps" {
 		return nil
 	}
-	message := presentation.Attribute_message(attribute, r.attributeMode, r.attributeFormat)
+	message := presentation.AttributeMessage(attribute, r.attributeMode, r.attributeFormat)
 	if attribute.Default() {
 		message.Cue = ""
 	}
@@ -62,13 +62,13 @@ func (r *Reader) attribute_feedback(announce bool) *presentation.Message {
 	return &message
 }
 
-func (r *Reader) automatic_attributes(previous, next screen.Snapshot, switched bool) *presentation.Message {
+func (r *Reader) automaticAttributes(previous, next screen.Snapshot, switched bool) *presentation.Message {
 	if switched {
 		r.attributeKnown = false
 	}
-	announce := !switched && next.Active && r.automatic && r.cursorEcho && r.trackingMode == "cursor" && !r.review.Active() && r.region_state().allows(next.X, next.Y, next.Cols, true, true)
+	announce := !switched && next.Active && r.automatic && r.cursorEcho && r.trackingMode == "cursor" && !r.review.Active() && r.regionState().allows(next.X, next.Y, next.Cols, true, true)
 	if announce && (previous.X != next.X || previous.Y != next.Y) {
 		announce = !r.applicationInputAt.IsZero() && time.Since(r.applicationInputAt) < 300*time.Millisecond
 	}
-	return r.attribute_feedback(announce)
+	return r.attributeFeedback(announce)
 }

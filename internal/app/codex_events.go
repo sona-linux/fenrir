@@ -11,7 +11,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides/codex"
 )
 
-func (a *application) codex_event(text string) string {
+func (a *application) codexEvent(text string) string {
 	kind, payload, _ := strings.Cut(text, " ")
 	if kind != "CODEX" {
 		return "Unsupported application event"

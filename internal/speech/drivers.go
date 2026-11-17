@@ -21,6 +21,7 @@ import (
 	"context"
 	"fmt"
 
+	"git.stormux.org/storm/screenreader-common/hardware/transport"
 	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 )
 
@@ -50,12 +51,12 @@ var drivers = append([]Driver{{
 	Open: func(options Options) (Transport, error) {
 		return Open(options)
 	},
-	Modules: discover_modules,
+	Modules: discoverModules,
 	Catalog: Discover,
-	Voices:  discover_voices,
-}}, hardware_drivers()...)
+	Voices:  discoverVoices,
+}}, hardwareDrivers()...)
 
-func hardware_drivers() []Driver {
+func hardwareDrivers() []Driver {
 	var result []Driver
 	for _, entry := range []struct{ id, label string }{
 		{"dectalk", "DECtalk"}, {"dectalk-usb", "DECtalk USB"},
@@ -64,10 +65,10 @@ func hardware_drivers() []Driver {
 		driver := Driver{ID: entry.id, Label: entry.label,
 			Serial:   entry.id != "dectalk-usb",
 			Hardware: true,
-			Open:     func(options Options) (Transport, error) { return open_hardware(entry.id, options) },
+			Open:     func(options Options) (Transport, error) { return openHardware(entry.id, options) },
 		}
 		if entry.id == "dectalk-usb" {
-			driver.Check = usb_available
+			driver.Check = transport.USBAvailable
 		}
 		result = append(result, driver)
 	}
@@ -78,7 +79,7 @@ func hardware_drivers() []Driver {
 // settings validation, UI choices, discovery and startup from the same entry.
 func Drivers() []Driver { return append([]Driver(nil), drivers...) }
 
-func Find_driver(id string) (Driver, error) {
+func FindDriver(id string) (Driver, error) {
 	for _, driver := range drivers {
 		if driver.ID == id {
 			return driver, nil
@@ -87,18 +88,18 @@ func Find_driver(id string) (Driver, error) {
 	return Driver{}, fmt.Errorf("unknown speech driver %q", id)
 }
 
-func Open_driver(id string, options Options) (Transport, error) {
-	return Open_driver_context(context.Background(), id, options)
+func OpenDriver(id string, options Options) (Transport, error) {
+	return OpenDriverContext(context.Background(), id, options)
 }
 
-// Open_driver_context bounds connection setup without binding the live client to ctx.
-func Open_driver_context(ctx context.Context, id string, options Options) (Transport, error) {
+// OpenDriverContext bounds connection setup without binding the live client to ctx.
+func OpenDriverContext(ctx context.Context, id string, options Options) (Transport, error) {
 	options.context = ctx
-	driver, err := Find_driver(id)
+	driver, err := FindDriver(id)
 	if err != nil {
 		return nil, err
 	}
-	if err := Validate_driver_options(id, options); err != nil {
+	if err := ValidateDriverOptions(id, options); err != nil {
 		return nil, err
 	}
 	if err = driver.Availability(); err != nil {
@@ -111,21 +112,21 @@ func Open_driver_context(ctx context.Context, id string, options Options) (Trans
 	return client, nil
 }
 
-// discover_modules uses a separate, bounded connection. It never changes the
+// discoverModules uses a separate, bounded connection. It never changes the
 // active speaking client or cancels speech. Only Prepare permits daemon startup.
-func discover_modules(options Options) ([]string, error) {
-	wire, err := connect_options(options)
+func discoverModules(options Options) ([]string, error) {
+	wire, err := connectOptions(options)
 	if err != nil {
 		return nil, err
 	}
 	defer wire.Close()
-	modules, err := wire.Command(option_context(options), "LIST OUTPUT_MODULES")
+	modules, err := wire.Command(optionContext(options), "LIST OUTPUT_MODULES")
 	if err != nil {
 		return nil, err
 	}
 	seen := map[string]bool{}
 	for _, module := range modules {
-		if !valid_module(module) || module == "" || seen[module] {
+		if !validModule(module) || module == "" || seen[module] {
 			return nil, fmt.Errorf("invalid Speech Dispatcher module list")
 		}
 		seen[module] = true
@@ -133,4 +134,4 @@ func discover_modules(options Options) ([]string, error) {
 	return modules, nil
 }
 
-func valid_module(module string) bool { return sd.ValidModule(module) }
+func validModule(module string) bool { return sd.ValidModule(module) }

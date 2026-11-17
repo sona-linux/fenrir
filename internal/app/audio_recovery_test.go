@@ -26,7 +26,7 @@ type unavailableSpeech struct {
 
 func (f *unavailableSpeech) Say(string) error                  { return io.EOF }
 func (f *unavailableSpeech) Configure(speech.Parameters) error { return nil }
-func (f *unavailableSpeech) Set_pitch(int) error               { return nil }
+func (f *unavailableSpeech) SetPitch(int) error                { return nil }
 func (f *unavailableSpeech) Cancel() error                     { return nil }
 func (f *unavailableSpeech) Close()                            {}
 func (f *unavailableSpeech) Reopen(ctx context.Context) (speech.Transport, error) {

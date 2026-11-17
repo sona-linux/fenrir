@@ -33,9 +33,9 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func open_pty(rows, cols int) (int, int, error) {
+func openPty(rows, cols int) (int, int, error) {
 	var master, slave C.int
-	err := native_error(C.terminal_pty(&master, &slave, C.int(rows), C.int(cols)))
+	err := nativeError(C.terminal_pty(&master, &slave, C.int(rows), C.int(cols)))
 	return int(master), int(slave), err
 }
 
@@ -44,7 +44,7 @@ type waitState struct {
 }
 
 // The app loop replaces stale requests before handing readiness back to watch.
-func (s *Session) arm_watch() {
+func (s *Session) armWatch() {
 	select {
 	case <-s.arm:
 	default:
@@ -75,7 +75,7 @@ func (s *Session) watch(xfd int) {
 		}
 		if code < 0 || code&2 != 0 {
 			select {
-			case s.events <- native_error(code):
+			case s.events <- nativeError(code):
 			default:
 			}
 		}
@@ -102,7 +102,7 @@ func (s *Session) Read() (screen.Snapshot, error) {
 	if _, _, _, err := s.State(); err != nil {
 		return screen.Snapshot{}, err
 	}
-	if err := s.flush_output(); err != nil {
+	if err := s.flushOutput(); err != nil {
 		return screen.Snapshot{}, err
 	}
 	var buffer [32768]byte
@@ -129,20 +129,20 @@ func (s *Session) Read() (screen.Snapshot, error) {
 		total += n
 		s.vt.feed(buffer[:n])
 		s.outputPending = append(s.outputPending, buffer[:n]...)
-		if err := s.flush_output(); err != nil {
+		if err := s.flushOutput(); err != nil {
 			return screen.Snapshot{}, err
 		}
 	}
 	snapshot := s.vt.snapshot(s.active, s.lock)
-	s.retire_paste()
+	s.retirePaste()
 	snapshot.CapsLock = s.capsLock
-	s.arm_watch()
+	s.armWatch()
 	return snapshot, nil
 }
 
-// flush_output preserves partial writes and retries after stdout becomes writable.
+// flushOutput preserves partial writes and retries after stdout becomes writable.
 // Raw nonblocking writes keep a slow terminal from holding the app event loop.
-func (s *Session) flush_output() error {
+func (s *Session) flushOutput() error {
 	for len(s.outputPending) > 0 {
 		n, err := syscall.Write(int(s.output.Fd()), s.outputPending)
 		if n > 0 {
@@ -165,9 +165,9 @@ func (s *Session) flush_output() error {
 	return nil
 }
 
-// relay_input forwards stdin and queued key bytes to the child PTY.
+// relayInput forwards stdin and queued key bytes to the child PTY.
 // The caller handles X11 key events before relaying terminal input.
-func (s *Session) relay_input() error {
+func (s *Session) relayInput() error {
 	var bytes [4096]byte
 	for total := 0; total < 65536 && len(s.pending) < 1<<20; {
 		n, err := syscall.Read(int(s.input.Fd()), bytes[:])
@@ -206,6 +206,6 @@ func (s *Session) relay_input() error {
 			return err
 		}
 	}
-	s.arm_watch()
+	s.armWatch()
 	return nil
 }

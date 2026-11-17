@@ -19,7 +19,7 @@ func TestMisspellingFeedbackIndependentChoicesAndSoundFallback(t *testing.T) {
 			settings.SpellcheckSound = choices&4 != 0
 			voice := &fakeVoice{}
 			var cues []presentation.Cue
-			present_misspelling("helo", settings, voice, func(cue presentation.Cue) bool { cues = append(cues, cue); return soundAvailable })
+			presentMisspelling("helo", settings, voice, func(cue presentation.Cue) bool { cues = append(cues, cue); return soundAvailable })
 			var want []string
 			if settings.SpellcheckReadWord {
 				want = append(want, "helo")

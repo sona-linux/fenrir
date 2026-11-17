@@ -30,7 +30,7 @@ func TestDocumentPreservesSectionOrderAndPrivateAtomicSave(t *testing.T) {
 	if err := os.WriteFile(path, []byte("version=1\n[ 'speech' ]\nrate=40\n[reading]\nautomatic=false\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	doc, err := Open_document(path, Defaults())
+	doc, err := OpenDocument(path, Defaults())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,7 +42,7 @@ func TestDocumentPreservesSectionOrderAndPrivateAtomicSave(t *testing.T) {
 	if err := doc.Save(settings); err != nil {
 		t.Fatal(err)
 	}
-	loaded, err := Open_document(path, Defaults())
+	loaded, err := OpenDocument(path, Defaults())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestDocumentRejectsExternalEditsAndInvalidSettings(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			doc, err := Open_document(path, Defaults())
+			doc, err := OpenDocument(path, Defaults())
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -99,7 +99,7 @@ func TestDocumentRejectsExternalEditsAndInvalidSettings(t *testing.T) {
 
 func TestDocumentDefaultsAndDottedTables(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.toml")
-	doc, err := Open_document(path, Defaults())
+	doc, err := OpenDocument(path, Defaults())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,14 +109,14 @@ func TestDocumentDefaultsAndDottedTables(t *testing.T) {
 	if err := os.WriteFile(path, []byte("reading.automatic=false\nspeech = {rate=30}\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	doc, err = Open_document(path, Defaults())
+	doc, err = OpenDocument(path, Defaults())
 	if err != nil || !reflect.DeepEqual(doc.Order, []string{"reading", "presentation", "presentation.speech"}) {
 		t.Fatal(doc, err)
 	}
 	if err := os.WriteFile(path, []byte(strings.Repeat("#", (1<<20)+1)), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Open_document(path, Defaults()); err == nil {
+	if _, err := OpenDocument(path, Defaults()); err == nil {
 		t.Fatal("oversize document accepted")
 	}
 }

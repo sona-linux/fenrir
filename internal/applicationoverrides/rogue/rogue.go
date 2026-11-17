@@ -52,13 +52,13 @@ func (a *Adapter) Command(id command.ID) (presentation.CommandResult, bool) {
 	if slot := slices.Index(ids, id); slot >= 0 {
 		regions := a.regions
 		if len(regions) == 0 {
-			regions = region_names()
+			regions = regionNames()
 		}
 		return presentation.CommandResult{Text: regions[slot].Read()}, true
 	}
 	if id == command.ListReadingRegions {
 		var entries []string
-		for slot, region := range region_names() {
+		for slot, region := range regionNames() {
 			entries = append(entries, i18n.Format("Live region {0}: {1}", strconv.Itoa(slot+1), region.Name))
 		}
 		return presentation.CommandResult{Text: strings.Join(entries, ". ")}, true
@@ -66,7 +66,7 @@ func (a *Adapter) Command(id command.ID) (presentation.CommandResult, bool) {
 	return presentation.CommandResult{}, false
 }
 
-func region_names() []applicationoverrides.Region {
+func regionNames() []applicationoverrides.Region {
 	return []applicationoverrides.Region{
 		{Name: i18n.T("Health")}, {Name: i18n.T("Status")},
 		{Name: i18n.T("Latest message")}, {Name: i18n.T("Surroundings")},
@@ -89,12 +89,12 @@ func (a *Adapter) Observe(next screen.Snapshot) applicationoverrides.Frame {
 	options := strings.Contains(next.Text(0), `Terse output ("terse"):`) && strings.Contains(string(next.Cells), `Inventory style ("inven"):`)
 	page := strings.Contains(string(next.Cells), "--Press space to continue--")
 	if options || page && (stable || stats != nil) {
-		a.regions = region_names()
+		a.regions = regionNames()
 		a.regions[2].Text = a.latest
 		a.previous, a.dialog = next, true
 		return applicationoverrides.Frame{Recognized: true, Regions: slices.Clone(a.regions)}
 	}
-	x, y, found := player_position(next)
+	x, y, found := playerPosition(next)
 	if stats == nil || !found {
 		a.Reset()
 		return applicationoverrides.Frame{}
@@ -111,22 +111,22 @@ func (a *Adapter) Observe(next screen.Snapshot) applicationoverrides.Frame {
 	// A visible clear permits the same message to be announced on a later turn.
 	// Messages replaced between captures cannot be recovered from screenshots.
 	a.message = message
-	regions := region_names()
+	regions := regionNames()
 	regions[0].Text = i18n.Format("{0} of {1}", stats[3], stats[4])
 	regions[1].Text = strings.TrimSpace(next.Text(23))
 	regions[2].Text = a.latest
 	regions[3].Text = surroundings(next, x, y)
-	entities := visible_entities(next)
+	entities := visibleEntities(next)
 	var monsters, objects []string
 	for _, item := range entities {
 		text := describe(item, x, y)
-		if is_monster(item.glyph) {
+		if isMonster(item.glyph) {
 			monsters = append(monsters, text)
 		} else {
 			objects = append(objects, text)
 		}
 	}
-	regions[4].Text, regions[5].Text = join_entities(monsters), join_entities(objects)
+	regions[4].Text, regions[5].Text = joinEntities(monsters), joinEntities(objects)
 	if !stable || len(a.stats) == 0 {
 		frame.Updates = append(frame.Updates, presentation.Message{Text: regions[0].Read()})
 		if stats[10] != "" {
@@ -160,16 +160,16 @@ func (a *Adapter) Observe(next screen.Snapshot) applicationoverrides.Frame {
 	if stable && !a.dialog && len(a.stats) != 0 && stats[1] == a.stats[1] {
 		counts := map[rune]int{}
 		for _, item := range a.entities {
-			if is_monster(item.glyph) {
+			if isMonster(item.glyph) {
 				counts[item.glyph]++
 			}
 		}
 		for _, item := range entities {
-			if is_monster(item.glyph) && counts[item.glyph] > 0 {
+			if isMonster(item.glyph) && counts[item.glyph] > 0 {
 				counts[item.glyph]--
 				continue
 			}
-			if !is_monster(item.glyph) && slices.Contains(a.entities, item) {
+			if !isMonster(item.glyph) && slices.Contains(a.entities, item) {
 				continue
 			}
 			frame.Updates = append(frame.Updates, presentation.Message{Text: describe(item, x, y)})
@@ -181,7 +181,7 @@ func (a *Adapter) Observe(next screen.Snapshot) applicationoverrides.Frame {
 	return frame
 }
 
-func player_position(s screen.Snapshot) (int, int, bool) {
+func playerPosition(s screen.Snapshot) (int, int, bool) {
 	x, y := -1, -1
 	for row := 1; row <= mapBottom; row++ {
 		for col, glyph := range s.Line(row)[:80] {
@@ -196,13 +196,13 @@ func player_position(s screen.Snapshot) (int, int, bool) {
 	return x, y, x >= 0
 }
 
-func is_monster(glyph rune) bool { return glyph >= 'A' && glyph <= 'Z' }
+func isMonster(glyph rune) bool { return glyph >= 'A' && glyph <= 'Z' }
 
-func visible_entities(s screen.Snapshot) []entity {
+func visibleEntities(s screen.Snapshot) []entity {
 	var result []entity
 	for y := 1; y <= mapBottom; y++ {
 		for x, glyph := range s.Line(y)[:80] {
-			if is_monster(glyph) || strings.ContainsRune("+^%*!?$:)],=/", glyph) {
+			if isMonster(glyph) || strings.ContainsRune("+^%*!?$:)],=/", glyph) {
 				result = append(result, entity{x, y, glyph})
 			}
 		}
@@ -210,7 +210,7 @@ func visible_entities(s screen.Snapshot) []entity {
 	return result
 }
 
-func join_entities(items []string) string {
+func joinEntities(items []string) string {
 	if len(items) == 0 {
 		return i18n.T("None visible")
 	}
@@ -243,12 +243,12 @@ func describe(item entity, x, y int) string {
 	if item.x > x {
 		offsets = append(offsets, i18n.Format("east {0}", strconv.Itoa(item.x-x)))
 	}
-	return i18n.Format("{0}, {1}", glyph_name(item.glyph), strings.Join(offsets, ", "))
+	return i18n.Format("{0}, {1}", glyphName(item.glyph), strings.Join(offsets, ", "))
 }
 
-func glyph_name(glyph rune) string {
+func glyphName(glyph rune) string {
 	// These are Rogue's own English monster names, rather than Fenrir labels.
-	if is_monster(glyph) {
+	if isMonster(glyph) {
 		return []string{"aquator", "bat", "centaur", "dragon", "emu", "venus flytrap", "griffin", "hobgoblin", "ice monster", "jabberwock", "kestrel", "leprechaun", "medusa", "nymph", "orc", "phantom", "quagga", "rattlesnake", "snake", "troll", "black unicorn", "vampire", "wraith", "xeroc", "yeti", "zombie"}[glyph-'A']
 	}
 	switch glyph {

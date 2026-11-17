@@ -58,7 +58,7 @@ func TestInstalledMusicControllerWithFakePlayerctl(t *testing.T) {
 	if err := os.WriteFile(path, data, 0700); err != nil {
 		t.Fatal(err)
 	}
-	runner := New_runner(context.Background(), Limits{Workers: 1, Queue: 1, OutputBytes: 4096, Timeout: time.Second}, func(int) string { return "Username" })
+	runner := NewRunner(context.Background(), Limits{Workers: 1, Queue: 1, OutputBytes: 4096, Timeout: time.Second}, func(int) string { return "Username" })
 	defer runner.Close()
 	for _, fixture := range []struct{ key, action string }{{"z", "previous"}, {"x", "play"}, {"c", "play-pause"}, {"v", "stop"}, {"b", "next"}, {"s", "shuffle toggle"}, {"u", "metadata"}, {"minus", "volume 0.05-"}, {"equal", "volume 0.05+"}} {
 		link := filepath.Join(root, "musicplayer__-__key_shift__+__key_"+fixture.key+".sh")
@@ -69,7 +69,7 @@ func TestInstalledMusicControllerWithFakePlayerctl(t *testing.T) {
 			t.Fatal(err)
 		}
 		runner.Submit(Invocation{Script: Script{Path: link}})
-		result := receive_result(t, runner)
+		result := receiveResult(t, runner)
 		actions, err := os.ReadFile(filepath.Join(root, "actions"))
 		if err != nil || result.Err != nil || result.Stderr != "" || !strings.Contains(string(actions), fixture.action) {
 			t.Fatal(fixture, result, string(actions), err)

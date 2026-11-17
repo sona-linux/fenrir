@@ -9,9 +9,9 @@ import (
 	"git.stormux.org/storm/screenreader-common/phonetic"
 )
 
-// Phonetic_letter matches the shared spelling alphabet with Fenrir capitalization.
+// PhoneticLetter matches the shared spelling alphabet with Fenrir capitalization.
 // Other runes use the active punctuation profile's character naming instead.
-func Phonetic_letter(char rune) string {
+func PhoneticLetter(char rune) string {
 	word := phonetic.Letter(char)
 	if word == "" {
 		return ""

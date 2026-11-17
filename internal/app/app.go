@@ -45,19 +45,19 @@ type Keyboards interface {
 	Events() <-chan error
 	Poll(bool, bool, func(input.Decision)) error
 	Scan() error
-	Pass_next()
+	PassNext()
 	Capture(bool) error
-	Update_modifiers([]string, []string) (bool, error)
+	UpdateModifiers([]string, []string) (bool, error)
 	Close() error
 }
 
 type Speaker interface {
 	Say(string)
-	Say_after(string, func(context.Context))
-	Say_with_pitch(text string, pitch int)
+	SayAfter(string, func(context.Context))
+	SayWithPitch(text string, pitch int)
 	Configure(speech.Parameters)
 	Interrupt()
-	Toggle_mute() bool
+	ToggleMute() bool
 	Errors() <-chan error
 	Close()
 }
@@ -65,12 +65,12 @@ type Speaker interface {
 type SoundPlayer interface {
 	// Play reports whether the cue was accepted, so unavailable cues use speech.
 	Play(presentation.Cue) bool
-	Play_wait(context.Context, presentation.Cue) error
-	Play_progress(float64) bool
-	Play_indentation(int) bool
-	Discard_progress()
-	Clear_progress()
-	Set_volume(float64)
+	PlayWait(context.Context, presentation.Cue) error
+	PlayProgress(float64) bool
+	PlayIndentation(int) bool
+	DiscardProgress()
+	ClearProgress()
+	SetVolume(float64)
 	Errors() <-chan error
 }
 

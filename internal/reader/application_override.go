@@ -11,7 +11,7 @@ import (
 
 // Cursor feedback requires unchanged composer text. Comparing masked snapshots
 // allows simultaneous tool/status redraws outside the input field to stay quiet.
-func input_cursor_feedback(previous, next screen.Snapshot) []presentation.Message {
+func inputCursorFeedback(previous, next screen.Snapshot) []presentation.Message {
 	if !slices.Equal(previous.Cells, next.Cells) {
 		return nil
 	}
@@ -26,7 +26,7 @@ type SessionState struct {
 	regions                                                       *terminalRegions
 }
 
-func clone_regions(source *terminalRegions) *terminalRegions {
+func cloneRegions(source *terminalRegions) *terminalRegions {
 	if source == nil {
 		return nil
 	}
@@ -45,33 +45,33 @@ func clone_regions(source *terminalRegions) *terminalRegions {
 	return &result
 }
 
-func (r *Reader) Capture_session() SessionState {
-	return r.Capture_terminal_session(r.screen.Terminal)
+func (r *Reader) CaptureSession() SessionState {
+	return r.CaptureTerminalSession(r.screen.Terminal)
 }
 
-func (r *Reader) Capture_terminal_session(terminal int) SessionState {
-	return SessionState{r.automatic, r.trackingMode, r.attributeConfigured, r.attributeMode, r.attributeResumeMode, clone_regions(r.regions[terminal])}
+func (r *Reader) CaptureTerminalSession(terminal int) SessionState {
+	return SessionState{r.automatic, r.trackingMode, r.attributeConfigured, r.attributeMode, r.attributeResumeMode, cloneRegions(r.regions[terminal])}
 }
 
-func (r *Reader) Restore_session(state SessionState, terminal int) {
+func (r *Reader) RestoreSession(state SessionState, terminal int) {
 	r.automatic = state.automatic
-	r.Configure_tracking(state.mode)
+	r.ConfigureTracking(state.mode)
 	r.attributeConfigured, r.attributeMode, r.attributeResumeMode = state.attributeConfigured, state.attributeMode, state.attributeResumeMode
 	if r.regions == nil {
 		r.regions = make(map[int]*terminalRegions)
 	}
-	r.regions[terminal] = clone_regions(state.regions)
+	r.regions[terminal] = cloneRegions(state.regions)
 	r.regionRevision++
 	r.attributeKnown, r.indentKnown = false, false
-	r.Reset_progress()
+	r.ResetProgress()
 }
 
-func (r *Reader) Clear_session_regions(terminal int) {
+func (r *Reader) ClearSessionRegions(terminal int) {
 	delete(r.regions, terminal)
 	r.regionRevision++
 }
 
-func input_snapshot(snapshot screen.Snapshot, region screen.Region) screen.Snapshot {
+func inputSnapshot(snapshot screen.Snapshot, region screen.Region) screen.Snapshot {
 	snapshot.Cells = slices.Clone(snapshot.Cells)
 	for row := range snapshot.Rows {
 		for col := range snapshot.Cols {

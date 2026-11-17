@@ -19,12 +19,12 @@ import (
 
 type soundBackend interface {
 	Play(presentation.Cue) bool
-	Play_wait(context.Context, presentation.Cue) error
-	Play_progress(float64) bool
-	Play_indentation(int) bool
-	Discard_progress()
-	Clear_progress()
-	Set_volume(float64)
+	PlayWait(context.Context, presentation.Cue) error
+	PlayProgress(float64) bool
+	PlayIndentation(int) bool
+	DiscardProgress()
+	ClearProgress()
+	SetVolume(float64)
 	Errors() <-chan error
 	Finish(context.Context) error
 	Close()
@@ -45,8 +45,8 @@ type Player struct {
 	once       sync.Once
 }
 
-func Open_recovering(ctx context.Context, roots []string, options Options) *Player {
-	return new_player(ctx, options.Volume, func() (soundBackend, error) {
+func OpenRecovering(ctx context.Context, roots []string, options Options) *Player {
+	return newPlayer(ctx, options.Volume, func() (soundBackend, error) {
 		service, err := Open(roots, options)
 		if service == nil {
 			return nil, err
@@ -58,16 +58,16 @@ func Open_recovering(ctx context.Context, roots []string, options Options) *Play
 	})
 }
 
-func new_player(ctx context.Context, volume float64, open func() (soundBackend, error)) *Player {
+func newPlayer(ctx context.Context, volume float64, open func() (soundBackend, error)) *Player {
 	ctx, cancel := context.WithCancel(ctx)
 	p := &Player{cancel: cancel, done: make(chan struct{}), errors: make(chan error, 1)}
 	p.volume.Store(math.Float64bits(volume))
 	// Even a driver whose connection or stream-start call ignores cancellation
 	// cannot hold startup forever. Never retry an attempt that is still stuck.
-	backend, err := sound_attempt(ctx, open)
+	backend, err := soundAttempt(ctx, open)
 	if err == nil {
 		p.connection.Store(&soundConnection{backend})
-		backend.Set_volume(volume)
+		backend.SetVolume(volume)
 	} else {
 		slog.Warn("sound unavailable or incomplete", "reconnecting", true, "error", err, "at", time.Now())
 	}
@@ -77,7 +77,7 @@ func new_player(ctx context.Context, volume float64, open func() (soundBackend, 
 
 // A timed-out native/library call is quarantined once. A late result is closed
 // by its own worker; no further opener goroutines are started for this player.
-func sound_attempt(ctx context.Context, open func() (soundBackend, error)) (soundBackend, error) {
+func soundAttempt(ctx context.Context, open func() (soundBackend, error)) (soundBackend, error) {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	type result struct {
@@ -119,7 +119,7 @@ func (p *Player) run(ctx context.Context, open func() (soundBackend, error), ini
 			var backend soundBackend
 			err := audio.Retry(retryContext, func(ctx context.Context) error {
 				var err error
-				backend, err = sound_attempt(ctx, open)
+				backend, err = soundAttempt(ctx, open)
 				return err
 			}, func(err error) bool {
 				return !errors.Is(err, errSoundAttemptStalled) && !errors.Is(err, context.Canceled)
@@ -133,7 +133,7 @@ func (p *Player) run(ctx context.Context, open func() (soundBackend, error), ini
 			}
 			connection = &soundConnection{backend}
 			p.connection.Store(connection)
-			backend.Set_volume(math.Float64frombits(p.volume.Load()))
+			backend.SetVolume(math.Float64frombits(p.volume.Load()))
 			slog.Info("sound connection restored", "at", time.Now())
 		}
 		select {
@@ -158,43 +158,43 @@ func (p *Player) Play(cue presentation.Cue) bool {
 	return false
 }
 
-func (p *Player) Play_wait(ctx context.Context, cue presentation.Cue) error {
+func (p *Player) PlayWait(ctx context.Context, cue presentation.Cue) error {
 	if connection := p.connection.Load(); connection != nil {
-		return connection.backend.Play_wait(ctx, cue)
+		return connection.backend.PlayWait(ctx, cue)
 	}
 	return nil
 }
 
-func (p *Player) Play_progress(value float64) bool {
+func (p *Player) PlayProgress(value float64) bool {
 	if connection := p.connection.Load(); connection != nil {
-		return connection.backend.Play_progress(value)
+		return connection.backend.PlayProgress(value)
 	}
 	return false
 }
 
-func (p *Player) Play_indentation(level int) bool {
+func (p *Player) PlayIndentation(level int) bool {
 	if connection := p.connection.Load(); connection != nil {
-		return connection.backend.Play_indentation(level)
+		return connection.backend.PlayIndentation(level)
 	}
 	return false
 }
 
-func (p *Player) Discard_progress() {
+func (p *Player) DiscardProgress() {
 	if connection := p.connection.Load(); connection != nil {
-		connection.backend.Discard_progress()
+		connection.backend.DiscardProgress()
 	}
 }
 
-func (p *Player) Clear_progress() {
+func (p *Player) ClearProgress() {
 	if connection := p.connection.Load(); connection != nil {
-		connection.backend.Clear_progress()
+		connection.backend.ClearProgress()
 	}
 }
 
-func (p *Player) Set_volume(volume float64) {
+func (p *Player) SetVolume(volume float64) {
 	p.volume.Store(math.Float64bits(volume))
 	if connection := p.connection.Load(); connection != nil {
-		connection.backend.Set_volume(volume)
+		connection.backend.SetVolume(volume)
 	}
 }
 

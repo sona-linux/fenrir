@@ -70,13 +70,13 @@ func TestSpeechAddressUsedByClientAndDiscovery(t *testing.T) {
 		t.Run(network, func(t *testing.T) {
 			var server *fakeServer
 			if network == "unix" {
-				server = new_fake_server(t, false)
+				server = newFakeServer(t, false)
 			} else {
 				listener, err := net.Listen("tcp4", "127.0.0.1:0")
 				if err != nil {
 					t.Fatal(err)
 				}
-				server = new_fake_server_listener(t, false, listener)
+				server = newFakeServerListener(t, false, listener)
 			}
 			address := "unix_socket:" + server.path
 			if network == "tcp4" {
@@ -96,17 +96,17 @@ func TestSpeechAddressUsedByClientAndDiscovery(t *testing.T) {
 			if err := client.Say("connection fixture"); err != nil {
 				t.Fatal(err)
 			}
-			wait_event(t, server.events, "say:connection fixture")
+			waitEvent(t, server.events, "say:connection fixture")
 			if err := client.Cancel(); err != nil {
 				t.Fatal(err)
 			}
-			wait_event(t, server.events, "CANCEL 41")
+			waitEvent(t, server.events, "CANCEL 41")
 		})
 	}
 }
 
 func TestInvalidAddressDoesNotFallBack(t *testing.T) {
-	server := new_fake_server(t, false)
+	server := newFakeServer(t, false)
 	t.Setenv("SPEECHD_ADDRESS", "unsupported:address")
 	t.Setenv("SPEECHD_SOCKET", server.path)
 	if _, err := Open(Options{}); err == nil || !strings.Contains(err.Error(), "unsupported") {

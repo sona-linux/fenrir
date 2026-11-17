@@ -13,10 +13,10 @@ import (
 
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/datetime"
 	"git.stormux.org/storm/fenrir/internal/input"
 	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/screen"
+	"git.stormux.org/storm/screenreader-common/datetime"
 )
 
 func TestTimeDateMenuAppliesOnlyAfterSave(t *testing.T) {
@@ -78,9 +78,9 @@ func TestTimeDateMenuAppliesOnlyAfterSave(t *testing.T) {
 						formats.TimeFormat, formats.DateFormat = "24-hour-seconds-words", "full-dm"
 					}
 					for _, id := range []command.ID{command.Time, command.Date} {
-						format, value := datetime.Format_time, formats.TimeFormat
+						format, value := datetime.FormatTime, formats.TimeFormat
 						if id == command.Date {
-							format, value = datetime.Format_date, formats.DateFormat
+							format, value = datetime.FormatDate, formats.DateFormat
 						}
 						before, _ := format(value, time.Now())
 						handle(input.Decision{Command: id, Interrupt: true})

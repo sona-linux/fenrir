@@ -3,9 +3,9 @@
 
 package review
 
-func (r *Review) Spellcheck_word() string {
+func (r *Review) SpellcheckWord() string {
 	if !r.ready || r.screen.Cols <= 0 || len(r.screen.Cells) == 0 {
 		return ""
 	}
-	return r.raw_word()
+	return r.rawWord()
 }

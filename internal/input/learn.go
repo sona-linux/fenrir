@@ -18,7 +18,7 @@ type LearnKey struct {
 	Bare    bool
 }
 
-func (r *Router) learn_key(device int, key uint16, numLock bool) *LearnKey {
+func (r *Router) learnKey(device int, key uint16, numLock bool) *LearnKey {
 	pressed := &LearnKey{Code: key, Bare: r.empty()}
 	seen := map[uint16]bool{}
 	for _, held := range r.keys {
@@ -30,12 +30,12 @@ func (r *Router) learn_key(device int, key uint16, numLock bool) *LearnKey {
 		pressed.Held = append(pressed.Held, code)
 	}
 	slices.Sort(pressed.Held)
-	id, scriptChord := r.script_binding(key, numLock)
+	id, scriptChord := r.scriptBinding(key, numLock)
 	if !scriptChord {
 		id = r.binding(key, numLock)
 	}
-	if !pure_modifier(key) && !r.reader_modifier(key, numLock) {
-		id = r.multi_press(device, r.binding_chord(key, numLock), id, scriptChord)
+	if !pureModifier(key) && !r.readerModifier(key, numLock) {
+		id = r.multiPress(device, r.bindingChord(key, numLock), id, scriptChord)
 	}
 	pressed.Command = id
 	return pressed

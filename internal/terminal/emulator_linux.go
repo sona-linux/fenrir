@@ -36,8 +36,8 @@ type Emulator struct {
 	rows, cols int
 }
 
-func new_emulator(rows, cols int) (*Emulator, error) {
-	if !valid_size(rows, cols) {
+func newEmulator(rows, cols int) (*Emulator, error) {
+	if !validSize(rows, cols) {
 		return nil, fmt.Errorf("unsupported terminal geometry %dx%d", cols, rows)
 	}
 	vt := C.terminal_vterm(C.int(rows), C.int(cols))

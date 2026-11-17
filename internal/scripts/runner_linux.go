@@ -66,7 +66,7 @@ type Runner struct {
 	done       chan struct{}
 }
 
-func New_runner(ctx context.Context, limits Limits, username func(int) string) *Runner {
+func NewRunner(ctx context.Context, limits Limits, username func(int) string) *Runner {
 	ctx, cancel := context.WithCancel(ctx)
 	r := &Runner{ctx: ctx, cancel: cancel, limits: limits, username: username, jobs: make(chan Invocation, limits.Queue), results: make(chan Result, limits.Workers), active: make(map[*Invocation]context.CancelFunc), done: make(chan struct{})}
 	for range limits.Workers {

@@ -98,7 +98,7 @@ msgstr "Alienígena"
 msgid "Alien monster"
 msgstr "Monstro alienígena"
 
-#: internal/emoji/catalog.go internal/emoji/catalog.go:37
+#: screenreader-common/emoji/picker.go
 msgid "All"
 msgstr "Todos"
 
@@ -1019,11 +1019,11 @@ msgstr "Elefante"
 msgid "Elf"
 msgstr "Elfo"
 
-#: internal/emoji/catalog.go:25 internal/emoji/catalog.go:38
+#: internal/emoji/catalog.go:25
 msgid "Emoji"
 msgstr "Emoji"
 
-#: internal/command/descriptions.go:55 internal/emoji/catalog.go:15
+#: internal/command/descriptions.go:55 internal/emoji/catalog.go:13
 msgid "Emoji Menu"
 msgstr "Menu de emojis"
 
@@ -2785,7 +2785,7 @@ msgstr "Brilhos"
 msgid "Speech"
 msgstr "Fala"
 
-#: internal/speech/drivers.go:49
+#: internal/speech/drivers.go:50
 msgid "Speech Dispatcher"
 msgstr "Speech Dispatcher"
 

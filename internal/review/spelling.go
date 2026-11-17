@@ -11,10 +11,10 @@ import (
 	"git.stormux.org/storm/fenrir/internal/presentation"
 )
 
-func (r *Review) spelling_text(scope command.ID, phonetic bool) string {
+func (r *Review) spellingText(scope command.ID, phonetic bool) string {
 	var text string
 	if r.tableMode && scope != command.CurrentLine {
-		cells := r.current_table_cells()
+		cells := r.currentTableCells()
 		if len(cells) == 0 || r.tableColumn >= len(cells) {
 			return i18n.T("no table data")
 		}
@@ -34,7 +34,7 @@ func (r *Review) spelling_text(scope command.ID, phonetic bool) string {
 		case command.CurrentLine:
 			text = r.screen.Text(r.y)
 		case command.CurrentWord:
-			text = r.raw_word()
+			text = r.rawWord()
 		case command.CurrentChar:
 			text = string(r.screen.Line(r.y)[r.x])
 		}

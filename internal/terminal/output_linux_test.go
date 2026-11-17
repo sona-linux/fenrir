@@ -41,14 +41,14 @@ func TestTerminalOutputBackpressurePreservesBytes(t *testing.T) {
 	defer output.Close()
 	want := bytes.Repeat([]byte("\x1b[1mredraw é界\x1b[0m\r\n"), 16384)
 	session := &Session{output: output, outputPending: bytes.Clone(want)}
-	if err := session.flush_output(); err != nil {
+	if err := session.flushOutput(); err != nil {
 		t.Fatal(err)
 	}
 	remaining := len(session.outputPending)
 	if remaining == 0 || remaining == len(want) {
 		t.Fatalf("expected partial write, %d of %d bytes remain", remaining, len(want))
 	}
-	if err := session.flush_output(); err != nil || len(session.outputPending) != remaining {
+	if err := session.flushOutput(); err != nil || len(session.outputPending) != remaining {
 		t.Fatalf("full output must defer without losing data: remaining=%d err=%v", len(session.outputPending), err)
 	}
 	var got []byte
@@ -62,7 +62,7 @@ func TestTerminalOutputBackpressurePreservesBytes(t *testing.T) {
 			if len(session.outputPending) == 0 {
 				break
 			}
-			if err := session.flush_output(); err != nil {
+			if err := session.flushOutput(); err != nil {
 				t.Fatal(err)
 			}
 		} else if err != nil {
@@ -76,7 +76,7 @@ func TestTerminalOutputBackpressurePreservesBytes(t *testing.T) {
 	syscall.Close(pipeFds[0])
 	pipeFds[0] = -1
 	session.outputPending = []byte("closed")
-	if err := session.flush_output(); !errors.Is(err, syscall.EPIPE) {
+	if err := session.flushOutput(); !errors.Is(err, syscall.EPIPE) {
 		t.Fatalf("closed output: %v", err)
 	}
 }

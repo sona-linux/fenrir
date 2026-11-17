@@ -23,7 +23,7 @@ func TestReviewOptionsMigrationAndDocumentSave(t *testing.T) {
 		if err := Save(path, settings); err != nil {
 			t.Fatal(err)
 		}
-		doc, err := Open_document(path, Defaults())
+		doc, err := OpenDocument(path, Defaults())
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -29,7 +29,7 @@ func TestGroupedChoicesTraversalIsolationAndSelection(t *testing.T) {
 		{ID: "sound.enabled", Label: "Sound enabled", Group: "Sound", Kind: CheckBox},
 		{ID: "ok", Label: "OK", Kind: Button, Action: "save"},
 	}}}}
-	session, err := New_session(form)
+	session, err := NewSession(form)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,7 +79,7 @@ func TestComboChangesSpeakOnlyValueAndFocusRepeatsLabel(t *testing.T) {
 		{ID: "format", Label: "Format", Kind: ComboBox, Choices: []Choice{{ID: "one", Label: "First"}, {ID: "two", Label: "Second"}, {ID: "three", Label: "Third"}}},
 		{ID: "ok", Label: "OK", Kind: Button, Action: "save"},
 	}}}}
-	session, err := New_session(form)
+	session, err := NewSession(form)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -113,7 +113,7 @@ func TestChoiceDefinitionsRejectMissingAndDuplicateSelections(t *testing.T) {
 	} {
 		control.ID, control.Label, control.Kind = "driver", "Driver", ComboBox
 		form := Form{Type: TabForm, Title: "Settings", Tabs: []Tab{{ID: "presentation", Label: "Presentation", Controls: []Control{control}}}}
-		if _, err := New_session(form); err == nil {
+		if _, err := NewSession(form); err == nil {
 			t.Fatal("invalid combo accepted", control)
 		}
 	}

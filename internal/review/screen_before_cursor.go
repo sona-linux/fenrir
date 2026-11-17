@@ -17,6 +17,6 @@
 
 package review
 
-func (r *Review) screen_before_cursor() string {
-	return r.screen_range(0, r.y*r.screen.Cols+r.x+1)
+func (r *Review) screenBeforeCursor() string {
+	return r.screenRange(0, r.y*r.screen.Cols+r.x+1)
 }

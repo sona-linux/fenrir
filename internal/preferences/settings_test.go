@@ -30,7 +30,7 @@ import (
 func TestSettingsFormCoversSchemaAndReturnsIsolatedDraft(t *testing.T) {
 	base := config.Defaults()
 	base.Keyboard.Devices = []string{"/dev/input/event-test"}
-	session, err := New_session(base, []string{"presentation", "presentation.speech", "presentation.sound"})
+	session, err := NewSession(base, []string{"presentation", "presentation.speech", "presentation.sound"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +50,7 @@ func TestSettingsFormCoversSchemaAndReturnsIsolatedDraft(t *testing.T) {
 	}
 	session.Handle(interaction.Key{Name: "tab"})
 	session.Handle(interaction.Key{Name: "space"})
-	tab_to_control(t, session, "speech.rate")
+	tabToControl(t, session, "speech.rate")
 	session.Handle(interaction.Key{Name: "up"})
 	draft, err := Settings(session, base)
 	if err != nil {
@@ -78,18 +78,18 @@ func TestSpeechRateArrowSteps(t *testing.T) {
 		} {
 			base := config.Defaults()
 			base.Presentation.Speech.Rate = trial.start
-			session, err := new_session(base, []string{"presentation"}, MenuTitle, application)
+			session, err := newSession(base, []string{"presentation"}, MenuTitle, application)
 			if err != nil {
 				t.Fatal(err)
 			}
-			tab_to_control(t, session, "speech.rate")
+			tabToControl(t, session, "speech.rate")
 			result := session.Handle(interaction.Key{Name: trial.key})
 			if want := "Rate " + strconv.Itoa(trial.want); result.Speech != want {
 				t.Fatalf("application=%v, rate=%d, key=%s: speech=%q, want %q", application, trial.start, trial.key, result.Speech, want)
 			}
 			var draft config.Settings
 			if application {
-				draft, err = Application_settings(session, base)
+				draft, err = ApplicationSettings(session, base)
 			} else {
 				draft, err = Settings(session, base)
 			}
@@ -102,7 +102,7 @@ func TestSpeechRateArrowSteps(t *testing.T) {
 
 func TestReadingModeIsConstrainedAndSavedInDraft(t *testing.T) {
 	base := config.Defaults()
-	session, err := New_session(base, []string{"reading"})
+	session, err := NewSession(base, []string{"reading"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +124,7 @@ func TestCapitalCheckboxesRoundTripIndependently(t *testing.T) {
 		base.Reading.RaisePitchForCapitals = choices&1 != 0
 		base.Reading.BeepForCapitals = choices&2 != 0
 		base.Reading.SayCapForCapitals = choices&4 != 0
-		session, err := New_session(base, []string{"reading"})
+		session, err := NewSession(base, []string{"reading"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -150,7 +150,7 @@ func TestCapitalCheckboxesRoundTripIndependently(t *testing.T) {
 }
 
 func TestInvalidDeviceEntryDoesNotSubmit(t *testing.T) {
-	session, err := New_session(config.Defaults(), []string{"keyboard"})
+	session, err := NewSession(config.Defaults(), []string{"keyboard"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -166,7 +166,7 @@ func TestKeyboardLayoutComboBox(t *testing.T) {
 	for _, saved := range []string{"desktop", "laptop", "/tmp/custom.toml"} {
 		base := config.Defaults()
 		base.Keyboard.Layout = saved
-		session, err := New_session(base, []string{"keyboard"})
+		session, err := NewSession(base, []string{"keyboard"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -197,7 +197,7 @@ func TestKeyboardLayoutComboBox(t *testing.T) {
 
 func TestKeyboardEchoCheckboxesSaveIndependently(t *testing.T) {
 	base := config.Defaults()
-	session, err := New_session(base, []string{"keyboard"})
+	session, err := NewSession(base, []string{"keyboard"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -221,7 +221,7 @@ func TestKeyboardEchoCheckboxesSaveIndependently(t *testing.T) {
 func TestClipboardSyncCheckboxPreservesAdvancedSettings(t *testing.T) {
 	base := config.Defaults()
 	base.Clipboard.SyncDisplay, base.Clipboard.ExportPath, base.Clipboard.NumberOfClipboards = ":42", "/tmp/fixture-clipboard", 3
-	session, err := New_session(base, []string{"clipboard"})
+	session, err := NewSession(base, []string{"clipboard"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -237,7 +237,7 @@ func TestClipboardSyncCheckboxPreservesAdvancedSettings(t *testing.T) {
 
 func TestPresentationGroupsFollowSchemaAndFileOrder(t *testing.T) {
 	base := config.Defaults()
-	session, err := New_session(base, []string{"reading", "presentation", "presentation.sound", "presentation.speech"})
+	session, err := NewSession(base, []string{"reading", "presentation", "presentation.sound", "presentation.speech"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -268,13 +268,13 @@ func TestConstrainedChoicesKeepStableIDsAndIgnoreTextEditing(t *testing.T) {
 	base := config.Defaults()
 	base.Presentation.Speech.Module = "fixture-module"
 	base.Keyboard.Devices = []string{}
-	session, err := New_session(base, nil, Choices{"presentation.speech.module": {
+	session, err := NewSession(base, nil, Choices{"presentation.speech.module": {
 		{ID: "", Label: "default"}, {ID: "fixture-module", Label: "Fixture module", Unavailable: "fixture server offline"},
 	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	tab_to_control(t, session, "speech.driver")
+	tabToControl(t, session, "speech.driver")
 	session.Handle(interaction.Key{Ctrl: true, Text: "a"})
 	session.Handle(interaction.Key{Text: "invented-driver"})
 	session.Handle(interaction.Key{Name: "tab"})
@@ -296,7 +296,7 @@ func TestSoundChoicesPreserveUnavailableThemeAndFileOnlyDevice(t *testing.T) {
 	base := config.Defaults()
 	base.Presentation.Sound.Theme = "missing-fixture-theme"
 	base.Presentation.Sound.Device = "plughw:CARD=Generic,DEV=0"
-	session, err := New_session(base, []string{"presentation", "presentation.sound"})
+	session, err := NewSession(base, []string{"presentation", "presentation.sound"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -315,7 +315,7 @@ func TestSoundChoicesPreserveUnavailableThemeAndFileOnlyDevice(t *testing.T) {
 
 func TestInternalUIOptionsAndApplicationIsolation(t *testing.T) {
 	base := config.Defaults()
-	session, err := New_session(base, []string{"internal_ui"})
+	session, err := NewSession(base, []string{"internal_ui"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -335,7 +335,7 @@ func TestInternalUIOptionsAndApplicationIsolation(t *testing.T) {
 			t.Fatal("options did not save independently", draft.InternalUI)
 		}
 	}
-	application, err := New_application_session(base, nil, "Application settings")
+	application, err := NewApplicationSession(base, nil, "Application settings")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -346,11 +346,11 @@ func TestInternalUIOptionsAndApplicationIsolation(t *testing.T) {
 	}
 }
 
-// tab_to_control moves focus with Tab, as a user would, until id is focused.
-func tab_to_control(t *testing.T, session *interaction.Session, id string) {
+// tabToControl moves focus with Tab, as a user would, until id is focused.
+func tabToControl(t *testing.T, session *interaction.Session, id string) {
 	t.Helper()
 	for range 64 {
-		if control, ok := session.Focused_control(); ok && control.ID == id {
+		if control, ok := session.FocusedControl(); ok && control.ID == id {
 			return
 		}
 		session.Handle(interaction.Key{Name: "tab"})

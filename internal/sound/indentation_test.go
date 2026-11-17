@@ -9,8 +9,8 @@ import (
 )
 
 func TestIndentationTriangleCacheAndIndependentProgressCancellation(t *testing.T) {
-	s := &Service{tones: progress_clips(), indentationTones: indentation_clips()}
-	s.Set_volume(0.5)
+	s := &Service{tones: progressClips(), indentationTones: indentationClips()}
+	s.SetVolume(0.5)
 	for level, item := range s.indentationTones {
 		if item == nil || len(item.samples) != len(s.tones[level].samples) || slices.Equal(item.samples, s.tones[level].samples) {
 			t.Fatal("missing or undifferentiated triangle tone", level)
@@ -25,13 +25,13 @@ func TestIndentationTriangleCacheAndIndependentProgressCancellation(t *testing.T
 		if len(item.samples) != len(progress.samples) || slices.Equal(item.samples, progress.samples) {
 			t.Fatal("tone shape/duration", level)
 		}
-		if !s.Play_indentation(level) || s.pending.Load() != item || s.progress.Load() != nil {
+		if !s.PlayIndentation(level) || s.pending.Load() != item || s.progress.Load() != nil {
 			t.Fatal(level)
 		}
-		s.Clear_progress()
-		s.Discard_progress()
+		s.ClearProgress()
+		s.DiscardProgress()
 		buffer := make([]float32, 100)
-		s.read_samples(buffer)
+		s.readSamples(buffer)
 		if s.current != item || s.progressing {
 			t.Fatal("progress cancellation affected indentation", level)
 		}
@@ -41,11 +41,11 @@ func TestIndentationTriangleCacheAndIndependentProgressCancellation(t *testing.T
 			}
 		}
 	}
-	if s.Play_indentation(-1) {
+	if s.PlayIndentation(-1) {
 		t.Fatal("negative indentation accepted")
 	}
 	s.closed.Store(true)
-	if s.Play_indentation(1) {
+	if s.PlayIndentation(1) {
 		t.Fatal("closed service accepted sound")
 	}
 }

@@ -18,13 +18,13 @@ import (
 func TestEmojiMenuCancellationCopyAndStaleClipboardSync(t *testing.T) {
 	for _, query := range []string{"Jack", "Black cat", "United States", "Coffin"} {
 		t.Run(query, func(t *testing.T) {
-			host, worker, _, _ := clipboard_fixture()
+			host, worker, _, _ := clipboardFixture()
 			host.add("original", false)
 			host.poll()
 			stale := worker.requests[0]
 			keys, voice := &fakeKeys{}, &fakeVoice{}
-			ui := new_internal_ui(context.Background(), keys, voice)
-			ui.open_emoji(host)
+			ui := newInternalUi(context.Background(), keys, voice)
+			ui.openEmoji(host)
 			if voice.messages[0] != "Emoji Menu. All tab" {
 				t.Fatal(voice.messages)
 			}
@@ -34,7 +34,7 @@ func TestEmojiMenuCancellationCopyAndStaleClipboardSync(t *testing.T) {
 			if got, _ := host.history.Current(); got != "original" || host.revision != stale.Revision {
 				t.Fatal("cancel changed clipboard", got)
 			}
-			ui.open_emoji(host)
+			ui.openEmoji(host)
 			ui.handle(interaction.Key{Name: "tab"})
 			ui.handle(interaction.Key{Text: query + "zzzz"})
 			ui.handle(interaction.Key{Name: "enter"})
@@ -69,10 +69,10 @@ func TestEmojiMenuCancellationCopyAndStaleClipboardSync(t *testing.T) {
 }
 
 func TestEmojiMenuCaptureFailureDoesNotChangeClipboard(t *testing.T) {
-	host, _, _, _ := clipboard_fixture()
+	host, _, _, _ := clipboardFixture()
 	keys, voice := &fakeKeys{captureErr: errors.New("capture refused")}, &fakeVoice{}
-	ui := new_internal_ui(context.Background(), keys, voice)
-	ui.open_emoji(host)
+	ui := newInternalUi(context.Background(), keys, voice)
+	ui.openEmoji(host)
 	if ui.active || host.revision != 0 || len(voice.messages) != 1 {
 		t.Fatal(ui.active, host.revision, voice.messages)
 	}

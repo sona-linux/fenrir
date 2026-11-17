@@ -44,7 +44,7 @@ type instance struct {
 	uid               int
 }
 
-func (s *Server) registry_dir() string {
+func (s *Server) registryDir() string {
 	if s.options.RegistryDirectory != "" {
 		return s.options.RegistryDirectory
 	}
@@ -52,7 +52,7 @@ func (s *Server) registry_dir() string {
 }
 
 func (s *Server) register() error {
-	dir := s.registry_dir()
+	dir := s.registryDir()
 	if err := os.Mkdir(dir, os.ModeSticky|0777); err != nil && !os.IsExist(err) {
 		return err
 	}
@@ -81,9 +81,9 @@ func (s *Server) register() error {
 	if s.options.TerminalMode {
 		data.ScreenDriver, data.KeyboardDriver, data.WindowID = "ptyDriver", "x11Driver", s.options.WindowID
 	}
-	for _, endpoint := range s.endpoint_snapshot() {
+	for _, endpoint := range s.endpointSnapshot() {
 		data.SocketFiles = append(data.SocketFiles, endpoint.path)
-		data.MainSocket = data.MainSocket || endpoint.path == s.main_path()
+		data.MainSocket = data.MainSocket || endpoint.path == s.mainPath()
 	}
 	encoded, err := json.Marshal(data)
 	if err != nil {
@@ -93,7 +93,8 @@ func (s *Server) register() error {
 	if err != nil {
 		return err
 	}
-	defer os.Remove(file.Name())
+	// After a successful rename the temporary name no longer exists.
+	defer func() { _ = os.Remove(file.Name()) }()
 	if _, err := file.Write(append(encoded, '\n')); err != nil {
 		file.Close()
 		return err
@@ -113,7 +114,7 @@ func (s *Server) register() error {
 	return nil
 }
 
-func (s *Server) refresh_registry() {
+func (s *Server) refreshRegistry() {
 	ticker := time.NewTicker(200 * time.Millisecond)
 	lastRefresh := time.Now()
 	defer ticker.Stop()
@@ -122,7 +123,7 @@ func (s *Server) refresh_registry() {
 		case <-s.ctx.Done():
 			return
 		case <-ticker.C:
-			if s.claim_main() || time.Since(lastRefresh) >= 10*time.Second {
+			if s.claimMain() || time.Since(lastRefresh) >= 10*time.Second {
 				_ = s.register()
 				lastRefresh = time.Now()
 			}
@@ -131,7 +132,7 @@ func (s *Server) refresh_registry() {
 }
 
 func (s *Server) instances() []instance {
-	entries, _ := os.ReadDir(s.registry_dir())
+	entries, _ := os.ReadDir(s.registryDir())
 	var instances []instance
 	for _, entry := range entries {
 		if s.ctx.Err() != nil {
@@ -140,7 +141,7 @@ func (s *Server) instances() []instance {
 		if !strings.HasSuffix(entry.Name(), ".json") {
 			continue
 		}
-		path := filepath.Join(s.registry_dir(), entry.Name())
+		path := filepath.Join(s.registryDir(), entry.Name())
 		file, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
 		if err != nil {
 			continue
@@ -185,7 +186,7 @@ func (s *Server) list() string {
 	return strings.Join(lines, "\n")
 }
 
-func parent_pid(pid int) int {
+func parentPid(pid int) int {
 	data, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))
 	if err != nil {
 		return 0

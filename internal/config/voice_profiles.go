@@ -5,7 +5,7 @@ package config
 
 import "git.stormux.org/storm/screenreader-common/voiceprofiles"
 
-func Primary_voice(settings Settings) voiceprofiles.Profile {
+func PrimaryVoice(settings Settings) voiceprofiles.Profile {
 	s := settings.Presentation.Speech
 	p := voiceprofiles.Profile{Driver: s.Driver, Module: s.Module, Language: s.Language, Voice: s.Voice, Rate: s.Rate, Pitch: s.Pitch, Volume: s.Volume}
 	if s.Driver != "speech-dispatcher" {
@@ -22,7 +22,7 @@ func Primary_voice(settings Settings) voiceprofiles.Profile {
 	return p
 }
 
-func Apply_primary_voice(settings Settings, p voiceprofiles.Profile) (Settings, error) {
+func ApplyPrimaryVoice(settings Settings, p voiceprofiles.Profile) (Settings, error) {
 	if err := p.Normalize().Validate(); err != nil {
 		return settings, err
 	}
