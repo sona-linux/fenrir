@@ -5,6 +5,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"reflect"
 	"strings"
@@ -15,6 +16,46 @@ import (
 	"git.stormux.org/storm/fenrir/internal/input"
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
+
+func TestUnstableCapturePreservesTypingAndReaderState(t *testing.T) {
+	source := &fakeSource{snapshot: screen.Snapshot{Terminal: 2, Active: true, Rows: 1, Cols: 5, X: 2, Cells: []rune("$    ")}}
+	voice := &fakeVoice{}
+	a, err := newApplication(context.Background(), source, &fakeKeys{}, voice, RunOptions{Settings: config.Defaults()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(a.ui.close)
+	if err := a.readScreen(); err != nil {
+		t.Fatal(err)
+	}
+	voice.messages = nil
+	a.engine.NoteInput(true, true, false)
+	source.readErr = fmt.Errorf("%w: console cursor moved", screen.ErrChanged)
+	if err := a.readScreen(); err != nil {
+		t.Fatal("unstable capture stopped the reader", err)
+	}
+	if !a.lastActive || a.lastTerminal != 2 || a.lastSnapshot.X != 2 || len(voice.messages) != 0 {
+		t.Fatal("unstable capture changed reader state", a.lastSnapshot, voice.messages)
+	}
+	source.readErr = nil
+	source.snapshot.X = 3
+	source.snapshot.Cells = []rune("$ r  ")
+	if err := a.readScreen(); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(voice.messages, []string{"r"}) {
+		t.Fatal("retry lost typing feedback", voice.messages)
+	}
+	voice.messages = nil
+	a.engine.NoteInput(true, false, false)
+	source.snapshot.X = 4
+	if err := a.readScreen(); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(voice.messages, []string{"space"}) {
+		t.Fatal("real cursor navigation lost space feedback", voice.messages)
+	}
+}
 
 func TestLoginPromptStartupAndDelayedActivation(t *testing.T) {
 	for _, terminal := range []int{1, 2} {

@@ -178,8 +178,15 @@ func (s *Source) Read() (screen.Snapshot, error) {
 		}
 	}
 	snapshot, err := s.read()
-	if err == nil && s.watcher != nil {
-		err = s.watcher.arm(int(s.changes.Fd()))
+	if s.watcher != nil && (err == nil || errors.Is(err, screen.ErrChanged)) {
+		if armErr := s.watcher.arm(int(s.changes.Fd())); armErr != nil {
+			return screen.Snapshot{}, armErr
+		}
+		if errors.Is(err, screen.ErrChanged) {
+			// Yield to the event loop after bounded retries. Another capture
+			// is needed even if output stopped during the final attempt.
+			s.watcher.notify()
+		}
 	}
 	return snapshot, err
 }
@@ -226,6 +233,13 @@ func (s *Source) read() (screen.Snapshot, error) {
 		}
 		if len(check) < 4 || check[0] != header[0] || check[1] != header[1] {
 			lastErr = fmt.Errorf("console resized during screen read")
+			continue
+		}
+		// VCSA and VCSU are separate reads. Typing between them can pair
+		// new text with the old cursor, causing the next update to speak
+		// the blank after the typed character as cursor navigation.
+		if check[2] != header[2] || check[3] != header[3] {
+			lastErr = fmt.Errorf("%w: console cursor moved", screen.ErrChanged)
 			continue
 		}
 		snapshot.NumLock = numLock

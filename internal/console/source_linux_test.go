@@ -25,9 +25,100 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
+
+	"git.stormux.org/storm/fenrir/internal/presentation"
+	"git.stormux.org/storm/fenrir/internal/reader"
+	"git.stormux.org/storm/fenrir/internal/screen"
 )
+
+func TestSourceRetriesCursorChangeDuringTyping(t *testing.T) {
+	for _, trial := range []struct {
+		name         string
+		char         rune
+		x, y         byte
+		nextX, nextY byte
+		busy         bool
+	}{
+		{"letter r", 'r', 2, 0, 3, 0, false},
+		{"letter a", 'a', 2, 0, 3, 0, false},
+		{"punctuation", '.', 2, 0, 3, 0, false},
+		{"line wrap", 'r', 4, 0, 0, 1, false},
+		{"busy console", 'r', 2, 0, 3, 0, true},
+	} {
+		t.Run(trial.name, func(t *testing.T) {
+			root := t.TempDir()
+			write := func(path string, data []byte) {
+				t.Helper()
+				path = filepath.Join(root, path)
+				if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, data, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			write("sys/devices/virtual/tty/tty0/active", []byte("tty2\n"))
+			attributes := append([]byte{2, 5, trial.x, trial.y}, make([]byte, 20)...)
+			write("dev/vcsa2", attributes)
+			var text []byte
+			for range 10 {
+				text = binary.NativeEndian.AppendUint32(text, ' ')
+			}
+			write("dev/vcsu2", text)
+			source := &Source{root: root, state: func(string) (bool, bool, bool, error) {
+				return true, false, false, nil
+			}}
+			before, err := source.Read()
+			if err != nil {
+				t.Fatal(err)
+			}
+			engine := reader.New()
+			engine.Update(before)
+			engine.NoteInput(true, true, false)
+			// Model typing between the VCSA capture and the VCSU read: text
+			// is new, but the first captured header still has the old cursor.
+			binary.NativeEndian.PutUint32(text[(int(trial.y)*5+int(trial.x))*4:], uint32(trial.char))
+			write("dev/vcsu2", text)
+			calls := 0
+			source.state = func(string) (bool, bool, bool, error) {
+				calls++
+				if calls == 2 {
+					attributes[2], attributes[3] = trial.nextX, trial.nextY
+					write("dev/vcsa2", attributes)
+				}
+				if trial.busy && (calls == 4 || calls == 6) {
+					attributes[2], attributes[3] = trial.x, trial.y
+					if calls == 6 {
+						attributes[2], attributes[3] = trial.nextX, trial.nextY
+					}
+					write("dev/vcsa2", attributes)
+				}
+				return true, false, false, nil
+			}
+			if trial.busy {
+				if _, err := source.Read(); !errors.Is(err, screen.ErrChanged) || calls != 6 {
+					t.Fatalf("busy capture must yield after three attempts: calls=%d error=%v", calls, err)
+				}
+			}
+			var output []presentation.Message
+			// Include the next notification, which used to announce the
+			// blank under the cursor after already speaking the typed letter.
+			for range 2 {
+				snapshot, err := source.Read()
+				if err != nil {
+					t.Fatal(err)
+				}
+				output = append(output, engine.Update(snapshot)...)
+			}
+			if want := []presentation.Message{presentation.CharacterMessage(trial.char)}; !reflect.DeepEqual(output, want) {
+				t.Fatalf("typing feedback = %#v, want %#v", output, want)
+			}
+		})
+	}
+}
 
 func TestSourceWaitsForConsoleOwner(t *testing.T) {
 	for _, terminal := range []int{2, 15} {

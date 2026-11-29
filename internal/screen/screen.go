@@ -18,7 +18,14 @@
 // Package screen describes the visible cells of one terminal session.
 package screen
 
-import "strings"
+import (
+	"errors"
+	"strings"
+)
+
+// ErrChanged means capture could not obtain a consistent snapshot. The source
+// schedules another event; callers must preserve the previous reader state.
+var ErrChanged = errors.New("screen changed during capture")
 
 type Snapshot struct {
 	Terminal int

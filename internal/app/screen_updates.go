@@ -18,12 +18,14 @@
 package app
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
 	"git.stormux.org/storm/fenrir/internal/diagnostic"
 	"git.stormux.org/storm/fenrir/internal/i18n"
 	"git.stormux.org/storm/fenrir/internal/presentation"
+	"git.stormux.org/storm/fenrir/internal/screen"
 	"git.stormux.org/storm/fenrir/internal/spellcheck"
 )
 
@@ -31,6 +33,9 @@ func (a *application) readScreen() error {
 	started := time.Now()
 	snapshot, err := a.source.Read()
 	diagnostic.Timing("screen capture", started)
+	if errors.Is(err, screen.ErrChanged) {
+		return nil
+	}
 	if err != nil {
 		return err
 	}
