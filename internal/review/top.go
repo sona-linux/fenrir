@@ -24,7 +24,7 @@ import (
 func (r *Review) top() string {
 	r.x, r.y = 0, 0
 	if r.tableMode {
-		r.sync_table_column()
+		r.syncTableColumn()
 	}
 	return i18n.T("Top")
 }

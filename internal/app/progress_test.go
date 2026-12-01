@@ -92,9 +92,9 @@ type progressSounds struct {
 	onProgress func(float64)
 }
 
-func (f *progressSounds) Play_progress(value float64) bool {
+func (f *progressSounds) PlayProgress(value float64) bool {
 	f.onProgress(value)
-	return f.fakeSounds.Play_progress(value)
+	return f.fakeSounds.PlayProgress(value)
 }
 
 type progressResetSounds struct {
@@ -102,8 +102,8 @@ type progressResetSounds struct {
 	clears, discards int
 }
 
-func (f *progressResetSounds) Clear_progress()   { f.clears++ }
-func (f *progressResetSounds) Discard_progress() { f.discards++ }
+func (f *progressResetSounds) ClearProgress()   { f.clears++ }
+func (f *progressResetSounds) DiscardProgress() { f.discards++ }
 
 func TestProgressResetDistinguishesPassiveRedrawFromInterruption(t *testing.T) {
 	for _, redraw := range []string{"cursor", "ordinary output", "prompt", "repaint", "input", "menu", "terminal", "inactive", "buffer", "resize"} {
@@ -212,7 +212,7 @@ func TestProgressLoopFlushesFinalValueWithoutAnotherScreenEvent(t *testing.T) {
 }
 
 func TestBackspaceThroughSharedRouterDoesNotBeep(t *testing.T) {
-	router, err := input.New_router(input.Layout{Bindings: []input.Binding{{Name: "Quit", Keys: []string{"FENRIR", "Q"}, Command: command.Quit}}})
+	router, err := input.NewRouter(input.Layout{Bindings: []input.Binding{{Name: "Quit", Keys: []string{"FENRIR", "Q"}, Command: command.Quit}}})
 	if err != nil {
 		t.Fatal(err)
 	}

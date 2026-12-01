@@ -150,7 +150,7 @@ func TestNumericPercentSpeech(t *testing.T) {
 		{"don't 3.14 1,000 12:30", "don't 3.14 1,000 12:30"},
 	} {
 		for _, options := range []TextOptions{{}, {Emoticons: true, RepeatedSymbols: true, RepeatedSymbolsMin: 4}} {
-			if got := strings.Join(strings.Fields(processor.Process_text(trial.text, "some", options)), " "); got != trial.want {
+			if got := strings.Join(strings.Fields(processor.ProcessText(trial.text, "some", options)), " "); got != trial.want {
 				t.Errorf("%q, options %+v: got %q, want %q", trial.text, options, got, trial.want)
 			}
 		}

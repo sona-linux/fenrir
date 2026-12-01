@@ -33,12 +33,12 @@ func TestModuleDiscoveryAndOfflinePreservation(t *testing.T) {
 	base := config.Defaults()
 	base.Presentation.Speech.Module = "saved-module"
 	t.Setenv("SPEECHD_ADDRESS", "unix_socket:"+filepath.Join(t.TempDir(), "missing.sock"))
-	offline := Discover_choices(base).Choices(base)
+	offline := DiscoverChoices(base).Choices(base)
 	choices := offline["presentation.speech.module"]
 	if len(choices) != 2 || choices[1].ID != "saved-module" || choices[1].Unavailable == "" {
 		t.Fatal(choices)
 	}
-	session, err := New_session(base, nil, offline)
+	session, err := NewSession(base, nil, offline)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func TestModuleDiscoveryAndOfflinePreservation(t *testing.T) {
 		done <- request
 	}()
 	t.Setenv("SPEECHD_ADDRESS", "unix_socket:"+path)
-	online := Discover_choices(base).Choices(base)["presentation.speech.module"]
+	online := DiscoverChoices(base).Choices(base)["presentation.speech.module"]
 	if request := <-done; request != "LIST OUTPUT_MODULES\r\n" {
 		t.Fatal(request)
 	}
@@ -96,19 +96,19 @@ func TestDependentSpeechChoicesKeepSavedVoicesAndFilterEspeak(t *testing.T) {
 	if got := choices["presentation.speech.voice"]; len(got) != 4 || got[3].ID != "German" || got[3].Unavailable != "" {
 		t.Fatal("valid saved voice lost", got)
 	}
-	session, err := New_session(base, nil, choices)
+	session, err := NewSession(base, nil, choices)
 	if err != nil {
 		t.Fatal(err)
 	}
 	previous := base
-	session.Replace_choices("presentation", "speech.language", interaction_choices(choices["presentation.speech.language"]), "de")
-	discovery.Refresh_speech(session, &previous)
+	session.ReplaceChoices("presentation", "speech.language", interactionChoices(choices["presentation.speech.language"]), "de")
+	discovery.RefreshSpeech(session, &previous)
 	values := session.Values()
 	if got := values["presentation.speech.voice"]; len(got.Choices) != 2 || got.Choices[1].ID != "German" || got.Selected != 0 {
 		t.Fatal(got)
 	}
-	session.Replace_choices("presentation", "speech.module", interaction_choices(choices["presentation.speech.module"]), "fixture")
-	discovery.Refresh_speech(session, &previous)
+	session.ReplaceChoices("presentation", "speech.module", interactionChoices(choices["presentation.speech.module"]), "fixture")
+	discovery.RefreshSpeech(session, &previous)
 	values = session.Values()
 	if values["presentation.speech.language"].Selected != 0 || values["presentation.speech.voice"].Selected != 0 || len(values["presentation.speech.voice"].Choices) != 2 {
 		t.Fatal(values)
@@ -121,7 +121,7 @@ func TestDependentSpeechChoicesKeepSavedVoicesAndFilterEspeak(t *testing.T) {
 			t.Fatal(path, got)
 		}
 	}
-	session, err = New_session(base, nil, offline)
+	session, err = NewSession(base, nil, offline)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -139,7 +139,7 @@ func TestHardwareDriverChangesHideDispatcherChoicesAndPreserveDevice(t *testing.
 	base.Presentation.Speech.Language = "en"
 	base.Presentation.Speech.Voice = "Fixture Voice"
 	discovery := Discovery{Driver: "speech-dispatcher", Catalog: speech.Catalog{Modules: []string{"fixture"}, Voices: map[string][]speech.Voice{"fixture": {{Name: "Fixture Voice", Language: "en"}}}}}
-	session, err := New_session(base, nil, discovery.Choices(base))
+	session, err := NewSession(base, nil, discovery.Choices(base))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,8 +151,8 @@ func TestHardwareDriverChangesHideDispatcherChoicesAndPreserveDevice(t *testing.
 				choices = definition.Choices(base)
 			}
 		}
-		session.Replace_choices("presentation", "speech.driver", interaction_choices(choices), id)
-		discovery.Refresh_speech(session, &previous)
+		session.ReplaceChoices("presentation", "speech.driver", interactionChoices(choices), id)
+		discovery.RefreshSpeech(session, &previous)
 		draft, err := Settings(session, base)
 		if err != nil {
 			t.Fatal(id, err)

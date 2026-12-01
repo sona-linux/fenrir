@@ -10,10 +10,10 @@ import (
 	"strings"
 )
 
-// Default_attribute_format is Python Fenrir's default, including its tokens.
-const Default_attribute_format = "Background fenrirBGColor,Foreground fenrirFGColor,fenrirUnderline,fenrirBold,fenrirBlink, Font fenrirFont,Fontsize fenrirFontSize"
+// DefaultAttributeFormat is Python Fenrir's default, including its tokens.
+const DefaultAttributeFormat = "Background fenrirBGColor,Foreground fenrirFGColor,fenrirUnderline,fenrirBold,fenrirBlink, Font fenrirFont,Fontsize fenrirFontSize"
 
-func attribute_color(color uint32, background bool) string {
+func attributeColor(color uint32, background bool) string {
 	if color == screen.ColorDefault {
 		return i18n.T("default")
 	}
@@ -38,10 +38,10 @@ func attribute_color(color uint32, background bool) string {
 	return fmt.Sprintf("#%02x%02x%02x", value, value, value)
 }
 
-// Format_attributes substitutes the Python tokens. Font metadata is not
+// FormatAttributes substitutes the Python tokens. Font metadata is not
 // available from either backend; default means unspecified, not a detected font.
-func Format_attributes(attribute screen.Attribute, format string) string {
-	pairs := []string{"fenrirFGColor", attribute_color(attribute.Foreground, false), "fenrirBGColor", attribute_color(attribute.Background, true), "fenrirFontSize", i18n.T("default"), "fenrirFont", i18n.T("default")}
+func FormatAttributes(attribute screen.Attribute, format string) string {
+	pairs := []string{"fenrirFGColor", attributeColor(attribute.Foreground, false), "fenrirBGColor", attributeColor(attribute.Background, true), "fenrirFontSize", i18n.T("default"), "fenrirFont", i18n.T("default")}
 	for _, style := range []struct {
 		token, text string
 		mask        uint32
@@ -59,8 +59,8 @@ func Format_attributes(attribute screen.Attribute, format string) string {
 	return strings.NewReplacer(pairs...).Replace(format)
 }
 
-func Attribute_message(attribute screen.Attribute, mode, format string) Message {
-	text := Format_attributes(attribute, format)
+func AttributeMessage(attribute screen.Attribute, mode, format string) Message {
+	text := FormatAttributes(attribute, format)
 	if mode == "beeps" || strings.TrimSpace(text) == "" && !attribute.Default() {
 		text = i18n.T("has attribute")
 	}

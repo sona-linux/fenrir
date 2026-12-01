@@ -22,6 +22,14 @@ assets. `internal/i18n/locale/` holds translations. `docs/` contains manuals;
 `tools/` contains maintenance utilities. `src/fenrirscreenreader/` retains Python
 sources, while `tests/` includes Python unit, integration, and native fixtures.
 
+Reader-independent Go code shared with Cthulhu lives in
+`git.stormux.org/storm/screenreader-common`; check it before duplicating pure
+data or behavior. The emoji catalog is shared there. Keep Fenrir's picker form,
+console/X11 input, clipboard action, and translations here. For shared changes,
+test the common package, tag a version, and update the pinned module in
+`go.mod`; keep local `go.work` or `replace` paths out of commits. New shared
+labels also require `go run ./tools/translations update` and `check`.
+
 ## Build, Test, and Development Commands
 
 Use Linux, Go 1.27.2 or newer, a C compiler, and `pkg-config`, with development
@@ -32,14 +40,20 @@ libraries for libevdev, X11, libvterm, and ALSA. See `README.md` for runtime dep
 - `./fenrir -x`: run in an X11 terminal with `DISPLAY` and `WINDOWID` available.
 - `go test ./...`: run the Go test suite.
 - `go test ./internal/reader`: run a focused package's tests.
+- `go vet ./...`: check common Go errors.
+- `golangci-lint run ./...`: run the lint gate in `.golangci.yml` (the same
+  policy as Cthulhu and common). Build the linter with a Go at least as new as
+  the project's, or it reports typecheck errors.
 - `go run ./tools/translations check`: validate extracted messages and catalogs; requires GNU gettext.
 
 ## Coding Style & Naming Conventions
 
-Format Go changes with `gofmt` and preserve tab indentation. Follow neighboring
-code: camelCase locals, snake_case helpers, and capitalized exported identifiers
-where required by Go visibility. Preserve existing license headers. Keep changes
-focused and use existing configuration and presentation APIs.
+Follow Go conventions: `gofmt -s`, Effective Go, and Go Code Review Comments.
+Exported names are PascalCase and unexported names are camelCase, including
+functions and methods. Do not use snake_case identifiers. Initialisms keep one
+case (`ID`, `URL`). Handle errors or discard them explicitly with `_ =` and a
+short reason. Preserve existing license headers. Keep changes focused and use
+existing configuration and presentation APIs.
 
 Keep interface messages translatable through `internal/i18n`; exclude screen
 contents and protocol identifiers. After message changes, run

@@ -29,9 +29,9 @@ import (
 
 type Target struct{ Display, Authority string }
 
-// Display_candidates never falls through an explicit setting or DISPLAY to a
+// DisplayCandidates never falls through an explicit setting or DISPLAY to a
 // different session. Discovery uses existing local sockets, not a fixed :0..:9.
-func Display_candidates(configured, current, authority, home, socketDirectory string) ([]Target, error) {
+func DisplayCandidates(configured, current, authority, home, socketDirectory string) ([]Target, error) {
 	if authority == "" {
 		authority = filepath.Join(home, ".Xauthority")
 	}
@@ -71,14 +71,14 @@ func Display_candidates(configured, current, authority, home, socketDirectory st
 	return targets, nil
 }
 
-func system_targets(configured string) ([]Target, error) {
+func systemTargets(configured string) ([]Target, error) {
 	home, _ := os.UserHomeDir()
 	if os.Geteuid() == 0 && os.Getenv("SUDO_UID") != "" {
 		if caller, err := user.LookupId(os.Getenv("SUDO_UID")); err == nil {
 			home = caller.HomeDir
 		}
 	}
-	targets, err := Display_candidates(configured, os.Getenv("DISPLAY"), os.Getenv("XAUTHORITY"), home, "/tmp/.X11-unix")
+	targets, err := DisplayCandidates(configured, os.Getenv("DISPLAY"), os.Getenv("XAUTHORITY"), home, "/tmp/.X11-unix")
 	if err != nil {
 		return nil, err
 	}

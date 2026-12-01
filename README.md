@@ -397,20 +397,43 @@ or `LANG`. The speech language setting controls synthesis separately.
 Translations are bundled from [internal/i18n/locale](internal/i18n/locale);
 missing translations fall back to English.
 
-The translation tool extracts Go messages and validates catalogs. With GNU
+The translation tool extracts Go messages and validates catalogs. It also
+collects screenreader-common emoji labels and the `MessageIDs` lists of the
+shared toolkit, voice-profile editor and quick settings. With GNU
 gettext installed, run this read-only check from the checkout root:
 
 ```bash
 go run ./tools/translations check
 ```
 
+To add a language or update a catalog, see the
+[translation guide](https://git.stormux.org/storm/screenreader-common/src/branch/master/TRANSLATIONS.md), shared with Cthulhu.
+
 ## Development
 
 Run the Go tests from the checkout root:
 
 ```bash
-go test ./...
+GOWORK=off go test -race ./... -count=1
+python3 -B -m unittest discover -s tests -p 'test_*.py'
 ```
+
+Build a fresh binary before running the private X11 integration checks:
+
+```bash
+export GOWORK=off
+go build -o /tmp/fenrir-test ./cmd/fenrir
+export FENRIR_TEST_BINARY=/tmp/fenrir-test
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_terminal.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_hardware_settings.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_hardware_speech.py
+```
+
+Run these native checks sequentially so separate `xvfb-run` launches cannot
+race for the same display. Hardware checks use private serial PTYs and a fake
+USB library built from the selected `screenreader-common` transport's test
+fixture. They do not require a physical synthesizer. `GOWORK=off` verifies the
+pinned shared core; omit it when testing a sibling development workspace.
 
 Device-free checks do not establish audible speech or real keyboard behavior.
 Test changes affecting input, speech, or menus in the affected console or X11
@@ -455,3 +478,40 @@ appropriate, and sending the final patches to the contribution address.
 - IRC: `irc.stormux.org`, channel `#stormux`.
 
 The Go code is licensed under the GNU GPL, version 3 or later. See [LICENSE](LICENSE).
+
+## Primary voice profiles
+
+The global Fenrir Menu includes **Voice Profiles**, initially containing
+**Add Voice Profile**. Its editor focuses **Voice Profile Name** first and
+shows the selected synthesizer's settings. Leaving the name blank generates a
+name from the module and voice, or the hardware synthesizer. Duplicate names
+are rejected. Edit/Remove update the menu draft; Escape/Cancel in the child
+editor returns to the menu without saving that edit. Confirm the parent menu
+with **OK**, available on the Voice Profiles tab, to save the profiles and make
+them available immediately in quick settings. Cancel discards the menu draft.
+
+The profile editor previews software voice, rate, pitch, and volume changes
+using the same speech path as ordinary speech settings. Leaving the editor
+restores the parent menu's voice; cancelling the menu restores the live voice.
+
+**Use Voice Profile** loads the profile into the menu's primary speech draft
+and previews supported software speech. Confirming the menu applies it when
+speech preparation succeeds. Profiles are
+also available through the Speech quick-settings category; those switches take
+effect immediately for the session and use the ordinary save-settings command
+to persist. Individual rate/pitch/volume adjustments leave the preset unchanged.
+The Default choice remains available even when no named profiles are saved.
+Removing a preset leaves the configured primary voice in place. Application
+settings do not edit the global preset catalog.
+
+Profiles and their editor are shared through `screenreader-common v0.8.0`,
+pinned for standalone builds. A sibling Go workspace can use local shared-module
+changes during development.
+
+Run `go test ./...` and `go test -race ./internal/config ./internal/preferences
+./internal/app`. Before submission, review the diffs and listen while cycling
+software profiles in both directions, switching to/from any physical hardware
+synthesizer, and trying an unavailable device. Check cancellation, restart
+persistence, removal of the last preset, typing echo, system announcements and
+application override entry/exit. Automated protocol and menu checks do not
+establish audible speech, physical keyboard, Braille or hardware acceptance.

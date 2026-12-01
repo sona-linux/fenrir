@@ -21,7 +21,7 @@ func TestAdditionalReportsUseActiveCursorWithoutMovingIt(t *testing.T) {
 		kind := " text cursor "
 		if detached {
 			r.Execute(command.CurrentChar)
-			r.Set_mark()
+			r.SetMark()
 			s.X, s.Y = 0, 2
 			r.Update(s)
 			kind = " review cursor "
@@ -106,7 +106,7 @@ func TestAdditionalScreenCharactersUsePhysicalCorners(t *testing.T) {
 		var r Review
 		s := fixture(lines...)
 		r.Update(s)
-		r.Set_table_mode(true)
+		r.SetTableMode(true)
 		for _, trial := range []struct {
 			id    command.ID
 			x, y  int
@@ -133,10 +133,10 @@ func TestAdditionalReportsReadWholeTableRowAndResetWithSession(t *testing.T) {
 	s.X = 7
 	r.Update(s)
 	r.Execute(command.CurrentChar)
-	r.Set_mark()
-	r.Set_table_mode(true)
+	r.SetMark()
+	r.SetTableMode(true)
 	r.Execute(command.CurrentWord)
-	r.Set_mark()
+	r.SetMark()
 	if got := r.Execute(command.LineToCursor).Text; got != "Name|Su" {
 		t.Fatal("line report lost row scope", got)
 	}

@@ -60,7 +60,7 @@ func Paths(home, configured, bundled string) []string {
 	return paths
 }
 
-func Parse_filename(filename string) (Script, bool) {
+func ParseFilename(filename string) (Script, bool) {
 	if strings.HasPrefix(filename, ".") {
 		return Script{}, false
 	}
@@ -75,7 +75,7 @@ func Parse_filename(filename string) (Script, bool) {
 	keys := strings.Split(parts[len(parts)-1], "__+__")
 	hasScript := false
 	for _, key := range keys {
-		if !input.Valid_script_key(key) {
+		if !input.ValidScriptKey(key) {
 			return Script{}, false
 		}
 		hasScript = hasScript || key == "KEY_SCRIPT"
@@ -115,11 +115,11 @@ func Discover(paths []string, occupied map[string]bool) ([]Script, []error) {
 			if err != nil || !info.Mode().IsRegular() {
 				continue
 			}
-			script, ok := Parse_filename(entry.Name())
+			script, ok := ParseFilename(entry.Name())
 			if !ok || loadedNames[script.Name] || loadedIDs[script.ID] {
 				continue
 			}
-			chord := input.Script_chord(script.Keys)
+			chord := input.ScriptChord(script.Keys)
 			if shortcuts[chord] {
 				continue
 			}

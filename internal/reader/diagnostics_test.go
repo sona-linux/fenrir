@@ -30,7 +30,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func capture_diagnostics(t *testing.T, level slog.Leveler) *bytes.Buffer {
+func captureDiagnostics(t *testing.T, level slog.Leveler) *bytes.Buffer {
 	t.Helper()
 	var log bytes.Buffer
 	previousLogger := slog.Default()
@@ -39,7 +39,7 @@ func capture_diagnostics(t *testing.T, level slog.Leveler) *bytes.Buffer {
 	return &log
 }
 
-func check_update_record(t *testing.T, log *bytes.Buffer, fields map[string]string) map[string]json.RawMessage {
+func checkUpdateRecord(t *testing.T, log *bytes.Buffer, fields map[string]string) map[string]json.RawMessage {
 	t.Helper()
 	lines := bytes.Split(bytes.TrimSpace(log.Bytes()), []byte("\n"))
 	var record map[string]json.RawMessage
@@ -61,7 +61,7 @@ func check_update_record(t *testing.T, log *bytes.Buffer, fields map[string]stri
 func TestReaderDiagnosticsCursorAndStatusWithoutText(t *testing.T) {
 	var level slog.LevelVar
 	level.Set(slog.LevelDebug)
-	log := capture_diagnostics(t, &level)
+	log := captureDiagnostics(t, &level)
 	r := New()
 	r.Update(fixture("PRIVATE first", "PRIVATE second", "1/2 PRIVATE"))
 	r.Command(command.CurrentLine)
@@ -69,12 +69,12 @@ func TestReaderDiagnosticsCursorAndStatusWithoutText(t *testing.T) {
 	log.Reset()
 	next := fixture("PRIVATE first", "PRIVATE second", "2/2 PRIVATE")
 	next.Y = 1
-	r.Note_input(true, false, false)
-	want := []presentation.Message{presentation.Character_message('2'), {Text: "PRIVATE second"}}
+	r.NoteInput(true, false, false)
+	want := []presentation.Message{presentation.CharacterMessage('2'), {Text: "PRIVATE second"}}
 	if got := r.Update(next); !reflect.DeepEqual(got, want) {
 		t.Fatal("diagnostics changed cursor feedback", got)
 	}
-	check_update_record(t, log, map[string]string{
+	checkUpdateRecord(t, log, map[string]string{
 		"cursor": "[0,1]", "previous_cursor": "[0,0]", "mode": `"cursor"`,
 		"text_rows": "[2]", "text_cells": "1", "messages": "2", "message_lengths": "[1,14]",
 		"path": `"screen-changes"`, "review": "false", "cursor_echo": "true",
@@ -99,7 +99,7 @@ func TestReaderDiagnosticsStationaryCursorAndSuppression(t *testing.T) {
 		{"automatic off", "cursor", "automatic-disabled", false, false, "0"},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
-			log := capture_diagnostics(t, slog.LevelDebug)
+			log := captureDiagnostics(t, slog.LevelDebug)
 			before := fixture("PRIVATE first", "PRIVATE second", "third", "status")
 			before.Attributes = make([]screen.Attribute, len(before.Cells))
 			next := before
@@ -111,14 +111,14 @@ func TestReaderDiagnosticsStationaryCursorAndSuppression(t *testing.T) {
 			}
 			r := New()
 			r.Configure(testCase.automatic, true)
-			r.Configure_tracking(testCase.mode)
+			r.ConfigureTracking(testCase.mode)
 			r.Update(before)
 			if testCase.review {
 				r.Command(command.CurrentLine)
 			}
 			log.Reset()
 			r.Update(next)
-			check_update_record(t, log, map[string]string{
+			checkUpdateRecord(t, log, map[string]string{
 				"cursor": "[0,0]", "previous_cursor": "[0,0]", "text_rows": "[]",
 				"attribute_rows": "[0,1]", "attribute_cells": "40", "attributes": "true",
 				"path": `"` + testCase.path + `"`, "messages": testCase.messages,
@@ -129,14 +129,14 @@ func TestReaderDiagnosticsStationaryCursorAndSuppression(t *testing.T) {
 }
 
 func TestReaderDiagnosticsBoundAttributeDetailsAndHandleSessionChanges(t *testing.T) {
-	log := capture_diagnostics(t, slog.LevelDebug)
+	log := captureDiagnostics(t, slog.LevelDebug)
 	r := New()
 	r.Update(screen.Snapshot{}) // Inactive captures may have no geometry or cells.
-	check_update_record(t, log, map[string]string{"path": `"inactive"`, "comparable": "false"})
+	checkUpdateRecord(t, log, map[string]string{"path": `"inactive"`, "comparable": "false"})
 	before := fixture("PRIVATE", "PRIVATE", "PRIVATE", "PRIVATE")
 	before.Attributes = make([]screen.Attribute, len(before.Cells))
 	r.Update(before)
-	check_update_record(t, log, map[string]string{"path": `"session-change"`, "comparable": "false"})
+	checkUpdateRecord(t, log, map[string]string{"path": `"session-change"`, "comparable": "false"})
 	next := before
 	next.Attributes = make([]screen.Attribute, len(before.Cells))
 	for index := range next.Attributes {
@@ -144,7 +144,7 @@ func TestReaderDiagnosticsBoundAttributeDetailsAndHandleSessionChanges(t *testin
 	}
 	log.Reset()
 	r.Update(next)
-	record := check_update_record(t, log, map[string]string{
+	record := checkUpdateRecord(t, log, map[string]string{
 		"attribute_changes_truncated": "true", "attribute_cells": "80", "attribute_rows": "[0,1,2,3]",
 	})
 	var changes []AttributeChange

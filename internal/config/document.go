@@ -44,7 +44,7 @@ type Document struct {
 	applicationFields map[string]bool
 }
 
-func read_document(path string) ([]byte, error) {
+func readDocument(path string) ([]byte, error) {
 	// Remote SAVEAS can name an arbitrary destination. A FIFO must not
 	// block opening before we can establish that it is a regular file.
 	file, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
@@ -66,9 +66,9 @@ func read_document(path string) ([]byte, error) {
 	return data, err
 }
 
-func Open_document(path string, fallback Settings) (*Document, error) {
+func OpenDocument(path string, fallback Settings) (*Document, error) {
 	doc := &Document{Settings: fallback, path: path}
-	data, err := read_document(path)
+	data, err := readDocument(path)
 	if !errors.Is(err, os.ErrNotExist) {
 		if err != nil {
 			return nil, err
@@ -143,7 +143,7 @@ func Open_document(path string, fallback Settings) (*Document, error) {
 // Save checks for external edits made since the menu opened before writing.
 // Atomic replacement uses the same system/private permissions policy as Save.
 func (d *Document) Save(settings Settings) error {
-	data, err := read_document(d.path)
+	data, err := readDocument(d.path)
 	if d.existed {
 		if err != nil {
 			return err
@@ -160,15 +160,28 @@ func (d *Document) Save(settings Settings) error {
 		return err
 	}
 	if d.applicationBase != nil {
-		return d.save_application(settings)
+		return d.saveApplication(settings)
 	}
 	// The same schema drives persistence and the form, including nested groups.
 	var output bytes.Buffer
 	fmt.Fprintf(&output, "version = %d\n", settings.Version)
 	var encode func([]Section) error
 	encode = func(sections []Section) error {
-		for _, section := range Ordered_sections(sections, d.Order) {
-			value := setting_value(reflect.ValueOf(settings), section.ID)
+		for _, section := range OrderedSections(sections, d.Order) {
+			if section.ID == "voice_profiles" {
+				if len(settings.VoiceProfiles.Profiles) == 0 {
+					continue
+				}
+				// Qualify array tables; an unqualified [[profiles]] escapes the section.
+				encoded, err := toml.Marshal(map[string]any{"voice_profiles": settings.VoiceProfiles})
+				if err != nil {
+					return err
+				}
+				output.Write(encoded)
+				continue
+			}
+
+			value := settingValue(reflect.ValueOf(settings), section.ID)
 			fields := make(map[string]any)
 			for index := range value.NumField() {
 				if value.Field(index).Kind() != reflect.Struct {
@@ -196,5 +209,5 @@ func (d *Document) Save(settings Settings) error {
 	if err := encode(Sections()); err != nil {
 		return err
 	}
-	return save_data(d.path, output.Bytes())
+	return saveData(d.path, output.Bytes())
 }

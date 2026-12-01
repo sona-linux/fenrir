@@ -1,8 +1,4 @@
 {
-  "internal/interaction/presentation.go": [
-    "checked",
-    "unchecked"
-  ],
   "internal/app/tutorial.go": [
     "Active actions",
     "Unbound actions",
@@ -54,18 +50,6 @@
     "some",
     "most",
     "all"
-  ],
-  "internal/emoji/catalog.go": [
-    "People",
-    "Nature",
-    "Food",
-    "Activity",
-    "Travel",
-    "Objects",
-    "Holidays",
-    "Symbols",
-    "Flags",
-    "All"
   ],
   "internal/punctuation/text_processing.go": [
     "number"

@@ -11,10 +11,10 @@ func TestPythonPhoneticNamesAndUnicodeFallback(t *testing.T) {
 		want string
 	}{
 		{'a', "alpha"}, {'A', "Alpha"}, {'j', "juliet"},
-		{'w', "whisky"}, {'W', "Whisky"}, {'x', "x ray"}, {'X', "X ray"},
+		{'w', "whiskey"}, {'W', "Whiskey"}, {'x', "x ray"}, {'X', "X ray"},
 		{'É', ""}, {'界', ""}, {'1', ""}, {'?', ""}, {' ', ""},
 	} {
-		if got := Phonetic_letter(trial.char); got != trial.want {
+		if got := PhoneticLetter(trial.char); got != trial.want {
 			t.Fatal(trial, got)
 		}
 	}

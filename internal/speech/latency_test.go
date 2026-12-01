@@ -30,13 +30,13 @@ func TestTimingDiagnosticsExcludeSpeechText(t *testing.T) {
 	previousLogger := slog.Default()
 	slog.SetDefault(slog.New(slog.NewTextHandler(&output, &slog.HandlerOptions{Level: slog.LevelDebug})))
 	defer slog.SetDefault(previousLogger)
-	fake := new_recording_transport()
+	fake := newRecordingTransport()
 	s := New(fake)
 	defer s.Close()
 	const privateText = "private speech fixture"
 	s.Interrupt()
 	s.Say(privateText)
-	wait_event(t, fake.changed, "sent:"+privateText)
+	waitEvent(t, fake.changed, "sent:"+privateText)
 	s.Close()
 	if strings.Contains(output.String(), privateText) {
 		t.Fatal("timing diagnostics included speech text")
@@ -55,7 +55,7 @@ type latencyTransport struct {
 func (f *latencyTransport) Say(string) error           { f.sent <- struct{}{}; return nil }
 func (f *latencyTransport) Cancel() error              { time.Sleep(time.Millisecond); return nil }
 func (f *latencyTransport) Close()                     {}
-func (f *latencyTransport) Set_pitch(int) error        { return nil }
+func (f *latencyTransport) SetPitch(int) error         { return nil }
 func (f *latencyTransport) Configure(Parameters) error { return nil }
 
 // Model a fixed acknowledgement cost to expose unnecessary cancellation waits.

@@ -46,7 +46,7 @@ func TestQueuedPasteCannotStartAfterTargetRetirement(t *testing.T) {
 
 func TestActivePasteCancellationDoesNotBlockShutdown(t *testing.T) {
 	started := make(chan struct{})
-	worker := New_worker(context.Background(), func(ctx context.Context, text string, terminal int) error {
+	worker := NewWorker(context.Background(), func(ctx context.Context, text string, terminal int) error {
 		close(started)
 		<-ctx.Done()
 		return ctx.Err()

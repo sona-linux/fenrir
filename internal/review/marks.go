@@ -25,12 +25,12 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func (r *Review) Set_mark() presentation.Message {
+func (r *Review) SetMark() presentation.Message {
 	if !r.ready || !r.reviewing {
 		return presentation.Message{Text: i18n.T("no review cursor")}
 	}
 	if r.tableMode {
-		return r.set_table_headers()
+		return r.setTableHeaders()
 	}
 	point := r.y*r.screen.Cols + r.x
 	cue := presentation.PlaceStartMark
@@ -43,7 +43,7 @@ func (r *Review) Set_mark() presentation.Message {
 	return presentation.Message{Text: i18n.T("set mark"), Cue: cue}
 }
 
-func (r *Review) Clear_marks() {
+func (r *Review) ClearMarks() {
 	r.markCount = 0
 	if r.tableMode {
 		r.tableHeaders = nil
@@ -53,10 +53,10 @@ func (r *Review) Clear_marks() {
 	}
 }
 
-// Marked_region is rectangular, unlike clipboard selection. A single mark
+// MarkedRegion is rectangular, unlike clipboard selection. A single mark
 // optionally selects the rest of its physical row. Table header marks never
 // enter markCount and cannot accidentally become reading regions.
-func (r *Review) Marked_region(singleLine bool) (screen.Region, bool) {
+func (r *Review) MarkedRegion(singleLine bool) (screen.Region, bool) {
 	if !r.ready || r.markCount == 0 || r.markCount < 2 && !singleLine {
 		return screen.Region{}, false
 	}
@@ -68,9 +68,9 @@ func (r *Review) Marked_region(singleLine bool) (screen.Region, bool) {
 	return screen.Region{Left: min(x1, x2), Top: min(y1, y2), Right: max(x1, x2), Bottom: max(y1, y2)}, true
 }
 
-// Marked_text uses inclusive Unicode cell positions in either direction. Copy
+// MarkedText uses inclusive Unicode cell positions in either direction. Copy
 // with one mark takes the current review cursor as its second endpoint.
-func (r *Review) Marked_text(copying bool) (string, bool) {
+func (r *Review) MarkedText(copying bool) (string, bool) {
 	if !r.ready || r.markCount == 0 || !copying && r.markCount < 2 {
 		return "", false
 	}

@@ -13,12 +13,12 @@ import (
 	"syscall"
 	"time"
 
-	"git.stormux.org/storm/fenrir/internal/datetime"
 	"git.stormux.org/storm/fenrir/internal/diagnostic"
 	"git.stormux.org/storm/fenrir/internal/i18n"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/notifications"
 	"git.stormux.org/storm/fenrir/internal/presentation"
+	"git.stormux.org/storm/screenreader-common/datetime"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 const notificationLimit = notifications.Limit
@@ -48,7 +48,7 @@ type notification struct {
 
 // Share only the active console account's history with its terminal readers.
 // On graphical VTs keep the previous account until a text console is active.
-func (a *application) share_notification_history(terminal int, active bool) {
+func (a *application) shareNotificationHistory(terminal int, active bool) {
 	if !a.options.SharedNotifications {
 		return
 	}
@@ -59,28 +59,28 @@ func (a *application) share_notification_history(terminal int, active bool) {
 		}
 		info, err := os.Stat(fmt.Sprintf("/dev/tty%d", terminal))
 		if err != nil {
-			a.clear_notification_user()
+			a.clearNotificationUser()
 			return
 		}
 		stat, ok := info.Sys().(*syscall.Stat_t)
 		if !ok {
-			a.clear_notification_user()
+			a.clearNotificationUser()
 			return
 		}
 		uid = int(stat.Uid)
 	}
-	a.select_notification_user(uid)
+	a.selectNotificationUser(uid)
 }
 
-func (a *application) select_notification_user(uid int) {
+func (a *application) selectNotificationUser(uid int) {
 	if previous := a.notificationHistory; previous != nil && previous.UID == uid {
 		return
 	}
-	a.clear_notification_user()
+	a.clearNotificationUser()
 	a.notificationHistory = notifications.New(a.ctx, uid, a.options.NotificationNamespace)
 }
 
-func (a *application) clear_notification_user() {
+func (a *application) clearNotificationUser() {
 	if previous := a.notificationHistory; previous != nil {
 		a.voice.Interrupt()
 		a.ui.close()
@@ -92,7 +92,7 @@ func (a *application) clear_notification_user() {
 
 // Snapshot updates are deliberately silent: never call notify, present, or the
 // sound service while incorporating another reader's history.
-func (a *application) refresh_notification_history() {
+func (a *application) refreshNotificationHistory() {
 	if a.notificationHistory == nil {
 		return
 	}
@@ -110,10 +110,10 @@ func (a *application) notify(text string, received time.Time) {
 	if text == "" {
 		return
 	}
-	a.share_notification_history(a.lastTerminal, a.lastActive)
+	a.shareNotificationHistory(a.lastTerminal, a.lastActive)
 	if a.notificationHistory != nil {
 		a.notificationHistory.Publish(text, received)
-		a.refresh_notification_history()
+		a.refreshNotificationHistory()
 	} else {
 		if len(a.notifications) == notificationLimit {
 			copy(a.notifications, a.notifications[1:])
@@ -127,40 +127,40 @@ func (a *application) notify(text string, received time.Time) {
 		history := a.notificationHistory
 		if a.temporarySilence || a.muted {
 			if history != nil {
-				history.Sound(func(ctx context.Context) { play_notification(ctx, cues) })
+				history.Sound(func(ctx context.Context) { playNotification(ctx, cues) })
 			} else if a.notificationSound.allow(time.Now()) {
 				a.play(presentation.Notification)
 			}
 			return
 		}
 		gate := &a.notificationSound
-		a.voice.Say_after(text, func(ctx context.Context) {
+		a.voice.SayAfter(text, func(ctx context.Context) {
 			if ctx.Err() != nil {
 				return
 			}
 			if history != nil {
-				if !history.Claim_sound(ctx) {
+				if !history.ClaimSound(ctx) {
 					return
 				}
 			} else if !gate.allow(time.Now()) {
 				return
 			}
-			play_notification(ctx, cues)
+			playNotification(ctx, cues)
 		})
 		return
 	}
 	a.present(text, "")
 }
 
-func play_notification(ctx context.Context, cues SoundPlayer) {
-	if err := cues.Play_wait(ctx, presentation.Notification); err != nil && ctx.Err() == nil {
+func playNotification(ctx context.Context, cues SoundPlayer) {
+	if err := cues.PlayWait(ctx, presentation.Notification); err != nil && ctx.Err() == nil {
 		slog.Warn("notification sound incomplete", "error", err, "at", time.Now())
 	}
 }
 
-func (a *application) last_notification() {
-	a.share_notification_history(a.lastTerminal, a.lastActive)
-	a.refresh_notification_history()
+func (a *application) lastNotification() {
+	a.shareNotificationHistory(a.lastTerminal, a.lastActive)
+	a.refreshNotificationHistory()
 	if len(a.notifications) == 0 {
 		a.present(i18n.T("No notifications"), "")
 		return
@@ -168,9 +168,9 @@ func (a *application) last_notification() {
 	a.present(a.notifications[len(a.notifications)-1].text, "")
 }
 
-func (a *application) open_notifications() {
-	a.share_notification_history(a.lastTerminal, a.lastActive)
-	a.refresh_notification_history()
+func (a *application) openNotifications() {
+	a.shareNotificationHistory(a.lastTerminal, a.lastActive)
+	a.refreshNotificationHistory()
 	if len(a.notifications) == 0 {
 		a.present(i18n.T("No notifications"), "")
 		return
@@ -179,13 +179,13 @@ func (a *application) open_notifications() {
 	items := make([]string, 0, len(a.notifications))
 	for index := len(a.notifications) - 1; index >= 0; index-- {
 		entry := a.notifications[index]
-		timestamp, _ := datetime.Format_time(a.settings.live.Presentation.DateTime.TimeFormat, entry.received)
+		timestamp, _ := datetime.FormatTime(a.settings.live.Presentation.DateTime.TimeFormat, entry.received)
 		items = append(items, entry.text+" "+timestamp)
 	}
-	session, err := interaction.New_session(interaction.Form{Type: interaction.TabForm, Title: "Notifications", Tabs: []interaction.Tab{
-		{ID: "notifications", Label: "Notifications", Controls: []interaction.Control{
-			{ID: "history", Label: "Notifications", Kind: interaction.List, Items: items, Action: "repeat_notification"},
-			{ID: "close", Label: "Close", Kind: interaction.Button, Action: "cancel"},
+	session, err := newInternalUISession(internalui.Form{Type: internalui.TabForm, Title: "Notifications", Tabs: []internalui.Tab{
+		{ID: "notifications", Label: "Notifications", Controls: []internalui.Control{
+			{ID: "history", Label: "Notifications", Kind: internalui.List, Items: items, Action: "repeat_notification"},
+			{ID: "close", Label: "Close", Kind: internalui.Button, Action: "cancel"},
 		}},
 	}})
 	if err != nil {
@@ -196,9 +196,9 @@ func (a *application) open_notifications() {
 		a.ui.failed("Could not open Notifications: {0}", err)
 		return
 	}
-	session.Handle(interaction.Key{Name: "tab"})
+	session.Handle(internalui.Key{Name: "tab"})
 	a.ui.session = session
-	a.ui.action = func(action string, session *interaction.Session) {
+	a.ui.action = func(action string, session *internalui.Session) {
 		if action == "repeat_notification" {
 			control := session.Values()["notifications.history"]
 			a.present(control.Items[control.Selected], "")

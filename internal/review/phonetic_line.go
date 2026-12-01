@@ -5,4 +5,4 @@ package review
 
 import "git.stormux.org/storm/fenrir/internal/command"
 
-func (r *Review) phonetic_line() string { return r.spelling_text(command.CurrentLine, true) }
+func (r *Review) phoneticLine() string { return r.spellingText(command.CurrentLine, true) }

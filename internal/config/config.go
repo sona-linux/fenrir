@@ -28,6 +28,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/punctuation"
 	"git.stormux.org/storm/fenrir/internal/sound"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/voiceprofiles"
 	"io"
 	"os"
 	"path/filepath"
@@ -53,18 +54,19 @@ type InternalUI struct {
 }
 
 type Settings struct {
-	Version      int          `toml:"version"`
-	Presentation Presentation `toml:"presentation" label:"Presentation"`
-	Keyboard     Keyboard     `toml:"keyboard" label:"Keyboard"`
-	Reading      Reading      `toml:"reading" label:"Reading"`
-	InternalUI   InternalUI   `toml:"internal_ui" label:"Internal UI"`
-	Review       Review       `toml:"review"`
-	Screen       Screen       `toml:"screen"`
-	Clipboard    Clipboard    `toml:"clipboard" label:"Clipboard"`
-	General      General      `toml:"general"`
-	Scripts      Scripts      `toml:"scripts"`
-	Remote       Remote       `toml:"remote"`
-	Prompt       Prompt       `toml:"prompt"`
+	VoiceProfiles voiceprofiles.Collection `toml:"voice_profiles"`
+	Version       int                      `toml:"version"`
+	Presentation  Presentation             `toml:"presentation" label:"Presentation"`
+	Keyboard      Keyboard                 `toml:"keyboard" label:"Keyboard"`
+	Reading       Reading                  `toml:"reading" label:"Reading"`
+	InternalUI    InternalUI               `toml:"internal_ui" label:"Internal UI"`
+	Review        Review                   `toml:"review"`
+	Screen        Screen                   `toml:"screen"`
+	Clipboard     Clipboard                `toml:"clipboard" label:"Clipboard"`
+	General       General                  `toml:"general"`
+	Scripts       Scripts                  `toml:"scripts"`
+	Remote        Remote                   `toml:"remote"`
+	Prompt        Prompt                   `toml:"prompt"`
 }
 
 // Screen policy is file-only; VT numbers apply only to the console backend.
@@ -129,13 +131,13 @@ type Sound struct {
 }
 type Speech struct {
 	Enabled          bool   `toml:"enabled" label:"Speech enabled"`
-	Rate             int    `toml:"rate" label:"Rate" min:"-100" max:"100" step:"1" quick:"speech rate"`
 	Driver           string `toml:"driver" label:"Driver" choices:"speech-driver"`
 	HardwareDevice   string `toml:"hardware_device" label:"Serial port" speech:"serial"`
 	HardwareBaudRate int    `toml:"hardware_baud_rate" label:"Baud rate" choices:"speech-baud" speech:"serial"`
 	Module           string `toml:"module" label:"Speech Dispatcher module" choices:"speech-module" quick:"Speech Dispatcher module" speech:"modules"`
 	Language         string `toml:"language" label:"Speech language" choices:"speech-language" quick:"speech language" speech:"voices"`
 	Voice            string `toml:"voice" label:"Speech voice" choices:"speech-voice" quick:"speech voice" speech:"voices"`
+	Rate             int    `toml:"rate" label:"Rate" min:"-100" max:"100" step:"1" quick:"speech rate"`
 	Pitch            int    `toml:"pitch" label:"Pitch" min:"-100" max:"100" step:"1" quick:"speech pitch"`
 	Volume           int    `toml:"volume" label:"Volume" min:"-100" max:"100" step:"1" quick:"speech volume"`
 }
@@ -170,14 +172,17 @@ type Reading struct {
 }
 
 func Defaults() Settings {
-	return Settings{InternalUI: InternalUI{AnnounceGridCoordinates: true, AnnounceItemPosition: true}, Screen: Screen{IgnoredVTs: []int{}}, Review: Review{LineBreak: true, EndOfScreen: true, LeaveReviewOnCursorChange: true, LeaveReviewOnScreenChange: true}, Prompt: Prompt{ExactMatches: []string{}, CustomPatterns: []string{}}, Version: 3, Presentation: Presentation{DateTime: DateTime{TimeFormat: "locale", DateFormat: "locale"}, Progress: Progress{Enabled: true}, Sound: Sound{Enabled: true, Volume: 0.7, Driver: "pulse", Theme: "default", Device: "default"}, Speech: Speech{Enabled: true, Rate: 0, Volume: 100, Driver: "speech-dispatcher"}}, Keyboard: Keyboard{MultiPressTimeoutMS: int(input.DefaultMultiPressTimeout / time.Millisecond), Layout: "desktop", CharacterEcho: true}, Reading: Reading{Emoticons: true, RepeatedSymbolsMin: 4, Spellcheck: true, SpellcheckSound: true, Attributes: "none", AttributeFormat: presentation.Default_attribute_format, Indentation: "none", RaisePitchForCapitals: true, Automatic: true, CursorEcho: true, Mode: "cursor", PunctuationProfile: "default", PunctuationLevel: "some"}, Clipboard: Clipboard{NumberOfClipboards: 200, ExportPath: "/tmp/fenrirClipboard"}, General: General{ScriptPath: "/usr/share/fenrirscreenreader/scripts", ScriptKeys: []string{"KEY_COMPOSE"}}, Scripts: Scripts{Workers: 2, QueueLimit: 16, OutputBytes: 1 << 20}, Remote: Remote{Enabled: true, EnableCommandRemote: true, EnableSettingsRemote: true}}
+	return Settings{InternalUI: InternalUI{AnnounceGridCoordinates: true, AnnounceItemPosition: true}, Screen: Screen{IgnoredVTs: []int{}}, Review: Review{LineBreak: true, EndOfScreen: true, LeaveReviewOnCursorChange: true, LeaveReviewOnScreenChange: true}, Prompt: Prompt{ExactMatches: []string{}, CustomPatterns: []string{}}, Version: 3, Presentation: Presentation{DateTime: DateTime{TimeFormat: "locale", DateFormat: "locale"}, Progress: Progress{Enabled: true}, Sound: Sound{Enabled: true, Volume: 0.7, Driver: "pulse", Theme: "default", Device: "default"}, Speech: Speech{Enabled: true, Rate: 0, Volume: 100, Driver: "speech-dispatcher"}}, Keyboard: Keyboard{MultiPressTimeoutMS: int(input.DefaultMultiPressTimeout / time.Millisecond), Layout: "desktop", CharacterEcho: true}, Reading: Reading{Emoticons: true, RepeatedSymbolsMin: 4, Spellcheck: true, SpellcheckSound: true, Attributes: "none", AttributeFormat: presentation.DefaultAttributeFormat, Indentation: "none", RaisePitchForCapitals: true, Automatic: true, CursorEcho: true, Mode: "cursor", PunctuationProfile: "default", PunctuationLevel: "some"}, Clipboard: Clipboard{NumberOfClipboards: 200, ExportPath: "/tmp/fenrirClipboard"}, General: General{ScriptPath: "/usr/share/fenrirscreenreader/scripts", ScriptKeys: []string{"KEY_COMPOSE"}}, Scripts: Scripts{Workers: 2, QueueLimit: 16, OutputBytes: 1 << 20}, Remote: Remote{Enabled: true, EnableCommandRemote: true, EnableSettingsRemote: true}}
 }
 
 func (s Settings) Validate() error {
-	if err := sound.Validate_selection(s.Presentation.Sound.Driver, s.Presentation.Sound.Device); err != nil {
+	if err := s.VoiceProfiles.Validate(); err != nil {
 		return err
 	}
-	if err := sound.Validate_theme(s.Presentation.Sound.Theme); err != nil {
+	if err := sound.ValidateSelection(s.Presentation.Sound.Driver, s.Presentation.Sound.Device); err != nil {
+		return err
+	}
+	if err := sound.ValidateTheme(s.Presentation.Sound.Theme); err != nil {
 		return err
 	}
 	seenVTs := make(map[int]bool)
@@ -193,26 +198,26 @@ func (s Settings) Validate() error {
 	if _, err := prompt.New(s.Prompt.ExactMatches, s.Prompt.CustomPatterns); err != nil {
 		return err
 	}
-	if err := punctuation.Validate_name(s.Reading.PunctuationProfile); err != nil {
+	if err := punctuation.ValidateName(s.Reading.PunctuationProfile); err != nil {
 		return err
 	}
 	if s.Scripts.Workers < 1 || s.Scripts.Workers > 32 || s.Scripts.QueueLimit < 1 || s.Scripts.QueueLimit > 1024 || s.Scripts.OutputBytes < 1 || s.Scripts.OutputBytes > 4<<20 || s.Scripts.TimeoutSeconds < 0 || s.Scripts.TimeoutSeconds > 86400 {
 		return fmt.Errorf("invalid script execution limits")
 	}
 	if s.Keyboard.FenrirKeys != nil {
-		if err := input.Validate_modifier_keys(s.Keyboard.FenrirKeys, s.General.ScriptKeys); err != nil {
+		if err := input.ValidateModifierKeys(s.Keyboard.FenrirKeys, s.General.ScriptKeys); err != nil {
 			return err
 		}
 	}
 	for _, key := range s.General.ScriptKeys {
-		if _, ok := input.Key_code(key); !ok {
+		if _, ok := input.KeyCode(key); !ok {
 			return fmt.Errorf("invalid script key %q", key)
 		}
 	}
 	if strings.ContainsAny(s.General.ScriptPath, "\x00\r\n") || strings.ContainsAny(s.Remote.SocketFile, "\x00\r\n") {
 		return fmt.Errorf("invalid script or remote path")
 	}
-	if err := validate_definitions(s); err != nil {
+	if err := validateDefinitions(s); err != nil {
 		return err
 	}
 	if s.Clipboard.NumberOfClipboards < 1 || s.Clipboard.NumberOfClipboards > 10000 {
@@ -225,7 +230,7 @@ func (s Settings) Validate() error {
 		return fmt.Errorf("unsupported settings version %d (expected 3)", s.Version)
 	}
 	selected := s.Presentation.Speech
-	if err := speech.Validate_driver_options(selected.Driver, speech.Options{Module: selected.Module, Language: selected.Language, Voice: selected.Voice, Hardware: speech.HardwareOptions{Device: selected.HardwareDevice, BaudRate: selected.HardwareBaudRate}}); err != nil {
+	if err := speech.ValidateDriverOptions(selected.Driver, speech.Options{Module: selected.Module, Language: selected.Language, Voice: selected.Voice, Hardware: speech.HardwareOptions{Device: selected.HardwareDevice, BaudRate: selected.HardwareBaudRate}}); err != nil {
 		return err
 	}
 	for _, path := range s.Keyboard.Devices {
@@ -264,10 +269,10 @@ func Decode(data []byte) (Settings, error) {
 		return Settings{}, fmt.Errorf("parse settings: %w", err)
 	}
 	if header.Version == nil || *header.Version == 1 {
-		return decode_v1(data)
+		return decodeV1(data)
 	}
 	if *header.Version == 2 {
-		return decode_v2(data)
+		return decodeV2(data)
 	}
 	settings := Defaults()
 	if err := toml.NewDecoder(bytes.NewReader(data)).DisallowUnknownFields().Decode(&settings); err != nil {
@@ -304,10 +309,10 @@ func Load(requested string, paths []string) (Settings, string, error) {
 	return Defaults(), "", nil
 }
 
-// Load_startup loads settings and returns their save destination. System
+// LoadStartup loads settings and returns their save destination. System
 // fallback settings seed a user's first save without making /etc the destination.
 // An explicit --config path remains the destination; errors name the source.
-func Load_startup(requested string, paths []string) (Settings, string, error) {
+func LoadStartup(requested string, paths []string) (Settings, string, error) {
 	settings, path, err := Load(requested, paths)
 	if err == nil && requested == "" && len(paths) != 0 {
 		path = paths[0]
@@ -325,22 +330,22 @@ func Save(path string, settings Settings) error {
 	if err != nil {
 		return err
 	}
-	return save_data(path, data)
+	return saveData(path, data)
 }
 
-func save_data(path string, data []byte) error {
+func saveData(path string, data []byte) error {
 	absolutePath, err := filepath.Abs(path)
 	if err != nil {
 		return err
 	}
 	if absolutePath == SystemPath {
 		// System settings also seed unprivileged users' first launch.
-		return save_data_with_permissions(path, data, 0644, 0755)
+		return saveDataWithPermissions(path, data, 0644, 0755)
 	}
-	return save_data_with_permissions(path, data, 0600, 0700)
+	return saveDataWithPermissions(path, data, 0600, 0700)
 }
 
-func save_data_with_permissions(path string, data []byte, fileMode, dirMode os.FileMode) error {
+func saveDataWithPermissions(path string, data []byte, fileMode, dirMode os.FileMode) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, dirMode); err != nil {
 		return err
@@ -349,7 +354,8 @@ func save_data_with_permissions(path string, data []byte, fileMode, dirMode os.F
 	if err != nil {
 		return err
 	}
-	defer os.Remove(file.Name())
+	// After a successful rename the temporary name no longer exists.
+	defer func() { _ = os.Remove(file.Name()) }()
 	if _, err := file.Write(data); err != nil {
 		file.Close()
 		return err

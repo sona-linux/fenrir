@@ -24,7 +24,7 @@ import (
 func TestTutorialBrowsesCustomUnboundAndPluginActions(t *testing.T) {
 	bindings := []input.Binding{{Keys: []string{"FENRIR", "Z"}, Command: command.Time, DoubleCommand: command.Date, TripleCommand: command.CurrentQuickEntry}}
 	installed := map[command.ID]scripts.Script{"script:example": {Name: "EXAMPLE", Keys: []string{"KEY_SCRIPT", "KEY_SHIFT", "KEY_U"}}}
-	mode := new_tutorial(bindings, installed, []string{"KEY_COMPOSE", "KEY_META"})
+	mode := newTutorial(bindings, installed, []string{"KEY_COMPOSE", "KEY_META"})
 	if got := mode.describe(command.Date); !strings.Contains(got, "2 times fenrir, z") || !strings.Contains(got, "presents the date") {
 		t.Fatal(got)
 	}
@@ -64,7 +64,7 @@ func TestTutorialBrowsesCustomUnboundAndPluginActions(t *testing.T) {
 	if press(input.KeyRight) != "Active actions" || press(input.KeyLeft) != "Plugins" {
 		t.Fatal(mode.current())
 	}
-	empty := new_tutorial(nil, nil, nil)
+	empty := newTutorial(nil, nil, nil)
 	empty.section = 2
 	if got, _ := empty.handle(input.LearnKey{Code: input.KeyDown, Bare: true}); got != "Plugins" {
 		t.Fatal(got)
@@ -81,15 +81,15 @@ func TestTutorialBrowsesCustomUnboundAndPluginActions(t *testing.T) {
 }
 
 func TestTutorialDispatcherBlocksActionsAndRestoresTyping(t *testing.T) {
-	bindings, _, err := input.Load_bindings([]string{"../../config/keyboard/desktop.toml"})
+	bindings, _, err := input.LoadBindings([]string{"../../config/keyboard/desktop.toml"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	router, err := input.New_router(bindings)
+	router, err := input.NewRouter(bindings)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := router.Configure_scripts([]string{"KEY_COMPOSE"}, []input.ScriptBinding{{ID: "script:example", Keys: []string{"KEY_SCRIPT", "KEY_U"}}}); err != nil {
+	if err := router.ConfigureScripts([]string{"KEY_COMPOSE"}, []input.ScriptBinding{{ID: "script:example", Keys: []string{"KEY_SCRIPT", "KEY_U"}}}); err != nil {
 		t.Fatal(err)
 	}
 	keys, voice := &fakeKeys{}, &fakeVoice{}
@@ -113,7 +113,7 @@ func TestTutorialDispatcherBlocksActionsAndRestoresTyping(t *testing.T) {
 			chord(input.KeyInsert, code)
 		}
 		chord(input.KeyInsert, input.KeyCtrl, 31) // save
-		compose, _ := input.Key_code("KEY_COMPOSE")
+		compose, _ := input.KeyCode("KEY_COMPOSE")
 		chord(compose, 22)
 		chord(88)
 		if !router.Captured() {
@@ -141,14 +141,14 @@ func TestTutorialDispatcherBlocksActionsAndRestoresTyping(t *testing.T) {
 
 func TestTutorialCaptureFailureAndMenuExclusion(t *testing.T) {
 	keys, voice := &fakeKeys{}, &fakeVoice{}
-	ui := new_internal_ui(context.Background(), keys, voice)
+	ui := newInternalUi(context.Background(), keys, voice)
 	keys.captureErr = errors.New("capture refused")
-	ui.open_tutorial(nil, nil, nil)
+	ui.openTutorial(nil, nil, nil)
 	if ui.active || voice.messages[len(voice.messages)-1] != tutorialCaptureFailed {
 		t.Fatal(ui, voice.messages)
 	}
 	keys.captureErr = nil
-	ui.open_tutorial(nil, nil, nil)
+	ui.openTutorial(nil, nil, nil)
 	keys.captureErr = errors.New("release refused")
 	ui.close()
 	if !ui.active || ui.tutorial == nil || voice.messages[len(voice.messages)-1] != tutorialReleaseFailed {
@@ -161,7 +161,7 @@ func TestTutorialCaptureFailureAndMenuExclusion(t *testing.T) {
 	}
 	ui.begin("Fenrir Menu")
 	count := len(keys.captures)
-	ui.open_tutorial(nil, nil, nil)
+	ui.openTutorial(nil, nil, nil)
 	if ui.tutorial != nil || len(keys.captures) != count {
 		t.Fatal("tutorial replaced menu")
 	}
@@ -257,7 +257,7 @@ msgstr "translated-fenrir"
 	}
 	previous := i18n.Use(i18n.New(root, "xx"))
 	t.Cleanup(func() { i18n.Use(previous) })
-	mode := new_tutorial([]input.Binding{{Keys: []string{"FENRIR", "Z"}, Command: command.Date, DoubleCommand: command.Time}}, nil, nil)
+	mode := newTutorial([]input.Binding{{Keys: []string{"FENRIR", "Z"}, Command: command.Date, DoubleCommand: command.Time}}, nil, nil)
 	if got := mode.describe(command.Time); got != "translated-time: 2 repetitions translated-fenrir, z: time" {
 		t.Fatal(got)
 	}

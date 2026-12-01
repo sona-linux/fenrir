@@ -104,7 +104,7 @@ func (x *xClipboard) read(ctx context.Context) (string, error) {
 			}
 			text = string(runes)
 		}
-		return text, Validate_text(text)
+		return text, ValidateText(text)
 	}
 	return "", nil // Images, files and unowned selections are ordinary no-data.
 }
@@ -113,7 +113,7 @@ func (x *xClipboard) write(ctx context.Context, text string) error {
 	if text == "" {
 		return fmt.Errorf("clipboard text is empty")
 	}
-	if err := Validate_text(text); err != nil {
+	if err := ValidateText(text); err != nil {
 		return err
 	}
 	// The owner outlives this request. Its parent-death signal and Close own
@@ -129,14 +129,14 @@ func (x *xClipboard) write(ctx context.Context, text string) error {
 	defer func() {
 		if !accepted {
 			_ = cmd.Process.Kill()
-			<-done
+			_ = <-done // Exit status of a killed writer is expected.
 		}
 	}()
 	for {
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
-		case <-done:
+		case _ = <-done:
 			return fmt.Errorf("X clipboard writer exited before acknowledgement")
 		default:
 		}
@@ -160,7 +160,7 @@ func (x *xClipboard) write(ctx context.Context, text string) error {
 func (x *xClipboard) close() {
 	if x.owner != nil {
 		_ = x.owner.Process.Kill()
-		<-x.ownerDone
+		_ = <-x.ownerDone // Exit status of a killed owner is expected.
 		x.owner = nil
 		x.ownerDone = nil
 	}

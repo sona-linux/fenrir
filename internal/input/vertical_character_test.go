@@ -11,7 +11,7 @@ import (
 
 func TestVerticalCharacterChordsRepeatAndRelease(t *testing.T) {
 	for _, layout := range []string{"desktop", "laptop"} {
-		bindings, _, err := Load_bindings([]string{"../../config/keyboard/" + layout + ".toml"})
+		bindings, _, err := LoadBindings([]string{"../../config/keyboard/" + layout + ".toml"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -24,7 +24,7 @@ func TestVerticalCharacterChordsRepeatAndRelease(t *testing.T) {
 			for _, controlKey := range []uint16{KeyCtrl, KeyRightCtrl} {
 				for _, modifierFirst := range []bool{false, true} {
 					for _, numLock := range []bool{false, true} {
-						router, err := New_router(bindings)
+						router, err := NewRouter(bindings)
 						if err != nil {
 							t.Fatal(err)
 						}

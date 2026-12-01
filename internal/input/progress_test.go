@@ -31,12 +31,12 @@ func TestPythonProgressBindingsAndNumLockPassThrough(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		bindings, err := Decode_bindings(data)
+		bindings, err := DecodeBindings(data)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, numLock := range []bool{false, true} {
-			router, err := New_router(bindings)
+			router, err := NewRouter(bindings)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -64,7 +64,7 @@ func TestPythonProgressBindingsAndNumLockPassThrough(t *testing.T) {
 
 func TestDeletionMetadataDoesNotChangeKeyRouting(t *testing.T) {
 	for _, key := range []uint16{KeyBackspace, KeyDelete} {
-		router := desktop_router(t)
+		router := desktopRouter(t)
 		for _, value := range []int32{1, 2} {
 			got := router.Key(0, key, value, false, false)
 			if !got.Forward || !got.Deletion || !got.Interrupt || got.Typing {
@@ -78,13 +78,13 @@ func TestDeletionMetadataDoesNotChangeKeyRouting(t *testing.T) {
 			t.Fatal("deletion release changed", got)
 		}
 	}
-	router := desktop_router(t)
+	router := desktopRouter(t)
 	router.Key(0, KeyInsert, 1, false, false)
 	if got := router.Key(0, KeyBackspace, 1, false, false); got.Deletion || got.Forward || got.Command != command.PassNext {
 		t.Fatal("reader chord became deletion", got)
 	}
 	for _, key := range []uint16{KeyEnter, KeyLeft, KeyKPDot} {
-		router := desktop_router(t)
+		router := desktopRouter(t)
 		if got := router.Key(0, key, 1, false, false); got.Deletion {
 			t.Fatal("unrelated key became deletion", key, got)
 		}

@@ -156,7 +156,7 @@ class SpeechServer:
                 elif line == "LIST SYNTHESIS_VOICES":
                     reply = b"249-Base Voice\ten-US\tnone\r\n249-Base Voice+Variant\ten-US\tVariant\r\n249-German\tde\tnone\r\n249 OK\r\n"
                 elif line == "HISTORY GET CLIENT_ID":
-                    reply = b"200-41\r\n200 OK\r\n"
+                    reply = b"245-41\r\n245 OK CLIENT ID SENT\r\n"
                 elif line == "SPEAK":
                     conn.sendall(b"230 OK\r\n")
                     lines = []
@@ -408,22 +408,37 @@ def main():
                 actual = [item for item in server.events[start:] if item != "CANCEL"]
                 assert actual == expected, (actual, expected)
 
+            def select_quick(label):
+                # Select by its announced label; backend changes can rebuild
+                # the Speech category and reset its selected entry.
+                for chord in ["Insert+space"] + ["Insert+Right"] * 8:
+                    before = len(server.events)
+                    key(chord)
+                    text = wait_for(lambda: next((item for item in reversed(server.events[before:])
+                                                 if item != "CANCEL"), None), "quick setting")
+                    if text.startswith(label + " "):
+                        return
+                raise AssertionError("Quick settings did not offer " + label)
+
             def recorded():
                 return (root / "input").read_bytes() if (root / "input").exists() else b""
 
-            def save_menu():
-                # Follow announced controls rather than assuming how many
-                # Reading fields precede OK. Fail if traversal never reaches it.
+            def focus_menu(label):
+                # Follow announced controls as settings are added or reordered.
                 for _ in range(64):
                     before = len(server.events)
                     key("Tab")
                     text = wait_for(lambda: next((item for item in reversed(server.events[before:])
                                                  if item != "CANCEL"), None), "next menu control")
-                    if text == "OK button":
-                        key("Return")
-                        spoken("Fenrir Menu closed", before)
+                    if text == label:
                         return
-                raise AssertionError("Menu traversal did not reach OK")
+                raise AssertionError("Menu traversal did not reach " + label)
+
+            def save_menu():
+                focus_menu("OK button")
+                before = len(server.events)
+                key("Return")
+                spoken("Fenrir Menu closed", before)
 
             xdo("windowfocus", "--sync", window)
             spoken("prompt")
@@ -589,7 +604,7 @@ def main():
             spoken("speech enabled", start)
             start = len(server.events)
             key("Insert+space")
-            spoken("speech rate 80", start)
+            spoken("Speech Dispatcher module default", start)
             for expected in ["autoread disabled", "autoread enabled"]:
                 start = len(server.events)
                 key("Insert+KP_Enter")
@@ -615,7 +630,7 @@ def main():
                 keyboard.release_keyboard()
             start = len(server.events)
             key("Insert+space")
-            spoken("speech rate 80", start)
+            spoken("Speech Dispatcher module default", start)
             assert recorded() == b"", recorded()
             print("PASS: active competing grab refuses queued review without dispatch or exit; next chord recovers")
 
@@ -639,7 +654,7 @@ def main():
                 keyboard.event("Insert", False)
             start = len(server.events)
             key("Insert+space")
-            spoken("speech rate 80", start)
+            spoken("Speech Dispatcher module default", start)
             assert recorded() == b"", recorded()
             print("PASS: refused modifier discards the remaining held chord without turning KPEnter into temporary silence")
             if os.environ.get("FENRIR_CAPTURE_TEST_ONLY") == "1":
@@ -724,8 +739,6 @@ def main():
             start = len(server.events)
             key(*(["Tab"] * 5))
             spoken("Speech. Speech enabled checked", start)
-            key("Tab", "Up")
-            spoken("Rate 81", start)
             key("Tab")
             spoken("Driver combo box Speech Dispatcher", start)
             xdo("type", "--delay", "10", "invented-driver")
@@ -737,7 +750,14 @@ def main():
             assert not any("Speech Dispatcher module combo box" in item for item in server.events[start:]), server.events[start:]
             key("Tab", "Shift_L+Tab")
             spoken("Speech Dispatcher module combo box fixture-module", start)
-            key("Home", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab", "Tab")
+            key("Home", "Tab")
+            spoken("Speech language combo box default", start)
+            key("Tab")
+            spoken("Speech voice combo box default", start)
+            key("Tab", "Right")
+            spoken("Rate 81", start)
+            key("Tab", "Tab")
+            focus_menu("OK button")
             spoken("OK button", start)
             key("Tab")
             spoken("Cancel button", start)
@@ -771,7 +791,10 @@ def main():
             # Quick settings stay in the shared command path, never enter the
             # PTY, and configure the speaking client before their feedback.
             for chord, expected in [
-                ("Insert+space", "speech rate 80"),
+                ("Insert+space", "Speech Dispatcher module default"),
+                ("Insert+Right", "speech language default"),
+                ("Insert+Right", "speech voice default"),
+                ("Insert+Right", "speech rate 80"),
                 ("Insert+Up", "90"),
                 ("Insert+Right", "speech pitch 0"),
                 ("Insert+Up", "10"),
@@ -936,7 +959,7 @@ def main():
                 restart(layoutMode)
                 spoken("prompt", start)
                 for chord, expected in [
-                    ("Insert+space", "speech rate 80"),
+                    ("Insert+space", "Speech Dispatcher module default"),
                     ("Insert+ctrl+Right", "Reading. Punctuation level some"),
                     ("Insert+Up", "most"),
                     ("Insert+Up", "all"),
@@ -950,7 +973,7 @@ def main():
                     ("Insert+Right", "Echo on CapsLock unchecked"),
                     ("Insert+Up", "checked"),
                     ("Insert+Right", "Character echo unchecked"),
-                    ("Insert+ctrl+Right", "Speech. speech rate 80"),
+                    ("Insert+ctrl+Right", "Speech. Speech Dispatcher module default"),
                     ("Insert+ctrl+Left", "Keyboard. Character echo unchecked"),
                     ("Insert+Left", "Echo on CapsLock checked"),
                     ("Insert+ctrl+Left", "Reading. Punctuation level none"),
@@ -983,7 +1006,7 @@ def main():
                 start = len(server.events)
                 restart(layoutMode)
                 spoken("prompt", start)
-                for chord, expected in [("Insert+space", "speech rate 80"),
+                for chord, expected in [("Insert+space", "Speech Dispatcher module default"),
                                         ("Insert+ctrl+Left", "Keyboard. Character echo unchecked"),
                                         ("Insert+Right", "Word echo checked"),
                                         ("Insert+Right", "Echo on CapsLock checked"),
@@ -1061,7 +1084,7 @@ def main():
                 restart(layoutMode)
                 spoken("prompt", start)
                 for expected in [time.strftime("%H hours and %M minutes"),
-                                 time.strftime("%Y %m %d"), "speech rate 80"]:
+                                 time.strftime("%Y %m %d"), "Speech Dispatcher module default"]:
                     start = len(server.events)
                     key("Insert+F1")
                     spoken(expected, start)
@@ -1089,7 +1112,7 @@ def main():
                 for chord in ["KP_Subtract", "KP_Divide", "Insert+bracketright"]:
                     start = len(server.events)
                     key(chord)
-                    spoken("80", start)
+                    spoken("Speech Dispatcher module default", start)
                 for expected in (["Progress monitoring disabled", "Progress monitoring enabled"] if layoutMode == "fixture" else []):
                     # Ordinary bare KP+ must acquire the X11 grab itself.
                     start = len(server.events)
@@ -1382,7 +1405,7 @@ def main():
             key("KP_Right")
             spoken("Hello world Subject", start)
             for expected in [["Hello world Subject"], list("Hello") + ["space"] + list("world"),
-                             ["Hotel", "echo", "lima", "lima", "oscar", "space", "whisky", "oscar", "romeo", "lima", "delta"]]:
+                             ["Hotel", "echo", "lima", "lima", "oscar", "space", "whiskey", "oscar", "romeo", "lima", "delta"]]:
                 start = len(server.events)
                 key("KP_Begin")
                 speech_sequence(expected, start)
@@ -1453,7 +1476,8 @@ def main():
                     # Reading precedes the appended Keyboard table in this file.
                     key("Right", "Right", "Tab", "Tab", "Tab")
                     spoken("Character echo unchecked", start)
-                    key("space", "Tab", "space", "Tab", "space", "Tab", "Return")
+                    key("space", "Tab", "space", "Tab", "space")
+                    save_menu()
                     wait_for(lambda: tomllib.loads((root / "settings.toml").read_text())["keyboard"]["character_echo"], "echo settings save")
                     saved = tomllib.loads((root / "settings.toml").read_text())["keyboard"]
                     assert saved["character_echo"] and not saved["word_echo"] and saved["echo_on_capslock"], saved
@@ -1564,9 +1588,7 @@ def main():
                     assert remote("SETTING RESET") == b""
                     # Navigate all three new quick choices, then reset again.
                     for chord, expected in [
-                        ("Insert+Right", "speech pitch 0"),
-                        ("Insert+Right", "speech volume 100"),
-                        ("Insert+Right", "Speech Dispatcher module default"),
+                        ("Insert+space", "Speech Dispatcher module default"),
                         ("Insert+Up", "fixture-module"),
                         ("Insert+Right", "speech language default"),
                         ("Insert+Up", "en-US"),
@@ -1649,6 +1671,7 @@ def main():
             for layoutMode in ["fixture", "laptop"]:
                 (root / "settings.toml").write_bytes(originalSettings +
                     b'[reading]\npunctuation_level="none"\nspellcheck=false\n')
+                defaultSettings = (root / "settings.toml").read_bytes()
                 start = len(server.events)
                 restart(layoutMode)
                 spoken("prompt", start)
@@ -1659,11 +1682,11 @@ def main():
                 assert tomllib.loads(exported.decode())["presentation"]["speech"]["rate"] == -60
                 assert tomllib.loads(exported.decode())["presentation"]["speech"]["voice"] == "Base Voice+Variant"
                 assert exportPath.stat().st_mode & 0o777 == 0o600
-                assert "rate" not in tomllib.loads((root / "settings.toml").read_text())["presentation"]["speech"]
+                assert (root / "settings.toml").read_bytes() == defaultSettings, "SAVEAS changed the default file"
                 assert remote("SETTING SET speech#rate=0.8;sound#volume=0.8;speech#language=de;speech#voice=German") == b""
                 assert remote("SETTING RESET") == b""
                 start = len(server.events)
-                key("Insert+space")
+                select_quick("speech rate")
                 spoken("speech rate -60", start)
                 for request in ["SETTING RESET extra", "SETTING SAVE extra", "SETTING SAVEAS", "SETTING SAVEAS " + str(root)]:
                     assert remote(request) != b"", request
@@ -1676,7 +1699,7 @@ def main():
                 assert remote("SETTING SET speech#rate=0.1") == b""
                 assert remote("SETTING RESET") == b""
                 start = len(server.events)
-                key("Insert+space")
+                select_quick("speech rate")
                 spoken("speech rate 80", start)
                 assert recorded() == b"", recorded()
                 key("Insert+q")
@@ -1686,7 +1709,7 @@ def main():
                 restart(layoutMode)
                 spoken("prompt", start)
                 start = len(server.events)
-                key("Insert+space")
+                select_quick("speech rate")
                 spoken("speech rate 80", start)
                 key("Insert+q")
                 restored()
@@ -1700,6 +1723,7 @@ def main():
                 start = len(server.events)
                 restart(layoutMode)
                 spoken("prompt", start)
+                select_quick("speech rate")
                 start = len(server.events)
                 key("Insert+Up", "Insert+ctrl+s")
                 spoken("Settings saved.", start)
@@ -1819,7 +1843,7 @@ def main():
             restart("spellcheck-missing")
             spoken("prompt", start)
             key("Insert+s")
-            spoken("dictionary for zz ZZ is unavailable", start)
+            spoken("dictionary for zz line ZZ is unavailable", start)
             key("Escape", "Insert+q")
             restored()
             print("PASS: spellcheck in both layouts, real Enchant suggestions/filter/copy, review source, automatic feedback, PATH/builtins without execution, add/delete/undo/copy, exception persistence, saved disabled startup, manual menu while disabled and missing dictionary")

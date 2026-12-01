@@ -36,17 +36,17 @@ type daemonStatus struct {
 
 // Re-exec rather than forking a running Go runtime. Keep the working directory
 // and environment so relative configuration paths and audio access still work.
-func start_daemon(args []string, stderr io.Writer) int {
+func startDaemon(args []string, stderr io.Writer) int {
 	executable, err := os.Executable()
 	if err != nil {
 		fmt.Fprintln(stderr, "fenrir: daemon executable:", err)
 		return 1
 	}
 	child := exec.Command(executable, append(append([]string{}, args...), "-f")...)
-	return launch_daemon(child, stderr)
+	return launchDaemon(child, stderr)
 }
 
-func launch_daemon(child *exec.Cmd, stderr io.Writer) int {
+func launchDaemon(child *exec.Cmd, stderr io.Writer) int {
 	reader, writer, err := os.Pipe()
 	if err != nil {
 		fmt.Fprintln(stderr, "fenrir: daemon startup pipe:", err)
@@ -66,25 +66,28 @@ func launch_daemon(child *exec.Cmd, stderr io.Writer) int {
 	var status daemonStatus
 	if err := json.NewDecoder(reader).Decode(&status); err != nil {
 		// A child that cannot report readiness must not keep input grabbed.
-		child.Process.Kill()
-		child.Wait()
+		// Best effort: the startup failure is what gets reported.
+		_ = child.Process.Kill()
+		_ = child.Wait()
 		fmt.Fprintln(stderr, "fenrir: daemon startup:", err)
 		return 1
 	}
 	if status.Code != 0 {
-		child.Wait()
+		// The child's reported status is authoritative; Wait only reaps it.
+		_ = child.Wait()
 		fmt.Fprint(stderr, status.Error)
 		return status.Code
 	}
-	child.Process.Release()
+	// The daemon keeps running; releasing the handle cannot change that.
+	_ = child.Process.Release()
 	return 0
 }
 
-func run_daemon_child(args []string, stdout io.Writer, statusFile *os.File) int {
+func runDaemonChild(args []string, stdout io.Writer, statusFile *os.File) int {
 	defer statusFile.Close()
 	var diagnostics bytes.Buffer
 	reported := false
-	code := run_with_ready(args, stdout, &diagnostics, func() error {
+	code := runWithReady(args, stdout, &diagnostics, func() error {
 		if err := json.NewEncoder(statusFile).Encode(daemonStatus{}); err != nil {
 			return fmt.Errorf("report daemon readiness: %w", err)
 		}
@@ -92,7 +95,8 @@ func run_daemon_child(args []string, stdout io.Writer, statusFile *os.File) int 
 		return statusFile.Close()
 	})
 	if !reported {
-		json.NewEncoder(statusFile).Encode(daemonStatus{Code: code, Error: diagnostics.String()})
+		// If the parent cannot read this, it reports its own startup error.
+		_ = json.NewEncoder(statusFile).Encode(daemonStatus{Code: code, Error: diagnostics.String()})
 	}
 	return code
 }

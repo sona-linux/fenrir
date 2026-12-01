@@ -19,10 +19,10 @@ type TextOptions struct {
 	RepeatedSymbolsMin int
 }
 
-// Process_text substitutes complete tokens before ordinary punctuation. Each
+// ProcessText substitutes complete tokens before ordinary punctuation. Each
 // generated name is emitted once, without processing punctuation inside it.
 // Whitespace belongs to neither neighboring token, so adjacent emoticons work.
-func (p *Processor) Process_text(text, level string, options TextOptions) string {
+func (p *Processor) ProcessText(text, level string, options TextOptions) string {
 	if !options.Emoticons && !options.RepeatedSymbols {
 		return p.Text(text, level)
 	}
@@ -32,15 +32,15 @@ func (p *Processor) Process_text(text, level string, options TextOptions) string
 		if !unicode.IsSpace(char) {
 			continue
 		}
-		result.WriteString(p.process_token(text[tokenStart:index], level, options))
+		result.WriteString(p.processToken(text[tokenStart:index], level, options))
 		result.WriteString(p.Text(string(char), level))
 		tokenStart = index + utf8.RuneLen(char)
 	}
-	result.WriteString(p.process_token(text[tokenStart:], level, options))
+	result.WriteString(p.processToken(text[tokenStart:], level, options))
 	return result.String()
 }
 
-func (p *Processor) process_token(token, level string, options TextOptions) string {
+func (p *Processor) processToken(token, level string, options TextOptions) string {
 	if options.Emoticons {
 		if name, exists := emoticonNames[token]; exists {
 			return i18n.T(name)

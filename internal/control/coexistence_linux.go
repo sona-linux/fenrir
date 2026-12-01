@@ -14,7 +14,7 @@ import (
 	"syscall"
 )
 
-func (s *Server) endpoint_snapshot() []endpoint {
+func (s *Server) endpointSnapshot() []endpoint {
 	s.endpointsMu.RLock()
 	defer s.endpointsMu.RUnlock()
 	return slices.Clone(s.endpoints)
@@ -22,18 +22,18 @@ func (s *Server) endpoint_snapshot() []endpoint {
 
 // Every default instance has a private endpoint. The first available instance
 // also serves the shared path, and a survivor claims it after that owner exits.
-func (s *Server) claim_main() bool {
+func (s *Server) claimMain() bool {
 	if s.options.SocketFile != "" || s.ctx.Err() != nil {
 		return false
 	}
 	s.endpointsMu.Lock()
 	defer s.endpointsMu.Unlock()
 	for _, endpoint := range s.endpoints {
-		if endpoint.path == s.main_path() {
+		if endpoint.path == s.mainPath() {
 			return false
 		}
 	}
-	endpoint, err := listen(s.main_path())
+	endpoint, err := listen(s.mainPath())
 	if err != nil {
 		return false // Active readers and unrelated paths are preserved.
 	}
@@ -49,8 +49,8 @@ func (s *Server) claim_main() bool {
 	return true
 }
 
-func (s *Server) private_path(data instance) string {
-	path := filepath.Join(filepath.Dir(s.main_path()), fmt.Sprintf("fenrirscreenreader-%d.sock", data.PID))
+func (s *Server) privatePath(data instance) string {
+	path := filepath.Join(filepath.Dir(s.mainPath()), fmt.Sprintf("fenrirscreenreader-%d.sock", data.PID))
 	if slices.Contains(data.SocketFiles, path) {
 		return path
 	}
@@ -60,11 +60,11 @@ func (s *Server) private_path(data instance) string {
 // Ancestry identifies ordinary PTY children. Reattached Screen sessions and
 // detached helpers can lose that ancestry, so also use the caller's own X11
 // identity. Neither a single terminal nor a console is a safe default.
-func (s *Server) route_target(pid, uid int) (string, error) {
+func (s *Server) routeTarget(pid, uid int) (string, error) {
 	instances := s.instances()
 	var terminals, consoles []instance
 	for _, data := range instances {
-		if s.private_path(data) == "" {
+		if s.privatePath(data) == "" {
 			continue
 		}
 		if data.ScreenDriver == "vcsaDriver" && (data.uid == 0 || data.uid == uid) {
@@ -77,7 +77,7 @@ func (s *Server) route_target(pid, uid int) (string, error) {
 	var ancestors []int
 	var ancestorReader *instance
 ancestry:
-	for ancestor := pid; ancestor > 1 && !seen[ancestor]; ancestor = parent_pid(ancestor) {
+	for ancestor := pid; ancestor > 1 && !seen[ancestor]; ancestor = parentPid(ancestor) {
 		seen[ancestor] = true
 		ancestors = append(ancestors, ancestor)
 		for _, data := range terminals {
@@ -97,7 +97,7 @@ ancestry:
 	lookup := s.screenReader
 	if lookup == nil {
 		lookup = func(ancestors []int, uid int, readers []instance) (instance, bool, error) {
-			return attached_screen_reader("/proc", ancestors, uid, readers)
+			return attachedScreenReader("/proc", ancestors, uid, readers)
 		}
 	}
 	if reader, handled, err := lookup(ancestors, uid, readers); handled {
@@ -109,8 +109,8 @@ ancestry:
 	if ancestorReader != nil {
 		return s.destination(*ancestorReader)
 	}
-	identity := process_identity(pid, uid)
-	return s.route_identity(identity, uid, terminals, consoles)
+	identity := lookupProcessIdentity(pid, uid)
+	return s.routeIdentity(identity, uid, terminals, consoles)
 }
 
 type processIdentity struct {
@@ -121,7 +121,7 @@ type processIdentity struct {
 // Read only identity fields from the credentialed process, never a supplied PID
 // or environment in the request text. Environment is a routing hint, not an
 // authorization grant; the destination still checks the original SO_PEERCRED.
-func process_identity(pid, uid int) processIdentity {
+func lookupProcessIdentity(pid, uid int) processIdentity {
 	var identity processIdentity
 	info, err := os.Stat(fmt.Sprintf("/proc/%d", pid))
 	if err != nil {
@@ -164,7 +164,7 @@ func process_identity(pid, uid int) processIdentity {
 	return identity
 }
 
-func (s *Server) route_identity(identity processIdentity, uid int, terminals, consoles []instance) (string, error) {
+func (s *Server) routeIdentity(identity processIdentity, uid int, terminals, consoles []instance) (string, error) {
 	var matches []instance
 	if identity.console {
 		// A real controlling VT takes precedence over inherited X11 variables.
@@ -174,7 +174,7 @@ func (s *Server) route_identity(identity processIdentity, uid int, terminals, co
 			if data.uid != uid || data.WindowID != identity.window {
 				continue
 			}
-			target := process_identity(data.PID, data.uid)
+			target := lookupProcessIdentity(data.PID, data.uid)
 			if target.display == identity.display {
 				matches = append(matches, data)
 			}
@@ -193,7 +193,7 @@ func (s *Server) destination(data instance) (string, error) {
 	if !data.ConnectionHandoff {
 		return "", fmt.Errorf("reader %d cannot accept a connection handoff", data.PID)
 	}
-	path := s.private_path(data)
+	path := s.privatePath(data)
 	info, err := os.Lstat(path)
 	if err != nil || info.Mode()&os.ModeSocket == 0 {
 		return "", fmt.Errorf("reader %d private socket is unavailable", data.PID)

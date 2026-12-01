@@ -17,14 +17,14 @@ import (
 
 func TestPersistentHistoryRoundTripResizeAndPrivateModes(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "terminal.json")
-	history := New_history(3)
+	history := NewHistory(3)
 	for _, text := range []string{"old", "é界\nsecond line", "🎃"} {
 		if err := history.Add(text); err != nil {
 			t.Fatal(err)
 		}
 	}
 	history.Move(1)
-	store := New_persistence(path, false)
+	store := NewPersistence(path, false)
 	store.Enable(history.Snapshot(), 3)
 	if err := store.Close(); err != nil {
 		t.Fatal(err)
@@ -35,15 +35,15 @@ func TestPersistentHistoryRoundTripResizeAndPrivateModes(t *testing.T) {
 			t.Fatal(info, err)
 		}
 	}
-	store = New_persistence(path, true)
+	store = NewPersistence(path, true)
 	if store.LoadErr != nil {
 		t.Fatal(store.LoadErr)
 	}
-	restored := New_history(2)
+	restored := NewHistory(2)
 	if err := restored.Restore(store.Initial); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := restored.Current(); got != "é界\nsecond line" || !restored.At_last() {
+	if got, _ := restored.Current(); got != "é界\nsecond line" || !restored.AtLast() {
 		t.Fatal(got)
 	}
 	if err := store.Close(); err != nil {
@@ -62,11 +62,11 @@ func TestPersistentHistoryRoundTripResizeAndPrivateModes(t *testing.T) {
 
 func TestPersistenceDisabledDoesNotReadOrCreateAndModesAreSeparate(t *testing.T) {
 	home := t.TempDir()
-	terminalPath := History_path(home, true)
-	if !strings.HasPrefix(terminalPath, home+string(os.PathSeparator)) || History_path(home, false) != "/var/lib/fenrir/clipboard/tty.json" || terminalPath == History_path(home, false) {
-		t.Fatal(terminalPath, History_path(home, false))
+	terminalPath := HistoryPath(home, true)
+	if !strings.HasPrefix(terminalPath, home+string(os.PathSeparator)) || HistoryPath(home, false) != "/var/lib/fenrir/clipboard/tty.json" || terminalPath == HistoryPath(home, false) {
+		t.Fatal(terminalPath, HistoryPath(home, false))
 	}
-	store := New_persistence(terminalPath, false)
+	store := NewPersistence(terminalPath, false)
 	if store.LoadErr != nil || len(store.Initial.Entries) != 0 {
 		t.Fatal(store)
 	}
@@ -79,7 +79,7 @@ func TestPersistenceDisabledDoesNotReadOrCreateAndModesAreSeparate(t *testing.T)
 	// A pre-existing malformed file is also ignored while disabled.
 	path := filepath.Join(home, "malformed.json")
 	os.WriteFile(path, []byte("not json"), 0600)
-	store = New_persistence(path, false)
+	store = NewPersistence(path, false)
 	if store.LoadErr != nil {
 		t.Fatal("disabled persistence read a file", store.LoadErr)
 	}
@@ -89,7 +89,7 @@ func TestPersistenceDisabledDoesNotReadOrCreateAndModesAreSeparate(t *testing.T)
 func TestPersistenceClearWinsOverQueuedWritesAndQuitFlushes(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "clipboard.json")
 	state := Snapshot{Version: 1, Entries: []string{"first"}}
-	store := New_persistence(path, false)
+	store := NewPersistence(path, false)
 	store.Enable(state, 200)
 	deadline := time.Now().Add(time.Second)
 	for {
@@ -111,12 +111,12 @@ func TestPersistenceClearWinsOverQueuedWritesAndQuitFlushes(t *testing.T) {
 	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal("old write resurrected cleared history", err)
 	}
-	store = New_persistence(path, false)
+	store = NewPersistence(path, false)
 	store.Enable(state, 200)
 	if err := store.Close(); err != nil {
 		t.Fatal(err)
 	}
-	got, err := load_history(path)
+	got, err := loadHistory(path)
 	if err != nil || !reflect.DeepEqual(got, state) {
 		t.Fatal("quit did not flush newest state", got, err)
 	}
@@ -129,7 +129,7 @@ func TestPersistenceRejectsCorruptUnsafeAndUnboundedFiles(t *testing.T) {
 	}
 	path := filepath.Join(root, "history.json")
 	for _, data := range [][]byte{
-		[]byte("not JSON"), []byte{0xff},
+		[]byte("not JSON"), {0xff},
 		[]byte(`{"version":2,"entries":[],"selected":0}`),
 		[]byte(`{"version":1,"entries":["word"],"selected":2}`),
 		[]byte(`{"version":1,"entries":[],"selected":-1}`),
@@ -137,18 +137,18 @@ func TestPersistenceRejectsCorruptUnsafeAndUnboundedFiles(t *testing.T) {
 		if err := os.WriteFile(path, data, 0600); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := load_history(path); err == nil {
+		if _, err := loadHistory(path); err == nil {
 			t.Fatal("invalid snapshot accepted")
 		}
 	}
 	state := Snapshot{Version: 1, Entries: []string{"word"}}
-	if err := save_history(path, state); err != nil {
+	if err := saveHistory(path, state); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Chmod(path, 0644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := load_history(path); err == nil {
+	if _, err := loadHistory(path); err == nil {
 		t.Fatal("public file accepted")
 	}
 	os.Chmod(path, 0600)
@@ -158,14 +158,14 @@ func TestPersistenceRejectsCorruptUnsafeAndUnboundedFiles(t *testing.T) {
 	}
 	file.Truncate(maxHistoryBytes + 1)
 	file.Close()
-	if _, err := load_history(path); err == nil {
+	if _, err := loadHistory(path); err == nil {
 		t.Fatal("oversized file accepted")
 	}
-	if err := save_history(path, state); err != nil {
+	if err := saveHistory(path, state); err != nil {
 		t.Fatal(err)
 	}
 	before, _ := os.ReadFile(path)
-	if err := save_history(path, Snapshot{Version: 1, Entries: []string{strings.Repeat("x", MaxBytes+1)}}); err == nil {
+	if err := saveHistory(path, Snapshot{Version: 1, Entries: []string{strings.Repeat("x", MaxBytes+1)}}); err == nil {
 		t.Fatal("oversized entry saved")
 	}
 	after, _ := os.ReadFile(path)
@@ -176,22 +176,22 @@ func TestPersistenceRejectsCorruptUnsafeAndUnboundedFiles(t *testing.T) {
 	if err := os.Symlink(path, link); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := load_history(link); err == nil {
+	if _, err := loadHistory(link); err == nil {
 		t.Fatal("symlink read")
 	}
-	if err := save_history(link, state); err == nil {
+	if err := saveHistory(link, state); err == nil {
 		t.Fatal("symlink replaced")
 	}
 	fifo := filepath.Join(root, "fifo")
 	if err := syscall.Mkfifo(fifo, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := load_history(fifo); err == nil {
+	if _, err := loadHistory(fifo); err == nil {
 		t.Fatal("FIFO accepted")
 	}
 	public := filepath.Join(root, "public")
 	os.Mkdir(public, 0755)
-	if err := save_history(filepath.Join(public, "history.json"), state); err == nil {
+	if err := saveHistory(filepath.Join(public, "history.json"), state); err == nil {
 		t.Fatal("public directory accepted")
 	}
 	var decoded Snapshot
@@ -213,7 +213,7 @@ func TestClearRemovesTemporaryHistoryLeftByInterruptedWrite(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	store := New_persistence(path, false)
+	store := NewPersistence(path, false)
 	store.Clear()
 	if err := store.Close(); err != nil {
 		t.Fatal(err)
@@ -228,15 +228,15 @@ func TestClearRemovesTemporaryHistoryLeftByInterruptedWrite(t *testing.T) {
 
 func TestPersistenceRetriesAfterHistoryLockTimeout(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "terminal.json")
-	lock, err := acquire_history(path, true)
+	lock, err := acquireHistory(path, true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer lock.Close()
-	if err := save_history(path, Snapshot{Version: 1, Entries: []string{"shared"}}); err != nil {
+	if err := saveHistory(path, Snapshot{Version: 1, Entries: []string{"shared"}}); err != nil {
 		t.Fatal(err)
 	}
-	store := New_persistence(path, true)
+	store := NewPersistence(path, true)
 	defer store.Close()
 	if !errors.Is(store.LoadErr, syscall.EWOULDBLOCK) {
 		t.Fatalf("expected startup lock contention, got %v", store.LoadErr)
@@ -268,10 +268,10 @@ func TestPersistenceRetriesAfterHistoryLockTimeout(t *testing.T) {
 func TestEnableMergePreservesSavedSelection(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "private", "terminal.json")
 	state := Snapshot{Version: 1, Entries: []string{"newer", "selected"}, Selected: 1}
-	if err := save_history(path, state); err != nil {
+	if err := saveHistory(path, state); err != nil {
 		t.Fatal(err)
 	}
-	update, err := apply_history(path, historyJob{action: "enable", state: Snapshot{Version: 1, Entries: []string{"retained"}}, limit: 10})
+	update, err := applyHistory(path, historyJob{action: "enable", state: Snapshot{Version: 1, Entries: []string{"retained"}}, limit: 10})
 	if err != nil {
 		t.Fatal(err)
 	}

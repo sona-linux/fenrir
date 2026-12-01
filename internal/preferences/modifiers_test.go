@@ -9,16 +9,16 @@ import (
 	"testing"
 
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
-func focus_modifier(t *testing.T, s *interaction.Session, id string) {
+func focusModifier(t *testing.T, s *internalui.Session, id string) {
 	t.Helper()
 	for range 40 {
-		if control, ok := s.Focused_control(); ok && control.ID == id {
+		if control, ok := s.FocusedControl(); ok && control.ID == id {
 			return
 		}
-		s.Handle(interaction.Key{Name: "tab"})
+		s.Handle(internalui.Key{Name: "tab"})
 	}
 	t.Fatal("could not focus", id)
 }
@@ -29,23 +29,23 @@ func TestModifierCheckboxesRejectConflictAndSaveSelections(t *testing.T) {
 		base.Keyboard.Devices = []string{}
 		base.Keyboard.FenrirKeys = []string{key}
 		base.General.ScriptKeys = []string{"KEY_COMPOSE", "KEY_F9"}
-		session, err := New_session(base, []string{"keyboard"})
+		session, err := NewSession(base, []string{"keyboard"})
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, role := range []string{"fenrir_key.", "script_key."} {
 			control := session.Values()["keyboard."+role+key]
-			if control.Kind != interaction.CheckBox || control.Checked != (role == "fenrir_key.") {
+			if control.Kind != internalui.CheckBox || control.Checked != (role == "fenrir_key.") {
 				t.Fatal(control)
 			}
 		}
-		focus_modifier(t, session, "script_key."+key)
-		session.Handle(interaction.Key{Name: "space"})
+		focusModifier(t, session, "script_key."+key)
+		session.Handle(internalui.Key{Name: "space"})
 		if _, err := Settings(session, base); err == nil {
 			t.Fatal("overlapping checkbox roles saved", key)
 		}
-		focus_modifier(t, session, "fenrir_key."+key)
-		session.Handle(interaction.Key{Name: "space"})
+		focusModifier(t, session, "fenrir_key."+key)
+		session.Handle(internalui.Key{Name: "space"})
 		if _, err := Settings(session, base); err == nil {
 			t.Fatal("all reader keys unchecked accepted")
 		}
@@ -53,17 +53,17 @@ func TestModifierCheckboxesRejectConflictAndSaveSelections(t *testing.T) {
 		if key == replacement {
 			replacement = "KEY_CAPSLOCK"
 		}
-		focus_modifier(t, session, "fenrir_key."+replacement)
-		session.Handle(interaction.Key{Name: "space"})
+		focusModifier(t, session, "fenrir_key."+replacement)
+		session.Handle(internalui.Key{Name: "space"})
 		draft, err := Settings(session, base)
-		if err != nil || !modifier_checked(draft.General.ScriptKeys, key) || !modifier_checked(draft.Keyboard.FenrirKeys, replacement) || modifier_checked(draft.Keyboard.FenrirKeys, key) {
+		if err != nil || !modifierChecked(draft.General.ScriptKeys, key) || !modifierChecked(draft.Keyboard.FenrirKeys, replacement) || modifierChecked(draft.Keyboard.FenrirKeys, key) {
 			t.Fatal(draft.Keyboard, draft.General, err)
 		}
 		if !reflect.DeepEqual(base.Keyboard.FenrirKeys, []string{key}) || len(base.General.ScriptKeys) != 2 {
 			t.Fatal("draft changed original")
 		}
 		path := filepath.Join(t.TempDir(), "settings.toml")
-		doc, err := config.Open_document(path, base)
+		doc, err := config.OpenDocument(path, base)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -74,7 +74,7 @@ func TestModifierCheckboxesRejectConflictAndSaveSelections(t *testing.T) {
 		if err != nil || !reflect.DeepEqual(saved.Keyboard.FenrirKeys, draft.Keyboard.FenrirKeys) || !reflect.DeepEqual(saved.General.ScriptKeys, draft.General.ScriptKeys) {
 			t.Fatal(saved.Keyboard, saved.General, err)
 		}
-		if !modifier_checked(saved.General.ScriptKeys, "KEY_F9") {
+		if !modifierChecked(saved.General.ScriptKeys, "KEY_F9") {
 			t.Fatal("custom script key lost")
 		}
 	}
@@ -85,7 +85,7 @@ func TestModifierCheckboxesPreserveSideSpecificSuperAndDefaults(t *testing.T) {
 	base.Keyboard.Devices = []string{}
 	base.Keyboard.FenrirKeys = []string{"KEY_RIGHTMETA"}
 	base.General.ScriptKeys = []string{"KEY_LEFTMETA"}
-	session, err := New_session(base, []string{"keyboard"})
+	session, err := NewSession(base, []string{"keyboard"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func TestModifierCheckboxesPreserveSideSpecificSuperAndDefaults(t *testing.T) {
 	base = config.Defaults()
 	base.Keyboard.Devices = []string{}
 	base.General.ScriptKeys = []string{"KEY_META", "KEY_COMPOSE"}
-	session, err = New_session(base, []string{"keyboard"})
+	session, err = NewSession(base, []string{"keyboard"})
 	if err != nil {
 		t.Fatal(err)
 	}

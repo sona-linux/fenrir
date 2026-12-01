@@ -55,23 +55,23 @@ func (r *Review) Configure(lineBreak, endOfScreen, leaveOnScreenChange bool) {
 // handlers is the explicit list of review actions. Add an action file and an
 // entry here; input bindings live separately in package input.
 var handlers = map[command.ID]func(*Review) string{
-	command.AttributeCursor:    (*Review).attribute_cursor,
-	command.CursorLine:         (*Review).cursor_line,
-	command.CursorColumn:       (*Review).cursor_column,
-	command.LineToCursor:       (*Review).line_to_cursor,
-	command.LineFromCursor:     (*Review).line_from_cursor,
-	command.ScreenFirstChar:    (*Review).screen_first_character,
-	command.ScreenLastChar:     (*Review).screen_last_character,
-	command.ScreenBeforeCursor: (*Review).screen_before_cursor,
-	command.ScreenAfterCursor:  (*Review).screen_after_cursor,
-	command.ReviewUp:           (*Review).review_up,
-	command.ReviewDown:         (*Review).review_down,
+	command.AttributeCursor:    (*Review).attributeCursor,
+	command.CursorLine:         (*Review).cursorLine,
+	command.CursorColumn:       (*Review).cursorColumn,
+	command.LineToCursor:       (*Review).lineToCursor,
+	command.LineFromCursor:     (*Review).lineFromCursor,
+	command.ScreenFirstChar:    (*Review).screenFirstCharacter,
+	command.ScreenLastChar:     (*Review).screenLastCharacter,
+	command.ScreenBeforeCursor: (*Review).screenBeforeCursor,
+	command.ScreenAfterCursor:  (*Review).screenAfterCursor,
+	command.ReviewUp:           (*Review).reviewUp,
+	command.ReviewDown:         (*Review).reviewDown,
 
-	command.SpellWord:    (*Review).spell_word,
-	command.PhoneticWord: (*Review).phonetic_word,
-	command.SpellLine:    (*Review).spell_line,
-	command.PhoneticLine: (*Review).phonetic_line,
-	command.PhoneticChar: (*Review).phonetic_character,
+	command.SpellWord:    (*Review).spellWord,
+	command.PhoneticWord: (*Review).phoneticWord,
+	command.SpellLine:    (*Review).spellLine,
+	command.PhoneticLine: (*Review).phoneticLine,
+	command.PhoneticChar: (*Review).phoneticCharacter,
 	command.PreviousLine: (*Review).previousLine,
 	command.CurrentLine:  (*Review).currentLine,
 	command.NextLine:     (*Review).nextLine,
@@ -100,7 +100,7 @@ func (r *Review) Update(next screen.Snapshot) bool {
 	r.screen = next
 	r.ready = next.Active
 	if switched {
-		r.Clear_marks()
+		r.ClearMarks()
 		r.tableHeaders = nil
 		r.tableLayout = tableLayout{}
 		r.tableManual, r.tableAutoDisabled = false, false
@@ -118,7 +118,7 @@ func (r *Review) Update(next screen.Snapshot) bool {
 	}
 	r.x, r.y = max(0, min(r.x, next.Cols-1)), max(0, min(r.y, next.Rows-1))
 	if r.tableMode && (switched || !r.reviewing) {
-		r.sync_table_column()
+		r.syncTableColumn()
 	}
 	return switched
 }
@@ -149,12 +149,12 @@ func (r *Review) execute(id command.ID) string {
 		// Reports use the active cursor without entering detached review.
 	default:
 		if !r.reviewing {
-			r.start_table_review()
+			r.startTableReview()
 		}
 		r.reviewing = true
 	}
 	if r.tableMode {
-		if text, handled := r.table_command(id); handled {
+		if text, handled := r.tableCommand(id); handled {
 			return text
 		}
 	}

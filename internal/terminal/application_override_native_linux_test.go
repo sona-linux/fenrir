@@ -54,7 +54,7 @@ func TestNetworkManagerOverrideNative(t *testing.T) {
 					_ = quit.Run()
 				}()
 			}
-			master, slave, err := open_pty(24, 100)
+			master, slave, err := openPty(24, 100)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -71,7 +71,7 @@ func TestNetworkManagerOverrideNative(t *testing.T) {
 			if err := syscall.SetNonblock(master, true); err != nil {
 				t.Fatal(err)
 			}
-			emulator, err := new_emulator(24, 100)
+			emulator, err := newEmulator(24, 100)
 			if err != nil {
 				t.Fatal(err)
 			}

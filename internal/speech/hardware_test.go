@@ -8,6 +8,9 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
+
+	"git.stormux.org/storm/screenreader-common/hardware/transport"
 )
 
 type recordingHardware struct {
@@ -19,7 +22,7 @@ type recordingHardware struct {
 
 func (p *recordingHardware) Write(data []byte, canceled func() bool) error {
 	if canceled() {
-		return errHardwareCanceled
+		return transport.ErrCanceled
 	}
 	if p.fail != nil {
 		return p.fail
@@ -37,7 +40,7 @@ func TestHardwareProtocolsMatchPythonFixtures(t *testing.T) {
 	for _, id := range []string{"dectalk", "dectalk-usb", "litetalk", "doubletalk", "tripletalk"} {
 		t.Run(id, func(t *testing.T) {
 			port := &recordingHardware{}
-			client := new_hardware_client(id, Options{}, port)
+			client := newHardwareClient(id, Options{}, port)
 			parameters := Parameters{Rate: 100, Pitch: -100, Volume: 0}
 			if err := client.Configure(parameters); err != nil {
 				t.Fatal(err)
@@ -105,7 +108,7 @@ func TestHardwareRangesAndNativeMidpoints(t *testing.T) {
 
 func TestHardwareFailedSettingsAreRetriedAndPitchRestores(t *testing.T) {
 	port := &recordingHardware{fail: errors.New("disconnected")}
-	client := new_hardware_client("dectalk", Options{}, port)
+	client := newHardwareClient("dectalk", Options{}, port)
 	if err := client.Configure(Parameters{}); err == nil {
 		t.Fatal("failed write accepted")
 	}
@@ -113,13 +116,13 @@ func TestHardwareFailedSettingsAreRetriedAndPitchRestores(t *testing.T) {
 	if err := client.Configure(Parameters{}); err != nil {
 		t.Fatal(err)
 	}
-	if err := client.Set_pitch(100); err != nil {
+	if err := client.SetPitch(100); err != nil {
 		t.Fatal(err)
 	}
 	if err := client.Say("A"); err != nil {
 		t.Fatal(err)
 	}
-	if err := client.Set_pitch(0); err != nil {
+	if err := client.SetPitch(0); err != nil {
 		t.Fatal(err)
 	}
 	want := []string{"[:ra 180]", "[:dv ap 122]", "[:dv g5 73]", "[:dv ap 350]", "A\x0b", "[:dv ap 122]"}
@@ -129,7 +132,7 @@ func TestHardwareFailedSettingsAreRetriedAndPitchRestores(t *testing.T) {
 	if err := client.Configure(Parameters{Rate: 101}); err == nil {
 		t.Fatal("invalid rate accepted")
 	}
-	if err := client.Set_pitch(-101); err == nil {
+	if err := client.SetPitch(-101); err == nil {
 		t.Fatal("invalid pitch accepted")
 	}
 }
@@ -137,24 +140,78 @@ func TestHardwareFailedSettingsAreRetriedAndPitchRestores(t *testing.T) {
 func TestHardwareValidationDoesNotOpenDevices(t *testing.T) {
 	for _, id := range []string{"dectalk", "litetalk", "doubletalk", "tripletalk"} {
 		options := Options{Hardware: HardwareOptions{Device: "/dev/fixture-synth"}}
-		if err := Validate_driver_options(id, options); err != nil {
+		if err := ValidateDriverOptions(id, options); err != nil {
 			t.Fatal(id, err)
 		}
 		for _, path := range []string{"", "auto", "ttyUSB0", "/dev/ttyUSB0\n"} {
 			options.Hardware.Device = path
-			if err := Validate_driver_options(id, options); err == nil {
+			if err := ValidateDriverOptions(id, options); err == nil {
 				t.Fatal(id, path)
 			}
 		}
 		options.Hardware = HardwareOptions{Device: "/dev/fixture-synth", BaudRate: 12345}
-		if err := Validate_driver_options(id, options); err == nil {
+		if err := ValidateDriverOptions(id, options); err == nil {
 			t.Fatal("unsupported baud accepted")
 		}
 	}
-	if err := Validate_driver_options("dectalk-usb", Options{}); err != nil {
+	if err := ValidateDriverOptions("dectalk-usb", Options{}); err != nil {
 		t.Fatal(err)
 	}
-	if err := Validate_driver_options("dectalk-usb", Options{Voice: "invented"}); err == nil {
+	if err := ValidateDriverOptions("dectalk-usb", Options{Voice: "invented"}); err == nil {
 		t.Fatal("hardware voice accepted")
 	}
+}
+
+// blockingHardware holds its first write until released, then reports
+// whether the client canceled it meanwhile, as the shared transport does.
+type blockingHardware struct {
+	started, release chan struct{}
+	writes, cancels  chan string
+}
+
+func (p *blockingHardware) Write(data []byte, canceled func() bool) error {
+	if strings.HasPrefix(string(data), "xxx") {
+		close(p.started)
+		<-p.release
+		if canceled() {
+			return transport.ErrCanceled
+		}
+	}
+	p.writes <- string(data)
+	return nil
+}
+func (p *blockingHardware) Cancel(data []byte) error { p.cancels <- string(data); return nil }
+func (p *blockingHardware) Close()                   {}
+
+func TestHardwareCancelBypassesBlockedWriteAndDropsStaleText(t *testing.T) {
+	port := &blockingHardware{started: make(chan struct{}), release: make(chan struct{}), writes: make(chan string, 8), cancels: make(chan string, 2)}
+	client := newHardwareClient("dectalk-usb", Options{}, port)
+	done := make(chan error, 1)
+	go func() { done <- client.Say(strings.Repeat("x", 200)) }()
+	select {
+	case <-port.started:
+	case <-time.After(time.Second):
+		t.Fatal("write not started")
+	}
+	if err := client.Cancel(); err != nil {
+		t.Fatal(err)
+	}
+	if got := <-port.cancels; got != "\x06" {
+		t.Fatalf("cancel %q", got)
+	}
+	close(port.release)
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal("cancellation surfaced as an error", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("stale write stuck")
+	}
+	for len(port.writes) > 0 {
+		if got := <-port.writes; strings.Contains(got, "xxx") {
+			t.Fatal("stale text transmitted")
+		}
+	}
+	client.Close()
 }

@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"git.stormux.org/storm/fenrir/internal/audio"
+	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 )
 
 type disconnectedTransport struct {
@@ -38,8 +39,8 @@ func (f *disconnectedTransport) Reopen(ctx context.Context) (Transport, error) {
 
 func TestRecoveryKeepsAdmissionResponsiveAndDropsOutageSpeech(t *testing.T) {
 	entered, release := make(chan struct{}), make(chan struct{})
-	fresh := new_recording_transport()
-	broken := &disconnectedTransport{recordingTransport: new_recording_transport(), reopen: func(ctx context.Context) (Transport, error) {
+	fresh := newRecordingTransport()
+	broken := &disconnectedTransport{recordingTransport: newRecordingTransport(), reopen: func(ctx context.Context) (Transport, error) {
 		close(entered)
 		select {
 		case <-release:
@@ -58,7 +59,7 @@ func TestRecoveryKeepsAdmissionResponsiveAndDropsOutageSpeech(t *testing.T) {
 		service.Interrupt()
 		service.Configure(Parameters{Rate: 70, Pitch: 10, Volume: 90})
 		service.Say("discarded during outage")
-		service.Toggle_mute()
+		service.ToggleMute()
 		service.Say("discarded while muted")
 		close(admitted)
 	}()
@@ -68,11 +69,11 @@ func TestRecoveryKeepsAdmissionResponsiveAndDropsOutageSpeech(t *testing.T) {
 		t.Fatal("audio recovery blocked input admission")
 	}
 	close(release)
-	wait_event(t, fresh.changed, "configure:70:10:90")
-	service.Toggle_mute()
-	service.Say_with_pitch("fresh", 60)
-	wait_event(t, fresh.changed, "sent:fresh")
-	wait_event(t, fresh.changed, "pitch:10")
+	waitEvent(t, fresh.changed, "configure:70:10:90")
+	service.ToggleMute()
+	service.SayWithPitch("fresh", 60)
+	waitEvent(t, fresh.changed, "sent:fresh")
+	waitEvent(t, fresh.changed, "pitch:10")
 	fresh.mu.Lock()
 	joined := strings.Join(fresh.events, "|")
 	fresh.mu.Unlock()
@@ -90,7 +91,7 @@ func TestRecoveryFailureIsFatalAndShutdownCancelsReopen(t *testing.T) {
 	for _, failure := range []bool{true, false} {
 		t.Run(strconv.FormatBool(failure), func(t *testing.T) {
 			entered := make(chan struct{})
-			broken := &disconnectedTransport{recordingTransport: new_recording_transport(), reopen: func(ctx context.Context) (Transport, error) {
+			broken := &disconnectedTransport{recordingTransport: newRecordingTransport(), reopen: func(ctx context.Context) (Transport, error) {
 				close(entered)
 				if failure {
 					return nil, syscall.EACCES
@@ -123,7 +124,7 @@ func TestRecoveryFailureIsFatalAndShutdownCancelsReopen(t *testing.T) {
 }
 
 func TestSpeechRecoveryDeadlineReportsFailure(t *testing.T) {
-	broken := &disconnectedTransport{recordingTransport: new_recording_transport(), reopen: func(ctx context.Context) (Transport, error) {
+	broken := &disconnectedTransport{recordingTransport: newRecordingTransport(), reopen: func(ctx context.Context) (Transport, error) {
 		<-ctx.Done()
 		return nil, ctx.Err()
 	}}
@@ -154,14 +155,14 @@ func TestOpenContextCancelsSilentHandshakeAndDoesNotOwnLiveClient(t *testing.T) 
 	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Millisecond)
 	defer cancel()
 	started := time.Now()
-	client, err := Open_driver_context(ctx, "speech-dispatcher", Options{Socket: listener.Addr().String()})
+	client, err := OpenDriverContext(ctx, "speech-dispatcher", Options{Socket: listener.Addr().String()})
 	if client != nil || err == nil || time.Since(started) > time.Second {
 		t.Fatal("silent handshake ignored cancellation", client, err)
 	}
 	(<-accepted).Close()
-	server := new_fake_server(t, false)
+	server := newFakeServer(t, false)
 	ctx, cancel = context.WithCancel(context.Background())
-	client, err = Open_driver_context(ctx, "speech-dispatcher", Options{Socket: server.path})
+	client, err = OpenDriverContext(ctx, "speech-dispatcher", Options{Socket: server.path})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +181,7 @@ func TestSudoSpawnDropsChildCredentialsAndFiltersRootEnvironment(t *testing.T) {
 	t.Setenv("PULSE_SERVER", "unix:/tmp/selected-audio.sock")
 	command := exec.Command("speech-dispatcher", "--spawn")
 	account := &user.User{Uid: "2000", Gid: "2001", Username: "Username", HomeDir: "/home/Username"}
-	if err := configure_sudo_spawn(command, account, []string{"2001", "2002"}); err != nil {
+	if err := sd.ConfigureSudoSpawn(command, account, []string{"2001", "2002"}); err != nil {
 		t.Fatal(err)
 	}
 	want := &syscall.Credential{Uid: 2000, Gid: 2001, Groups: []uint32{2001, 2002}}
@@ -192,7 +193,7 @@ func TestSudoSpawnDropsChildCredentialsAndFiltersRootEnvironment(t *testing.T) {
 		t.Fatal(environment)
 	}
 	account.Uid = "0"
-	if err := configure_sudo_spawn(command, account, nil); err == nil {
+	if err := sd.ConfigureSudoSpawn(command, account, nil); err == nil {
 		t.Fatal("invalid invoking user selected root")
 	}
 }
@@ -212,7 +213,7 @@ func TestStartupWithoutSudoRetriesUntilPrivateDaemonAppears(t *testing.T) {
 	go func() {
 		result <- audio.Retry(ctx, func(ctx context.Context) error {
 			var err error
-			client, err = Open_driver_context(ctx, "speech-dispatcher", Options{})
+			client, err = OpenDriverContext(ctx, "speech-dispatcher", Options{})
 			if err != nil {
 				select {
 				case failed <- struct{}{}:
@@ -231,7 +232,7 @@ func TestStartupWithoutSudoRetriesUntilPrivateDaemonAppears(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := new_fake_server_listener(t, false, listener)
+	server := newFakeServerListener(t, false, listener)
 	if err := <-result; err != nil {
 		t.Fatal(err)
 	}
@@ -243,11 +244,11 @@ func TestStartupWithoutSudoRetriesUntilPrivateDaemonAppears(t *testing.T) {
 	if err := client.Say("late daemon ready"); err != nil {
 		t.Fatal(err)
 	}
-	wait_event(t, server.events, "say:late daemon ready")
+	waitEvent(t, server.events, "say:late daemon ready")
 }
 
 func TestClientReconnectsAfterPrivateServerDropsBothConnections(t *testing.T) {
-	server := new_fake_server(t, false)
+	server := newFakeServer(t, false)
 	client, err := Open(Options{Socket: server.path})
 	if err != nil {
 		t.Fatal(err)
@@ -256,7 +257,7 @@ func TestClientReconnectsAfterPrivateServerDropsBothConnections(t *testing.T) {
 	defer service.Close()
 	service.Configure(Parameters{Rate: 30, Pitch: 10, Volume: 70})
 	service.Say("before disconnect")
-	wait_event(t, server.events, "say:before disconnect")
+	waitEvent(t, server.events, "say:before disconnect")
 	server.mu.Lock()
 	for _, conn := range server.connections {
 		conn.Close()
@@ -285,5 +286,5 @@ func TestClientReconnectsAfterPrivateServerDropsBothConnections(t *testing.T) {
 		}
 	}
 	service.Say("after reconnect")
-	wait_event(t, server.events, "say:after reconnect")
+	waitEvent(t, server.events, "say:after reconnect")
 }

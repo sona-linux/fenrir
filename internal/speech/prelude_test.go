@@ -11,11 +11,11 @@ import (
 )
 
 func TestSpeechPreludeFinishesBeforeSpeechAndPreservesFIFO(t *testing.T) {
-	fake := new_recording_transport()
+	fake := newRecordingTransport()
 	service := New(fake)
 	defer service.Close()
 	release := make(chan struct{})
-	service.Say_after("notification", func(ctx context.Context) {
+	service.SayAfter("notification", func(ctx context.Context) {
 		fake.record("sound:start")
 		select {
 		case <-release:
@@ -24,7 +24,7 @@ func TestSpeechPreludeFinishesBeforeSpeechAndPreservesFIFO(t *testing.T) {
 		fake.record("sound:drained")
 	})
 	service.Say("following text")
-	wait_event(t, fake.changed, "sound:start")
+	waitEvent(t, fake.changed, "sound:start")
 	fake.mu.Lock()
 	events := append([]string(nil), fake.events...)
 	fake.mu.Unlock()
@@ -32,7 +32,7 @@ func TestSpeechPreludeFinishesBeforeSpeechAndPreservesFIFO(t *testing.T) {
 		t.Fatal(events)
 	}
 	close(release)
-	wait_event(t, fake.changed, "sent:following text")
+	waitEvent(t, fake.changed, "sent:following text")
 	fake.mu.Lock()
 	defer fake.mu.Unlock()
 	want := []string{"sound:start", "sound:drained", "say:notification", "sent:notification", "say:following text", "sent:following text"}
@@ -44,11 +44,11 @@ func TestSpeechPreludeFinishesBeforeSpeechAndPreservesFIFO(t *testing.T) {
 func TestSpeechPreludeInterruptMuteAndCloseDiscardDelayedSpeech(t *testing.T) {
 	for _, action := range []string{"interrupt", "mute", "close"} {
 		t.Run(action, func(t *testing.T) {
-			fake := new_recording_transport()
+			fake := newRecordingTransport()
 			service := New(fake)
 			defer service.Close()
 			entered, stopped := make(chan struct{}), make(chan struct{})
-			service.Say_after("discarded notification", func(ctx context.Context) {
+			service.SayAfter("discarded notification", func(ctx context.Context) {
 				close(entered)
 				<-ctx.Done()
 				close(stopped)
@@ -58,7 +58,7 @@ func TestSpeechPreludeInterruptMuteAndCloseDiscardDelayedSpeech(t *testing.T) {
 			case "interrupt":
 				service.Interrupt()
 			case "mute":
-				service.Toggle_mute()
+				service.ToggleMute()
 			case "close":
 				service.Close()
 			}
@@ -68,11 +68,11 @@ func TestSpeechPreludeInterruptMuteAndCloseDiscardDelayedSpeech(t *testing.T) {
 				t.Fatal("sound wait was not canceled")
 			}
 			if action == "mute" {
-				service.Toggle_mute()
+				service.ToggleMute()
 			}
 			if action != "close" {
 				service.Say("fresh review")
-				wait_event(t, fake.changed, "sent:fresh review")
+				waitEvent(t, fake.changed, "sent:fresh review")
 			}
 			fake.mu.Lock()
 			defer fake.mu.Unlock()

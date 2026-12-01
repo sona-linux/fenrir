@@ -31,10 +31,10 @@ import (
 	"git.stormux.org/storm/fenrir/internal/clipboard"
 )
 
-// Queue_paste belongs to the app loop. The existing nonblocking PTY relay
+// QueuePaste belongs to the app loop. The existing nonblocking PTY relay
 // drains it, preserving byte order and the child application's paste mode.
-func (s *Session) Queue_paste(text string) error {
-	if err := clipboard.Validate_text(text); err != nil {
+func (s *Session) QueuePaste(text string) error {
+	if err := clipboard.ValidateText(text); err != nil {
 		return err
 	}
 	if !s.active || s.eof || s.closed {
@@ -57,11 +57,11 @@ func (s *Session) Queue_paste(text string) error {
 	n = C.vterm_output_read(s.vt.native, (*C.char)(unsafe.Pointer(&bytes[0])), C.size_t(len(bytes)))
 	s.pending = append(s.pending, bytes[:int(n)]...)
 	s.pasteEnd = len(s.pending)
-	s.arm_watch()
+	s.armWatch()
 	return nil
 }
 
-func (s *Session) retire_paste() {
+func (s *Session) retirePaste() {
 	if s.pasteEnd == 0 {
 		return
 	}

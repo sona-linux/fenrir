@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"git.stormux.org/storm/fenrir/internal/control"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func TestApplicationAliasesShellCheck(t *testing.T) {
@@ -23,7 +23,7 @@ func TestApplicationAliasesShellCheck(t *testing.T) {
 	}
 	for _, id := range []string{"networkmanager", "ninjam", "rogue", "codex"} {
 		process := exec.Command(path, "-s", "bash", "-")
-		process.Stdin = strings.NewReader(application_alias(id, "") + "\n")
+		process.Stdin = strings.NewReader(applicationAlias(id, "") + "\n")
 		if output, err := process.CombinedOutput(); err != nil {
 			t.Fatalf("%s: %v: %s", id, err, output)
 		}
@@ -50,9 +50,9 @@ func TestApplicationAliasThroughPrivateSocket(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(directory, "cninjam"), []byte("#!/bin/sh\necho application-launched\n"), 0700); err != nil {
 		t.Fatal(err)
 	}
-	a, _ := persistence_application(t, true)
-	override_read(t, a, override_screen(1, "[Username@host directory] $"))
-	process := exec.CommandContext(ctx, "/bin/bash", "--noprofile", "--norc", "-c", "shopt -s expand_aliases\n"+application_alias("ninjam", socketPath)+"\ncninjam\n")
+	a, _ := persistenceApplication(t, true)
+	overrideRead(t, a, overrideScreen(1, "[Username@host directory] $"))
+	process := exec.CommandContext(ctx, "/bin/bash", "--noprofile", "--norc", "-c", "shopt -s expand_aliases\n"+applicationAlias("ninjam", socketPath)+"\ncninjam\n")
 	process.Env = append(os.Environ(), "PATH="+directory)
 	completed := make(chan struct{})
 	var output []byte
@@ -66,7 +66,7 @@ func TestApplicationAliasThroughPrivateSocket(t *testing.T) {
 		if request.Text != "command application ninjam" {
 			t.Fatal(request.Text)
 		}
-		a.remote_request(request)
+		a.remoteRequest(request)
 	case <-ctx.Done():
 		t.Fatal("alias did not send selection request")
 	}
@@ -74,7 +74,7 @@ func TestApplicationAliasThroughPrivateSocket(t *testing.T) {
 	if processError != nil || string(output) != "application-launched\n" || a.overrides[1] == nil {
 		t.Fatalf("launch failed: %v, %s", processError, output)
 	}
-	override_read(t, a, override_screen(1, "ninjam"))
+	overrideRead(t, a, overrideScreen(1, "ninjam"))
 	if a.overrideCurrent == nil || a.overrideCurrent.id != "ninjam" {
 		t.Fatal("pre-launch selection did not activate when application appeared")
 	}
@@ -103,7 +103,7 @@ func TestApplicationAliasLaunchesWithArgumentsDespiteReaderFailure(t *testing.T)
 				}
 			}
 			socketPath := "/tmp/example socket'$(false).sock"
-			script := "set -euo pipefail\nshopt -s expand_aliases\n" + application_alias("ninjam", socketPath) + "\ncninjam 'argument with spaces' '*.wav'\n"
+			script := "set -euo pipefail\nshopt -s expand_aliases\n" + applicationAlias("ninjam", socketPath) + "\ncninjam 'argument with spaces' '*.wav'\n"
 			process := exec.Command("/bin/bash", "--noprofile", "--norc", "-c", script)
 			process.Env = append(os.Environ(), "PATH="+directory, "ALIAS_ARGS="+argsPath, "ALIAS_REQUEST="+requestPath)
 			output, err := process.CombinedOutput()
@@ -128,26 +128,26 @@ func TestApplicationAliasLaunchesWithArgumentsDespiteReaderFailure(t *testing.T)
 }
 
 func TestApplicationsMenuCopiesAliasWithoutSelecting(t *testing.T) {
-	a, voice := persistence_application(t, true)
-	override_read(t, a, override_screen(1, "ninjam"))
-	a.open_applications()
-	a.ui.handle(interaction.Key{Name: "tab"})
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a, voice := persistenceApplication(t, true)
+	overrideRead(t, a, overrideScreen(1, "ninjam"))
+	a.openApplications()
+	a.ui.handle(internalui.Key{Name: "tab"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if got := voice.messages[len(voice.messages)-1]; got != "Default has no application alias" {
 		t.Fatal(got)
 	}
-	a.ui.handle(interaction.Key{Name: "tab", Shift: true})
+	a.ui.handle(internalui.Key{Name: "tab", Shift: true})
 	// Use the list's prefix search, then Tab to the copy button.
-	a.ui.handle(interaction.Key{Text: "n"})
-	a.ui.handle(interaction.Key{Text: "i"})
-	a.ui.handle(interaction.Key{Name: "tab"})
-	a.ui.handle(interaction.Key{Name: "enter"})
+	a.ui.handle(internalui.Key{Text: "n"})
+	a.ui.handle(internalui.Key{Text: "i"})
+	a.ui.handle(internalui.Key{Name: "tab"})
+	a.ui.handle(internalui.Key{Name: "enter"})
 	if !a.ui.active || len(a.overrides) != 0 {
 		t.Fatal("copy closed menu or selected an override")
 	}
 	text, ok := a.clipboards.history.Current()
-	if !ok || text != application_alias("ninjam", "") {
+	if !ok || text != applicationAlias("ninjam", "") {
 		t.Fatal("wrong clipboard contents", text)
 	}
-	a.ui.handle(interaction.Key{Name: "escape"})
+	a.ui.handle(internalui.Key{Name: "escape"})
 }

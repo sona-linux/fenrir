@@ -91,8 +91,8 @@ func TestLanguagePrecedenceAndCStopsFallback(t *testing.T) {
 		}
 	}
 	catalog := New(t.TempDir(), "C.UTF-8:de")
-	if len(catalog.locales) != 0 {
-		t.Fatal("C locale continued translation fallback")
+	if got := catalog.T("Fenrir Menu"); got != "Fenrir Menu" {
+		t.Fatal("C locale continued translation fallback", got)
 	}
 }
 

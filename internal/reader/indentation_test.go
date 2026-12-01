@@ -13,11 +13,11 @@ func TestIndentationNavigationModesBlankRowsAndRepeatedLevels(t *testing.T) {
 	for _, mode := range []string{"none", "speech", "beeps", "both"} {
 		t.Run(mode, func(t *testing.T) {
 			r := New()
-			r.Configure_indentation(mode)
+			r.ConfigureIndentation(mode)
 			s := fixture("root", "    first", "    second", "", "    third", "root again")
 			r.Update(s)
 			for _, row := range []int{1, 2, 3, 4, 5} {
-				r.Note_input(true, false, false)
+				r.NoteInput(true, false, false)
 				s.Y = row
 				output := r.Update(s)
 				wantIndent := mode != "none" && (row == 1 || row == 5)
@@ -29,7 +29,7 @@ func TestIndentationNavigationModesBlankRowsAndRepeatedLevels(t *testing.T) {
 					if row == 5 {
 						level = 0
 					}
-					if output[0].Text != presentation.Indentation_message(level, mode).Text ||
+					if output[0].Text != presentation.IndentationMessage(level, mode).Text ||
 						(output[0].Indentation != nil) != (mode == "beeps" || mode == "both") {
 						t.Fatal(output[0])
 					}
@@ -47,7 +47,7 @@ func TestIndentationNavigationModesBlankRowsAndRepeatedLevels(t *testing.T) {
 
 func TestIndentationEditsIncludeDedentToZeroWithoutOrdinaryTypingChatter(t *testing.T) {
 	r := New()
-	r.Configure_indentation("speech")
+	r.ConfigureIndentation("speech")
 	s := fixture("value")
 	r.Update(s)
 	for _, trial := range []struct {
@@ -56,13 +56,13 @@ func TestIndentationEditsIncludeDedentToZeroWithoutOrdinaryTypingChatter(t *test
 	}{{"    value", 4}, {"  value", 2}, {"value", 0}} {
 		s = fixture(trial.text)
 		s.X = trial.level
-		r.Note_input(true, false, false)
+		r.NoteInput(true, false, false)
 		output := r.Update(s)
-		if len(output) == 0 || output[0].Text != presentation.Indentation_message(trial.level, "speech").Text {
+		if len(output) == 0 || output[0].Text != presentation.IndentationMessage(trial.level, "speech").Text {
 			t.Fatal(output)
 		}
 	}
-	r.Note_input(true, true, false)
+	r.NoteInput(true, true, false)
 	s = fixture("Zvalue")
 	s.X = 1
 	for _, message := range r.Update(s) {
@@ -76,20 +76,20 @@ func TestIndentationDoesNotFollowPassiveOutputDisabledReadingOrOtherTracking(t *
 	for _, trial := range []string{"passive", "automatic off", "cursor off", "table", "highlight", "session", "output", "detached"} {
 		t.Run(trial, func(t *testing.T) {
 			r := New()
-			r.Configure_indentation("both")
+			r.ConfigureIndentation("both")
 			s := fixture("root", "    child")
 			r.Update(s)
-			r.Note_input(true, false, false)
+			r.NoteInput(true, false, false)
 			s.Y = 1
 			switch trial {
 			case "passive":
-				r.Note_input(false, false, false)
+				r.NoteInput(false, false, false)
 			case "automatic off":
 				r.Configure(false, true)
 			case "cursor off":
 				r.Configure(true, false)
 			case "table", "highlight":
-				r.Configure_tracking(trial)
+				r.ConfigureTracking(trial)
 			case "session":
 				s.Generation++
 			case "output":
@@ -97,7 +97,7 @@ func TestIndentationDoesNotFollowPassiveOutputDisabledReadingOrOtherTracking(t *
 				s.Y = 1
 			case "detached":
 				r.Command(command.CurrentLine)
-				r.Note_input(false, false, false)
+				r.NoteInput(false, false, false)
 			}
 			for _, message := range r.Update(s) {
 				if message.Indentation != nil {
@@ -110,7 +110,7 @@ func TestIndentationDoesNotFollowPassiveOutputDisabledReadingOrOtherTracking(t *
 
 func TestReviewIndentationWithAutomaticReadingOffAndApplicationCursorElsewhere(t *testing.T) {
 	r := New()
-	r.Configure_indentation("speech")
+	r.ConfigureIndentation("speech")
 	r.Configure(false, false)
 	s := fixture("root", "    child", "", "    peer", "root again")
 	r.Update(s)

@@ -41,11 +41,11 @@ func TestDaemonProcess(t *testing.T) {
 	recordPath := os.Args[len(os.Args)-1]
 	switch mode {
 	case "failure":
-		os.Exit(run_daemon_child([]string{"--unknown"}, os.Stdout, statusFile))
+		os.Exit(runDaemonChild([]string{"--unknown"}, os.Stdout, statusFile))
 	case "crash":
 		os.Exit(17)
 	case "ready":
-		ctx, stop := termination_context()
+		ctx, stop := terminationContext()
 		defer stop()
 		sessionID, _, err := syscall.Syscall(syscall.SYS_GETSID, 0, 0, 0)
 		if err != 0 || int(sessionID) != os.Getpid() || syscall.Getpgrp() != os.Getpid() {
@@ -84,7 +84,7 @@ func TestDaemonDetachesAndReportsReadiness(t *testing.T) {
 	child := exec.Command(os.Args[0], "-test.run=^TestDaemonProcess$", "--", "ready", recordPath)
 	child.Dir = root
 	var stderr bytes.Buffer
-	if status := launch_daemon(child, &stderr); status != 0 {
+	if status := launchDaemon(child, &stderr); status != 0 {
 		t.Fatal(status, stderr.String())
 	}
 	record, err := os.ReadFile(recordPath)
@@ -140,7 +140,7 @@ func TestDaemonStartupFailuresReturnToLauncher(t *testing.T) {
 				wantText = "start daemon:"
 			}
 			var stderr bytes.Buffer
-			if code := launch_daemon(child, &stderr); code != wantCode || !strings.Contains(stderr.String(), wantText) {
+			if code := launchDaemon(child, &stderr); code != wantCode || !strings.Contains(stderr.String(), wantText) {
 				t.Fatal(code, stderr.String())
 			}
 		})

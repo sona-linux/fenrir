@@ -9,14 +9,14 @@ import (
 	"git.stormux.org/storm/fenrir/internal/spellcheck"
 )
 
-// Spellcheck_word observes the active cursor without moving it or entering review.
-func (r *Reader) Spellcheck_word() string { return r.review.Spellcheck_word() }
+// SpellcheckWord observes the active cursor without moving it or entering review.
+func (r *Reader) SpellcheckWord() string { return r.review.SpellcheckWord() }
 
-// Completed_words contains only screen-confirmed typing from the latest Update.
+// CompletedWords contains only screen-confirmed typing from the latest Update.
 // Raw keys, cursor navigation, deletion and passive output never supply words.
-func (r *Reader) Completed_words() []string { return r.completedWords }
+func (r *Reader) CompletedWords() []string { return r.completedWords }
 
-func (r *Reader) completed_word(index int, snapshot screen.Snapshot) {
+func (r *Reader) completedWord(index int, snapshot screen.Snapshot) {
 	char := snapshot.Cells[index]
 	if !spellcheck.Separator(char) {
 		return

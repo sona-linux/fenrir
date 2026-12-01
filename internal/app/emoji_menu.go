@@ -7,12 +7,12 @@ package app
 import (
 	"git.stormux.org/storm/fenrir/internal/emoji"
 	"git.stormux.org/storm/fenrir/internal/i18n"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/presentation"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
-func (ui *internalUI) open_emoji(clipboards *clipboardHost) {
-	session, err := emoji.New_session()
+func (ui *internalUI) openEmoji(clipboards *clipboardHost) {
+	session, err := emoji.NewSession()
 	if err != nil {
 		ui.failed("Could not open Emoji Menu: {0}", err)
 		return
@@ -21,9 +21,9 @@ func (ui *internalUI) open_emoji(clipboards *clipboardHost) {
 		ui.failed("Could not open Emoji Menu: {0}", err)
 		return
 	}
-	ui.configure_session(session)
+	ui.configureSession(session)
 	ui.session = session
-	ui.action = func(action string, session *interaction.Session) {
+	ui.action = func(action string, session *internalui.Session) {
 		if action != "copy_emoji" {
 			return
 		}

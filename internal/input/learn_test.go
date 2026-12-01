@@ -12,11 +12,11 @@ import (
 
 func TestCapturedKeysDescribeActualBindingsWithoutDispatch(t *testing.T) {
 	bindings := []Binding{{Name: "Custom", Keys: []string{"FENRIR", "Z"}, Command: command.Time, DoubleCommand: command.Date, TripleCommand: command.Quit}}
-	router, err := New_router(Layout{Bindings: bindings, FenrirKeys: []string{"INSERT", "KP0"}})
+	router, err := NewRouter(Layout{Bindings: bindings, FenrirKeys: []string{"INSERT", "KP0"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := router.Configure_scripts([]string{"KEY_COMPOSE", "KEY_META"}, []ScriptBinding{{ID: "script:example", Keys: []string{"KEY_SCRIPT", "KEY_U"}}}); err != nil {
+	if err := router.ConfigureScripts([]string{"KEY_COMPOSE", "KEY_META"}, []ScriptBinding{{ID: "script:example", Keys: []string{"KEY_SCRIPT", "KEY_U"}}}); err != nil {
 		t.Fatal(err)
 	}
 	now := time.Unix(1000, 0)
@@ -43,7 +43,7 @@ func TestCapturedKeysDescribeActualBindingsWithoutDispatch(t *testing.T) {
 		}
 		now = now.Add(50 * time.Millisecond)
 	}
-	compose, _ := Key_code("KEY_COMPOSE")
+	compose, _ := KeyCode("KEY_COMPOSE")
 	for _, modifier := range []uint16{compose, KeyMeta} {
 		press(modifier, "")
 		press(22, "script:example")
@@ -51,8 +51,8 @@ func TestCapturedKeysDescribeActualBindingsWithoutDispatch(t *testing.T) {
 		router.Key(0, modifier, 0, false, false)
 	}
 	press(88, "") // F12 has no binding but retains its physical identity.
-	if Key_name(88) != "KEY_F12" {
-		t.Fatal(Key_name(88))
+	if KeyName(88) != "KEY_F12" {
+		t.Fatal(KeyName(88))
 	}
 	if got := router.Key(2, KeyRightShift, 1, false, true); got.Learn != nil || got.Forward {
 		t.Fatal("sync spoke", got)
@@ -69,12 +69,12 @@ func TestCapturedKeysDescribeActualBindingsWithoutDispatch(t *testing.T) {
 
 func TestTutorialEntryAliasesAndNumLockIdentification(t *testing.T) {
 	for _, layout := range []string{"desktop", "laptop"} {
-		bindings, _, err := Load_bindings([]string{"../../config/keyboard/" + layout + ".toml"})
+		bindings, _, err := LoadBindings([]string{"../../config/keyboard/" + layout + ".toml"})
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, entry := range []uint16{KeyH, 59} {
-			router, err := New_router(bindings)
+			router, err := NewRouter(bindings)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -83,7 +83,7 @@ func TestTutorialEntryAliasesAndNumLockIdentification(t *testing.T) {
 				t.Fatal(layout, entry, got)
 			}
 		}
-		router, _ := New_router(bindings)
+		router, _ := NewRouter(bindings)
 		router.Capture(true)
 		for _, numLock := range []bool{false, true} {
 			got := router.Key(0, KeyKP8, 1, numLock, false)

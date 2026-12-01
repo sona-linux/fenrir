@@ -45,27 +45,27 @@ import (
 // disabledVoice allows sound-only operation without opening a speech driver.
 type disabledVoice struct{}
 
-func (disabledVoice) Say(string)                              {}
-func (disabledVoice) Say_after(string, func(context.Context)) {}
-func (disabledVoice) Say_with_pitch(string, int)              {}
-func (disabledVoice) Configure(speech.Parameters)             {}
-func (disabledVoice) Interrupt()                              {}
-func (disabledVoice) Toggle_mute() bool                       { return true }
-func (disabledVoice) Errors() <-chan error                    { return nil }
-func (disabledVoice) Close()                                  {}
+func (disabledVoice) Say(string)                             {}
+func (disabledVoice) SayAfter(string, func(context.Context)) {}
+func (disabledVoice) SayWithPitch(string, int)               {}
+func (disabledVoice) Configure(speech.Parameters)            {}
+func (disabledVoice) Interrupt()                             {}
+func (disabledVoice) ToggleMute() bool                       { return true }
+func (disabledVoice) Errors() <-chan error                   { return nil }
+func (disabledVoice) Close()                                 {}
 
 func Start(ctx context.Context, settings config.Settings, configPath string, bindings input.Layout) error {
-	return Start_with_ready(ctx, settings, configPath, bindings, nil)
+	return StartWithReady(ctx, settings, configPath, bindings, nil)
 }
 
-// Start_with_ready reports console startup after the first screen and input poll.
+// StartWithReady reports console startup after the first screen and input poll.
 // A failed notification tears down the reader and releases its keyboards.
-func Start_with_ready(ctx context.Context, settings config.Settings, configPath string, bindings input.Layout, ready func() error) error {
+func StartWithReady(ctx context.Context, settings config.Settings, configPath string, bindings input.Layout, ready func() error) error {
 	return start(ctx, settings, false, configPath, bindings, ready)
 }
 
-// Start_terminal runs the same reader and command dispatcher in an X11 PTY.
-func Start_terminal(ctx context.Context, settings config.Settings, configPath string, bindings input.Layout) error {
+// StartTerminal runs the same reader and command dispatcher in an X11 PTY.
+func StartTerminal(ctx context.Context, settings config.Settings, configPath string, bindings input.Layout) error {
 	return start(ctx, settings, true, configPath, bindings, nil)
 }
 
@@ -78,18 +78,18 @@ func start(ctx context.Context, settings config.Settings, terminalMode bool, con
 		return fmt.Errorf("punctuation profile %s: %w", punctuationPath, err)
 	}
 	// Connect before creating virtual keyboards or acquiring any input grabs.
-	router, err := input.New_router(bindings)
+	router, err := input.NewRouter(bindings)
 	if err != nil {
 		return err
 	}
-	if err := router.Configure_modifiers(settings.Keyboard.FenrirKeys, settings.General.ScriptKeys); err != nil {
+	if err := router.ConfigureModifiers(settings.Keyboard.FenrirKeys, settings.General.ScriptKeys); err != nil {
 		return err
 	}
-	settings.Keyboard.FenrirKeys = router.Fenrir_keys()
+	settings.Keyboard.FenrirKeys = router.FenrirKeys()
 	if err := settings.Validate(); err != nil {
 		return err
 	}
-	if err := router.Set_multi_press_timeout(time.Duration(settings.Keyboard.MultiPressTimeoutMS) * time.Millisecond); err != nil {
+	if err := router.SetMultiPressTimeout(time.Duration(settings.Keyboard.MultiPressTimeoutMS) * time.Millisecond); err != nil {
 		return err
 	}
 	home, err := os.UserHomeDir()
@@ -100,7 +100,7 @@ func start(ctx context.Context, settings config.Settings, terminalMode bool, con
 	if err != nil {
 		return err
 	}
-	spellChecker := spellcheck.New_service(ctx, spellcheck.Options{Language: spellcheck.Language(), ExceptionsPath: spellcheck.Exceptions_path(home)})
+	spellChecker := spellcheck.NewService(ctx, spellcheck.Options{Language: spellcheck.Language(), ExceptionsPath: spellcheck.ExceptionsPath(home)})
 	defer spellChecker.Close()
 	installedScripts, problems := scripts.Discover(scripts.Paths(home, settings.General.ScriptPath, filepath.Join(filepath.Dir(executable), "config", "scripts")), nil)
 	for _, problem := range problems {
@@ -112,7 +112,7 @@ func start(ctx context.Context, settings config.Settings, terminalMode bool, con
 		scriptCommands[script.ID] = script
 		scriptBindings = append(scriptBindings, input.ScriptBinding{ID: script.ID, Keys: script.Keys})
 	}
-	if err := router.Configure_scripts(settings.General.ScriptKeys, scriptBindings); err != nil {
+	if err := router.ConfigureScripts(settings.General.ScriptKeys, scriptBindings); err != nil {
 		return err
 	}
 	var remote *control.Server
@@ -123,7 +123,7 @@ func start(ctx context.Context, settings config.Settings, terminalMode bool, con
 		}
 		defer remote.Close()
 	}
-	scriptRunner := scripts.New_runner(ctx, scripts.Limits{Workers: settings.Scripts.Workers, Queue: settings.Scripts.QueueLimit, OutputBytes: settings.Scripts.OutputBytes, Timeout: time.Duration(settings.Scripts.TimeoutSeconds) * time.Second}, func(terminal int) string { return script_username(terminalMode, terminal) })
+	scriptRunner := scripts.NewRunner(ctx, scripts.Limits{Workers: settings.Scripts.Workers, Queue: settings.Scripts.QueueLimit, OutputBytes: settings.Scripts.OutputBytes, Timeout: time.Duration(settings.Scripts.TimeoutSeconds) * time.Second}, func(terminal int) string { return scriptUsername(terminalMode, terminal) })
 	defer scriptRunner.Close()
 	var voices Speaker = disabledVoice{}
 	var effectiveSpeech *config.Speech
@@ -134,7 +134,7 @@ func start(ctx context.Context, settings config.Settings, terminalMode bool, con
 		retryContext, cancel := context.WithTimeout(ctx, audio.RecoveryTimeout)
 		err := audio.Retry(retryContext, func(ctx context.Context) error {
 			var err error
-			client, selected, err = open_speech(ctx, settings.Presentation.Speech)
+			client, selected, err = openSpeech(ctx, settings.Presentation.Speech)
 			if err != nil && !waitingForSpeech && audio.Temporary(err) {
 				waitingForSpeech = true
 				slog.Warn("speech unavailable; waiting before acquiring keyboards", "error", err, "at", time.Now())
@@ -150,7 +150,7 @@ func start(ctx context.Context, settings config.Settings, terminalMode bool, con
 			slog.Info("speech connection ready", "at", time.Now())
 		}
 		voices = speech.New(client)
-		voices.Configure(speech_parameters(settings))
+		voices.Configure(speechParameters(settings))
 	}
 	defer voices.Close()
 	var cues SoundPlayer
@@ -160,13 +160,13 @@ func start(ctx context.Context, settings config.Settings, terminalMode bool, con
 		if err != nil {
 			return err
 		}
-		player = sound.Open_recovering(ctx, sound.Theme_paths(home, settings.Presentation.Sound.Theme), sound.Options{Driver: settings.Presentation.Sound.Driver, Device: settings.Presentation.Sound.Device, Volume: settings.Presentation.Sound.Volume})
+		player = sound.OpenRecovering(ctx, sound.ThemePaths(home, settings.Presentation.Sound.Theme), sound.Options{Driver: settings.Presentation.Sound.Driver, Device: settings.Presentation.Sound.Device, Volume: settings.Presentation.Sound.Volume})
 		if player != nil {
 			defer player.Close()
 			cues = player
 		}
 	}
-	historyStore := clipboard.New_persistence(clipboard.History_path(home, terminalMode), settings.Clipboard.Persistent)
+	historyStore := clipboard.NewPersistence(clipboard.HistoryPath(home, terminalMode), settings.Clipboard.Persistent)
 	defer func() { result = errors.Join(result, historyStore.Close()) }()
 	var source Source
 	var keyboards Keyboards
@@ -184,7 +184,7 @@ func start(ctx context.Context, settings config.Settings, terminalMode bool, con
 		}
 		defer consoleSource.Close()
 		source = consoleSource
-		consoleKeys, err := console.Open_keyboards(settings.Keyboard.Devices, router)
+		consoleKeys, err := console.OpenKeyboards(settings.Keyboard.Devices, router)
 		if err != nil {
 			return err
 		}
@@ -194,9 +194,9 @@ func start(ctx context.Context, settings config.Settings, terminalMode bool, con
 	if consoleSource, ok := source.(*console.Source); ok {
 		paste = consoleSource.Paste
 	}
-	transfers := clipboard.New_worker(ctx, paste)
+	transfers := clipboard.NewWorker(ctx, paste)
 	defer transfers.Close()
-	result = Run(ctx, source, keyboards, voices, RunOptions{Ready: ready, Spellcheck: spellChecker, Bindings: bindings.Bindings, Settings: settings, EffectiveSpeech: effectiveSpeech, Punctuation: punctuationProcessor, Sounds: cues, ConfigPath: configPath, Clipboard: transfers, ClipboardHistory: historyStore, SettingsChoices: preferences.Discover_choices, Scripts: scriptCommands, ScriptRunner: scriptRunner, Remote: remote, TerminalMode: terminalMode, SharedNotifications: true})
+	result = Run(ctx, source, keyboards, voices, RunOptions{Ready: ready, Spellcheck: spellChecker, Bindings: bindings.Bindings, Settings: settings, EffectiveSpeech: effectiveSpeech, Punctuation: punctuationProcessor, Sounds: cues, ConfigPath: configPath, Clipboard: transfers, ClipboardHistory: historyStore, SettingsChoices: preferences.DiscoverChoices, Scripts: scriptCommands, ScriptRunner: scriptRunner, Remote: remote, TerminalMode: terminalMode, SharedNotifications: true})
 	if result == nil && player != nil {
 		if err := player.Finish(context.Background()); err != nil {
 			slog.Warn("shutdown sound incomplete", "error", err, "at", time.Now())

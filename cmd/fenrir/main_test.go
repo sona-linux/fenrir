@@ -35,7 +35,7 @@ func TestStartupUsesAccountSaveDestination(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	flags := flag.NewFlagSet("fenrir", flag.ContinueOnError)
-	_, path, err := load_settings(flags, "", config.Defaults().Presentation.Speech.Rate, "", nil, "", "speech-dispatcher", "")
+	_, path, err := loadSettings(flags, "", config.Defaults().Presentation.Speech.Rate, "", nil, "", "speech-dispatcher", "")
 	if expected := config.Paths(home, os.Geteuid())[0]; err != nil || path != expected {
 		t.Fatalf("save destination=%q, want %q: %v", path, expected, err)
 	}

@@ -28,12 +28,12 @@ type deviceIdentity struct {
 	changed             syscall.Timespec
 }
 
-func identity_from_stat(stat *syscall.Stat_t) deviceIdentity {
+func identityFromStat(stat *syscall.Stat_t) deviceIdentity {
 	return deviceIdentity{device: uint64(stat.Dev), inode: stat.Ino, rdev: uint64(stat.Rdev), changed: stat.Ctim}
 }
 
-func device_identity(path string) (deviceIdentity, error) {
+func statDeviceIdentity(path string) (deviceIdentity, error) {
 	var stat syscall.Stat_t
 	err := syscall.Stat(path, &stat)
-	return identity_from_stat(&stat), err
+	return identityFromStat(&stat), err
 }

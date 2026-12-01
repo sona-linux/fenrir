@@ -23,7 +23,7 @@ import (
 )
 
 func TestReviewAndReleaseOrder(t *testing.T) {
-	router := desktop_router(t)
+	router := desktopRouter(t)
 	if got := router.Key(1, KeyInsert, 1, false, false); got.Forward || got.Interrupt {
 		t.Fatalf("modifier: %+v", got)
 	}
@@ -46,7 +46,7 @@ func TestReviewAndReleaseOrder(t *testing.T) {
 }
 
 func TestTypingNumLockAndControl(t *testing.T) {
-	router := desktop_router(t)
+	router := desktopRouter(t)
 	if got := router.Key(1, KeyKP0, 1, true, false); !got.Forward || !got.Interrupt {
 		t.Fatalf("numeric zero must interrupt like other typing: %+v", got)
 	}
@@ -75,8 +75,8 @@ func TestTypingNumLockAndControl(t *testing.T) {
 }
 
 func TestPassNextChordAndReset(t *testing.T) {
-	router := desktop_router(t)
-	router.Pass_next()
+	router := desktopRouter(t)
+	router.PassNext()
 	if got := router.Key(1, KeyInsert, 1, false, false); !got.Forward {
 		t.Fatal("pass-next swallowed Insert")
 	}
@@ -99,7 +99,7 @@ func TestPassNextChordAndReset(t *testing.T) {
 }
 
 func TestSyncAndDisconnectDoNotRunCommands(t *testing.T) {
-	router := desktop_router(t)
+	router := desktopRouter(t)
 	router.Key(1, KeyInsert, 1, false, true)
 	if got := router.Key(1, KeyQ, 1, false, true); got.Forward || got.Command != "" || got.Interrupt {
 		t.Fatalf("sync ran command: %+v", got)
@@ -111,7 +111,7 @@ func TestSyncAndDisconnectDoNotRunCommands(t *testing.T) {
 }
 
 func TestBareKeypadEnterIsConsumed(t *testing.T) {
-	router := desktop_router(t)
+	router := desktopRouter(t)
 	if got := router.Key(0, KeyKPEnter, 1, false, false); got.Command != "temp_disable_speech" || got.Forward || !got.Interrupt {
 		t.Fatal("keypad Enter did not temporarily silence speech", got)
 	}
@@ -134,7 +134,7 @@ func TestBareKeypadEnterIsConsumed(t *testing.T) {
 func TestKeypressExcludesRepeatsReleasesAndStateRepair(t *testing.T) {
 	for _, key := range []uint16{KeyKPEnter, KeyKP8, KeyShift, KeyInsert, KeyF} {
 		for _, capture := range []bool{false, true} {
-			router := desktop_router(t)
+			router := desktopRouter(t)
 			router.Capture(capture)
 			if got := router.Key(0, key, 1, false, false); !got.Keypress {
 				t.Fatal("fresh press not reported", key, capture, got)
@@ -164,7 +164,7 @@ func TestTypingMetadataExcludesCommandsNavigationAndShortcuts(t *testing.T) {
 		{KeyRight, 0, false, false, false}, {KeyBackspace, 0, false, false, false},
 		{KeyTab, 0, false, false, false}, {KeyF, KeyInsert, false, false, false},
 	} {
-		router := desktop_router(t)
+		router := desktopRouter(t)
 		if testCase.modifier != 0 {
 			router.Key(0, testCase.modifier, 1, testCase.numLock, false)
 		}

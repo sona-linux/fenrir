@@ -54,14 +54,14 @@ type echoSpeaker struct {
 }
 
 func (s *echoSpeaker) Say(text string) {
-	s.Speaker.Say(s.prepare_text(text))
+	s.Speaker.Say(s.prepareText(text))
 }
 
-func (s *echoSpeaker) Say_after(text string, before func(context.Context)) {
-	s.Speaker.Say_after(s.prepare_text(text), before)
+func (s *echoSpeaker) SayAfter(text string, before func(context.Context)) {
+	s.Speaker.SayAfter(s.prepareText(text), before)
 }
 
-func (s *echoSpeaker) prepare_text(text string) string {
+func (s *echoSpeaker) prepareText(text string) string {
 	if text != "" {
 		s.last = text
 	}
@@ -71,13 +71,13 @@ func (s *echoSpeaker) prepare_text(text string) string {
 			reading := s.settings.Reading
 			options = punctuation.TextOptions{Emoticons: reading.Emoticons, RepeatedSymbols: reading.RepeatedSymbols, RepeatedSymbolsMin: reading.RepeatedSymbolsMin}
 		}
-		text = s.punctuation.Process_text(text, s.punctuationLevel, options)
+		text = s.punctuation.ProcessText(text, s.punctuationLevel, options)
 	}
 	return text
 }
 
 // Character feedback bypasses text expansion, including punctuation in names.
-func (s *echoSpeaker) say_character(char rune, suffix ...string) {
+func (s *echoSpeaker) sayCharacter(char rune, suffix ...string) {
 	text := presentation.Character(char)
 	if s.punctuation != nil {
 		text = s.punctuation.Character(char)
@@ -104,7 +104,7 @@ func (s *echoSpeaker) say_character(char rune, suffix ...string) {
 		// Python Fenrir's capital_pitch=0.8 maps to 60 on the SSIP scale.
 		// Keep a rise above a higher normal pitch, up to the backend limit.
 		pitch := min(100, max(60, s.settings.Presentation.Speech.Pitch+40))
-		s.Speaker.Say_with_pitch(text, pitch)
+		s.Speaker.SayWithPitch(text, pitch)
 		return
 	}
 	s.Speaker.Say(text)
@@ -128,8 +128,8 @@ type clipboardHost struct {
 	terminal           int
 }
 
-func new_clipboard(settings config.Clipboard, engine *reader.Reader, worker ClipboardTransfers, present func(string, presentation.Cue), lastEcho func() string) *clipboardHost {
-	return &clipboardHost{history: clipboard.New_history(settings.NumberOfClipboards), settings: settings, engine: engine, worker: worker, present: present, lastEcho: lastEcho}
+func newClipboard(settings config.Clipboard, engine *reader.Reader, worker ClipboardTransfers, present func(string, presentation.Cue), lastEcho func() string) *clipboardHost {
+	return &clipboardHost{history: clipboard.NewHistory(settings.NumberOfClipboards), settings: settings, engine: engine, worker: worker, present: present, lastEcho: lastEcho}
 }
 
 func (c *clipboardHost) configure(settings config.Clipboard) {
@@ -179,7 +179,7 @@ func (c *clipboardHost) add(text string, dirty bool) bool {
 	return true
 }
 
-func (c *clipboardHost) history_update(update clipboard.HistoryUpdate) {
+func (c *clipboardHost) historyUpdate(update clipboard.HistoryUpdate) {
 	if update.Sequence != c.historyStore.Sequence() {
 		return // A newer local action has not been acknowledged yet.
 	}
@@ -198,7 +198,7 @@ func (c *clipboardHost) history_update(update clipboard.HistoryUpdate) {
 	}
 }
 
-func (c *clipboardHost) session_changed(terminal int) {
+func (c *clipboardHost) sessionChanged(terminal int) {
 	c.terminal = terminal
 	c.revision++
 	c.feedback++
@@ -208,7 +208,7 @@ func (c *clipboardHost) session_changed(terminal int) {
 	}
 }
 
-func clipboard_path(path string) string {
+func clipboardPath(path string) string {
 	name := os.Getenv("SUDO_USER")
 	if name == "" {
 		if current, err := user.Current(); err == nil {
@@ -226,7 +226,7 @@ func (c *clipboardHost) transfer(id command.ID, text string) {
 		c.say("Clipboard import failed")
 		return
 	}
-	request := clipboard.Request{Command: id, Revision: c.revision, Feedback: c.feedback, Text: text, Path: clipboard_path(c.settings.ExportPath), Display: c.settings.SyncDisplay, Terminal: c.terminal}
+	request := clipboard.Request{Command: id, Revision: c.revision, Feedback: c.feedback, Text: text, Path: clipboardPath(c.settings.ExportPath), Display: c.settings.SyncDisplay, Terminal: c.terminal}
 	c.next = append(c.next, request)
 	if c.busy {
 		c.worker.Cancel()
@@ -265,13 +265,13 @@ func (c *clipboardHost) poll() {
 func (c *clipboardHost) command(id command.ID) bool {
 	switch id {
 	case command.SetMark:
-		message := c.engine.Set_mark()
+		message := c.engine.SetMark()
 		c.present(message.Text, message.Cue)
 	case command.RemoveMarks:
-		c.engine.Clear_marks()
+		c.engine.ClearMarks()
 		c.say("Remove marks")
 	case command.MarkedText, command.CopyMarked:
-		text, ok := c.engine.Marked_text(id == command.CopyMarked)
+		text, ok := c.engine.MarkedText(id == command.CopyMarked)
 		if !ok {
 			if id == command.CopyMarked {
 				c.say("One or two marks are needed")
@@ -282,7 +282,7 @@ func (c *clipboardHost) command(id command.ID) bool {
 		}
 		if id == command.CopyMarked {
 			if c.add(text, true) {
-				c.engine.Clear_marks()
+				c.engine.ClearMarks()
 				c.present(text, presentation.CopyToClipboard)
 			}
 		} else if strings.TrimSpace(text) == "" {
@@ -327,10 +327,10 @@ func (c *clipboardHost) command(id command.ID) bool {
 			}
 		}
 		if id == command.PreviousClipboard || id == command.NextClipboard {
-			if c.history.At_first() {
+			if c.history.AtFirst() {
 				c.say("First clipboard ")
 			}
-			if c.history.At_last() {
+			if c.history.AtLast() {
 				c.say("Last clipboard ")
 			}
 		}

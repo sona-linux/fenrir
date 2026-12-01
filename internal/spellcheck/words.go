@@ -15,13 +15,13 @@ import (
 func Language() string {
 	for _, name := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
 		if value := os.Getenv(name); value != "" {
-			return language_tag(value)
+			return languageTag(value)
 		}
 	}
 	return ""
 }
 
-func language_tag(value string) string {
+func languageTag(value string) string {
 	value, _, _ = strings.Cut(strings.TrimSpace(value), ".")
 	value, _, _ = strings.Cut(value, "@")
 	if value == "C" || value == "POSIX" {
@@ -45,13 +45,13 @@ func Word(value string) string {
 		return ""
 	}
 	value = strings.TrimFunc(value, func(char rune) bool { return !unicode.IsLetter(char) && !unicode.IsMark(char) })
-	if !valid_word(value) {
+	if !validWord(value) {
 		return ""
 	}
 	return value
 }
 
-func valid_word(value string) bool {
+func validWord(value string) bool {
 	if !utf8.ValidString(value) || utf8.RuneCountInString(value) > 128 || value == "" {
 		return false
 	}

@@ -26,15 +26,15 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func (r *Reader) Configure_echo(characterEcho, wordEcho, echoOnCapsLock bool) {
+func (r *Reader) ConfigureEcho(characterEcho, wordEcho, echoOnCapsLock bool) {
 	r.characterEcho, r.wordEcho, r.echoOnCapsLock = characterEcho, wordEcho, echoOnCapsLock
 }
 
 const echoWindow = 500 * time.Millisecond
 
-// Note_input associates direct application input with cursor movement and echo.
+// NoteInput associates direct application input with cursor movement and echo.
 // It never speaks raw keys: password fields without screen echo stay silent.
-func (r *Reader) Note_input(forwarded, typing, wordBoundary bool) {
+func (r *Reader) NoteInput(forwarded, typing, wordBoundary bool) {
 	r.progressDeletionAt = time.Time{}
 	r.applicationInputAt = time.Time{}
 	if forwarded {
@@ -54,9 +54,9 @@ func (r *Reader) Note_input(forwarded, typing, wordBoundary bool) {
 	r.inputAt = time.Now()
 }
 
-// typing_echo handles a cursor-anchored edit following text input. Unrelated
+// typingEcho handles a cursor-anchored edit following text input. Unrelated
 // output still goes through changes, even with all typing echo disabled.
-func (r *Reader) typing_echo(previous, next screen.Snapshot) ([]presentation.Message, bool) {
+func (r *Reader) typingEcho(previous, next screen.Snapshot) ([]presentation.Message, bool) {
 	if r.inputCount == 0 {
 		return nil, false
 	}
@@ -104,16 +104,16 @@ func (r *Reader) typing_echo(previous, next screen.Snapshot) ([]presentation.Mes
 		advance := end - start
 		if next.Y != previous.Y || end > rowEnd || !slices.Equal(before[start:rowEnd-advance], next.Cells[end:rowEnd]) ||
 			!slices.Equal(before[rowEnd:], next.Cells[rowEnd:]) ||
-			!all_spaces(before[rowEnd-advance:rowEnd]) {
+			!allSpaces(before[rowEnd-advance:rowEnd]) {
 			return nil, false
 		}
 	}
 	var output []presentation.Message
 	for index := start; index < end; index++ {
-		if !r.region_state().allows(index%next.Cols, index/next.Cols, next.Cols, false, true) {
+		if !r.regionState().allows(index%next.Cols, index/next.Cols, next.Cols, false, true) {
 			continue
 		}
-		r.completed_word(index, next)
+		r.completedWord(index, next)
 		char := next.Cells[index]
 		if r.wordEcho && boundary && unicode.IsSpace(char) {
 			wordStart := index
@@ -124,13 +124,13 @@ func (r *Reader) typing_echo(previous, next screen.Snapshot) ([]presentation.Mes
 				output = append(output, presentation.Message{Text: string(next.Cells[wordStart:index])})
 			}
 		} else if !unicode.IsSpace(char) && (r.characterEcho || r.echoOnCapsLock && next.CapsLock) {
-			output = append(output, presentation.Character_message(char))
+			output = append(output, presentation.CharacterMessage(char))
 		}
 	}
 	return output, true
 }
 
-func all_spaces(cells []rune) bool {
+func allSpaces(cells []rune) bool {
 	for _, char := range cells {
 		if !unicode.IsSpace(char) {
 			return false
@@ -142,15 +142,15 @@ func all_spaces(cells []rune) bool {
 // Deletion echo uses only text verified against the previous screen. Like
 // typing echo, it remains available with autoread/cursor/character echo off,
 // but never exposes text excluded by a live region.
-func (r *Reader) deletion_echo(deleted []rune, next screen.Snapshot) []presentation.Message {
+func (r *Reader) deletionEcho(deleted []rune, next screen.Snapshot) []presentation.Message {
 	var allowed []rune
 	for index, char := range deleted {
-		if r.region_state().allows(next.X+index, next.Y, next.Cols, false, true) {
+		if r.regionState().allows(next.X+index, next.Y, next.Cols, false, true) {
 			allowed = append(allowed, char)
 		}
 	}
 	if len(allowed) == 1 {
-		return []presentation.Message{presentation.Character_message(allowed[0])}
+		return []presentation.Message{presentation.CharacterMessage(allowed[0])}
 	}
 	if len(allowed) > 1 {
 		return []presentation.Message{{Text: string(allowed)}}

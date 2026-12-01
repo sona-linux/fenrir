@@ -12,6 +12,7 @@ import tempfile
 import tomllib
 
 from native_terminal import KeyboardFixture, SpeechServer, wait_for
+from hardware_fixture import build_usb_fixture
 
 
 def main():
@@ -24,8 +25,7 @@ def main():
         suiteRoot = Path(directory)
         libraryRoot = suiteRoot / "usb"
         libraryRoot.mkdir()
-        subprocess.run(["cc", "-shared", "-fPIC", "-o", str(libraryRoot / "libusb-1.0.so.0"),
-                        str(repository / "internal/speech/testdata/usb_fixture.c")], check=True)
+        build_usb_fixture(libraryRoot)
         keyboard = KeyboardFixture()
         try:
             for layout in ("desktop", "laptop"):
@@ -90,7 +90,7 @@ def main():
                         keyboard.key("Home", *("Down",) * index)
                         start = len(server.events)
                         keyboard.key("Tab")
-                        spoken("Pitch" if driver == "dectalk-usb" else "Serial port entry", start)
+                        spoken("Rate" if driver == "dectalk-usb" else "Serial port entry", start)
                         if driver != "dectalk-usb":
                             keyboard.key("ctrl+a")
                             subprocess.run(["xdotool", "type", "--delay", "1", os.ttyname(slave)], check=True)

@@ -18,5 +18,5 @@
 package review
 
 func (r *Review) nextCharacter() string {
-	return r.move_character(true)
+	return r.moveCharacter(true)
 }

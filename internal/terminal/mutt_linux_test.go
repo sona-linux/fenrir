@@ -41,11 +41,11 @@ func TestMuttCursorNavigation(t *testing.T) {
 		t.Skip("set FENRIR_MUTT_TEST=1 to exercise installed mutt with a private mailbox")
 	}
 	for _, mode := range []string{"cursor", "highlight"} {
-		t.Run(mode, func(t *testing.T) { test_mutt_navigation(t, mode) })
+		t.Run(mode, func(t *testing.T) { testMuttNavigation(t, mode) })
 	}
 }
 
-func test_mutt_navigation(t *testing.T, mode string) {
+func testMuttNavigation(t *testing.T, mode string) {
 	program, err := exec.LookPath("mutt")
 	if err != nil {
 		t.Fatal(err)
@@ -62,7 +62,7 @@ func test_mutt_navigation(t *testing.T, mode string) {
 	if err := os.WriteFile(mailbox, []byte(messages.String()), 0600); err != nil {
 		t.Fatal(err)
 	}
-	master, slave, err := open_pty(12, 80)
+	master, slave, err := openPty(12, 80)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +81,7 @@ func test_mutt_navigation(t *testing.T, mode string) {
 	if err := syscall.SetNonblock(master, true); err != nil {
 		t.Fatal(err)
 	}
-	emulator, err := new_emulator(12, 80)
+	emulator, err := newEmulator(12, 80)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +111,7 @@ func test_mutt_navigation(t *testing.T, mode string) {
 		t.Fatalf("mailbox did not open: %q", string(initial.Cells))
 	}
 	engine := reader.New()
-	engine.Configure_tracking(mode)
+	engine.ConfigureTracking(mode)
 	engine.Update(initial)
 	var selections []int
 	for index := 2; index <= 15; index++ {
@@ -124,7 +124,7 @@ func test_mutt_navigation(t *testing.T, mode string) {
 	for _, index := range selections {
 		// Reviewing a message must not suppress the next application arrow.
 		engine.Command(command.CurrentLine)
-		engine.Note_input(true, false, false)
+		engine.NoteInput(true, false, false)
 		arrow := "\x1bOB" // ncurses enables application cursor keys
 		if index < previousIndex {
 			arrow = "\x1bOA"

@@ -15,14 +15,14 @@ import (
 func TestRemoteRequestRejectsOtherUsersBeforeApplyingCommands(t *testing.T) {
 	for _, terminalMode := range []bool{false, true} {
 		voice := &fakeVoice{}
-		a, err := new_application(context.Background(), &fakeSource{}, &fakeKeys{}, voice, RunOptions{Settings: config.Defaults(), TerminalMode: terminalMode})
+		a, err := newApplication(context.Background(), &fakeSource{}, &fakeKeys{}, voice, RunOptions{Settings: config.Defaults(), TerminalMode: terminalMode})
 		if err != nil {
 			t.Fatal(err)
 		}
 		t.Cleanup(a.ui.close)
 		for _, uid := range []int{os.Geteuid() + 1, os.Geteuid(), 0} {
 			replies := make(chan string, 1)
-			a.remote_request(control.Request{UID: uid, Text: "COMMAND SAY authorized", Reply: replies})
+			a.remoteRequest(control.Request{UID: uid, Text: "COMMAND SAY authorized", Reply: replies})
 			reply := <-replies
 			if uid == os.Geteuid()+1 {
 				if reply != "Remote control is not permitted for this session" || len(voice.messages) != 0 {

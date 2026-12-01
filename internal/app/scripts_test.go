@@ -41,7 +41,7 @@ func TestHungScriptDoesNotBlockReviewOrReaderShutdown(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	runner := scripts.New_runner(ctx, scripts.Limits{Workers: 1, Queue: 1, OutputBytes: 1024}, nil)
+	runner := scripts.NewRunner(ctx, scripts.Limits{Workers: 1, Queue: 1, OutputBytes: 1024}, nil)
 	defer runner.Close()
 	script := scripts.Script{ID: "script:hang", Path: path}
 	source := &fakeSource{snapshot: screen.Snapshot{Active: true, Terminal: 1, Rows: 1, Cols: 5, Cells: []rune("alpha")}}
@@ -87,7 +87,7 @@ func TestScriptResultsUseMainLoopStderrThenStdout(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	runner := scripts.New_runner(ctx, scripts.Limits{Workers: 1, Queue: 1, OutputBytes: 1024}, nil)
+	runner := scripts.NewRunner(ctx, scripts.Limits{Workers: 1, Queue: 1, OutputBytes: 1024}, nil)
 	defer runner.Close()
 	script := scripts.Script{ID: "script:result", Path: path}
 	source := &fakeSource{snapshot: screen.Snapshot{Active: true, Terminal: 1, Rows: 1, Cols: 5, Cells: []rune("alpha")}}
@@ -118,11 +118,11 @@ func TestScriptResultsUseMainLoopStderrThenStdout(t *testing.T) {
 
 func TestRemoteSettingsAreAtomicAndUsePythonNames(t *testing.T) {
 	base := config.Defaults()
-	updated, err := remote_settings(base, "set speech#enabled=False;speech#auto_read_incoming=False,keyboard#word_echo=True")
+	updated, err := remoteSettings(base, "set speech#enabled=False;speech#auto_read_incoming=False,keyboard#word_echo=True")
 	if err != nil || updated.Presentation.Speech.Enabled || updated.Reading.Automatic || !updated.Keyboard.WordEcho {
 		t.Fatal(updated, err)
 	}
-	failed, err := remote_settings(base, "SET speech#enabled=False;unknown#setting=True")
+	failed, err := remoteSettings(base, "SET speech#enabled=False;unknown#setting=True")
 	if err == nil || !reflect.DeepEqual(failed, base) {
 		t.Fatal("partial settings applied", failed, err)
 	}

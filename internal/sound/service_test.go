@@ -36,16 +36,16 @@ import (
 func TestVolumeScalesSamplesWithoutChangingCachedCues(t *testing.T) {
 	item := &clip{samples: []float32{0.8, -0.4}}
 	s := &Service{clips: map[presentation.Cue]*clip{presentation.Ready: item}}
-	s.Set_volume(0.25)
+	s.SetVolume(0.25)
 	buffer := make([]float32, 4)
 	s.Play(presentation.Ready)
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 0.2 || buffer[1] != -0.1 || buffer[2] != 0 || item.samples[0] != 0.8 {
 		t.Fatal("volume changed samples or source cue", buffer, item.samples)
 	}
-	s.Set_volume(0)
+	s.SetVolume(0)
 	s.Play(presentation.Ready)
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 0 || buffer[1] != 0 {
 		t.Fatal("zero volume was audible", buffer)
 	}
@@ -65,13 +65,13 @@ func TestVolumeChangesApplyToPlayingCuesAndProgress(t *testing.T) {
 				s.Play(presentation.Ready)
 			case "progress":
 				s.tones[50] = item
-				s.Play_progress(50)
+				s.PlayProgress(50)
 				gain = progressGain
 			}
 			buffer := make([]float32, 2)
 			for index, volume := range []float64{0.7, 0.1, 0, 1} {
-				s.Set_volume(volume)
-				s.read_samples(buffer)
+				s.SetVolume(volume)
+				s.readSamples(buffer)
 				for channel, sample := range buffer {
 					want := original[index*2+channel] * (float32(volume) * gain)
 					if sample != want {
@@ -88,8 +88,8 @@ func TestVolumeChangesApplyToPlayingCuesAndProgress(t *testing.T) {
 
 func TestZeroVolumeSkipsShutdownPlayback(t *testing.T) {
 	s := &Service{clips: map[presentation.Cue]*clip{presentation.Stopped: {samples: []float32{1, 1}}}}
-	s.Set_volume(0.7)
-	s.Set_volume(0)
+	s.SetVolume(0.7)
+	s.SetVolume(0)
 	if err := s.Finish(context.Background()); err != nil || s.pending.Load() != nil {
 		t.Fatal("zero volume queued shutdown audio", err)
 	}
@@ -100,13 +100,13 @@ func TestShutdownSubmitsFinalCueThenDrainsBeforeClose(t *testing.T) {
 		presentation.Ready:   {samples: []float32{0.8, 0.8, 0.8, 0.8, 0.8, 0.8}},
 		presentation.Stopped: {samples: []float32{0.4, -0.4, 0.8, -0.8}},
 	}}
-	s.Set_volume(0.5)
+	s.SetVolume(0.5)
 	var operations []string
 	s.drainBackend = func(context.Context) error { operations = append(operations, "drain"); return nil }
 	s.closeBackend = func() { operations = append(operations, "close") }
 	s.Play(presentation.Ready)
 	buffer := make([]float32, 2)
-	s.read_samples(buffer) // Shutdown must replace even an unfinished startup.
+	s.readSamples(buffer) // Shutdown must replace even an unfinished startup.
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	result := make(chan error, 1)
@@ -118,15 +118,15 @@ func TestShutdownSubmitsFinalCueThenDrainsBeforeClose(t *testing.T) {
 		runtime.Gosched()
 	}
 	s.Play(presentation.Ready) // Admission has stopped; must not replace shutdown.
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 0.2 || buffer[1] != -0.2 {
 		t.Fatal("wrong shutdown start", buffer)
 	}
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 0.4 || buffer[1] != -0.4 {
 		t.Fatal("shutdown tail lost", buffer)
 	}
-	if n, err := s.read_samples(buffer); n != 0 || err != pulse.EndOfData {
+	if n, err := s.readSamples(buffer); n != 0 || err != pulse.EndOfData {
 		t.Fatal("final stream did not terminate", n, err)
 	}
 	if err := <-result; err != nil {
@@ -143,7 +143,7 @@ func TestShutdownSubmitsFinalCueThenDrainsBeforeClose(t *testing.T) {
 
 func TestShutdownDoesNotHangWithoutAudioCallbacks(t *testing.T) {
 	s := &Service{clips: map[presentation.Cue]*clip{presentation.Stopped: {samples: []float32{1, 1}}}}
-	s.Set_volume(1)
+	s.SetVolume(1)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	if err := s.Finish(ctx); !errors.Is(err, context.Canceled) {
@@ -157,25 +157,25 @@ func TestLatestCueReplacesPendingAndPlayingAudio(t *testing.T) {
 		presentation.Top:    {samples: []float32{1, 2, 3, 4, 5, 6}},
 		presentation.Bottom: {samples: []float32{7, 8}},
 	}}
-	s.Set_volume(1)
+	s.SetVolume(1)
 	buffer := make([]float32, 4)
 	s.Play(presentation.Top)
 	s.Play(presentation.Bottom)
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 7 || buffer[1] != 8 || buffer[2] != 0 {
 		t.Fatal("stale pending cue", buffer)
 	}
 	s.Play(presentation.Top)
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 1 || buffer[3] != 4 {
 		t.Fatal("wrong first chunk", buffer)
 	}
 	s.Play(presentation.Bottom)
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 7 || buffer[2] != 0 {
 		t.Fatal("old playing cue continued", buffer)
 	}
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 0 {
 		t.Fatal("cue replayed", buffer)
 	}
@@ -184,7 +184,7 @@ func TestLatestCueReplacesPendingAndPlayingAudio(t *testing.T) {
 	s.Close()
 	s.Close()
 	s.Play(presentation.Top)
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 0 || closed != 1 {
 		t.Fatal("closed service replayed or closed twice")
 	}
@@ -197,25 +197,25 @@ func TestStartupCompletesBeforeLatestScreenCue(t *testing.T) {
 		presentation.Blank:      {samples: []float32{7, 8}},
 		presentation.Top:        {samples: []float32{9, 10}},
 	}}
-	s.Set_volume(1)
+	s.SetVolume(1)
 	s.Play(presentation.Ready)
 	s.Play(presentation.TTYChanged)
 	s.Play(presentation.Blank)
 	buffer := make([]float32, 2)
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 1 || buffer[1] != 2 {
 		t.Fatal("initial blank replaced startup", buffer)
 	}
 	s.Play(presentation.Top)
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 3 || buffer[1] != 4 {
 		t.Fatal("startup tail was interrupted", buffer)
 	}
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 9 || buffer[1] != 10 {
 		t.Fatal("latest cue did not follow startup", buffer)
 	}
-	s.read_samples(buffer)
+	s.readSamples(buffer)
 	if buffer[0] != 0 || buffer[1] != 0 {
 		t.Fatal("stale startup cues replayed", buffer)
 	}
@@ -223,17 +223,17 @@ func TestStartupCompletesBeforeLatestScreenCue(t *testing.T) {
 
 func TestRapidCueAdmissionDoesNotWaitForAudio(t *testing.T) {
 	s := &Service{clips: map[presentation.Cue]*clip{presentation.Blank: {samples: []float32{1, 1}}}}
-	s.Set_volume(1)
+	s.SetVolume(1)
 	var workers sync.WaitGroup
 	workers.Go(func() {
 		for index := range 10000 {
-			s.Set_volume(float64(index%11) / 10)
+			s.SetVolume(float64(index%11) / 10)
 			s.Play(presentation.Blank)
 		}
 	})
 	buffer := make([]float32, 128)
 	for range 10000 {
-		s.read_samples(buffer)
+		s.readSamples(buffer)
 	}
 	workers.Wait()
 	if allocations := testing.AllocsPerRun(100, func() { s.Play(presentation.Blank) }); allocations != 0 {
@@ -290,7 +290,7 @@ func TestSoundServerWithoutRuntimeDirectoryUsesCurrentUserAndSystemFallback(t *t
 
 func BenchmarkCueAdmission(b *testing.B) {
 	s := &Service{clips: map[presentation.Cue]*clip{presentation.Blank: {samples: []float32{1, 1}}}}
-	s.Set_volume(1)
+	s.SetVolume(1)
 	b.ReportAllocs()
 	for b.Loop() {
 		s.Play(presentation.Blank)

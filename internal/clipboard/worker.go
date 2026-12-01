@@ -64,9 +64,9 @@ type Worker struct {
 	epoch      uint64
 }
 
-func New_worker(ctx context.Context, paste func(context.Context, string, int) error) *Worker {
+func NewWorker(ctx context.Context, paste func(context.Context, string, int) error) *Worker {
 	ctx, cancel := context.WithCancel(ctx)
-	w := &Worker{jobs: make(chan queuedRequest, 1), results: make(chan Result, 8), ctx: ctx, cancel: cancel, done: make(chan struct{}), targets: system_targets, paste: paste}
+	w := &Worker{jobs: make(chan queuedRequest, 1), results: make(chan Result, 8), ctx: ctx, cancel: cancel, done: make(chan struct{}), targets: systemTargets, paste: paste}
 	go w.run()
 	return w
 }
@@ -119,9 +119,9 @@ func (w *Worker) run() {
 			result := Result{Request: request}
 			switch request.Command {
 			case command.ImportClipboard:
-				result.Text, result.Err = read_file(request.Path)
+				result.Text, result.Err = readFile(request.Path)
 			case command.ExportClipboard:
-				result.Err = write_file(request.Path, request.Text)
+				result.Err = writeFile(request.Path, request.Text)
 			case command.PasteClipboard:
 				if ctx.Err() != nil {
 					result.Err = ctx.Err()
@@ -167,7 +167,7 @@ func (w *Worker) run() {
 	}
 }
 
-func read_file(path string) (string, error) {
+func readFile(path string) (string, error) {
 	file, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return "", err
@@ -184,18 +184,19 @@ func read_file(path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return string(data), Validate_text(string(data))
+	return string(data), ValidateText(string(data))
 }
 
-func write_file(path, text string) error {
-	if err := Validate_text(text); err != nil {
+func writeFile(path, text string) error {
+	if err := ValidateText(text); err != nil {
 		return err
 	}
 	file, err := os.CreateTemp(filepath.Dir(path), ".fenrir-clipboard-*")
 	if err != nil {
 		return err
 	}
-	defer os.Remove(file.Name())
+	// After a successful rename the temporary name no longer exists.
+	defer func() { _ = os.Remove(file.Name()) }()
 	_, writeErr := file.WriteString(text)
 	err = errors.Join(writeErr, file.Sync(), file.Close())
 	if err != nil {

@@ -35,7 +35,7 @@ func BenchmarkCachedDeviceScan(b *testing.B) {
 		if err := os.WriteFile(path, nil, 0600); err != nil {
 			b.Fatal(err)
 		}
-		identity, err := device_identity(path)
+		identity, err := statDeviceIdentity(path)
 		if err != nil {
 			b.Fatal(err)
 		}
@@ -45,7 +45,7 @@ func BenchmarkCachedDeviceScan(b *testing.B) {
 	b.ReportAllocs()
 	b.ResetTimer()
 	for b.Loop() {
-		if err := k.scan_paths(paths); err != nil {
+		if err := k.scanPaths(paths); err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -56,7 +56,7 @@ func TestScanCachesRejectionsAndRetriesReplacement(t *testing.T) {
 	if err := os.WriteFile(path, nil, 0600); err != nil {
 		t.Fatal(err)
 	}
-	identity, err := device_identity(path)
+	identity, err := statDeviceIdentity(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func TestScanCachesRejectionsAndRetriesReplacement(t *testing.T) {
 	// A cached non-keyboard must not be reopened. This regular file would
 	// fail libevdev initialization and lose its cache entry if probed.
 	for range 3 {
-		if err := k.scan_paths([]string{path}); err != nil {
+		if err := k.scanPaths([]string{path}); err != nil {
 			t.Fatal(err)
 		}
 		if _, ok := k.rejected[path]; !ok {
@@ -96,7 +96,7 @@ func TestScanInvalidatesMissingAndChangedNodes(t *testing.T) {
 	if err := os.WriteFile(path, nil, 0600); err != nil {
 		t.Fatal(err)
 	}
-	identity, err := device_identity(path)
+	identity, err := statDeviceIdentity(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +108,7 @@ func TestScanInvalidatesMissingAndChangedNodes(t *testing.T) {
 		t.Fatal("changed node was not probed")
 	}
 	k.rejected[path] = identity
-	if err := k.scan_paths(nil); err != nil {
+	if err := k.scanPaths(nil); err != nil {
 		t.Fatal(err)
 	}
 	if len(k.rejected) != 0 {

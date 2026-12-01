@@ -19,25 +19,25 @@ func TestDeletionEchoWithAutomaticReadingDisabled(t *testing.T) {
 		beforeX, afterX     int
 		want                []presentation.Message
 	}{
-		{"backspace", "$ abc", "$ ab", 5, 4, []presentation.Message{presentation.Character_message('c')}},
-		{"delete", "$ abc", "$ ac", 3, 3, []presentation.Message{presentation.Character_message('b')}},
-		{"midline backspace", "$ abc", "$ ac", 4, 3, []presentation.Message{presentation.Character_message('b')}},
-		{"unicode", "$ café", "$ caf", 6, 5, []presentation.Message{presentation.Character_message('é')}},
-		{"punctuation", "$ .", "$ ", 3, 2, []presentation.Message{presentation.Character_message('.')}},
-		{"space", "$ ab ", "$ ab", 5, 4, []presentation.Message{presentation.Character_message(' ')}},
+		{"backspace", "$ abc", "$ ab", 5, 4, []presentation.Message{presentation.CharacterMessage('c')}},
+		{"delete", "$ abc", "$ ac", 3, 3, []presentation.Message{presentation.CharacterMessage('b')}},
+		{"midline backspace", "$ abc", "$ ac", 4, 3, []presentation.Message{presentation.CharacterMessage('b')}},
+		{"unicode", "$ café", "$ caf", 6, 5, []presentation.Message{presentation.CharacterMessage('é')}},
+		{"punctuation", "$ .", "$ ", 3, 2, []presentation.Message{presentation.CharacterMessage('.')}},
+		{"space", "$ ab ", "$ ab", 5, 4, []presentation.Message{presentation.CharacterMessage(' ')}},
 		{"word", "$ one two", "$ one ", 9, 6, []presentation.Message{{Text: "two"}}},
 		{"forward word", "$ one two", "$ two", 2, 2, []presentation.Message{{Text: "one "}}},
 	} {
 		t.Run(trial.name, func(t *testing.T) {
 			r := New()
 			r.Configure(false, false)
-			r.Configure_echo(false, false, false)
+			r.ConfigureEcho(false, false, false)
 			before := fixture(trial.before, "background")
 			before.X = trial.beforeX
 			r.Update(before)
 			r.Command(command.CurrentLine)
-			r.Note_input(true, false, false)
-			r.Note_deletion()
+			r.NoteInput(true, false, false)
+			r.NoteDeletion()
 			// An unchanged capture and background output can precede the edit.
 			r.Update(before)
 			background := fixture(trial.before, "changed background")
@@ -69,14 +69,14 @@ func TestDeletionEchoRejectsUnconfirmedChanges(t *testing.T) {
 			before.X, after.X = 5, 4
 			r.Update(before)
 			if mode != "no key" {
-				r.Note_input(true, false, false)
-				r.Note_deletion()
+				r.NoteInput(true, false, false)
+				r.NoteDeletion()
 			}
 			switch mode {
 			case "expired":
 				r.progressDeletionAt = time.Now().Add(-time.Second)
 			case "other key":
-				r.Note_input(true, false, false)
+				r.NoteInput(true, false, false)
 			case "reader command":
 				r.Command(command.CurrentLine)
 			case "redraw":
@@ -97,7 +97,7 @@ func TestDeletionEchoRejectsUnconfirmedChanges(t *testing.T) {
 			case "inactive":
 				after.Active = false
 			case "live region":
-				r.ensure_regions().live[0] = &screen.Region{Right: before.Cols - 1}
+				r.ensureRegions().live[0] = &screen.Region{Right: before.Cols - 1}
 			}
 			if got := r.Update(after); len(got) != 0 {
 				t.Fatal("unconfirmed or excluded deletion spoke", got)

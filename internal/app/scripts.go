@@ -33,10 +33,10 @@ import (
 	"git.stormux.org/storm/fenrir/internal/scripts"
 )
 
-// script_username supplies Python's current-user argument without changing
+// scriptUsername supplies Python's current-user argument without changing
 // process credentials, HOME, cwd or any inherited environment variable.
 // Session lookup runs in a script worker, never in the input dispatcher.
-func script_username(terminalMode bool, terminal int) string {
+func scriptUsername(terminalMode bool, terminal int) string {
 	if terminalMode {
 		for _, name := range []string{os.Getenv("LOGNAME"), os.Getenv("USER")} {
 			if name != "" {
@@ -74,7 +74,7 @@ func script_username(terminalMode bool, terminal int) string {
 	return "" // Python also leaves this empty when no session was found.
 }
 
-func remote_authorized(uid, terminal int, terminalMode bool) bool {
+func remoteAuthorized(uid, terminal int, terminalMode bool) bool {
 	if uid == 0 || uid == os.Geteuid() {
 		return true
 	}
@@ -89,7 +89,7 @@ func remote_authorized(uid, terminal int, terminalMode bool) bool {
 	return ok && int(stat.Uid) == uid
 }
 
-func (a *application) script_result(result scripts.Result) {
+func (a *application) scriptResult(result scripts.Result) {
 	if result.Generation != a.scriptGeneration || result.Terminal != a.lastTerminal || !a.lastActive {
 		return
 	}

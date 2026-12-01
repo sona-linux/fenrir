@@ -8,7 +8,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func (r *Review) Configure_attributes(format string) { r.attributeFormat = format }
+func (r *Review) ConfigureAttributes(format string) { r.attributeFormat = format }
 
 func (r *Review) Attribute() (screen.Attribute, bool) {
 	if !r.ready || len(r.screen.Attributes) != len(r.screen.Cells) || len(r.screen.Attributes) == 0 {
@@ -17,10 +17,10 @@ func (r *Review) Attribute() (screen.Attribute, bool) {
 	return r.screen.Attributes[r.y*r.screen.Cols+r.x], true
 }
 
-func (r *Review) attribute_cursor() string {
+func (r *Review) attributeCursor() string {
 	attribute, valid := r.Attribute()
 	if !valid {
 		return ""
 	}
-	return presentation.Format_attributes(attribute, r.attributeFormat)
+	return presentation.FormatAttributes(attribute, r.attributeFormat)
 }

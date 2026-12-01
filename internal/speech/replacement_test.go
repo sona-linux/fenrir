@@ -31,31 +31,31 @@ func (f *replacementTransport) Configure(p Parameters) error {
 }
 
 func TestReplacementPreservesMuteParametersAndFailureRecovery(t *testing.T) {
-	old := &replacementTransport{recordingTransport: new_recording_transport()}
+	old := &replacementTransport{recordingTransport: newRecordingTransport()}
 	service := New(old)
 	defer service.Close()
 	service.Configure(Parameters{Rate: 55, Pitch: 12, Volume: 80})
-	wait_event(t, old.changed, "configure:55:12:80")
-	bad := &replacementTransport{recordingTransport: new_recording_transport(), configureErr: errors.New("fixture refusal")}
+	waitEvent(t, old.changed, "configure:55:12:80")
+	bad := &replacementTransport{recordingTransport: newRecordingTransport(), configureErr: errors.New("fixture refusal")}
 	if err := service.Replace(bad); err == nil || !bad.closed.Load() || old.closed.Load() {
 		t.Fatal("failed replacement changed active client", err)
 	}
 	service.Say("old survives")
-	wait_event(t, old.changed, "sent:old survives")
-	service.Toggle_mute()
+	waitEvent(t, old.changed, "sent:old survives")
+	service.ToggleMute()
 	service.Say("discarded")
-	next := &replacementTransport{recordingTransport: new_recording_transport()}
+	next := &replacementTransport{recordingTransport: newRecordingTransport()}
 	if err := service.Replace(next); err != nil {
 		t.Fatal(err)
 	}
 	if !old.closed.Load() {
 		t.Fatal("old client not released")
 	}
-	wait_event(t, next.changed, "configure:55:12:80")
-	service.Toggle_mute()
-	service.Say_with_pitch("E", 70)
+	waitEvent(t, next.changed, "configure:55:12:80")
+	service.ToggleMute()
+	service.SayWithPitch("E", 70)
 	service.Say("new feedback")
-	wait_event(t, next.changed, "sent:new feedback")
+	waitEvent(t, next.changed, "sent:new feedback")
 	next.mu.Lock()
 	defer next.mu.Unlock()
 	for _, event := range next.events {
@@ -66,11 +66,11 @@ func TestReplacementPreservesMuteParametersAndFailureRecovery(t *testing.T) {
 }
 
 func TestShutdownDuringReplacementClosesBothClients(t *testing.T) {
-	old := &replacementTransport{recordingTransport: new_recording_transport()}
+	old := &replacementTransport{recordingTransport: newRecordingTransport()}
 	service := New(old)
 	service.Configure(Parameters{Volume: 100})
-	wait_event(t, old.changed, "configure:0:0:100")
-	next := &replacementTransport{recordingTransport: new_recording_transport(), configured: make(chan struct{}), resume: make(chan struct{})}
+	waitEvent(t, old.changed, "configure:0:0:100")
+	next := &replacementTransport{recordingTransport: newRecordingTransport(), configured: make(chan struct{}), resume: make(chan struct{})}
 	done := make(chan error, 1)
 	go func() { done <- service.Replace(next) }()
 	<-next.configured

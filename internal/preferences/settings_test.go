@@ -24,13 +24,13 @@ import (
 	"testing"
 
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func TestSettingsFormCoversSchemaAndReturnsIsolatedDraft(t *testing.T) {
 	base := config.Defaults()
 	base.Keyboard.Devices = []string{"/dev/input/event-test"}
-	session, err := New_session(base, []string{"presentation", "presentation.speech", "presentation.sound"})
+	session, err := NewSession(base, []string{"presentation", "presentation.speech", "presentation.sound"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,17 +38,20 @@ func TestSettingsFormCoversSchemaAndReturnsIsolatedDraft(t *testing.T) {
 		t.Fatal(got)
 	}
 	values := session.Values()
-	if len(values) != 64 {
+	if len(values) != 67 {
 		t.Fatal("missing settings or buttons", len(values))
+	}
+	if values["voice-profiles.ok"].Action != "save" || values["voice-profiles.cancel"].Action != "cancel" {
+		t.Fatal("profile changes cannot be confirmed or discarded on their tab")
 	}
 	unchanged, err := Settings(session, base)
 	if err != nil || !reflect.DeepEqual(unchanged, base) {
 		t.Fatal(unchanged, err)
 	}
-	session.Handle(interaction.Key{Name: "tab"})
-	session.Handle(interaction.Key{Name: "space"})
-	session.Handle(interaction.Key{Name: "tab"})
-	session.Handle(interaction.Key{Name: "up"})
+	session.Handle(internalui.Key{Name: "tab"})
+	session.Handle(internalui.Key{Name: "space"})
+	tabToControl(t, session, "speech.rate")
+	session.Handle(internalui.Key{Name: "up"})
 	draft, err := Settings(session, base)
 	if err != nil {
 		t.Fatal(err)
@@ -75,19 +78,18 @@ func TestSpeechRateArrowSteps(t *testing.T) {
 		} {
 			base := config.Defaults()
 			base.Presentation.Speech.Rate = trial.start
-			session, err := new_session(base, []string{"presentation"}, MenuTitle, application)
+			session, err := newSession(base, []string{"presentation"}, MenuTitle, application)
 			if err != nil {
 				t.Fatal(err)
 			}
-			session.Handle(interaction.Key{Name: "tab"}) // Speech enabled.
-			session.Handle(interaction.Key{Name: "tab"}) // Rate.
-			result := session.Handle(interaction.Key{Name: trial.key})
+			tabToControl(t, session, "speech.rate")
+			result := session.Handle(internalui.Key{Name: trial.key})
 			if want := "Rate " + strconv.Itoa(trial.want); result.Speech != want {
 				t.Fatalf("application=%v, rate=%d, key=%s: speech=%q, want %q", application, trial.start, trial.key, result.Speech, want)
 			}
 			var draft config.Settings
 			if application {
-				draft, err = Application_settings(session, base)
+				draft, err = ApplicationSettings(session, base)
 			} else {
 				draft, err = Settings(session, base)
 			}
@@ -100,16 +102,16 @@ func TestSpeechRateArrowSteps(t *testing.T) {
 
 func TestReadingModeIsConstrainedAndSavedInDraft(t *testing.T) {
 	base := config.Defaults()
-	session, err := New_session(base, []string{"reading"})
+	session, err := NewSession(base, []string{"reading"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	session.Handle(interaction.Key{Name: "tab"})
-	session.Handle(interaction.Key{Name: "tab"})
-	if got := session.Handle(interaction.Key{Name: "tab"}).Speech; got != "Tracking mode combo box cursor tracking" {
+	session.Handle(internalui.Key{Name: "tab"})
+	session.Handle(internalui.Key{Name: "tab"})
+	if got := session.Handle(internalui.Key{Name: "tab"}).Speech; got != "Tracking mode combo box cursor tracking" {
 		t.Fatal(got)
 	}
-	session.Handle(interaction.Key{Name: "down"})
+	session.Handle(internalui.Key{Name: "down"})
 	draft, err := Settings(session, base)
 	if err != nil || draft.Reading.Mode != "table" || base.Reading.Mode != "cursor" {
 		t.Fatal("mode not saved or draft leaked", draft, err)
@@ -122,7 +124,7 @@ func TestCapitalCheckboxesRoundTripIndependently(t *testing.T) {
 		base.Reading.RaisePitchForCapitals = choices&1 != 0
 		base.Reading.BeepForCapitals = choices&2 != 0
 		base.Reading.SayCapForCapitals = choices&4 != 0
-		session, err := New_session(base, []string{"reading"})
+		session, err := NewSession(base, []string{"reading"})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -132,14 +134,14 @@ func TestCapitalCheckboxesRoundTripIndependently(t *testing.T) {
 			"reading.beep_for_capitals":        base.Reading.BeepForCapitals,
 			"reading.say_cap_for_capitals":     base.Reading.SayCapForCapitals,
 		} {
-			if got := values[path]; got.Kind != interaction.CheckBox || got.Checked != want {
+			if got := values[path]; got.Kind != internalui.CheckBox || got.Checked != want {
 				t.Fatal(path, got)
 			}
 		}
 		for range 6 {
-			session.Handle(interaction.Key{Name: "tab"})
+			session.Handle(internalui.Key{Name: "tab"})
 		}
-		session.Handle(interaction.Key{Name: "space"})
+		session.Handle(internalui.Key{Name: "space"})
 		draft, err := Settings(session, base)
 		if err != nil || draft.Reading.RaisePitchForCapitals == base.Reading.RaisePitchForCapitals || draft.Reading.BeepForCapitals != base.Reading.BeepForCapitals || draft.Reading.SayCapForCapitals != base.Reading.SayCapForCapitals {
 			t.Fatal(draft.Reading, err)
@@ -148,13 +150,13 @@ func TestCapitalCheckboxesRoundTripIndependently(t *testing.T) {
 }
 
 func TestInvalidDeviceEntryDoesNotSubmit(t *testing.T) {
-	session, err := New_session(config.Defaults(), []string{"keyboard"})
+	session, err := NewSession(config.Defaults(), []string{"keyboard"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	session.Handle(interaction.Key{Name: "tab"})
-	session.Handle(interaction.Key{Ctrl: true, Text: "a"})
-	session.Handle(interaction.Key{Text: "invalid value"})
+	session.Handle(internalui.Key{Name: "tab"})
+	session.Handle(internalui.Key{Ctrl: true, Text: "a"})
+	session.Handle(internalui.Key{Text: "invalid value"})
 	if _, err := Settings(session, config.Defaults()); err == nil {
 		t.Fatal("invalid devices accepted")
 	}
@@ -164,24 +166,24 @@ func TestKeyboardLayoutComboBox(t *testing.T) {
 	for _, saved := range []string{"desktop", "laptop", "/tmp/custom.toml"} {
 		base := config.Defaults()
 		base.Keyboard.Layout = saved
-		session, err := New_session(base, []string{"keyboard"})
+		session, err := NewSession(base, []string{"keyboard"})
 		if err != nil {
 			t.Fatal(err)
 		}
 		control := session.Values()["keyboard.layout"]
-		if control.Kind != interaction.ComboBox || control.Choices[0].ID != "desktop" || control.Choices[1].ID != "laptop" || control.Choices[control.Selected].ID != saved {
+		if control.Kind != internalui.ComboBox || control.Choices[0].ID != "desktop" || control.Choices[1].ID != "laptop" || control.Choices[control.Selected].ID != saved {
 			t.Fatal(control)
 		}
-		session.Handle(interaction.Key{Name: "tab"})
-		session.Handle(interaction.Key{Name: "tab"})
-		session.Handle(interaction.Key{Ctrl: true, Text: "a"})
-		session.Handle(interaction.Key{Text: "old.conf"})
+		session.Handle(internalui.Key{Name: "tab"})
+		session.Handle(internalui.Key{Name: "tab"})
+		session.Handle(internalui.Key{Ctrl: true, Text: "a"})
+		session.Handle(internalui.Key{Text: "old.conf"})
 		draft, err := Settings(session, base)
 		if err != nil || draft.Keyboard.Layout != saved {
 			t.Fatal(draft.Keyboard.Layout, err)
 		}
 		if saved == "desktop" {
-			session.Handle(interaction.Key{Name: "down"})
+			session.Handle(internalui.Key{Name: "down"})
 			draft, err = Settings(session, base)
 			if err != nil || draft.Keyboard.Layout != "laptop" {
 				t.Fatal(draft.Keyboard.Layout, err)
@@ -195,20 +197,20 @@ func TestKeyboardLayoutComboBox(t *testing.T) {
 
 func TestKeyboardEchoCheckboxesSaveIndependently(t *testing.T) {
 	base := config.Defaults()
-	session, err := New_session(base, []string{"keyboard"})
+	session, err := NewSession(base, []string{"keyboard"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []string{"Devices", "Layout", "Character echo checked"} {
-		if got := session.Handle(interaction.Key{Name: "tab"}).Speech; !strings.Contains(got, want) {
+		if got := session.Handle(internalui.Key{Name: "tab"}).Speech; !strings.Contains(got, want) {
 			t.Fatal("echo checkbox traversal", got, want)
 		}
 	}
 	for _, want := range []string{"Character echo unchecked", "Word echo checked", "Echo on CapsLock checked"} {
-		if got := session.Handle(interaction.Key{Name: "space"}).Speech; got != want {
+		if got := session.Handle(internalui.Key{Name: "space"}).Speech; got != want {
 			t.Fatal("echo checkbox did not toggle", got, want)
 		}
-		session.Handle(interaction.Key{Name: "tab"})
+		session.Handle(internalui.Key{Name: "tab"})
 	}
 	draft, err := Settings(session, base)
 	if err != nil || draft.Keyboard.CharacterEcho || !draft.Keyboard.WordEcho || !draft.Keyboard.EchoOnCapsLock || !draft.Reading.CursorEcho || !base.Keyboard.CharacterEcho {
@@ -219,14 +221,14 @@ func TestKeyboardEchoCheckboxesSaveIndependently(t *testing.T) {
 func TestClipboardSyncCheckboxPreservesAdvancedSettings(t *testing.T) {
 	base := config.Defaults()
 	base.Clipboard.SyncDisplay, base.Clipboard.ExportPath, base.Clipboard.NumberOfClipboards = ":42", "/tmp/fixture-clipboard", 3
-	session, err := New_session(base, []string{"clipboard"})
+	session, err := NewSession(base, []string{"clipboard"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := session.Handle(interaction.Key{Name: "tab"}).Speech; got != "Clipboard sync unchecked" {
+	if got := session.Handle(internalui.Key{Name: "tab"}).Speech; got != "Clipboard sync unchecked" {
 		t.Fatal(got)
 	}
-	session.Handle(interaction.Key{Name: "space"})
+	session.Handle(internalui.Key{Name: "space"})
 	settings, err := Settings(session, base)
 	if err != nil || !settings.Clipboard.Sync || settings.Clipboard.SyncDisplay != ":42" || settings.Clipboard.ExportPath != base.Clipboard.ExportPath || settings.Clipboard.NumberOfClipboards != 3 {
 		t.Fatal(settings, err)
@@ -235,23 +237,23 @@ func TestClipboardSyncCheckboxPreservesAdvancedSettings(t *testing.T) {
 
 func TestPresentationGroupsFollowSchemaAndFileOrder(t *testing.T) {
 	base := config.Defaults()
-	session, err := New_session(base, []string{"reading", "presentation", "presentation.sound", "presentation.speech"})
+	session, err := NewSession(base, []string{"reading", "presentation", "presentation.sound", "presentation.speech"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if session.Open() != "Fenrir Menu. Reading tab" {
 		t.Fatal(session.Open())
 	}
-	if got := session.Handle(interaction.Key{Name: "right"}).Speech; got != "Presentation tab" {
+	if got := session.Handle(internalui.Key{Name: "right"}).Speech; got != "Presentation tab" {
 		t.Fatal(got)
 	}
-	if got := session.Handle(interaction.Key{Name: "tab"}).Speech; got != "Sound. Sound enabled checked" {
+	if got := session.Handle(internalui.Key{Name: "tab"}).Speech; got != "Sound. Sound enabled checked" {
 		t.Fatal(got)
 	}
 	for range 3 {
-		session.Handle(interaction.Key{Name: "tab"})
+		session.Handle(internalui.Key{Name: "tab"})
 	}
-	if got := session.Handle(interaction.Key{Name: "tab"}).Speech; got != "Speech. Speech enabled checked" {
+	if got := session.Handle(internalui.Key{Name: "tab"}).Speech; got != "Speech. Speech enabled checked" {
 		t.Fatal(got)
 	}
 	values := session.Values()
@@ -266,18 +268,16 @@ func TestConstrainedChoicesKeepStableIDsAndIgnoreTextEditing(t *testing.T) {
 	base := config.Defaults()
 	base.Presentation.Speech.Module = "fixture-module"
 	base.Keyboard.Devices = []string{}
-	session, err := New_session(base, nil, Choices{"presentation.speech.module": {
+	session, err := NewSession(base, nil, Choices{"presentation.speech.module": {
 		{ID: "", Label: "default"}, {ID: "fixture-module", Label: "Fixture module", Unavailable: "fixture server offline"},
 	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for range 3 {
-		session.Handle(interaction.Key{Name: "tab"})
-	}
-	session.Handle(interaction.Key{Ctrl: true, Text: "a"})
-	session.Handle(interaction.Key{Text: "invented-driver"})
-	session.Handle(interaction.Key{Name: "tab"})
+	tabToControl(t, session, "speech.driver")
+	session.Handle(internalui.Key{Ctrl: true, Text: "a"})
+	session.Handle(internalui.Key{Text: "invented-driver"})
+	session.Handle(internalui.Key{Name: "tab"})
 	if !strings.Contains(session.Describe(), "Fixture module. unavailable: fixture server offline") {
 		t.Fatal(session.Describe())
 	}
@@ -285,7 +285,7 @@ func TestConstrainedChoicesKeepStableIDsAndIgnoreTextEditing(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(unchanged, base) {
 		t.Fatal(unchanged, err)
 	}
-	session.Handle(interaction.Key{Name: "home"})
+	session.Handle(internalui.Key{Name: "home"})
 	draft, err := Settings(session, base)
 	if err != nil || draft.Presentation.Speech.Module != "" || draft.Presentation.Speech.Driver != "speech-dispatcher" {
 		t.Fatal(draft, err)
@@ -296,17 +296,17 @@ func TestSoundChoicesPreserveUnavailableThemeAndFileOnlyDevice(t *testing.T) {
 	base := config.Defaults()
 	base.Presentation.Sound.Theme = "missing-fixture-theme"
 	base.Presentation.Sound.Device = "plughw:CARD=Generic,DEV=0"
-	session, err := New_session(base, []string{"presentation", "presentation.sound"})
+	session, err := NewSession(base, []string{"presentation", "presentation.sound"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for range 3 {
-		session.Handle(interaction.Key{Name: "tab"})
+		session.Handle(internalui.Key{Name: "tab"})
 	}
 	if got := session.Values()["presentation.sound.driver"]; got.Selected != 0 {
 		t.Fatal(got)
 	}
-	session.Handle(interaction.Key{Name: "down"})
+	session.Handle(internalui.Key{Name: "down"})
 	draft, err := Settings(session, base)
 	if err != nil || draft.Presentation.Sound.Driver != "alsa" || draft.Presentation.Sound.Theme != base.Presentation.Sound.Theme || draft.Presentation.Sound.Device != base.Presentation.Sound.Device {
 		t.Fatal(draft.Presentation.Sound, err)
@@ -315,7 +315,7 @@ func TestSoundChoicesPreserveUnavailableThemeAndFileOnlyDevice(t *testing.T) {
 
 func TestInternalUIOptionsAndApplicationIsolation(t *testing.T) {
 	base := config.Defaults()
-	session, err := New_session(base, []string{"internal_ui"})
+	session, err := NewSession(base, []string{"internal_ui"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -323,10 +323,10 @@ func TestInternalUIOptionsAndApplicationIsolation(t *testing.T) {
 		t.Fatal(session.Describe())
 	}
 	for _, label := range []string{"Announce grid row and column", "Announce item position"} {
-		if got := session.Handle(interaction.Key{Name: "tab"}).Speech; got != label+" checked" {
+		if got := session.Handle(internalui.Key{Name: "tab"}).Speech; got != label+" checked" {
 			t.Fatal(got)
 		}
-		session.Handle(interaction.Key{Name: "space"})
+		session.Handle(internalui.Key{Name: "space"})
 		draft, err := Settings(session, base)
 		if err != nil {
 			t.Fatal(err)
@@ -335,7 +335,7 @@ func TestInternalUIOptionsAndApplicationIsolation(t *testing.T) {
 			t.Fatal("options did not save independently", draft.InternalUI)
 		}
 	}
-	application, err := New_application_session(base, nil, "Application settings")
+	application, err := NewApplicationSession(base, nil, "Application settings")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -344,4 +344,16 @@ func TestInternalUIOptionsAndApplicationIsolation(t *testing.T) {
 			t.Fatal("global preference in application form", path)
 		}
 	}
+}
+
+// tabToControl moves focus with Tab, as a user would, until id is focused.
+func tabToControl(t *testing.T, session *internalui.Session, id string) {
+	t.Helper()
+	for range 64 {
+		if control, ok := session.FocusedControl(); ok && control.ID == id {
+			return
+		}
+		session.Handle(internalui.Key{Name: "tab"})
+	}
+	t.Fatalf("control %s not reached with Tab", id)
 }

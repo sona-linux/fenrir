@@ -11,7 +11,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func table_fixture(lines ...string) screen.Snapshot {
+func tableFixture(lines ...string) screen.Snapshot {
 	width := 1
 	for _, line := range lines {
 		width = max(width, len([]rune(line)))
@@ -34,11 +34,11 @@ var freeTable = []string{
 func TestTableFreeAutomaticAndManualHeaders(t *testing.T) {
 	for _, manual := range []bool{false, true} {
 		r := Review{}
-		r.Update(table_fixture(freeTable...))
-		r.Set_table_mode(true)
+		r.Update(tableFixture(freeTable...))
+		r.SetTableMode(true)
 		r.Execute(command.CurrentLine)
 		if manual {
-			r.Set_mark()
+			r.SetMark()
 		}
 		r.Execute(command.NextLine)
 		for col, want := range []string{"Mem: Column 1", "31Gi total", "9.5Gi used", "9.7Gi free", "3.0Gi shared", "15Gi buff/cache", "21Gi available"} {
@@ -96,13 +96,13 @@ func TestTableLinuxCommandLayouts(t *testing.T) {
 	} {
 		t.Run(trial.name, func(t *testing.T) {
 			var r Review
-			s := table_fixture(trial.lines...)
+			s := tableFixture(trial.lines...)
 			s.Y = 1
 			if trial.name == "vmstat" {
 				s.Y = 2
 			}
 			r.Update(s)
-			r.Set_table_mode(true)
+			r.SetTableMode(true)
 			for col, want := range trial.wants {
 				id := command.CurrentWord
 				if col != 0 {
@@ -124,13 +124,13 @@ func TestTableLinuxCommandLayouts(t *testing.T) {
 
 func TestTableClearHeadersOverrideAndModeReset(t *testing.T) {
 	var r Review
-	r.Update(table_fixture(freeTable...))
-	r.Set_table_mode(true)
+	r.Update(tableFixture(freeTable...))
+	r.SetTableMode(true)
 	r.Execute(command.NextLine)
 	if got := r.Execute(command.NextWord).Text; got != "31Gi total" {
 		t.Fatal(got)
 	}
-	r.Clear_marks()
+	r.ClearMarks()
 	if got := r.Execute(command.CurrentWord).Text; got != "31Gi Column 2" {
 		t.Fatal("clear reassigned headers", got)
 	}
@@ -143,16 +143,16 @@ func TestTableClearHeadersOverrideAndModeReset(t *testing.T) {
 	r.Execute(command.LineStart)
 	r.Execute(command.NextWord)
 	r.Execute(command.PreviousLine)
-	if got := r.Set_mark().Text; got != "header row set" {
+	if got := r.SetMark().Text; got != "header row set" {
 		t.Fatal(got)
 	}
 	r.Execute(command.NextLine)
 	if got := r.Execute(command.CurrentWord).Text; got != "31Gi total" {
 		t.Fatal("manual override after clear", got)
 	}
-	r.Clear_marks()
-	r.Set_table_mode(false)
-	r.Set_table_mode(true)
+	r.ClearMarks()
+	r.SetTableMode(false)
+	r.SetTableMode(true)
 	if got := r.Execute(command.CurrentWord).Text; got != "31Gi total" {
 		t.Fatal("mode reset did not restore automatic headers", got)
 	}
@@ -166,10 +166,10 @@ func TestTableAutomaticHeadersStayInOutputBlock(t *testing.T) {
 		{"Name  Used  Free", "one     12    34", "$ next", "56  78"},
 	} {
 		var r Review
-		s := table_fixture(lines...)
+		s := tableFixture(lines...)
 		s.Y = len(lines) - 1
 		r.Update(s)
-		r.Set_table_mode(true)
+		r.SetTableMode(true)
 		r.Execute(command.CurrentWord)
 		if len(r.tableHeaders) != 0 {
 			t.Fatal("guessed an unrelated header", lines, r.tableHeaders)
@@ -179,13 +179,13 @@ func TestTableAutomaticHeadersStayInOutputBlock(t *testing.T) {
 
 func TestTableAutomaticHeadersFollowNewOutput(t *testing.T) {
 	var r Review
-	after := table_fixture(append(append([]string{"$ free -h"}, freeTable...), "$ ")...)
+	after := tableFixture(append(append([]string{"$ free -h"}, freeTable...), "$ ")...)
 	before := after
 	before.Cells = []rune(strings.Repeat(" ", len(after.Cells)))
 	copy(before.Cells, []rune("$ free -h"))
 	before.Y = 1
 	r.Update(before)
-	r.Set_table_mode(true)
+	r.SetTableMode(true)
 	after.Y = 4
 	r.Update(after)
 	if got := r.Execute(command.CurrentWord).Text; got != "Mem: Column 1" {
@@ -206,10 +206,10 @@ func TestTableAutomaticHeadersFollowNewOutput(t *testing.T) {
 
 func TestTableReviewLandingOnlyOnEntry(t *testing.T) {
 	var r Review
-	s := table_fixture(append(append([]string{"$ free -h"}, freeTable...), "$ ")...)
+	s := tableFixture(append(append([]string{"$ free -h"}, freeTable...), "$ ")...)
 	s.Y, s.X = 4, 2
 	r.Update(s)
-	r.Set_table_mode(true)
+	r.SetTableMode(true)
 	if got := r.Execute(command.CurrentWord).Text; got != "Mem: Column 1" || r.x != 0 || r.y != 2 || r.tableColumn != 0 {
 		t.Fatal("wrong initial cell", got, r.x, r.y, r.tableColumn)
 	}
@@ -232,17 +232,17 @@ func TestTableReviewLandingGuards(t *testing.T) {
 			if trial == "unrelated output" {
 				lines = append(lines[:3], "unrelated output", "$ ")
 			}
-			s := table_fixture(lines...)
+			s := tableFixture(lines...)
 			s.Y = len(lines) - 1
 			r.Update(s)
-			r.Set_table_mode(trial != "cursor" && trial != "highlight")
+			r.SetTableMode(trial != "cursor" && trial != "highlight")
 			if trial == "cleared" {
-				r.Clear_marks()
+				r.ClearMarks()
 			}
 			if trial == "manual" {
 				r.Execute(command.Top)
-				r.Set_mark()
-				r.Resume_tracking()
+				r.SetMark()
+				r.ResumeTracking()
 			}
 			r.Execute(command.CurrentWord)
 			if r.y != s.Y {
@@ -254,10 +254,10 @@ func TestTableReviewLandingGuards(t *testing.T) {
 
 func TestTableReviewLandingFindsLatestOutput(t *testing.T) {
 	var r Review
-	s := table_fixture("Name|Used|Free", "old|12|34", "$ next", "Name|Used|Free", "new|56|78", "$ ")
+	s := tableFixture("Name|Used|Free", "old|12|34", "$ next", "Name|Used|Free", "new|56|78", "$ ")
 	s.Y = 5
 	r.Update(s)
-	r.Set_table_mode(true)
+	r.SetTableMode(true)
 	if got := r.Execute(command.CurrentWord).Text; got != "new Name" || r.y != 4 {
 		t.Fatal("landed on an older table", got, r.y)
 	}
@@ -265,32 +265,32 @@ func TestTableReviewLandingFindsLatestOutput(t *testing.T) {
 
 func TestTableManualHeadersOverrideAutomaticAndClear(t *testing.T) {
 	var r Review
-	r.Update(table_fixture("Name|Used|Free", "example|12|34", "Custom|First|Second", "other||56"))
-	r.Set_table_mode(true)
+	r.Update(tableFixture("Name|Used|Free", "example|12|34", "Custom|First|Second", "other||56"))
+	r.SetTableMode(true)
 	r.Execute(command.NextLine)
 	if got := r.Execute(command.NextWord).Text; got != "12 Used" {
 		t.Fatal(got)
 	}
 	r.Execute(command.NextLine)
-	r.Set_mark()
+	r.SetMark()
 	r.Execute(command.NextLine)
 	if got := r.Execute(command.CurrentWord).Text; got != "blank First" {
 		t.Fatal("manual headers did not replace automatic", got)
 	}
-	r.Clear_marks()
+	r.ClearMarks()
 	if got := r.Execute(command.CurrentWord).Text; got != "blank Column 2" {
 		t.Fatal(got)
 	}
-	r.Set_table_mode(false)
-	if got := r.Set_mark().Text; got != "set mark" {
+	r.SetTableMode(false)
+	if got := r.SetMark().Text; got != "set mark" {
 		t.Fatal("ordinary marks broken", got)
 	}
 }
 
 func TestTableEmptyInteriorFieldAndTextOnlyManualHeader(t *testing.T) {
 	var r Review
-	r.Update(table_fixture("Name    Used  Free", "alpha     12    34", "beta            56"))
-	r.Set_table_mode(true)
+	r.Update(tableFixture("Name    Used  Free", "alpha     12    34", "beta            56"))
+	r.SetTableMode(true)
 	r.Execute(command.NextLine)
 	r.Execute(command.NextWord)
 	r.Execute(command.NextLine)
@@ -301,13 +301,13 @@ func TestTableEmptyInteriorFieldAndTextOnlyManualHeader(t *testing.T) {
 		t.Fatal(got)
 	}
 	r = Review{}
-	r.Update(table_fixture("Name    Description", "alpha   two words"))
-	r.Set_table_mode(true)
+	r.Update(tableFixture("Name    Description", "alpha   two words"))
+	r.SetTableMode(true)
 	r.Execute(command.CurrentWord)
 	if len(r.tableHeaders) != 0 {
 		t.Fatal("text-only headers should require selection")
 	}
-	r.Set_mark()
+	r.SetMark()
 	r.Execute(command.NextLine)
 	if got := r.Execute(command.NextWord).Text; got != "two words Description" {
 		t.Fatal("manual text-only table", got)
@@ -318,19 +318,19 @@ func TestTableAutomaticHeaderSessionResetAndReplacement(t *testing.T) {
 	for _, change := range []string{"terminal", "generation", "resize"} {
 		t.Run(change, func(t *testing.T) {
 			var r Review
-			s := table_fixture("Name|Used|Free", "example|12|34")
+			s := tableFixture("Name|Used|Free", "example|12|34")
 			s.Y = 1
 			r.Update(s)
-			r.Set_table_mode(true)
+			r.SetTableMode(true)
 			r.Execute(command.NextWord)
-			r.Clear_marks()
+			r.ClearMarks()
 			switch change {
 			case "terminal":
 				s.Terminal++
 			case "generation":
 				s.Generation++
 			case "resize":
-				s = table_fixture("Name|Used|Free", "example|12|34", "")
+				s = tableFixture("Name|Used|Free", "example|12|34", "")
 				s.Y = 1
 			}
 			r.Update(s)

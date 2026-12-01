@@ -27,7 +27,7 @@ import (
 
 // Fenrir's cues are short PCM WAV files. Validate RIFF chunk bounds before
 // decoding, then resample once to the persistent stream's stereo rate.
-func decode_wav(reader io.Reader) (*clip, error) {
+func decodeWav(reader io.Reader) (*clip, error) {
 	data, err := io.ReadAll(io.LimitReader(reader, (4<<20)+1))
 	if err != nil {
 		return nil, err

@@ -20,19 +20,23 @@ package app
 import (
 	"context"
 	"log/slog"
+	"strings"
 	"sync"
 	"time"
 
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/i18n"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/preferences"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 // internalUI is the host boundary for every form type and feature. All state
 // changes run on the app loop; workers return generation-tagged presentation.
 // Admitted settings writes complete through the application save coordinator.
 type internalUI struct {
+	profileSequence uint64
+	readClipboard   func() (string, bool)
+	writeClipboard  func(string) bool
 	catalog         func(preferences.Discovery)
 	ctx             context.Context
 	keys            Keyboards
@@ -41,15 +45,19 @@ type internalUI struct {
 	tutorial        *tutorialMode
 	name            string
 	generation      uint64
-	session         *interaction.Session
-	action          func(string, *interaction.Session)
+	session         *internalui.Session
+	action          func(string, *internalui.Session)
 	updates         chan uiUpdate
 	saveSettings    func(*config.Document, config.Settings, func(error)) bool
 	discoverChoices func(config.Settings) preferences.Discovery
-	changed         func(*interaction.Session)
+	changed         func(*internalui.Session)
+	returnToParent  func()
 	onClosed        func()
 	gridSettings    func() config.InternalUI
 	previewSpelling func(config.Reading)
+	previewSpeech   func(config.Speech)
+	restoreSpeech   func()
+	deferSpeech     func(string) bool
 	speechOverride  *config.Speech
 	testSpeech      func(context.Context, config.Speech, config.Speech) error
 	cancelTest      context.CancelFunc
@@ -61,20 +69,25 @@ type uiUpdate struct {
 	apply      func() // Event-loop-only completion; guarded by menu generation.
 	discovery  *preferences.Discovery
 	generation uint64
-	session    *interaction.Session
-	action     func(string, *interaction.Session)
+	session    *internalui.Session
+	action     func(string, *internalui.Session)
 	speech     string
-	changed    func(*interaction.Session)
+	changed    func(*internalui.Session)
 	close      bool
 }
 
-func new_internal_ui(ctx context.Context, keys Keyboards, voice Speaker) *internalUI {
+// newInternalUISession opens a shared toolkit session with Fenrir's catalog.
+func newInternalUISession(form internalui.Form) (*internalui.Session, error) {
+	return internalui.NewSession(form, internalui.Messages{Translate: i18n.T})
+}
+
+func newInternalUi(ctx context.Context, keys Keyboards, voice Speaker) *internalUI {
 	ui := &internalUI{ctx: ctx, keys: keys, voice: voice, updates: make(chan uiUpdate, 8)}
-	ui.testSpeech = ui.test_synthesizer
+	ui.testSpeech = ui.testSynthesizer
 	return ui
 }
 
-func (ui *internalUI) stop_test() {
+func (ui *internalUI) stopTest() {
 	if ui.cancelTest != nil {
 		ui.cancelTest()
 		ui.cancelTest = nil
@@ -85,9 +98,13 @@ func (ui *internalUI) begin(name string) (uint64, error) {
 	if err := ui.keys.Capture(true); err != nil {
 		return 0, err
 	}
-	ui.stop_test()
+	ui.stopTest()
 	ui.generation++
+	if ui.session != nil {
+		ui.session.Close()
+	}
 	ui.active, ui.session, ui.action = true, nil, nil
+	ui.returnToParent = nil
 	ui.changed, ui.onClosed = nil, nil
 	ui.name = name
 	return ui.generation, nil
@@ -97,7 +114,7 @@ func (ui *internalUI) close() {
 	if !ui.active {
 		return
 	}
-	ui.stop_test()
+	ui.stopTest()
 	if ui.tutorial != nil {
 		if err := ui.keys.Capture(false); err != nil {
 			slog.Error("release tutorial capture", "error", err, "at", time.Now())
@@ -112,6 +129,10 @@ func (ui *internalUI) close() {
 	ui.generation++
 	name := ui.name
 	ui.name = ""
+	if ui.session != nil {
+		ui.session.Close()
+	}
+	ui.returnToParent = nil
 	ui.active, ui.session, ui.action = false, nil, nil
 	if ui.onClosed != nil {
 		ui.onClosed()
@@ -120,7 +141,16 @@ func (ui *internalUI) close() {
 	if err := ui.keys.Capture(false); err != nil {
 		slog.Error("release internal UI capture", "error", err, "at", time.Now())
 	}
-	ui.voice.Say(i18n.Format("{0} closed", i18n.T(name)))
+	ui.say(i18n.Format("{0} closed", i18n.T(name)))
+}
+
+// say holds an announcement while a voice preview is switching connections;
+// closing the old connection would otherwise cut it off.
+func (ui *internalUI) say(text string) {
+	if ui.deferSpeech != nil && ui.deferSpeech(text) {
+		return
+	}
+	ui.voice.Say(text)
 }
 
 func (ui *internalUI) post(update uiUpdate) {
@@ -144,6 +174,9 @@ func (ui *internalUI) update(update uiUpdate) {
 	if update.close {
 		ui.close()
 	} else {
+		if ui.session != nil && ui.session != update.session {
+			ui.session.Close()
+		}
 		ui.session, ui.action = update.session, update.action
 		if update.changed != nil {
 			ui.changed = update.changed
@@ -154,32 +187,63 @@ func (ui *internalUI) update(update uiUpdate) {
 	}
 }
 
-func (ui *internalUI) configure_session(session *interaction.Session) {
+func (ui *internalUI) configureSession(session *internalui.Session) {
 	if ui.gridSettings != nil {
 		settings := ui.gridSettings()
-		session.Configure_grid(settings.AnnounceGridCoordinates, settings.AnnounceItemPosition)
+		session.ConfigureGrid(settings.AnnounceGridCoordinates, settings.AnnounceItemPosition)
 	}
 }
 
-func (ui *internalUI) handle(key interaction.Key) {
+func (ui *internalUI) handle(key internalui.Key) {
 	if key.Name == "escape" {
+		if ui.returnToParent != nil {
+			ui.returnToParent()
+			return
+		}
 		ui.close()
 		return
 	}
 	if ui.session == nil {
 		return
 	} // Loading or saving still owns every key.
-	ui.configure_session(ui.session)
+	ui.configureSession(ui.session)
 	result := ui.session.Handle(key)
+	if result.Paste {
+		text, ok := "", false
+		if ui.readClipboard != nil {
+			text, ok = ui.readClipboard()
+		}
+		if ok {
+			result = ui.session.Insert(text)
+		} else {
+			result.Speech = i18n.T("Clipboard text unavailable")
+		}
+	}
+	if result.Copy != nil {
+		copied := ui.writeClipboard != nil && ui.writeClipboard(*result.Copy)
+		if !copied {
+			result.Speech = i18n.T("Copy failed")
+		} else {
+			result.Speech = i18n.T("Copied")
+			if strings.EqualFold(key.Text, "x") {
+				result = ui.session.Handle(internalui.Key{Name: "delete"})
+				result.Speech = i18n.T("Cut")
+			}
+		}
+	}
 	if ui.changed != nil {
 		ui.changed(ui.session)
 	}
 	if result.Cancelled || result.Action == "cancel" {
+		if ui.returnToParent != nil {
+			ui.returnToParent()
+			return
+		}
 		ui.close()
 		return
 	}
 	if result.Speech != "" {
-		ui.voice.Say(result.Speech)
+		ui.say(result.Speech)
 	}
 	if result.Action != "" && ui.action != nil {
 		ui.action(result.Action, ui.session)

@@ -34,7 +34,7 @@ import (
 // Python's section#setting=value wire syntax remains distinct from TOML disk
 // settings. Apply an entire request to a copy and validate before changing the
 // reader. Unsupported Python-only features are reported, never silently saved.
-func remote_settings(base config.Settings, text string) (config.Settings, error) {
+func remoteSettings(base config.Settings, text string) (config.Settings, error) {
 	verb, parameters, _ := strings.Cut(text, " ")
 	if strings.ToUpper(verb) != "SET" {
 		return base, fmt.Errorf("Unsupported remote settings operation: %s", verb)
@@ -42,7 +42,7 @@ func remote_settings(base config.Settings, text string) (config.Settings, error)
 	updated := base
 	cursorTracking, highlightTracking := base.Reading.Mode == "cursor", base.Reading.Mode == "highlight"
 	focusChanged, modeChanged := false, false
-	for _, assignment := range remote_assignments(parameters) {
+	for _, assignment := range remoteAssignments(parameters) {
 		path, _, _ := strings.Cut(assignment, "=")
 		switch strings.ToLower(strings.TrimSpace(path)) {
 		case "speech#module":
@@ -52,7 +52,7 @@ func remote_settings(base config.Settings, text string) (config.Settings, error)
 			updated.Presentation.Speech.Voice = ""
 		}
 	}
-	for _, assignment := range remote_assignments(parameters) {
+	for _, assignment := range remoteAssignments(parameters) {
 		path, value, ok := strings.Cut(assignment, "=")
 		if !ok {
 			return base, fmt.Errorf("Invalid remote setting assignment")
@@ -162,7 +162,7 @@ func remote_settings(base config.Settings, text string) (config.Settings, error)
 
 // Python lists use commas inside a value. Preserve those while retaining the
 // existing comma-separated assignments when a new path=value begins.
-func remote_assignments(parameters string) []string {
+func remoteAssignments(parameters string) []string {
 	var assignments []string
 	for _, group := range strings.Split(parameters, ";") {
 		parts := strings.Split(group, ",")
@@ -180,10 +180,10 @@ func remote_assignments(parameters string) []string {
 	return assignments
 }
 
-func (a *application) remote_request(request control.Request) {
+func (a *application) remoteRequest(request control.Request) {
 	response := ""
 	deferred := false
-	if !remote_authorized(request.UID, a.lastTerminal, a.options.TerminalMode) {
+	if !remoteAuthorized(request.UID, a.lastTerminal, a.options.TerminalMode) {
 		response = "Remote control is not permitted for this session"
 	} else {
 		section, text, _ := strings.Cut(request.Text, " ")
@@ -192,14 +192,14 @@ func (a *application) remote_request(request control.Request) {
 			if !a.settings.live.Remote.EnableCommandRemote {
 				response = "Command remote control is disabled"
 			} else {
-				response = a.codex_event(text)
+				response = a.codexEvent(text)
 			}
 		case "COMMAND":
 			if !a.settings.live.Remote.EnableCommandRemote {
 				response = "Command remote control is disabled"
 				break
 			}
-			if reply, handled := a.remote_window(text); handled {
+			if reply, handled := a.remoteWindow(text); handled {
 				response = reply
 				break
 			}
@@ -225,15 +225,15 @@ func (a *application) remote_request(request control.Request) {
 			case "INTERRUPT":
 				a.voice.Interrupt()
 			case "TEMPDISABLESPEECH":
-				a.handle_input(input.Decision{Command: command.TempDisableSpeech, Interrupt: true})
+				a.handleInput(input.Decision{Command: command.TempDisableSpeech, Interrupt: true})
 			case "QUITAPPLICATION":
-				a.handle_command(command.Quit)
+				a.handleCommand(command.Quit)
 			case "CLIPBOARD":
 				a.clipboards.add(parameter, true)
 			case "EXPORTCLIPBOARD":
 				a.clipboards.command(command.ExportClipboard)
 			case "APPLICATION":
-				a.remote_application(parameter, request)
+				a.remoteApplication(parameter, request)
 				deferred = true
 			default:
 				response = "Unsupported remote command: " + verb
@@ -243,11 +243,11 @@ func (a *application) remote_request(request control.Request) {
 				response = "Settings remote control is disabled"
 				break
 			}
-			if reply, handled := a.remote_window(text); handled {
+			if reply, handled := a.remoteWindow(text); handled {
 				response = reply
 				break
 			}
-			response, deferred = a.remote_settings_request(text, request)
+			response, deferred = a.remoteSettingsRequest(text, request)
 		default:
 			response = "Unknown command format. Use 'COMMAND ...' or 'SETTING ...'"
 		}
@@ -255,10 +255,10 @@ func (a *application) remote_request(request control.Request) {
 	if deferred {
 		return // The save result owns the original reply channel.
 	}
-	remote_reply(request.Reply, response)
+	remoteReply(request.Reply, response)
 }
 
-func remote_reply(reply chan string, response string) {
+func remoteReply(reply chan string, response string) {
 	if response != "" {
 		// An opt-in bridge may be attached while its override is unselected,
 		// loading, or on another VT. Its normal retry must not fill the log.
@@ -278,11 +278,11 @@ func remote_reply(reply chan string, response string) {
 // Resolve paired focus flags at admission. A physical tracking command during
 // asynchronous voice preparation must not make a validated request invalid
 // after its speaking transport has already been committed.
-func resolved_remote_selection(text string, admitted config.Settings) string {
+func resolvedRemoteSelection(text string, admitted config.Settings) string {
 	_, parameters, _ := strings.Cut(text, " ")
 	var kept []string
 	focus := false
-	for _, assignment := range remote_assignments(parameters) {
+	for _, assignment := range remoteAssignments(parameters) {
 		path, _, _ := strings.Cut(assignment, "=")
 		switch strings.ToLower(strings.TrimSpace(path)) {
 		case "focus#cursor", "focus#highlight":

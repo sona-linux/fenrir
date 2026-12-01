@@ -38,7 +38,7 @@ type Processor struct {
 
 func Levels() []string { return []string{"none", "some", "most", "all"} }
 
-func Validate_name(name string) error {
+func ValidateName(name string) error {
 	if strings.TrimSpace(name) == "" || strings.ContainsAny(name, "\x00\r\n") {
 		return fmt.Errorf("punctuation profile cannot be empty or contain control characters")
 	}
@@ -52,7 +52,7 @@ func Validate_name(name string) error {
 }
 
 func Paths(name, home string, uid int, bundledDirectory string) ([]string, error) {
-	if err := Validate_name(name); err != nil {
+	if err := ValidateName(name); err != nil {
 		return nil, err
 	}
 	if strings.ContainsRune(name, filepath.Separator) {
@@ -192,7 +192,7 @@ func (p *Processor) Text(text, level string) string {
 					embeddedEnd++
 				}
 				embedded = index > 0 && embeddedEnd < len(chars) &&
-					is_word_rune(chars[index-1]) && is_word_rune(chars[embeddedEnd])
+					isWordRune(chars[index-1]) && isWordRune(chars[embeddedEnd])
 				if embedded && embeddedEnd == index+1 {
 					before, after := chars[index-1], chars[embeddedEnd]
 					if char == '\'' && unicode.IsLetter(before) && unicode.IsLetter(after) ||
@@ -222,6 +222,6 @@ func (p *Processor) Text(text, level string) string {
 	return result.String()
 }
 
-func is_word_rune(char rune) bool {
+func isWordRune(char rune) bool {
 	return unicode.IsLetter(char) || unicode.IsNumber(char) || unicode.IsMark(char)
 }

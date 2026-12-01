@@ -13,7 +13,7 @@ type Region struct {
 	ToLineEnd                bool
 }
 
-func (r Region) Right_edge(cols int) int {
+func (r Region) RightEdge(cols int) int {
 	if r.ToLineEnd {
 		return cols - 1
 	}
@@ -21,11 +21,11 @@ func (r Region) Right_edge(cols int) int {
 }
 
 func (r Region) Contains(x, y, cols int) bool {
-	return x >= r.Left && x <= r.Right_edge(cols) && y >= r.Top && y <= r.Bottom
+	return x >= r.Left && x <= r.RightEdge(cols) && y >= r.Top && y <= r.Bottom
 }
 
 func (r Region) Text(s Snapshot) string {
-	right := r.Right_edge(s.Cols)
+	right := r.RightEdge(s.Cols)
 	if r.Left > right || r.Top >= s.Rows {
 		return ""
 	}

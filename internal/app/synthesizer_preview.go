@@ -16,13 +16,13 @@ import (
 
 // Reuse the current connection only when its driver, device and baud match.
 // Numeric preview and restoration stay on the normal serialized speech worker.
-func (ui *internalUI) test_synthesizer(ctx context.Context, selected, current config.Speech) error {
+func (ui *internalUI) testSynthesizer(ctx context.Context, selected, current config.Speech) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	text := i18n.T("Voice test: The quick brown fox jumps over the lazy dog.")
 	sameConnection := selected.Driver == current.Driver
-	driver, err := speech.Find_driver(selected.Driver)
+	driver, err := speech.FindDriver(selected.Driver)
 	if err != nil {
 		return err
 	}
@@ -44,18 +44,18 @@ func (ui *internalUI) test_synthesizer(ctx context.Context, selected, current co
 			voice = echo.Speaker
 		}
 		preview, ok := voice.(interface {
-			Say_with_parameters(string, speech.Parameters)
+			SayWithParameters(string, speech.Parameters)
 		})
 		if !ok {
 			return fmt.Errorf("speech service does not support parameter preview")
 		}
-		preview.Say_with_parameters(text, speech.Parameters{Rate: selected.Rate, Pitch: selected.Pitch, Volume: selected.Volume})
+		preview.SayWithParameters(text, speech.Parameters{Rate: selected.Rate, Pitch: selected.Pitch, Volume: selected.Volume})
 		return nil
 	}
-	return speech.Test_hardware(ctx, selected.Driver, speech_options(selected), text)
+	return speech.TestHardware(ctx, selected.Driver, speechOptions(selected), text)
 }
 
-func (ui *internalUI) test_failed(err error) {
+func (ui *internalUI) testFailed(err error) {
 	slog.Warn("hardware speech test failed", "error", err, "at", time.Now())
 	ui.voice.Say(i18n.T("Voice test failed") + ": " + err.Error())
 }

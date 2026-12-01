@@ -5,4 +5,4 @@ package review
 
 import "git.stormux.org/storm/fenrir/internal/command"
 
-func (r *Review) spell_word() string { return r.spelling_text(command.CurrentWord, false) }
+func (r *Review) spellWord() string { return r.spellingText(command.CurrentWord, false) }

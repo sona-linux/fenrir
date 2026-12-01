@@ -20,12 +20,12 @@ import (
 func TestExceptionEditsPreserveOtherReadersChanges(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "exceptions.json")
 	options := Options{ExceptionsPath: path, OpenDictionary: func(string) (Dictionary, error) { return &TestDictionary{}, nil }}
-	first, second := New_service(context.Background(), options), New_service(context.Background(), options)
+	first, second := NewService(context.Background(), options), NewService(context.Background(), options)
 	defer first.Close()
 	defer second.Close()
 	// Both readers load the original list, then the user switches between them.
-	receive_result(t, first, Request{Operation: Inspect})
-	receive_result(t, second, Request{Operation: Inspect})
+	receiveResult(t, first, Request{Operation: Inspect})
+	receiveResult(t, second, Request{Operation: Inspect})
 	for _, edit := range []struct {
 		service *Service
 		request Request
@@ -37,12 +37,12 @@ func TestExceptionEditsPreserveOtherReadersChanges(t *testing.T) {
 		{second, Request{Operation: Add, Word: "Gamma"}, []string{"Beta", "Gamma"}},
 		{first, Request{Operation: Add, Word: "Alpha"}, []string{"Alpha", "Beta", "Gamma"}},
 	} {
-		result := receive_result(t, edit.service, edit.request)
+		result := receiveResult(t, edit.service, edit.request)
 		if result.Err != nil || !reflect.DeepEqual(result.Exceptions, edit.want) {
 			t.Fatalf("edit %v: result=%+v, want=%v", edit.request, result, edit.want)
 		}
-		words, err := load_exceptions(path)
-		if err != nil || !reflect.DeepEqual(exception_list(words), edit.want) {
+		words, err := loadExceptions(path)
+		if err != nil || !reflect.DeepEqual(exceptionList(words), edit.want) {
 			t.Fatalf("saved exceptions=%v, error=%v, want=%v", words, err, edit.want)
 		}
 	}
@@ -54,10 +54,10 @@ func TestExceptionWriterProcess(t *testing.T) {
 	if path == "" {
 		return
 	}
-	service := New_service(context.Background(), Options{ExceptionsPath: path, OpenDictionary: func(string) (Dictionary, error) { return &TestDictionary{}, nil }})
+	service := NewService(context.Background(), Options{ExceptionsPath: path, OpenDictionary: func(string) (Dictionary, error) { return &TestDictionary{}, nil }})
 	defer service.Close()
 	encoder, decoder := json.NewEncoder(os.Stdout), json.NewDecoder(os.Stdin)
-	result := receive_result(t, service, Request{Operation: Inspect})
+	result := receiveResult(t, service, Request{Operation: Inspect})
 	if result.Err != nil {
 		t.Fatal(result.Err)
 	}
@@ -72,7 +72,7 @@ func TestExceptionWriterProcess(t *testing.T) {
 			}
 			t.Fatal(err)
 		}
-		result := receive_result(t, service, request)
+		result := receiveResult(t, service, request)
 		if result.Err != nil {
 			t.Fatal(result.Err)
 		}
@@ -88,7 +88,7 @@ func TestConcurrentExceptionProcessesKeepBothEdits(t *testing.T) {
 		encoder *json.Encoder
 		decoder *json.Decoder
 	}
-	start_writer := func() Writer {
+	startWriter := func() Writer {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestExceptionWriterProcess$")
 		cmd.Env = append(os.Environ(), "FENRIR_EXCEPTION_TEST_PATH="+path)
@@ -122,7 +122,7 @@ func TestConcurrentExceptionProcessesKeepBothEdits(t *testing.T) {
 		}
 		return writer
 	}
-	first, second := start_writer(), start_writer()
+	first, second := startWriter(), startWriter()
 	for _, edit := range []struct {
 		writer Writer
 		word   string
@@ -137,8 +137,8 @@ func TestConcurrentExceptionProcessesKeepBothEdits(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	words, err := load_exceptions(path)
-	if err != nil || !reflect.DeepEqual(exception_list(words), []string{"Alpha", "Beta"}) {
+	words, err := loadExceptions(path)
+	if err != nil || !reflect.DeepEqual(exceptionList(words), []string{"Alpha", "Beta"}) {
 		t.Fatal("lost concurrent addition", words, err)
 	}
 	info, err := os.Stat(path + ".lock")
@@ -149,7 +149,7 @@ func TestConcurrentExceptionProcessesKeepBothEdits(t *testing.T) {
 
 func TestExceptionLockCancellationAndInvalidStorePreserveData(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "exceptions.json")
-	if err := save_exceptions(path, map[string]string{"alpha": "Alpha"}); err != nil {
+	if err := saveExceptions(path, map[string]string{"alpha": "Alpha"}); err != nil {
 		t.Fatal(err)
 	}
 	lock, err := os.OpenFile(path+".lock", os.O_CREATE|os.O_RDWR, 0600)
@@ -162,23 +162,23 @@ func TestExceptionLockCancellationAndInvalidStorePreserveData(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
 	defer cancel()
-	if _, err := update_exceptions(ctx, path, Add, "Beta"); !errors.Is(err, context.DeadlineExceeded) {
+	if _, err := updateExceptions(ctx, path, Add, "Beta"); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatal("lock wait ignored cancellation", err)
 	}
-	words, err := load_exceptions(path)
-	if err != nil || !reflect.DeepEqual(exception_list(words), []string{"Alpha"}) {
+	words, err := loadExceptions(path)
+	if err != nil || !reflect.DeepEqual(exceptionList(words), []string{"Alpha"}) {
 		t.Fatal("cancelled edit changed data", words, err)
 	}
 	if err := syscall.Flock(int(lock.Fd()), syscall.LOCK_UN); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := update_exceptions(context.Background(), path, Add, "Beta"); err != nil {
+	if _, err := updateExceptions(context.Background(), path, Add, "Beta"); err != nil {
 		t.Fatal("edit failed after lock release", err)
 	}
 	if err := os.WriteFile(path, []byte("invalid JSON"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := update_exceptions(context.Background(), path, Add, "Gamma"); err == nil {
+	if _, err := updateExceptions(context.Background(), path, Add, "Gamma"); err == nil {
 		t.Fatal("edit overwrote invalid shared file")
 	}
 	data, err := os.ReadFile(path)

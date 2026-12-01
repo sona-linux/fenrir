@@ -76,8 +76,8 @@ type chord struct {
 
 var modifierNames = map[string]modifiers{"FENRIR": fenrirModifier, "CTRL": ctrlModifier, "SHIFT": shiftModifier, "ALT": altModifier}
 
-// Decode_bindings rejects unsupported keys, commands and duplicate chords.
-func Decode_bindings(data []byte) (Layout, error) {
+// DecodeBindings rejects unsupported keys, commands and duplicate chords.
+func DecodeBindings(data []byte) (Layout, error) {
 	var file Layout
 	if err := toml.NewDecoder(bytes.NewReader(data)).DisallowUnknownFields().Decode(&file); err != nil {
 		return Layout{}, err
@@ -85,12 +85,12 @@ func Decode_bindings(data []byte) (Layout, error) {
 	if file.Version != 1 {
 		return Layout{}, fmt.Errorf("unsupported keyboard version %d", file.Version)
 	}
-	_, err := New_router(file)
+	_, err := NewRouter(file)
 	return file, err
 }
 
-// New_router compiles a private layout. Reset and capture preserve these bindings.
-func New_router(layout Layout) (Router, error) {
+// NewRouter compiles a private layout. Reset and capture preserve these bindings.
+func NewRouter(layout Layout) (Router, error) {
 	bindings := layout.Bindings
 	router := Router{bindings: make(map[chord]command.ID), doubleBindings: make(map[chord]command.ID), tripleBindings: make(map[chord]command.ID), multiPressTimeout: DefaultMultiPressTimeout}
 	keys := layout.FenrirKeys

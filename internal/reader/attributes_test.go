@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-func attribute_fixture() screen.Snapshot {
+func attributeFixture() screen.Snapshot {
 	s := fixture("alpha", "bravo", "third")
 	s.Attributes = make([]screen.Attribute, len(s.Cells))
 	for index := range s.Attributes {
@@ -24,8 +24,8 @@ func attribute_fixture() screen.Snapshot {
 
 func TestAttributeManualAndReviewOwnership(t *testing.T) {
 	r := New()
-	r.Configure_attributes("both", "fenrirFGColor fenrirBold fenrirBlink")
-	s := attribute_fixture()
+	r.ConfigureAttributes("both", "fenrirFGColor fenrirBold fenrirBlink")
+	s := attributeFixture()
 	r.Update(s)
 	if got := r.Command(command.AttributeCursor).Text; got != "default  " || r.review.Active() {
 		t.Fatal(got, r.review.Active())
@@ -64,32 +64,32 @@ func TestAutomaticAttributeNavigationStyleOnlyDefaultsAndModes(t *testing.T) {
 	for _, mode := range []string{"none", "speech", "beeps", "both"} {
 		t.Run(mode, func(t *testing.T) {
 			r := New()
-			r.Configure_attributes(mode, "fenrirFGColor fenrirBold fenrirBlink")
-			s := attribute_fixture()
+			r.ConfigureAttributes(mode, "fenrirFGColor fenrirBold fenrirBlink")
+			s := attributeFixture()
 			r.Update(s)
-			r.Note_input(true, false, false)
+			r.NoteInput(true, false, false)
 			s.Y = 1
 			output := r.Update(s)
-			feedback := attribute_messages(output)
+			feedback := attributeMessages(output)
 			if (len(feedback) == 1) != (mode != "none") {
 				t.Fatal(output)
 			}
 			if len(feedback) > 0 && ((feedback[0].Cue == presentation.HasAttributes) != (mode == "beeps" || mode == "both")) {
 				t.Fatal(feedback)
 			}
-			if got := attribute_messages(r.Update(s)); len(got) != 0 {
+			if got := attributeMessages(r.Update(s)); len(got) != 0 {
 				t.Fatal("repeat", got)
 			}
 			// Same cell/text/cursor, only its style changes, even after input expires.
 			r.applicationInputAt = time.Time{}
 			s.Attributes = append([]screen.Attribute(nil), s.Attributes...)
 			s.Attributes[s.Cols].Style = screen.Underline
-			if got := attribute_messages(r.Update(s)); (len(got) == 1) != (mode != "none") {
+			if got := attributeMessages(r.Update(s)); (len(got) == 1) != (mode != "none") {
 				t.Fatal("style-only", got)
 			}
-			r.Note_input(true, false, false)
+			r.NoteInput(true, false, false)
 			s.Y = 2
-			got := attribute_messages(r.Update(s))
+			got := attributeMessages(r.Update(s))
 			if (len(got) == 1) != (mode == "speech" || mode == "both") {
 				t.Fatal("default", got)
 			}
@@ -100,7 +100,7 @@ func TestAutomaticAttributeNavigationStyleOnlyDefaultsAndModes(t *testing.T) {
 	}
 }
 
-func attribute_messages(messages []presentation.Message) []presentation.Message {
+func attributeMessages(messages []presentation.Message) []presentation.Message {
 	var result []presentation.Message
 	for _, message := range messages {
 		if message.Attributes != nil {
@@ -114,10 +114,10 @@ func TestAttributeSessionMissingDataAndSuppression(t *testing.T) {
 	for _, trial := range []string{"session", "inactive", "automatic", "cursor echo", "table", "highlight", "detached", "passive cursor", "missing"} {
 		t.Run(trial, func(t *testing.T) {
 			r := New()
-			r.Configure_attributes("both", "fenrirBold")
-			s := attribute_fixture()
+			r.ConfigureAttributes("both", "fenrirBold")
+			s := attributeFixture()
 			r.Update(s)
-			r.Note_input(true, false, false)
+			r.NoteInput(true, false, false)
 			s.Y = 1
 			switch trial {
 			case "session":
@@ -129,7 +129,7 @@ func TestAttributeSessionMissingDataAndSuppression(t *testing.T) {
 			case "cursor echo":
 				r.Configure(true, false)
 			case "table", "highlight":
-				r.Configure_tracking(trial)
+				r.ConfigureTracking(trial)
 			case "detached":
 				r.Command(command.CurrentLine)
 			case "passive cursor":
@@ -137,7 +137,7 @@ func TestAttributeSessionMissingDataAndSuppression(t *testing.T) {
 			case "missing":
 				s.Attributes = nil
 			}
-			if got := attribute_messages(r.Update(s)); len(got) > 0 {
+			if got := attributeMessages(r.Update(s)); len(got) > 0 {
 				t.Fatal(got)
 			}
 		})
@@ -146,17 +146,17 @@ func TestAttributeSessionMissingDataAndSuppression(t *testing.T) {
 
 func TestAttributeEmptyFormatDoesNotClaimDefaultHasAttributes(t *testing.T) {
 	r := New()
-	r.Configure_attributes("both", "")
-	s := attribute_fixture()
+	r.ConfigureAttributes("both", "")
+	s := attributeFixture()
 	r.Update(s)
-	r.Note_input(true, false, false)
+	r.NoteInput(true, false, false)
 	s.Y = 1
-	if got := attribute_messages(r.Update(s)); len(got) != 1 || got[0].Text != "has attribute" {
+	if got := attributeMessages(r.Update(s)); len(got) != 1 || got[0].Text != "has attribute" {
 		t.Fatal(got)
 	}
-	r.Note_input(true, false, false)
+	r.NoteInput(true, false, false)
 	s.Y = 2
-	if got := attribute_messages(r.Update(s)); len(got) != 0 {
+	if got := attributeMessages(r.Update(s)); len(got) != 0 {
 		t.Fatal(got)
 	}
 }
@@ -165,8 +165,8 @@ func TestAttributeSessionToggleResumesModeAndKeepsConfiguredDefault(t *testing.T
 	for _, mode := range []string{"none", "speech", "beeps", "both"} {
 		t.Run(mode, func(t *testing.T) {
 			r := New()
-			r.Configure_attributes(mode, "fenrirBold")
-			s := attribute_fixture()
+			r.ConfigureAttributes(mode, "fenrirBold")
+			s := attributeFixture()
 			r.Update(s)
 			expected := "announcement of attributes disabled"
 			if mode == "none" {
@@ -175,7 +175,7 @@ func TestAttributeSessionToggleResumesModeAndKeepsConfiguredDefault(t *testing.T
 			if got := r.Command(command.ToggleAttributes).Text; got != expected {
 				t.Fatal(got)
 			}
-			r.Configure_attributes(mode, "fenrirBold") // Unrelated quick/menu activity.
+			r.ConfigureAttributes(mode, "fenrirBold") // Unrelated quick/menu activity.
 			result := r.Command(command.NextLine)
 			message := result.Attributes
 			if (message != nil) != (mode == "none") {
@@ -202,7 +202,7 @@ func TestAttributeSessionToggleResumesModeAndKeepsConfiguredDefault(t *testing.T
 			if mode == nextMode {
 				nextMode = "both"
 			}
-			r.Configure_attributes(nextMode, "fenrirBold")
+			r.ConfigureAttributes(nextMode, "fenrirBold")
 			r.Command(command.PreviousLine)
 			result = r.Command(command.NextLine)
 			if got := result.Attributes; got == nil || got.Text != "bold" || !got.Attributes.Speech {

@@ -15,7 +15,7 @@ func TestIndentationCountsVisibleWhitespaceAndIgnoresBlankRows(t *testing.T) {
 		{"\t \tvalue", 16, true}, {"\u00a0\u2003É", 2, true},
 		{"", 0, false}, {"   ", 0, false}, {"\t  ", 0, false},
 	} {
-		level, valid := Indentation_level([]rune(trial.text))
+		level, valid := IndentationLevel([]rune(trial.text))
 		if level != trial.level || valid != trial.valid {
 			t.Fatalf("%q: %d %v", trial.text, level, valid)
 		}

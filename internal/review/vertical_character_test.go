@@ -91,9 +91,9 @@ func TestVerticalCharacterScreenEdgesAndSessionReset(t *testing.T) {
 func TestVerticalCharacterTableScopeRetainsAbsoluteColumn(t *testing.T) {
 	var r Review
 	r.Update(fixture("Name|Subject", "é|long word", "wide label|other", "only", "x|", "Name|Subject"))
-	r.Set_table_mode(true)
+	r.SetTableMode(true)
 	r.Execute(command.CurrentWord)
-	r.Set_mark()
+	r.SetMark()
 	r.Execute(command.NextWord)
 	for _, trial := range []struct {
 		action command.ID
@@ -118,7 +118,7 @@ func TestVerticalCharacterTableScopeRetainsAbsoluteColumn(t *testing.T) {
 	if got := r.Execute(command.CurrentWord).Text; got != "Subject Subject" {
 		t.Fatal("vertical review lost header or selected cell", got)
 	}
-	r.Set_table_mode(false)
+	r.SetTableMode(false)
 	if got := r.Execute(command.ReviewDown).Text; got != "g" {
 		t.Fatal("ordinary review did not return", got)
 	}

@@ -17,18 +17,20 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+
+	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 )
 
 func TestColdSpeechConnectionAutostartsAndRetriesSelectedEndpoint(t *testing.T) {
 	for _, connectError := range []error{syscall.ENOENT, syscall.ECONNREFUSED} {
 		t.Run(connectError.Error(), func(t *testing.T) {
-			endpoint := serverAddress{network: "unix", address: "/tmp/selected-speech.sock"}
+			endpoint := sd.Endpoint{Network: "unix", Address: "/tmp/selected-speech.sock"}
 			client, server := net.Pipe()
 			defer client.Close()
 			defer server.Close()
 			attempts, starts := 0, 0
-			got, err := connect_with_autospawn(context.Background(), endpoint, func(_ context.Context, network, address string) (net.Conn, error) {
-				if network != endpoint.network || address != endpoint.address {
+			got, err := sd.ConnectWithAutospawn(context.Background(), endpoint, func(_ context.Context, network, address string) (net.Conn, error) {
+				if network != endpoint.Network || address != endpoint.Address {
 					t.Fatal("connection address changed during autostart")
 				}
 				attempts++
@@ -36,7 +38,7 @@ func TestColdSpeechConnectionAutostartsAndRetriesSelectedEndpoint(t *testing.T) 
 					return nil, connectError
 				}
 				return client, nil
-			}, func(_ context.Context, selected serverAddress) error {
+			}, func(_ context.Context, selected sd.Endpoint) error {
 				if selected != endpoint {
 					t.Fatal("spawn address differs from selected server")
 				}
@@ -53,24 +55,24 @@ func TestColdSpeechConnectionAutostartsAndRetriesSelectedEndpoint(t *testing.T) 
 func TestAutospawnKeepsRefusalAndCancellationErrors(t *testing.T) {
 	dial := func(context.Context, string, string) (net.Conn, error) { return nil, syscall.ECONNREFUSED }
 	starts := 0
-	spawn := func(context.Context, serverAddress) error { starts++; return errors.New("autospawn disabled") }
-	_, err := connect_with_autospawn(context.Background(), serverAddress{}, dial, spawn)
+	spawn := func(context.Context, sd.Endpoint) error { starts++; return errors.New("autospawn disabled") }
+	_, err := sd.ConnectWithAutospawn(context.Background(), sd.Endpoint{}, dial, spawn)
 	if !errors.Is(err, syscall.ECONNREFUSED) || !strings.Contains(err.Error(), "autospawn disabled") || starts != 1 {
 		t.Fatalf("error = %v, starts = %d", err, starts)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	_, _ = connect_with_autospawn(ctx, serverAddress{}, dial, spawn)
+	_, _ = sd.ConnectWithAutospawn(ctx, sd.Endpoint{}, dial, spawn)
 	if starts != 1 {
 		t.Fatal("canceled connection started a daemon")
 	}
 	ctx, cancel = context.WithCancel(context.Background())
-	_, err = connect_with_autospawn(ctx, serverAddress{}, func(ctx context.Context, _, _ string) (net.Conn, error) {
+	_, err = sd.ConnectWithAutospawn(ctx, sd.Endpoint{}, func(ctx context.Context, _, _ string) (net.Conn, error) {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
 		return nil, syscall.ECONNREFUSED
-	}, func(context.Context, serverAddress) error { cancel(); return nil })
+	}, func(context.Context, sd.Endpoint) error { cancel(); return nil })
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("retry error = %v", err)
 	}
@@ -78,18 +80,18 @@ func TestAutospawnKeepsRefusalAndCancellationErrors(t *testing.T) {
 
 func TestSpeechSpawnArgumentsPreserveEndpointAndRejectRemote(t *testing.T) {
 	for _, test := range []struct {
-		endpoint serverAddress
+		endpoint sd.Endpoint
 		want     []string
 	}{
-		{serverAddress{"unix", "/tmp/custom.sock"}, []string{"--spawn", "--communication-method", "unix_socket", "--socket-path", "/tmp/custom.sock"}},
-		{serverAddress{"tcp4", "127.0.0.1:6561"}, []string{"--spawn", "--communication-method", "inet_socket", "--port", "6561"}},
+		{sd.Endpoint{Network: "unix", Address: "/tmp/custom.sock"}, []string{"--spawn", "--communication-method", "unix_socket", "--socket-path", "/tmp/custom.sock"}},
+		{sd.Endpoint{Network: "tcp4", Address: "127.0.0.1:6561"}, []string{"--spawn", "--communication-method", "inet_socket", "--port", "6561"}},
 	} {
-		args, err := spawn_arguments(context.Background(), test.endpoint)
+		args, err := sd.SpawnArguments(context.Background(), test.endpoint)
 		if err != nil || !reflect.DeepEqual(args, test.want) {
 			t.Fatalf("arguments = %v, %v", args, err)
 		}
 	}
-	if _, err := spawn_arguments(context.Background(), serverAddress{"tcp4", "192.0.2.1:6560"}); err == nil {
+	if _, err := sd.SpawnArguments(context.Background(), sd.Endpoint{Network: "tcp4", Address: "192.0.2.1:6560"}); err == nil {
 		t.Fatal("remote server allowed local autospawn")
 	}
 }
@@ -101,7 +103,7 @@ func TestSpeechSpawnUsesConfiguredExecutableAndReportsRefusal(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("SPEECHD_CMD", path)
-	err := spawn_server(context.Background(), serverAddress{"unix", "/tmp/custom.sock"})
+	err := sd.SpawnServer(context.Background(), sd.Endpoint{Network: "unix", Address: "/tmp/custom.sock"})
 	if err == nil || !strings.Contains(err.Error(), "autospawn disabled by daemon") {
 		t.Fatalf("error = %v", err)
 	}
@@ -109,7 +111,7 @@ func TestSpeechSpawnUsesConfiguredExecutableAndReportsRefusal(t *testing.T) {
 
 func TestExistingSpeechServerDoesNotInvokeSpawn(t *testing.T) {
 	t.Setenv("SPEECHD_CMD", "/nonexistent/speech-dispatcher")
-	server := new_fake_server(t, false)
+	server := newFakeServer(t, false)
 	client, err := Open(Options{Socket: server.path})
 	if err != nil {
 		t.Fatal(err)
@@ -119,9 +121,9 @@ func TestExistingSpeechServerDoesNotInvokeSpawn(t *testing.T) {
 
 func TestPermissionErrorDoesNotSpawn(t *testing.T) {
 	starts := 0
-	_, err := connect_with_autospawn(context.Background(), serverAddress{},
+	_, err := sd.ConnectWithAutospawn(context.Background(), sd.Endpoint{},
 		func(context.Context, string, string) (net.Conn, error) { return nil, syscall.EACCES },
-		func(context.Context, serverAddress) error { starts++; return nil })
+		func(context.Context, sd.Endpoint) error { starts++; return nil })
 	if !errors.Is(err, syscall.EACCES) || starts != 0 {
 		t.Fatalf("error %v, starts %d", err, starts)
 	}
@@ -138,10 +140,10 @@ func TestDiscoveryDoesNotSpawn(t *testing.T) {
 	if _, err := Discover(options); err == nil {
 		t.Fatal("expected connection failure")
 	}
-	if _, err := discover_modules(options); err == nil {
+	if _, err := discoverModules(options); err == nil {
 		t.Fatal("expected connection failure")
 	}
-	if _, err := discover_voices(options); err == nil {
+	if _, err := discoverVoices(options); err == nil {
 		t.Fatal("expected connection failure")
 	}
 	if _, err := os.Stat(marker); !os.IsNotExist(err) {
@@ -154,7 +156,7 @@ func TestUnprivilegedProcessDoesNotImpersonateSudoUser(t *testing.T) {
 		t.Skip("requires an unprivileged caller")
 	}
 	t.Setenv("SUDO_UID", strconv.Itoa(os.Geteuid()+1))
-	err := spawn_server(context.Background(), serverAddress{"unix", "/tmp/custom.sock"})
+	err := sd.SpawnServer(context.Background(), sd.Endpoint{Network: "unix", Address: "/tmp/custom.sock"})
 	if err == nil || !strings.Contains(err.Error(), "invoking user") {
 		t.Fatalf("error = %v", err)
 	}
@@ -200,7 +202,7 @@ func TestNativeSpeechDispatcherColdStart(t *testing.T) {
 					}
 				}
 			}()
-			socket := default_socket_path()
+			socket := sd.DefaultSocketAddress()
 			if staleSocket {
 				if err := os.MkdirAll(filepath.Dir(socket), 0700); err != nil {
 					t.Fatal(err)
@@ -230,7 +232,7 @@ func TestNativeSpeechDispatcherColdStart(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer client.Close()
-			if client.id == "" || client.control == nil {
+			if client.client == nil {
 				t.Fatal("cold-start client did not initialize both channels")
 			}
 		})
@@ -269,7 +271,7 @@ func TestSystemSocketFallback(t *testing.T) {
 				}
 				return client, nil
 			}
-			got, err := dial_with_system_fallback(dial)(context.Background(), "unix", "/user/speechd.sock")
+			got, err := sd.WithSystemFallback(dial)(context.Background(), "unix", "/user/speechd.sock")
 			want := []string{"/user/speechd.sock"}
 			if test.wantSystem {
 				want = append(want, "/run/speech-dispatcher/speechd.sock")

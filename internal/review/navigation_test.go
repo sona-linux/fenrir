@@ -137,9 +137,9 @@ func TestReviewLineEndpointsAndTopBottom(t *testing.T) {
 func TestTableBoundaryContextAndModeSynchronization(t *testing.T) {
 	var r Review
 	r.Update(fixture("Name|Subject|Empty", "José|É!|"))
-	r.Set_table_mode(true)
+	r.SetTableMode(true)
 	r.Execute(command.CurrentWord)
-	r.Set_mark()
+	r.SetMark()
 	r.Execute(command.NextLine)
 	for _, trial := range []struct {
 		id          command.ID
@@ -172,9 +172,9 @@ func TestTableBoundaryContextAndModeSynchronization(t *testing.T) {
 		t.Fatal("Bottom kept old table column", got)
 	}
 	r.Execute(command.FollowCursor)
-	r.Set_table_mode(false)
+	r.SetTableMode(false)
 	r.Execute(command.LineEnd)
-	r.Set_table_mode(true)
+	r.SetTableMode(true)
 	if got := r.Execute(command.CurrentWord).Text; got != "Empty Column 3" {
 		t.Fatal("mode change did not resynchronize", got)
 	}
@@ -186,9 +186,9 @@ func TestReviewScreenChangePolicyAndClamping(t *testing.T) {
 		r.Configure(true, true, leave)
 		s := fixture("header|value", "data|cell")
 		r.Update(s)
-		r.Set_table_mode(true)
+		r.SetTableMode(true)
 		r.Execute(command.CurrentWord)
-		r.Set_mark()
+		r.SetMark()
 		r.Execute(command.Bottom)
 		r.Execute(command.LineEnd)
 		s.Terminal++

@@ -13,6 +13,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: pygettext.py 1.5\n"
 
+#: screenreader-common/internalui
+msgid " (selected {0} characters)"
+msgstr " (выделено символов: {0})"
+
 #: internal/review/cursor_column.go:13
 msgid " column number"
 msgstr " номер столбца"
@@ -29,15 +33,19 @@ msgstr " курсор обзора "
 msgid " text cursor "
 msgstr " текстовый курсор "
 
-#: internal/emoji/catalog.go:343
+#: screenreader-common/internalui
+msgid "1 character"
+msgstr "1 символ"
+
+#: screenreader-common/emoji/catalog.go
 msgid "1st Place Medal"
 msgstr "Золотая медаль"
 
-#: internal/emoji/catalog.go:344
+#: screenreader-common/emoji/catalog.go
 msgid "2nd Place Medal"
 msgstr "Серебряная медаль"
 
-#: internal/emoji/catalog.go:345
+#: screenreader-common/emoji/catalog.go
 msgid "3rd Place Medal"
 msgstr "Бронзовая медаль"
 
@@ -45,11 +53,11 @@ msgstr "Бронзовая медаль"
 msgid "ALSA"
 msgstr "ALSA"
 
-#: internal/emoji/catalog.go:406
+#: screenreader-common/emoji/catalog.go
 msgid "Abacus"
 msgstr "Счеты"
 
-#: internal/emoji/catalog.go:407
+#: screenreader-common/emoji/catalog.go
 msgid "Accordion"
 msgstr "Аккордеон"
 
@@ -57,7 +65,7 @@ msgstr "Аккордеон"
 msgid "Active actions"
 msgstr "Активные действия"
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Activity"
 msgstr "Активность"
 
@@ -65,27 +73,31 @@ msgstr "Активность"
 msgid "Add"
 msgstr "Добавить"
 
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Add Voice Profile"
+msgstr "Добавить голосовой профиль"
+
 #: internal/app/emoji_menu.go:35 internal/app/spellcheck_menu.go:108
 msgid "Added {0} to clipboard"
 msgstr "{0} добавлено в буфер обмена"
 
-#: internal/emoji/catalog.go:371
+#: screenreader-common/emoji/catalog.go
 msgid "Airplane"
 msgstr "Самолёт"
 
-#: internal/emoji/catalog.go:373
+#: screenreader-common/emoji/catalog.go
 msgid "Airplane Departure"
 msgstr "Взлет"
 
-#: internal/emoji/catalog.go:69
+#: screenreader-common/emoji/catalog.go
 msgid "Alien"
 msgstr "Инопланетянин"
 
-#: internal/emoji/catalog.go:452
+#: screenreader-common/emoji/catalog.go
 msgid "Alien monster"
 msgstr "Инопланетное чудовище"
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/picker.go
 msgid "All"
 msgstr "Все"
 
@@ -93,11 +105,11 @@ msgstr "Все"
 msgid "All 10 live regions are set"
 msgstr "Все 10 динамических областей заданы"
 
-#: internal/emoji/catalog.go:367
+#: screenreader-common/emoji/catalog.go
 msgid "Ambulance"
 msgstr "Скорая помощь"
 
-#: internal/emoji/catalog.go:325
+#: screenreader-common/emoji/catalog.go
 msgid "American football"
 msgstr "Американский футбол"
 
@@ -105,43 +117,43 @@ msgstr "Американский футбол"
 msgid "Amulet"
 msgstr "Амулет"
 
-#: internal/emoji/catalog.go:372
+#: screenreader-common/emoji/catalog.go
 msgid "Anchor"
 msgstr "Якорь"
 
-#: internal/emoji/catalog.go:23
+#: screenreader-common/emoji/catalog.go
 msgid "Angry"
 msgstr "Злость"
 
-#: internal/config/config.go:51
+#: internal/config/config.go:52
 msgid "Announce grid row and column"
 msgstr "Объявлять строку и столбец сетки"
 
-#: internal/config/config.go:52
+#: internal/config/config.go:53
 msgid "Announce item position"
 msgstr "Объявлять позицию элемента"
 
-#: internal/emoji/catalog.go:201
+#: screenreader-common/emoji/catalog.go
 msgid "Ant"
 msgstr "Муравей"
 
-#: internal/emoji/catalog.go:240
+#: screenreader-common/emoji/catalog.go
 msgid "Apple"
 msgstr "Яблоко"
 
-#: internal/app/application_overrides.go:358
+#: internal/app/application_overrides.go:366
 msgid "Application"
 msgstr "Приложение"
 
-#: internal/app/application_overrides.go:390
+#: internal/app/application_overrides.go:398
 msgid "Application alias copied to clipboard"
 msgstr "Псевдоним приложения скопирован в буфер обмена"
 
-#: internal/app/application_overrides.go:357
+#: internal/app/application_overrides.go:365
 msgid "Applications"
 msgstr "Приложения"
 
-#: internal/emoji/catalog.go:509
+#: screenreader-common/emoji/catalog.go
 msgid "Argentina"
 msgstr "Аргентина"
 
@@ -150,187 +162,187 @@ msgstr "Аргентина"
 msgid "Armor"
 msgstr "Броня"
 
-#: internal/emoji/catalog.go:31
+#: screenreader-common/emoji/catalog.go
 msgid "Astronaut"
 msgstr "Астронавт"
 
-#: internal/config/config.go:162
+#: internal/config/config.go:164
 msgid "Attribute format"
 msgstr "Формат атрибутов"
 
-#: internal/config/config.go:161
+#: internal/config/config.go:163
 msgid "Attributes"
 msgstr "Атрибуты"
 
-#: internal/emoji/catalog.go:510
+#: screenreader-common/emoji/catalog.go
 msgid "Australia"
 msgstr "Австралия"
 
-#: internal/emoji/catalog.go:374
+#: screenreader-common/emoji/catalog.go
 msgid "Auto Rickshaw"
 msgstr "Авторикша"
 
-#: internal/config/config.go:152
+#: internal/config/config.go:154
 msgid "Automatic reading"
 msgstr "Автоматическое чтение"
 
-#: internal/config/config.go:163
+#: internal/config/config.go:165
 msgid "Automatic spell checking"
 msgstr "Автоматическая проверка правописания"
 
-#: internal/emoji/catalog.go:363
+#: screenreader-common/emoji/catalog.go
 msgid "Automobile"
 msgstr "Автомобиль"
 
-#: internal/emoji/catalog.go:241
+#: screenreader-common/emoji/catalog.go
 msgid "Avocado"
 msgstr "Авокадо"
 
-#: internal/emoji/catalog.go:68
+#: screenreader-common/emoji/catalog.go
 msgid "Baby"
 msgstr "Младенец"
 
-#: internal/emoji/catalog.go:70
+#: screenreader-common/emoji/catalog.go
 msgid "Baby Angel"
 msgstr "Ангелочек"
 
-#: internal/emoji/catalog.go:312
+#: screenreader-common/emoji/catalog.go
 msgid "Baby Bottle"
 msgstr "Бутылочка с соской"
 
-#: internal/emoji/catalog.go:71
+#: screenreader-common/emoji/catalog.go
 msgid "Backhand Index Pointing Left"
 msgstr "Указывающий налево палец"
 
-#: internal/emoji/catalog.go:72
+#: screenreader-common/emoji/catalog.go
 msgid "Backhand Index Pointing Right"
 msgstr "Указывающий направо палец"
 
-#: internal/emoji/catalog.go:148
+#: screenreader-common/emoji/catalog.go
 msgid "Badger"
 msgstr "Барсук"
 
-#: internal/emoji/catalog.go:333
+#: screenreader-common/emoji/catalog.go
 msgid "Badminton"
 msgstr "Бадминтон"
 
-#: internal/emoji/catalog.go:298
+#: screenreader-common/emoji/catalog.go
 msgid "Bagel"
 msgstr "Бублик"
 
-#: internal/emoji/catalog.go:270
+#: screenreader-common/emoji/catalog.go
 msgid "Baguette Bread"
 msgstr "Багет"
 
-#: internal/emoji/catalog.go:472
+#: screenreader-common/emoji/catalog.go
 msgid "Balloon"
 msgstr "Воздушный шар"
 
-#: internal/emoji/catalog.go:253
+#: screenreader-common/emoji/catalog.go
 msgid "Banana"
 msgstr "Банан"
 
-#: internal/emoji/catalog.go:408
+#: screenreader-common/emoji/catalog.go
 msgid "Banjo"
 msgstr "Банджо"
 
-#: internal/emoji/catalog.go:326
+#: screenreader-common/emoji/catalog.go
 msgid "Baseball"
 msgstr "Бейсбол"
 
-#: internal/emoji/catalog.go:324
+#: screenreader-common/emoji/catalog.go
 msgid "Basketball"
 msgstr "Баскетбол"
 
-#: internal/emoji/catalog.go:149
+#: screenreader-common/emoji/catalog.go
 msgid "Bat"
 msgstr "Летучая мышь"
 
-#: internal/emoji/catalog.go:409
+#: screenreader-common/emoji/catalog.go
 msgid "Battery"
 msgstr "Батарейка"
 
-#: internal/config/config.go:135
+#: internal/config/config.go:136 screenreader-common/voiceprofiles/editor.go
 msgid "Baud rate"
 msgstr "Скорость передачи"
 
-#: internal/emoji/catalog.go:24
+#: screenreader-common/emoji/catalog.go
 msgid "Beaming"
 msgstr "Сияющая улыбка"
 
-#: internal/emoji/catalog.go:147
+#: screenreader-common/emoji/catalog.go
 msgid "Bear"
 msgstr "Медведь"
 
-#: internal/emoji/catalog.go:150
+#: screenreader-common/emoji/catalog.go
 msgid "Beaver"
 msgstr "Бобр"
 
-#: internal/emoji/catalog.go:128
+#: screenreader-common/emoji/catalog.go
 msgid "Bee"
 msgstr "Пчела"
 
-#: internal/config/config.go:158
+#: internal/config/config.go:160
 msgid "Beep for capital letters"
 msgstr "Звуковой сигнал для заглавных букв"
 
-#: internal/emoji/catalog.go:242
+#: screenreader-common/emoji/catalog.go
 msgid "Beer"
 msgstr "Пиво"
 
-#: internal/emoji/catalog.go:202
+#: screenreader-common/emoji/catalog.go
 msgid "Beetle"
 msgstr "Жук"
 
-#: internal/emoji/catalog.go:511
+#: screenreader-common/emoji/catalog.go
 msgid "Belgium"
 msgstr "Бельгия"
 
-#: internal/emoji/catalog.go:271
+#: screenreader-common/emoji/catalog.go
 msgid "Bento Box"
 msgstr "Бэнто"
 
-#: internal/emoji/catalog.go:369
+#: screenreader-common/emoji/catalog.go
 msgid "Bicycle"
 msgstr "Велосипед"
 
-#: internal/emoji/catalog.go:243
+#: screenreader-common/emoji/catalog.go
 msgid "Birthday cake"
 msgstr "Праздничный торт"
 
-#: internal/emoji/catalog.go:453
+#: screenreader-common/emoji/catalog.go
 msgid "Black cat"
 msgstr "Чёрная кошка"
 
-#: internal/emoji/catalog.go:502
+#: screenreader-common/emoji/catalog.go
 msgid "Black heart"
 msgstr "Чёрное сердце"
 
-#: internal/emoji/catalog.go:212
+#: screenreader-common/emoji/catalog.go
 msgid "Blossom"
 msgstr "Цветок"
 
-#: internal/emoji/catalog.go:198
+#: screenreader-common/emoji/catalog.go
 msgid "Blowfish"
 msgstr "Рыба еж"
 
-#: internal/emoji/catalog.go:25
+#: screenreader-common/emoji/catalog.go
 msgid "Blowing kiss"
 msgstr "Воздушный поцелуй"
 
-#: internal/emoji/catalog.go:500
+#: screenreader-common/emoji/catalog.go
 msgid "Blue heart"
 msgstr "Синее сердце"
 
-#: internal/emoji/catalog.go:272
+#: screenreader-common/emoji/catalog.go
 msgid "Blueberries"
 msgstr "Голубика"
 
-#: internal/emoji/catalog.go:151
+#: screenreader-common/emoji/catalog.go
 msgid "Boar"
 msgstr "Кабан"
 
-#: internal/emoji/catalog.go:480
+#: screenreader-common/emoji/catalog.go
 msgid "Bone"
 msgstr "Кость"
 
@@ -338,31 +350,31 @@ msgstr "Кость"
 msgid "Bottom"
 msgstr "Конец"
 
-#: internal/emoji/catalog.go:207
+#: screenreader-common/emoji/catalog.go
 msgid "Bouquet"
 msgstr "Букет"
 
-#: internal/emoji/catalog.go:111
+#: screenreader-common/emoji/catalog.go
 msgid "Brain"
 msgstr "Мозг"
 
-#: internal/emoji/catalog.go:512
+#: screenreader-common/emoji/catalog.go
 msgid "Brazil"
 msgstr "Бразилия"
 
-#: internal/emoji/catalog.go:266
+#: screenreader-common/emoji/catalog.go
 msgid "Bread"
 msgstr "Хлеб"
 
-#: internal/emoji/catalog.go:273
+#: screenreader-common/emoji/catalog.go
 msgid "Broccoli"
 msgstr "Брокколи"
 
-#: internal/emoji/catalog.go:495
+#: screenreader-common/emoji/catalog.go
 msgid "Broken heart"
 msgstr "Разбитое сердце"
 
-#: internal/emoji/catalog.go:503
+#: screenreader-common/emoji/catalog.go
 msgid "Brown heart"
 msgstr "Коричневое сердце"
 
@@ -370,68 +382,69 @@ msgstr "Коричневое сердце"
 msgid "Browse notifications with their received times"
 msgstr "Просмотр уведомлений со временем получения"
 
-#: internal/emoji/catalog.go:200
+#: screenreader-common/emoji/catalog.go
 msgid "Bug"
 msgstr "Гусеница"
 
-#: internal/emoji/catalog.go:454
+#: screenreader-common/emoji/catalog.go
 msgid "Bunny"
 msgstr "Кролик"
 
-#: internal/emoji/catalog.go:364
+#: screenreader-common/emoji/catalog.go
 msgid "Bus"
 msgstr "Автобус"
 
-#: internal/emoji/catalog.go:274
+#: screenreader-common/emoji/catalog.go
 msgid "Butter"
 msgstr "Масло"
 
-#: internal/emoji/catalog.go:117
+#: screenreader-common/emoji/catalog.go
 msgid "Butterfly"
 msgstr "Бабочка"
 
-#: internal/emoji/catalog.go:217
+#: screenreader-common/emoji/catalog.go
 msgid "Cactus"
 msgstr "Кактус"
 
-#: internal/emoji/catalog.go:73
+#: screenreader-common/emoji/catalog.go
 msgid "Call Me Hand"
 msgstr "Жест «позвони мне»"
 
-#: internal/emoji/catalog.go:152
+#: screenreader-common/emoji/catalog.go
 msgid "Camel"
 msgstr "Одногорбый верблюд"
 
-#: internal/emoji/catalog.go:410
+#: screenreader-common/emoji/catalog.go
 msgid "Camera"
 msgstr "Фотоаппарат"
 
-#: internal/emoji/catalog.go:411
+#: screenreader-common/emoji/catalog.go
 msgid "Camera With Flash"
 msgstr "Фотоаппарат со вспышкой"
 
-#: internal/emoji/catalog.go:513
+#: screenreader-common/emoji/catalog.go
 msgid "Canada"
 msgstr "Канада"
 
-#: internal/app/application_overrides.go:360
-#: internal/preferences/settings.go:96
+#: internal/app/application_overrides.go:368
+#: internal/preferences/settings.go:104 internal/preferences/settings.go:97
+#: screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr "Отмена"
 
-#: internal/emoji/catalog.go:412
+#: screenreader-common/emoji/catalog.go
 msgid "Candle"
 msgstr "Свеча"
 
-#: internal/emoji/catalog.go:308
+#: screenreader-common/emoji/catalog.go
 msgid "Candy"
 msgstr "Конфета"
 
-#: internal/emoji/catalog.go:275
+#: screenreader-common/emoji/catalog.go
 msgid "Canned Food"
 msgstr "Консервы"
 
-#: internal/emoji/catalog.go:375
+#: screenreader-common/emoji/catalog.go
 msgid "Canoe"
 msgstr "Каноэ"
 
@@ -439,15 +452,15 @@ msgstr "Каноэ"
 msgid "Caps Lock"
 msgstr "Caps Lock"
 
-#: internal/emoji/catalog.go:263
+#: screenreader-common/emoji/catalog.go
 msgid "Carrot"
 msgstr "Морковь"
 
-#: internal/emoji/catalog.go:118
+#: screenreader-common/emoji/catalog.go
 msgid "Cat"
 msgstr "Кошка"
 
-#: internal/emoji/catalog.go:481
+#: screenreader-common/emoji/catalog.go
 msgid "Chains"
 msgstr "Цепи"
 
@@ -455,7 +468,7 @@ msgstr "Цепи"
 msgid "Channel name {0}"
 msgstr "Название канала {0}"
 
-#: internal/config/config.go:147
+#: internal/config/config.go:149
 msgid "Character echo"
 msgstr "Эхо символов"
 
@@ -463,47 +476,51 @@ msgstr "Эхо символов"
 msgid "Chat message"
 msgstr "Сообщение чата"
 
-#: internal/emoji/catalog.go:482
+#: screenreader-common/emoji/catalog.go
 msgid "Checkmark"
 msgstr "Галочка"
 
-#: internal/emoji/catalog.go:269
+#: screenreader-common/emoji/catalog.go
 msgid "Cheese"
 msgstr "Сыр"
 
-#: internal/emoji/catalog.go:256
+#: screenreader-common/emoji/catalog.go
 msgid "Cherries"
 msgstr "Вишни"
 
-#: internal/emoji/catalog.go:119
+#: screenreader-common/emoji/catalog.go
 msgid "Cherry blossom"
 msgstr "Цветок сакуры"
 
-#: internal/emoji/catalog.go:225
+#: screenreader-common/emoji/catalog.go
 msgid "Chestnut"
 msgstr "Каштан"
 
-#: internal/emoji/catalog.go:514
+#: screenreader-common/emoji/catalog.go
 msgid "China"
 msgstr "Китай"
 
-#: internal/emoji/catalog.go:153
+#: screenreader-common/emoji/catalog.go
 msgid "Chipmunk"
 msgstr "Бурундук"
 
-#: internal/emoji/catalog.go:307
+#: screenreader-common/emoji/catalog.go
 msgid "Chocolate Bar"
 msgstr "Шоколад"
 
-#: internal/emoji/catalog.go:455
+#: internal/app/quick_settings.go:216
+msgid "Choose a saved voice profile"
+msgstr "Выберите сохранённый голосовой профиль"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Christmas tree"
 msgstr "Новогодняя ёлка"
 
-#: internal/emoji/catalog.go:413
+#: screenreader-common/emoji/catalog.go
 msgid "Clapper Board"
 msgstr "Хлопушка нумератор"
 
-#: internal/emoji/catalog.go:61
+#: screenreader-common/emoji/catalog.go
 msgid "Clapping hands"
 msgstr "Хлопающие руки"
 
@@ -555,48 +572,52 @@ msgstr "Очистить динамическую область 8"
 msgid "Clear live region 9"
 msgstr "Очистить динамическую область 9"
 
-#: internal/emoji/catalog.go:318
+#: screenreader-common/emoji/catalog.go
 msgid "Clinking Glasses"
 msgstr "Чокающиеся бокалы"
 
-#: internal/config/config.go:63
+#: internal/config/config.go:65
 msgid "Clipboard"
 msgstr "Буфер обмена"
 
-#: internal/app/application.go:146 internal/app/application.go:149
-#: internal/app/clipboard.go:218 internal/app/clipboard.go:374
+#: internal/app/application.go:169 internal/app/application.go:172
+#: internal/app/clipboard.go:226 internal/app/clipboard.go:382
 msgid "Clipboard import failed"
 msgstr "Не удалось импортировать буфер обмена"
 
-#: internal/config/config.go:112
+#: internal/config/config.go:114
 msgid "Clipboard sync"
 msgstr "Синхронизация буфера обмена"
 
-#: internal/app/notifications.go:62
+#: internal/app/internal_ui.go:219
+msgid "Clipboard text unavailable"
+msgstr "Текст буфера обмена недоступен"
+
+#: internal/app/notifications.go:188
 msgid "Close"
 msgstr "Закрыть"
 
-#: internal/emoji/catalog.go:230
+#: screenreader-common/emoji/catalog.go
 msgid "Cloud"
 msgstr "Облако"
 
-#: internal/emoji/catalog.go:74
+#: screenreader-common/emoji/catalog.go
 msgid "Clown Face"
 msgstr "Клоун"
 
-#: internal/emoji/catalog.go:447
+#: screenreader-common/emoji/catalog.go
 msgid "Coat"
 msgstr "Пальто"
 
-#: internal/emoji/catalog.go:316
+#: screenreader-common/emoji/catalog.go
 msgid "Cocktail Glass"
 msgstr "Коктейль"
 
-#: internal/emoji/catalog.go:260
+#: screenreader-common/emoji/catalog.go
 msgid "Coconut"
 msgstr "Кокос"
 
-#: internal/app/application_overrides.go:351
+#: internal/app/application_overrides.go:359
 msgid "Codex"
 msgstr "Codex"
 
@@ -633,11 +654,11 @@ msgstr "Codex ждёт подтверждения"
 msgid "Codex working"
 msgstr "Codex работает"
 
-#: internal/emoji/catalog.go:244
+#: screenreader-common/emoji/catalog.go
 msgid "Coffee"
 msgstr "Кофе"
 
-#: internal/emoji/catalog.go:456
+#: screenreader-common/emoji/catalog.go
 msgid "Coffin"
 msgstr "Гроб"
 
@@ -645,7 +666,7 @@ msgstr "Гроб"
 msgid "Column number for cursor"
 msgstr "Номер столбца для курсора."
 
-#: internal/emoji/catalog.go:235
+#: screenreader-common/emoji/catalog.go
 msgid "Comet"
 msgstr "Комета"
 
@@ -653,11 +674,11 @@ msgstr "Комета"
 msgid "Compose"
 msgstr "Compose"
 
-#: internal/emoji/catalog.go:402
+#: screenreader-common/emoji/catalog.go
 msgid "Computer mouse"
 msgstr "Компьютерная мышь"
 
-#: internal/emoji/catalog.go:470
+#: screenreader-common/emoji/catalog.go
 msgid "Confetti ball"
 msgstr "Шар с конфетти"
 
@@ -665,23 +686,35 @@ msgstr "Шар с конфетти"
 msgid "Connection, tempo and interval"
 msgstr "Соединение, темп и интервал"
 
-#: internal/emoji/catalog.go:376
+#: screenreader-common/emoji/catalog.go
 msgid "Construction"
 msgstr "Строительные работы"
 
-#: internal/emoji/catalog.go:304
+#: screenreader-common/emoji/catalog.go
 msgid "Cookie"
 msgstr "Печенье"
 
-#: internal/emoji/catalog.go:26
+#: screenreader-common/emoji/catalog.go
 msgid "Cool"
 msgstr "Круто"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/internal_ui.go:227
+msgid "Copied"
+msgstr "Скопировано"
+
+#: internal/app/application_overrides.go:367
 msgid "Copy alias to clipboard"
 msgstr "Копировать псевдоним в буфер обмена"
 
-#: internal/emoji/catalog.go:264
+#: screenreader-common/internalui
+msgid "Copy and cut are unavailable for password fields"
+msgstr "Копирование и вырезание недоступны в полях пароля"
+
+#: internal/app/internal_ui.go:225
+msgid "Copy failed"
+msgstr "Не удалось скопировать"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Corn"
 msgstr "Кукуруза"
 
@@ -689,13 +722,17 @@ msgstr "Кукуруза"
 msgid "Could not check spelling: {0}"
 msgstr "Не удалось проверить правописание: {0}"
 
-#: internal/app/application_overrides.go:311
+#: internal/app/fenrir_menu.go:182 internal/app/voice_profiles.go:68
+msgid "Could not edit voice profiles: {0}"
+msgstr "Не удалось изменить голосовые профили: {0}"
+
+#: internal/app/application_overrides.go:319
 #: internal/app/application_overrides.go:86
 msgid "Could not load application settings: {0}"
 msgstr "Не удалось загрузить настройки приложения: {0}"
 
-#: internal/app/application_overrides.go:363
-#: internal/app/application_overrides.go:367
+#: internal/app/application_overrides.go:371
+#: internal/app/application_overrides.go:375
 msgid "Could not open Applications: {0}"
 msgstr "Не удалось открыть меню приложений: {0}"
 
@@ -703,12 +740,13 @@ msgstr "Не удалось открыть меню приложений: {0}"
 msgid "Could not open Emoji Menu: {0}"
 msgstr "Не удалось открыть меню эмодзи: {0}"
 
-#: internal/app/fenrir_menu.go:40 internal/app/fenrir_menu.go:69
-#: internal/app/fenrir_menu.go:92 internal/app/runtime_settings.go:164
+#: internal/app/fenrir_menu.go:102 internal/app/fenrir_menu.go:191
+#: internal/app/fenrir_menu.go:41 internal/app/fenrir_menu.go:79
+#: internal/app/runtime_settings.go:165
 msgid "Could not open Fenrir Menu: {0}"
 msgstr "Не удалось открыть меню Fenrir: {0}"
 
-#: internal/app/notifications.go:66 internal/app/notifications.go:70
+#: internal/app/notifications.go:192 internal/app/notifications.go:196
 msgid "Could not open Notifications: {0}"
 msgstr "Не удалось открыть уведомления: {0}"
 
@@ -717,7 +755,7 @@ msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Не удалось открыть меню проверки правописания: {0}"
 
 #: internal/app/application_overrides.go:172
-#: internal/app/application_overrides.go:329
+#: internal/app/application_overrides.go:337
 msgid "Could not restore application settings: {0}"
 msgstr "Не удалось восстановить настройки приложения: {0}"
 
@@ -725,101 +763,118 @@ msgstr "Не удалось восстановить настройки прил
 msgid "Could not save exceptions: {0}"
 msgstr "Не удалось сохранить исключения: {0}"
 
-#: internal/app/fenrir_menu.go:203 internal/app/fenrir_menu.go:209
-#: internal/app/runtime_settings.go:207 internal/app/runtime_settings.go:235
+#: internal/app/fenrir_menu.go:265 internal/app/fenrir_menu.go:271
+#: internal/app/runtime_settings.go:208 internal/app/runtime_settings.go:248
 msgid "Could not save settings: {0}"
 msgstr "Не удалось сохранить настройки: {0}"
 
-#: internal/emoji/catalog.go:154
+#: internal/app/voice_profiles.go:93 internal/app/voice_profiles.go:98
+msgid "Could not save voice profile: {0}"
+msgstr "Не удалось сохранить голосовой профиль: {0}"
+
+#: internal/app/voice_profiles.go:33
+msgid "Could not select voice profile: {0}"
+msgstr "Не удалось выбрать голосовой профиль: {0}"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Cow"
 msgstr "Корова"
 
-#: internal/emoji/catalog.go:142
+#: screenreader-common/emoji/catalog.go
 msgid "Cow face"
 msgstr "Голова коровы"
 
-#: internal/emoji/catalog.go:57
+#: screenreader-common/emoji/catalog.go
 msgid "Cowboy hat face"
 msgstr "Лицо в ковбойской шляпе"
 
-#: internal/emoji/catalog.go:203
+#: screenreader-common/emoji/catalog.go
 msgid "Cricket"
 msgstr "Сверчок"
 
-#: internal/emoji/catalog.go:337
+#: screenreader-common/emoji/catalog.go
 msgid "Cricket game"
 msgstr "Крикет"
 
-#: internal/emoji/catalog.go:192
+#: screenreader-common/emoji/catalog.go
 msgid "Crocodile"
 msgstr "Крокодил"
 
-#: internal/emoji/catalog.go:267
+#: screenreader-common/emoji/catalog.go
 msgid "Croissant"
 msgstr "Круассан"
 
-#: internal/emoji/catalog.go:75
+#: screenreader-common/emoji/catalog.go
 msgid "Crossed Fingers"
 msgstr "Скрещенные пальцы"
 
-#: internal/emoji/catalog.go:27
+#: screenreader-common/emoji/catalog.go
 msgid "Crying"
 msgstr "Плач"
 
-#: internal/emoji/catalog.go:475
+#: screenreader-common/emoji/catalog.go
 msgid "Crystal ball"
 msgstr "Хрустальный шар"
 
-#: internal/emoji/catalog.go:320
+#: screenreader-common/emoji/catalog.go
 msgid "Cup With Straw"
 msgstr "Стакан с соломинкой"
 
-#: internal/emoji/catalog.go:305
+#: screenreader-common/emoji/catalog.go
 msgid "Cupcake"
 msgstr "Капкейк"
 
-#: internal/emoji/catalog.go:346
+#: screenreader-common/emoji/catalog.go
 msgid "Curling Stone"
 msgstr "Керлинг"
 
-#: internal/emoji/catalog.go:276
+#: screenreader-common/emoji/catalog.go
 msgid "Curry Rice"
 msgstr "Рис с карри"
 
-#: internal/config/config.go:153
+#: internal/config/config.go:155
 msgid "Cursor echo"
 msgstr "Озвучивание курсора"
 
-#: internal/emoji/catalog.go:310
+#: screenreader-common/emoji/catalog.go
 msgid "Custard"
 msgstr "Пудинг"
 
-#: internal/emoji/catalog.go:483
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Custom"
+msgstr "Пользовательский"
+
+#: internal/app/internal_ui.go:230
+msgid "Cut"
+msgstr "Вырезано"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Dagger"
 msgstr "Кинжал"
 
-#: internal/emoji/catalog.go:277
+#: screenreader-common/emoji/catalog.go
 msgid "Dango"
 msgstr "Данго"
 
-#: internal/config/config.go:108
+#: internal/config/config.go:110
 msgid "Date format"
 msgstr "Формат даты"
 
-#: internal/emoji/catalog.go:140
+#: screenreader-common/emoji/catalog.go
 msgid "Deer"
 msgstr "Олень"
 
-#: internal/app/application_overrides.go:351
+#: internal/app/application_overrides.go:359
+#: screenreader-common/voiceprofiles/editor.go
 msgid "Default"
 msgstr "По умолчанию"
 
-#: internal/app/application_overrides.go:386
+#: internal/app/application_overrides.go:394
 msgid "Default has no application alias"
 msgstr "Для настроек по умолчанию нет псевдонима приложения"
 
-#: internal/app/application_overrides.go:211
-#: internal/app/application_overrides.go:275
+#: internal/app/application_overrides.go:216
+#: internal/app/application_overrides.go:280
 msgid "Default settings restored"
 msgstr "Настройки по умолчанию восстановлены"
 
@@ -827,7 +882,11 @@ msgstr "Настройки по умолчанию восстановлены"
 msgid "Delete channel"
 msgstr "Удалить канал"
 
-#: internal/emoji/catalog.go:515
+#: screenreader-common/internalui
+msgid "Deleted {0}"
+msgstr "Удалено: {0}"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Denmark"
 msgstr "Дания"
 
@@ -835,15 +894,15 @@ msgstr "Дания"
 msgid "Desktop"
 msgstr "Настольный компьютер"
 
-#: internal/emoji/catalog.go:399
+#: screenreader-common/emoji/catalog.go
 msgid "Desktop computer"
 msgstr "Настольный компьютер"
 
-#: internal/config/config.go:144
+#: internal/config/config.go:146
 msgid "Devices"
 msgstr "Устройства"
 
-#: internal/emoji/catalog.go:28
+#: screenreader-common/emoji/catalog.go
 msgid "Devil"
 msgstr "Дьявол"
 
@@ -851,31 +910,31 @@ msgstr "Дьявол"
 msgid "Dictionary {0}. {1}. {2}"
 msgstr "Словарь {0}. {1}. {2}"
 
-#: internal/emoji/catalog.go:342
+#: screenreader-common/emoji/catalog.go
 msgid "Direct hit"
 msgstr "Прямое попадание"
 
-#: internal/emoji/catalog.go:347
+#: screenreader-common/emoji/catalog.go
 msgid "Diving Mask"
 msgstr "Маска с трубкой"
 
-#: internal/emoji/catalog.go:414
+#: screenreader-common/emoji/catalog.go
 msgid "Diya Lamp"
 msgstr "Масляная лампа"
 
-#: internal/emoji/catalog.go:29
+#: screenreader-common/emoji/catalog.go
 msgid "Dizzy"
 msgstr "Головокружение"
 
-#: internal/emoji/catalog.go:120 internal/emoji/catalog.go:155
+#: screenreader-common/emoji/catalog.go
 msgid "Dog"
 msgstr "Собака"
 
-#: internal/emoji/catalog.go:133
+#: screenreader-common/emoji/catalog.go
 msgid "Dolphin"
 msgstr "Дельфин"
 
-#: internal/emoji/catalog.go:245
+#: screenreader-common/emoji/catalog.go
 msgid "Donut"
 msgstr "Пончик"
 
@@ -883,35 +942,35 @@ msgstr "Пончик"
 msgid "Door"
 msgstr "Дверь"
 
-#: internal/emoji/catalog.go:188
+#: screenreader-common/emoji/catalog.go
 msgid "Dove"
 msgstr "Голубь"
 
-#: internal/emoji/catalog.go:195
+#: screenreader-common/emoji/catalog.go
 msgid "Dragon"
 msgstr "Дракон"
 
-#: internal/emoji/catalog.go:194
+#: screenreader-common/emoji/catalog.go
 msgid "Dragon Face"
 msgstr "Голова дракона"
 
-#: internal/config/config.go:126 internal/config/config.go:133
+#: internal/config/config.go:128 internal/config/config.go:134
 msgid "Driver"
 msgstr "Драйвер"
 
-#: internal/emoji/catalog.go:236
+#: screenreader-common/emoji/catalog.go
 msgid "Droplet"
 msgstr "Капля"
 
-#: internal/emoji/catalog.go:415
+#: screenreader-common/emoji/catalog.go
 msgid "Drum"
 msgstr "Барабан"
 
-#: internal/emoji/catalog.go:190
+#: screenreader-common/emoji/catalog.go
 msgid "Duck"
 msgstr "Утка"
 
-#: internal/emoji/catalog.go:278
+#: screenreader-common/emoji/catalog.go
 msgid "Dumpling"
 msgstr "Вареник"
 
@@ -919,43 +978,47 @@ msgstr "Вареник"
 msgid "Dungeon level"
 msgstr "Уровень подземелья"
 
-#: internal/emoji/catalog.go:416
+#: screenreader-common/emoji/catalog.go
 msgid "Dvd"
 msgstr "DVD"
 
-#: internal/emoji/catalog.go:189
+#: screenreader-common/emoji/catalog.go
 msgid "Eagle"
 msgstr "Орел"
 
-#: internal/emoji/catalog.go:107
+#: screenreader-common/emoji/catalog.go
 msgid "Ear"
 msgstr "Ухо"
 
-#: internal/config/config.go:149
+#: internal/config/config.go:151
 msgid "Echo on CapsLock"
 msgstr "Эхо при CapsLock"
 
-#: internal/emoji/catalog.go:457
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Edit Voice Profile"
+msgstr "Изменить голосовой профиль"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Egg"
 msgstr "Яйцо"
 
-#: internal/emoji/catalog.go:279
+#: screenreader-common/emoji/catalog.go
 msgid "Eggplant"
 msgstr "Баклажан"
 
-#: internal/emoji/catalog.go:417
+#: screenreader-common/emoji/catalog.go
 msgid "Electric Plug"
 msgstr "Вилка"
 
-#: internal/emoji/catalog.go:137
+#: screenreader-common/emoji/catalog.go
 msgid "Elephant"
 msgstr "Слон"
 
-#: internal/emoji/catalog.go:76
+#: screenreader-common/emoji/catalog.go
 msgid "Elf"
 msgstr "Эльф"
 
-#: internal/emoji/catalog.go:554
+#: internal/emoji/catalog.go:26
 msgid "Emoji"
 msgstr "Эмодзи"
 
@@ -963,13 +1026,17 @@ msgstr "Эмодзи"
 msgid "Emoji Menu"
 msgstr "Меню эмодзи"
 
-#: internal/config/config.go:167
+#: internal/config/config.go:169
 msgid "Emoticons"
 msgstr "Текстовые смайлики"
 
-#: internal/config/config.go:113
+#: internal/config/config.go:115
 msgid "Enable Persistent Clipboard"
 msgstr "Включить постоянный буфер обмена"
+
+#: screenreader-common/internalui
+msgid "End of text"
+msgstr "Конец текста"
 
 #: internal/app/tutorial.go:21
 msgid ""
@@ -985,11 +1052,11 @@ msgstr ""
 "плагинами. Нажмите Пробел, чтобы повторить текущий элемент. Для выхода "
 "нажмите Fenrir+F1 или Escape. Активные действия."
 
-#: internal/emoji/catalog.go:215
+#: screenreader-common/emoji/catalog.go
 msgid "Evergreen Tree"
 msgstr "Елка"
 
-#: internal/emoji/catalog.go:156
+#: screenreader-common/emoji/catalog.go
 msgid "Ewe"
 msgstr "Овца"
 
@@ -1009,7 +1076,7 @@ msgstr "Выход из режима обучения. Для повторног
 msgid "Experience level"
 msgstr "Уровень опыта"
 
-#: internal/emoji/catalog.go:32
+#: screenreader-common/emoji/catalog.go
 msgid "Exploding head"
 msgstr "Взрывающаяся голова"
 
@@ -1017,39 +1084,39 @@ msgstr "Взрывающаяся голова"
 msgid "Export current fenrir clipboard to X or GUI clipboard"
 msgstr "Экспорт текущего буфера обмена fenrir в буфер обмена X или GUI"
 
-#: internal/emoji/catalog.go:110
+#: screenreader-common/emoji/catalog.go
 msgid "Eyes"
 msgstr "Глаза"
 
-#: internal/emoji/catalog.go:106
+#: screenreader-common/emoji/catalog.go
 msgid "Face With Hand Over Mouth"
 msgstr "Прикрывает рот рукой"
 
-#: internal/emoji/catalog.go:77
+#: screenreader-common/emoji/catalog.go
 msgid "Face With Monocle"
 msgstr "С моноклем"
 
-#: internal/emoji/catalog.go:78
+#: screenreader-common/emoji/catalog.go
 msgid "Face With Tongue"
 msgstr "Показывает язык"
 
-#: internal/emoji/catalog.go:33
+#: screenreader-common/emoji/catalog.go
 msgid "Face with symbols"
 msgstr "Лицо с символами"
 
-#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:190
+#: internal/app/quick_settings.go:352 internal/app/runtime_settings.go:191
 msgid "Failed to save settings."
 msgstr "Не удалось сохранить настройки."
 
-#: internal/emoji/catalog.go:79
+#: screenreader-common/emoji/catalog.go
 msgid "Fairy"
 msgstr "Фея"
 
-#: internal/emoji/catalog.go:222
+#: screenreader-common/emoji/catalog.go
 msgid "Fallen Leaf"
 msgstr "Падающие листья"
 
-#: internal/command/descriptions.go:57 internal/preferences/settings.go:38
+#: internal/command/descriptions.go:57 internal/preferences/settings.go:39
 msgid "Fenrir Menu"
 msgstr "Меню Fenrir"
 
@@ -1057,63 +1124,63 @@ msgstr "Меню Fenrir"
 msgid "Fenrir keys"
 msgstr "Клавиши Fenrir"
 
-#: internal/app/commands.go:102
+#: internal/app/commands.go:103
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr "Программа экранного доступа Fenrir, версия {0}-{1}"
 
-#: internal/app/clipboard.go:377
+#: internal/app/clipboard.go:385
 msgid "File does not exist"
 msgstr "Файл не существует."
 
-#: internal/emoji/catalog.go:418
+#: screenreader-common/emoji/catalog.go
 msgid "Film Projector"
 msgstr "Кинопроектор"
 
-#: internal/emoji/catalog.go:516
+#: screenreader-common/emoji/catalog.go
 msgid "Finland"
 msgstr "Финляндия"
 
-#: internal/emoji/catalog.go:484
+#: screenreader-common/emoji/catalog.go
 msgid "Fire"
 msgstr "Огонь"
 
-#: internal/emoji/catalog.go:419
+#: screenreader-common/emoji/catalog.go
 msgid "Fire Extinguisher"
 msgstr "Огнетушитель"
 
-#: internal/emoji/catalog.go:368
+#: screenreader-common/emoji/catalog.go
 msgid "Fire engine"
 msgstr "Пожарная машина"
 
-#: internal/emoji/catalog.go:469
+#: screenreader-common/emoji/catalog.go
 msgid "Firecracker"
 msgstr "Петарда"
 
-#: internal/emoji/catalog.go:458
+#: screenreader-common/emoji/catalog.go
 msgid "Fireworks"
 msgstr "Фейерверк"
 
-#: internal/app/clipboard.go:323
+#: internal/app/clipboard.go:331
 msgid "First clipboard "
 msgstr "Первый буфер обмена. "
 
-#: internal/emoji/catalog.go:197
+#: screenreader-common/emoji/catalog.go
 msgid "Fish"
 msgstr "Рыба"
 
-#: internal/emoji/catalog.go:348
+#: screenreader-common/emoji/catalog.go
 msgid "Fishing Pole"
 msgstr "Удочка с рыбой"
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Flags"
 msgstr "Флаги"
 
-#: internal/emoji/catalog.go:420
+#: screenreader-common/emoji/catalog.go
 msgid "Flashlight"
 msgstr "Фонарик"
 
-#: internal/emoji/catalog.go:66
+#: screenreader-common/emoji/catalog.go
 msgid "Flexed biceps"
 msgstr "Напряжённый бицепс"
 
@@ -1121,111 +1188,112 @@ msgstr "Напряжённый бицепс"
 msgid "Floor"
 msgstr "Пол"
 
-#: internal/emoji/catalog.go:403
+#: screenreader-common/emoji/catalog.go
 msgid "Floppy disk"
 msgstr "Дискета"
 
-#: internal/emoji/catalog.go:329
+#: screenreader-common/emoji/catalog.go
 msgid "Flying disc"
 msgstr "Летающий диск"
 
-#: internal/emoji/catalog.go:485
+#: screenreader-common/emoji/catalog.go
 msgid "Folded hands"
 msgstr "Сложенные ладони"
 
-#: internal/emoji/catalog.go:301
+#: screenreader-common/emoji/catalog.go
 msgid "Fondue"
 msgstr "Фондю"
 
-#: internal/applicationoverrides/rogue/rogue.go:278 internal/emoji/catalog.go
+#: internal/applicationoverrides/rogue/rogue.go:278
+#: screenreader-common/emoji/catalog.go
 msgid "Food"
 msgstr "Еда"
 
-#: internal/emoji/catalog.go:67
+#: screenreader-common/emoji/catalog.go
 msgid "Foot"
 msgstr "Стопа"
 
-#: internal/emoji/catalog.go:109
+#: screenreader-common/emoji/catalog.go
 msgid "Footprints"
 msgstr "Следы"
 
-#: internal/emoji/catalog.go:280
+#: screenreader-common/emoji/catalog.go
 msgid "Fortune Cookie"
 msgstr "Печенье с предсказанием"
 
-#: internal/app/commands.go:147
+#: internal/app/commands.go:148
 msgid "Forward next keypress"
 msgstr "Переслать следующую клавишу."
 
-#: internal/emoji/catalog.go:220
+#: screenreader-common/emoji/catalog.go
 msgid "Four Leaf Clover"
 msgstr "Четырехлистный клевер"
 
-#: internal/emoji/catalog.go:146
+#: screenreader-common/emoji/catalog.go
 msgid "Fox"
 msgstr "Лиса"
 
-#: internal/emoji/catalog.go:517
+#: screenreader-common/emoji/catalog.go
 msgid "France"
 msgstr "Франция"
 
-#: internal/emoji/catalog.go:281
+#: screenreader-common/emoji/catalog.go
 msgid "Fried Shrimp"
 msgstr "Жареная креветка"
 
-#: internal/emoji/catalog.go:191
+#: screenreader-common/emoji/catalog.go
 msgid "Frog"
 msgstr "Голова лягушки"
 
-#: internal/emoji/catalog.go:228
+#: screenreader-common/emoji/catalog.go
 msgid "Full Moon"
 msgstr "Полнолуние"
 
-#: internal/emoji/catalog.go:80
+#: screenreader-common/emoji/catalog.go
 msgid "Genie"
 msgstr "Джинн"
 
-#: internal/emoji/catalog.go:518
+#: screenreader-common/emoji/catalog.go
 msgid "Germany"
 msgstr "Германия"
 
-#: internal/emoji/catalog.go:81
+#: screenreader-common/emoji/catalog.go
 msgid "Ghost"
 msgstr "Привидение"
 
-#: internal/emoji/catalog.go:459
+#: screenreader-common/emoji/catalog.go
 msgid "Gift"
 msgstr "Подарок"
 
-#: internal/emoji/catalog.go:138
+#: screenreader-common/emoji/catalog.go
 msgid "Giraffe"
 msgstr "Жираф"
 
-#: internal/emoji/catalog.go:313
+#: screenreader-common/emoji/catalog.go
 msgid "Glass Of Milk"
 msgstr "Стакан молока"
 
-#: internal/emoji/catalog.go:438
+#: screenreader-common/emoji/catalog.go
 msgid "Glasses"
 msgstr "Очки"
 
-#: internal/emoji/catalog.go:446
+#: screenreader-common/emoji/catalog.go
 msgid "Gloves"
 msgstr "Перчатки"
 
-#: internal/emoji/catalog.go:335
+#: screenreader-common/emoji/catalog.go
 msgid "Goal net"
 msgstr "Ворота"
 
-#: internal/emoji/catalog.go:157
+#: screenreader-common/emoji/catalog.go
 msgid "Goat"
 msgstr "Коза"
 
-#: internal/emoji/catalog.go:82
+#: screenreader-common/emoji/catalog.go
 msgid "Goblin"
 msgstr "Японский гоблин"
 
-#: internal/emoji/catalog.go:440
+#: screenreader-common/emoji/catalog.go
 msgid "Goggles"
 msgstr "Защитные очки"
 
@@ -1233,71 +1301,71 @@ msgstr "Защитные очки"
 msgid "Gold"
 msgstr "Золото"
 
-#: internal/emoji/catalog.go:158
+#: screenreader-common/emoji/catalog.go
 msgid "Gorilla"
 msgstr "Горилла"
 
-#: internal/emoji/catalog.go:255
+#: screenreader-common/emoji/catalog.go
 msgid "Grapes"
 msgstr "Виноград"
 
-#: internal/emoji/catalog.go:519
+#: screenreader-common/emoji/catalog.go
 msgid "Greece"
 msgstr "Греция"
 
-#: internal/emoji/catalog.go:282
+#: screenreader-common/emoji/catalog.go
 msgid "Green Apple"
 msgstr "Зеленое яблоко"
 
-#: internal/emoji/catalog.go:283
+#: screenreader-common/emoji/catalog.go
 msgid "Green Salad"
 msgstr "Овощной салат"
 
-#: internal/emoji/catalog.go:499
+#: screenreader-common/emoji/catalog.go
 msgid "Green heart"
 msgstr "Зелёное сердце"
 
-#: internal/emoji/catalog.go:34
+#: screenreader-common/emoji/catalog.go
 msgid "Grinning"
 msgstr "Широкая улыбка"
 
-#: internal/emoji/catalog.go:83
+#: screenreader-common/emoji/catalog.go
 msgid "Grinning Face With Big Eyes"
 msgstr "Смеется"
 
-#: internal/emoji/catalog.go:84
+#: screenreader-common/emoji/catalog.go
 msgid "Grinning Face With Smiling Eyes"
 msgstr "Смеется с закрытыми глазами"
 
-#: internal/emoji/catalog.go:35
+#: screenreader-common/emoji/catalog.go
 msgid "Grinning sweat"
 msgstr "Улыбка с каплей пота"
 
-#: internal/emoji/catalog.go:159
+#: screenreader-common/emoji/catalog.go
 msgid "Guide Dog"
 msgstr "Собака поводырь"
 
-#: internal/emoji/catalog.go:421
+#: screenreader-common/emoji/catalog.go
 msgid "Guitar"
 msgstr "Гитара"
 
-#: internal/emoji/catalog.go:246
+#: screenreader-common/emoji/catalog.go
 msgid "Hamburger"
 msgstr "Гамбургер"
 
-#: internal/emoji/catalog.go:145
+#: screenreader-common/emoji/catalog.go
 msgid "Hamster"
 msgstr "Хомяк"
 
-#: internal/emoji/catalog.go:60
+#: screenreader-common/emoji/catalog.go
 msgid "Handshake"
 msgstr "Рукопожатие"
 
-#: internal/emoji/catalog.go:422
+#: screenreader-common/emoji/catalog.go
 msgid "Headphone"
 msgstr "Наушники"
 
-#: internal/emoji/catalog.go:477
+#: screenreader-common/emoji/catalog.go
 msgid "Headstone"
 msgstr "Надгробие"
 
@@ -1305,99 +1373,103 @@ msgstr "Надгробие"
 msgid "Health"
 msgstr "Здоровье"
 
-#: internal/emoji/catalog.go:486
+#: screenreader-common/emoji/catalog.go
 msgid "Heart"
 msgstr "Сердце"
 
-#: internal/emoji/catalog.go:36
+#: screenreader-common/emoji/catalog.go
 msgid "Heart eyes"
 msgstr "Глаза-сердечки"
 
-#: internal/emoji/catalog.go:63
+#: screenreader-common/emoji/catalog.go
 msgid "Heart hands"
 msgstr "Руки сердечком"
 
-#: internal/emoji/catalog.go:496
+#: screenreader-common/emoji/catalog.go
 msgid "Heart on fire"
 msgstr "Горящее сердце"
 
-#: internal/emoji/catalog.go:37
+#: screenreader-common/emoji/catalog.go
 msgid "Hearts around"
 msgstr "Лицо в сердечках"
 
-#: internal/emoji/catalog.go:160
+#: screenreader-common/emoji/catalog.go
 msgid "Hedgehog"
 msgstr "Еж"
 
-#: internal/emoji/catalog.go:377
+#: screenreader-common/emoji/catalog.go
 msgid "Helicopter"
 msgstr "Вертолет"
 
-#: internal/emoji/catalog.go:219
+#: screenreader-common/emoji/catalog.go
 msgid "Herb"
 msgstr "Веточка"
 
-#: internal/emoji/catalog.go:211
+#: screenreader-common/emoji/catalog.go
 msgid "Hibiscus"
 msgstr "Гибискус"
 
-#: internal/emoji/catalog.go:487
+#: screenreader-common/internalui
+msgid "Hidden character"
+msgstr "Скрытый символ"
+
+#: screenreader-common/emoji/catalog.go
 msgid "High voltage"
 msgstr "Высокое напряжение"
 
-#: internal/emoji/catalog.go:449
+#: screenreader-common/emoji/catalog.go
 msgid "Hiking Boot"
 msgstr "Треккинговый ботинок"
 
-#: internal/emoji/catalog.go:161
+#: screenreader-common/emoji/catalog.go
 msgid "Hippopotamus"
 msgstr "Гиппопотам"
 
-#: internal/config/config.go:115
+#: internal/config/config.go:117
 msgid "History items"
 msgstr "Элементы истории"
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Holidays"
 msgstr "Праздники"
 
-#: internal/emoji/catalog.go:311
+#: screenreader-common/emoji/catalog.go
 msgid "Honey Pot"
 msgstr "Мед"
 
-#: internal/emoji/catalog.go:141
+#: screenreader-common/emoji/catalog.go
 msgid "Horse face"
 msgstr "Голова лошади"
 
-#: internal/emoji/catalog.go:488
+#: screenreader-common/emoji/catalog.go
 msgid "Hundred points"
 msgstr "Сто очков"
 
-#: internal/emoji/catalog.go:302
+#: screenreader-common/emoji/catalog.go
 msgid "Ice Cream"
 msgstr "Мороженое"
 
-#: internal/emoji/catalog.go:349
+#: screenreader-common/emoji/catalog.go
 msgid "Ice Skate"
 msgstr "Коньки"
 
-#: internal/emoji/catalog.go:334
+#: screenreader-common/emoji/catalog.go
 msgid "Ice hockey"
 msgstr "Хоккей"
 
-#: internal/emoji/catalog.go:38
+#: screenreader-common/emoji/catalog.go
 msgid "Imp"
 msgstr "Бесёнок"
 
-#: internal/app/clipboard.go:412
+#: internal/app/clipboard.go:420
 msgid "Import to Clipboard"
 msgstr "Импортировать в буфер обмена"
 
-#: internal/config/config.go:160
+#: internal/config/config.go:162
 msgid "Indentation"
 msgstr "Отступы"
 
-#: internal/emoji/catalog.go:520
+#: screenreader-common/emoji/catalog.go
 msgid "India"
 msgstr "Индия"
 
@@ -1413,7 +1485,11 @@ msgstr "Вход {0}"
 msgid "Insert"
 msgstr "Insert"
 
-#: internal/config/config.go:60
+#: screenreader-common/internalui
+msgid "Inserted {0}"
+msgstr "Вставлено: {0}"
+
+#: internal/config/config.go:62
 msgid "Internal UI"
 msgstr "Внутренний интерфейс"
 
@@ -1421,35 +1497,39 @@ msgstr "Внутренний интерфейс"
 msgid "Interval position {0} of {1}"
 msgstr "Позиция интервала {0} из {1}"
 
-#: internal/emoji/catalog.go:521
+#: screenreader-common/internalui
+msgid "Invalid text"
+msgstr "Недопустимый текст"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Ireland"
 msgstr "Ирландия"
 
-#: internal/emoji/catalog.go:522
+#: screenreader-common/emoji/catalog.go
 msgid "Israel"
 msgstr "Израиль"
 
-#: internal/emoji/catalog.go:523
+#: screenreader-common/emoji/catalog.go
 msgid "Italy"
 msgstr "Италия"
 
-#: internal/emoji/catalog.go:460
+#: screenreader-common/emoji/catalog.go
 msgid "Jack o'lantern"
 msgstr "Тыква на Хэллоуин"
 
-#: internal/emoji/catalog.go:524
+#: screenreader-common/emoji/catalog.go
 msgid "Japan"
 msgstr "Япония"
 
-#: internal/emoji/catalog.go:444
+#: screenreader-common/emoji/catalog.go
 msgid "Jeans"
 msgstr "Джинсы"
 
-#: internal/emoji/catalog.go:162
+#: screenreader-common/emoji/catalog.go
 msgid "Kangaroo"
 msgstr "Кенгуру"
 
-#: internal/config/config.go:58 internal/emoji/catalog.go:401
+#: internal/config/config.go:60 screenreader-common/emoji/catalog.go
 msgid "Keyboard"
 msgstr "Клавиатура"
 
@@ -1457,39 +1537,63 @@ msgstr "Клавиатура"
 msgid "Keypad Insert"
 msgstr "Insert на цифровой клавиатуре"
 
-#: internal/emoji/catalog.go:378
+#: screenreader-common/emoji/catalog.go
 msgid "Kick Scooter"
 msgstr "Самокат"
 
-#: internal/emoji/catalog.go:350
+#: screenreader-common/emoji/catalog.go
+msgid "Kiss"
+msgstr "Поцелуй"
+
+#: screenreader-common/emoji/catalog.go
+msgid "Kiss mark"
+msgstr "След от поцелуя"
+
+#: screenreader-common/emoji/catalog.go
+msgid "Kissing face"
+msgstr "Целует"
+
+#: screenreader-common/emoji/catalog.go
+msgid "Kissing face with closed eyes"
+msgstr "Целует с закрытыми глазами"
+
+#: screenreader-common/emoji/catalog.go
+msgid "Kissing face with smiling eyes"
+msgstr "Счастливый поцелуй"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Kite"
 msgstr "Воздушный змей"
 
-#: internal/emoji/catalog.go:261
+#: screenreader-common/emoji/catalog.go
 msgid "Kiwi fruit"
 msgstr "Киви"
 
-#: internal/emoji/catalog.go:163
+#: screenreader-common/emoji/catalog.go
 msgid "Koala"
 msgstr "Морда коалы"
 
-#: internal/emoji/catalog.go:441
+#: screenreader-common/emoji/catalog.go
 msgid "Lab Coat"
 msgstr "Лабораторный халат"
 
-#: internal/emoji/catalog.go:336
+#: screenreader-common/emoji/catalog.go
 msgid "Lacrosse"
 msgstr "Лакросс"
 
-#: internal/emoji/catalog.go:129
+#: screenreader-common/emoji/catalog.go
 msgid "Lady beetle"
 msgstr "Божья коровка"
 
-#: internal/config/definitions.go:168 internal/emoji/catalog.go:398
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Language"
+msgstr "Язык"
+
+#: internal/config/definitions.go:168 screenreader-common/emoji/catalog.go
 msgid "Laptop"
 msgstr "Ноутбук"
 
-#: internal/app/clipboard.go:326
+#: internal/app/clipboard.go:334
 msgid "Last clipboard "
 msgstr "Последний буфер обмена. "
 
@@ -1501,35 +1605,35 @@ msgstr "Последнее сообщение чата"
 msgid "Latest message"
 msgstr "Последнее сообщение"
 
-#: internal/emoji/catalog.go:39
+#: screenreader-common/emoji/catalog.go
 msgid "Laughing"
 msgstr "Смех"
 
-#: internal/config/config.go:146
+#: internal/config/config.go:148
 msgid "Layout"
 msgstr "Раскладка клавиатуры"
 
-#: internal/emoji/catalog.go:223
+#: screenreader-common/emoji/catalog.go
 msgid "Leaf Fluttering In Wind"
 msgstr "Листья на ветру"
 
-#: internal/emoji/catalog.go:30
+#: screenreader-common/emoji/catalog.go
 msgid "Leg"
 msgstr "Нога"
 
-#: internal/emoji/catalog.go:252
+#: screenreader-common/emoji/catalog.go
 msgid "Lemon"
 msgstr "Лимон"
 
-#: internal/emoji/catalog.go:164
+#: screenreader-common/emoji/catalog.go
 msgid "Leopard"
 msgstr "Леопард"
 
-#: internal/emoji/catalog.go:423
+#: screenreader-common/emoji/catalog.go
 msgid "Light Bulb"
 msgstr "Лампочка"
 
-#: internal/emoji/catalog.go:379
+#: screenreader-common/emoji/catalog.go
 msgid "Light Rail"
 msgstr "Легкий рельсовый транспорт"
 
@@ -1537,7 +1641,7 @@ msgstr "Легкий рельсовый транспорт"
 msgid "Line number for cursor"
 msgstr "Номер строки для курсора."
 
-#: internal/emoji/catalog.go:165
+#: screenreader-common/emoji/catalog.go
 msgid "Lion"
 msgstr "Морда льва"
 
@@ -1570,15 +1674,19 @@ msgstr "Динамическая область {0}: {1}"
 msgid "Live regions cleared"
 msgstr "Динамические области очищены"
 
-#: internal/emoji/catalog.go:193
+#: screenreader-common/emoji/catalog.go
 msgid "Lizard"
 msgstr "Ящерица"
 
-#: internal/emoji/catalog.go:166
+#: screenreader-common/emoji/catalog.go
 msgid "Llama"
 msgstr "Лама"
 
-#: internal/emoji/catalog.go:284
+#: internal/app/voice_profiles.go:113
+msgid "Loading voices"
+msgstr "Загрузка голосов"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Lobster"
 msgstr "Омар"
 
@@ -1586,19 +1694,19 @@ msgstr "Омар"
 msgid "Local channel {0}"
 msgstr "Локальный канал {0}"
 
-#: internal/emoji/catalog.go:309
+#: screenreader-common/emoji/catalog.go
 msgid "Lollipop"
 msgstr "Леденец"
 
-#: internal/emoji/catalog.go:424
+#: screenreader-common/emoji/catalog.go
 msgid "Long Drum"
 msgstr "Конга"
 
-#: internal/emoji/catalog.go:85
+#: screenreader-common/emoji/catalog.go
 msgid "Love You Gesture"
 msgstr "Я тебя люблю"
 
-#: internal/emoji/catalog.go:86
+#: screenreader-common/emoji/catalog.go
 msgid "Mage"
 msgstr "Маг"
 
@@ -1606,15 +1714,15 @@ msgstr "Маг"
 msgid "Magic"
 msgstr "Магия"
 
-#: internal/emoji/catalog.go:474
+#: screenreader-common/emoji/catalog.go
 msgid "Magic wand"
 msgstr "Волшебная палочка"
 
-#: internal/emoji/catalog.go:258
+#: screenreader-common/emoji/catalog.go
 msgid "Mango"
 msgstr "Манго"
 
-#: internal/emoji/catalog.go:221
+#: screenreader-common/emoji/catalog.go
 msgid "Maple Leaf"
 msgstr "Кленовый лист"
 
@@ -1622,23 +1730,23 @@ msgstr "Кленовый лист"
 msgid "Master"
 msgstr "Основной выход"
 
-#: internal/emoji/catalog.go:113
+#: screenreader-common/emoji/catalog.go
 msgid "Mechanical Arm"
 msgstr "Механическая рука"
 
-#: internal/emoji/catalog.go:114
+#: screenreader-common/emoji/catalog.go
 msgid "Mechanical Leg"
 msgstr "Механическая нога"
 
-#: internal/emoji/catalog.go:55
+#: screenreader-common/emoji/catalog.go
 msgid "Melting face"
 msgstr "Тающее лицо"
 
-#: internal/emoji/catalog.go:497
+#: screenreader-common/emoji/catalog.go
 msgid "Mending heart"
 msgstr "Заживающее сердце"
 
-#: internal/emoji/catalog.go:87
+#: screenreader-common/emoji/catalog.go
 msgid "Merperson"
 msgstr "Русалка"
 
@@ -1646,43 +1754,47 @@ msgstr "Русалка"
 msgid "Metronome"
 msgstr "Метроном"
 
-#: internal/emoji/catalog.go:525
+#: screenreader-common/emoji/catalog.go
 msgid "Mexico"
 msgstr "Мексика"
 
-#: internal/emoji/catalog.go:206
+#: screenreader-common/emoji/catalog.go
 msgid "Microbe"
 msgstr "Микроб"
 
-#: internal/emoji/catalog.go:425
+#: screenreader-common/emoji/catalog.go
 msgid "Microphone"
 msgstr "Микрофон"
 
-#: internal/emoji/catalog.go:380
+#: screenreader-common/emoji/catalog.go
 msgid "Minibus"
 msgstr "Микроавтобус"
 
-#: internal/config/config.go:166
+#: internal/config/config.go:168
 msgid "Misspelling sound"
 msgstr "Звук ошибки правописания"
 
-#: internal/emoji/catalog.go:397
+#: screenreader-common/emoji/catalog.go
 msgid "Mobile phone"
 msgstr "Мобильный телефон"
 
-#: internal/emoji/catalog.go:167
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Module"
+msgstr "Модуль"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Monkey Face"
 msgstr "Морда обезьяны"
 
-#: internal/emoji/catalog.go:381
+#: screenreader-common/emoji/catalog.go
 msgid "Monorail"
 msgstr "Монорельс"
 
-#: internal/emoji/catalog.go:121
+#: screenreader-common/emoji/catalog.go
 msgid "Moon"
 msgstr "Луна"
 
-#: internal/emoji/catalog.go:285
+#: screenreader-common/emoji/catalog.go
 msgid "Moon Cake"
 msgstr "Лунный пирог"
 
@@ -1690,15 +1802,15 @@ msgstr "Лунный пирог"
 msgid "More; press Space"
 msgstr "Далее; нажмите пробел"
 
-#: internal/emoji/catalog.go:205
+#: screenreader-common/emoji/catalog.go
 msgid "Mosquito"
 msgstr "Комар"
 
-#: internal/emoji/catalog.go:382
+#: screenreader-common/emoji/catalog.go
 msgid "Motorcycle"
 msgstr "Мотоцикл"
 
-#: internal/emoji/catalog.go:144
+#: screenreader-common/emoji/catalog.go
 msgid "Mouse face"
 msgstr "Голова мыши"
 
@@ -1741,51 +1853,51 @@ msgstr "Переместить курсор обзора на символ в с
 msgid "Moves review to the next character"
 msgstr "Перемещает курсор обзора к следующему символу"
 
-#: internal/emoji/catalog.go:405
+#: screenreader-common/emoji/catalog.go
 msgid "Movie camera"
 msgstr "Кинокамера"
 
-#: internal/emoji/catalog.go:88
+#: screenreader-common/emoji/catalog.go
 msgid "Mrs. Claus"
 msgstr "Миссис Клаус"
 
-#: internal/emoji/catalog.go:224
+#: screenreader-common/emoji/catalog.go
 msgid "Mushroom"
 msgstr "Гриб"
 
-#: internal/emoji/catalog.go:426
+#: screenreader-common/emoji/catalog.go
 msgid "Musical Keyboard"
 msgstr "Клавишные"
 
-#: internal/emoji/catalog.go:427
+#: screenreader-common/emoji/catalog.go
 msgid "Musical Score"
 msgstr "Нотный стан"
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Nature"
 msgstr "Природа"
 
-#: internal/emoji/catalog.go:40
+#: screenreader-common/emoji/catalog.go
 msgid "Nauseated"
 msgstr "Тошнота"
 
-#: internal/emoji/catalog.go:443
+#: screenreader-common/emoji/catalog.go
 msgid "Necktie"
 msgstr "Галстук"
 
-#: internal/emoji/catalog.go:89
+#: screenreader-common/emoji/catalog.go
 msgid "Nerd Face"
 msgstr "Очкарик"
 
-#: internal/emoji/catalog.go:526
+#: screenreader-common/emoji/catalog.go
 msgid "Netherlands"
 msgstr "Нидерланды"
 
-#: internal/app/application_overrides.go:351
+#: internal/app/application_overrides.go:359
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
-#: internal/emoji/catalog.go:226
+#: screenreader-common/emoji/catalog.go
 msgid "New Moon"
 msgstr "Новолуние"
 
@@ -1793,7 +1905,7 @@ msgstr "Новолуние"
 msgid "New channel"
 msgstr "Новый канал"
 
-#: internal/app/application_overrides.go:351
+#: internal/app/application_overrides.go:359
 msgid "Ninjam"
 msgstr "Ninjam"
 
@@ -1817,12 +1929,11 @@ msgstr "Сообщений от Codex не получено"
 msgid "No chat message received"
 msgstr "Сообщения чата не получены"
 
-#: internal/interaction/grid.go:54 internal/interaction/grid.go:90
-#: internal/interaction/list.go:46
+#: screenreader-common/internalui
 msgid "No matches"
 msgstr "Совпадений нет"
 
-#: internal/app/notifications.go:41 internal/app/notifications.go:49
+#: internal/app/notifications.go:165 internal/app/notifications.go:175
 msgid "No notifications"
 msgstr "Нет уведомлений"
 
@@ -1834,7 +1945,7 @@ msgstr "Области чтения не заданы"
 msgid "No remote users"
 msgstr "Нет удалённых пользователей"
 
-#: internal/app/clipboard.go:416
+#: internal/app/clipboard.go:424
 msgid "No text found in clipboard or no accessible display"
 msgstr "В буфере обмена нет текста или нет доступного дисплея"
 
@@ -1846,11 +1957,11 @@ msgstr "Нет слова"
 msgid "None visible"
 msgstr "Ничего не видно"
 
-#: internal/emoji/catalog.go:527
+#: screenreader-common/emoji/catalog.go
 msgid "Norway"
 msgstr "Норвегия"
 
-#: internal/emoji/catalog.go:108
+#: screenreader-common/emoji/catalog.go
 msgid "Nose"
 msgstr "Нос"
 
@@ -1866,96 +1977,100 @@ msgstr "Нет в режиме просмотра."
 msgid "Not in window Mode"
 msgstr "Не в режиме окна."
 
-#: internal/app/notifications.go:59 internal/app/notifications.go:60
-#: internal/app/notifications.go:61
+#: internal/app/notifications.go:185 internal/app/notifications.go:186
+#: internal/app/notifications.go:187
 msgid "Notifications"
 msgstr "Уведомления"
 
-#: internal/preferences/settings.go:96
+#: internal/preferences/settings.go:103 internal/preferences/settings.go:97
 msgid "OK"
 msgstr "ОК"
 
-#: internal/emoji/catalog.go:64
+#: screenreader-common/emoji/catalog.go
 msgid "OK hand"
 msgstr "Знак OK"
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Objects"
 msgstr "Объекты"
 
-#: internal/emoji/catalog.go:132
+#: screenreader-common/emoji/catalog.go
 msgid "Octopus"
 msgstr "Осьминог"
 
-#: internal/emoji/catalog.go:286
+#: screenreader-common/emoji/catalog.go
 msgid "Oden"
 msgstr "Одэн"
 
-#: internal/emoji/catalog.go:90
+#: screenreader-common/emoji/catalog.go
 msgid "Ogre"
 msgstr "Чудовище"
 
-#: internal/emoji/catalog.go:428
+#: screenreader-common/emoji/catalog.go
 msgid "Oil Drum"
 msgstr "Бочка"
 
-#: internal/emoji/catalog.go:383
+#: screenreader-common/emoji/catalog.go
 msgid "Oncoming Bus"
 msgstr "Автобус спереди"
 
-#: internal/app/clipboard.go:269 internal/reader/regions.go:197
+#: internal/app/clipboard.go:277 internal/reader/regions.go:197
 msgid "One or two marks are needed"
 msgstr "Необходимы одна или две ментки."
 
-#: internal/emoji/catalog.go:404
+#: screenreader-common/internalui
+msgid "Only single-line text is accepted"
+msgstr "Допускается только однострочный текст"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Optical disk"
 msgstr "Оптический диск"
 
-#: internal/emoji/catalog.go:505
+#: screenreader-common/emoji/catalog.go
 msgid "Orange Heart"
 msgstr "Оранжевое сердце"
 
-#: internal/emoji/catalog.go:168
+#: screenreader-common/emoji/catalog.go
 msgid "Orangutan"
 msgstr "Орангутан"
 
-#: internal/emoji/catalog.go:169
+#: screenreader-common/emoji/catalog.go
 msgid "Otter"
 msgstr "Выдра"
 
-#: internal/emoji/catalog.go:185
+#: screenreader-common/emoji/catalog.go
 msgid "Owl"
 msgstr "Сова"
 
-#: internal/emoji/catalog.go:170
+#: screenreader-common/emoji/catalog.go
 msgid "Ox"
 msgstr "Бык"
 
-#: internal/emoji/catalog.go:287
+#: screenreader-common/emoji/catalog.go
 msgid "Oyster"
 msgstr "Устрица"
 
-#: internal/emoji/catalog.go:216
+#: screenreader-common/emoji/catalog.go
 msgid "Palm Tree"
 msgstr "Пальма"
 
-#: internal/emoji/catalog.go:268
+#: screenreader-common/emoji/catalog.go
 msgid "Pancakes"
 msgstr "Блины"
 
-#: internal/emoji/catalog.go:171
+#: screenreader-common/emoji/catalog.go
 msgid "Panda"
 msgstr "Морда панды"
 
-#: internal/emoji/catalog.go:187
+#: screenreader-common/emoji/catalog.go
 msgid "Parrot"
 msgstr "Попугай"
 
-#: internal/emoji/catalog.go:471
+#: screenreader-common/emoji/catalog.go
 msgid "Party popper"
 msgstr "Хлопушка"
 
-#: internal/emoji/catalog.go:53
+#: screenreader-common/emoji/catalog.go
 msgid "Partying face"
 msgstr "Лицо на празднике"
 
@@ -1963,39 +2078,39 @@ msgstr "Лицо на празднике"
 msgid "Passage"
 msgstr "Проход"
 
-#: internal/emoji/catalog.go:172
+#: screenreader-common/emoji/catalog.go
 msgid "Paw Prints"
 msgstr "Следы животного"
 
-#: internal/emoji/catalog.go:489
+#: screenreader-common/emoji/catalog.go
 msgid "Peace"
 msgstr "Мир"
 
-#: internal/emoji/catalog.go:257
+#: screenreader-common/emoji/catalog.go
 msgid "Peach"
 msgstr "Персик"
 
-#: internal/emoji/catalog.go:186
+#: screenreader-common/emoji/catalog.go
 msgid "Peacock"
 msgstr "Павлин"
 
-#: internal/emoji/catalog.go:250
+#: screenreader-common/emoji/catalog.go
 msgid "Pear"
 msgstr "Груша"
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "People"
 msgstr "Люди"
 
-#: internal/emoji/catalog.go:351
+#: screenreader-common/emoji/catalog.go
 msgid "Person Golfing"
 msgstr "Гольфист"
 
-#: internal/emoji/catalog.go:352
+#: screenreader-common/emoji/catalog.go
 msgid "Person Surfing"
 msgstr "Серфинг"
 
-#: internal/emoji/catalog.go:353
+#: screenreader-common/emoji/catalog.go
 msgid "Person Swimming"
 msgstr "Плавание"
 
@@ -2003,47 +2118,47 @@ msgstr "Плавание"
 msgid "Phonetically spells the current word"
 msgstr "Представляет фонетически  текущее слово"
 
-#: internal/emoji/catalog.go:384
+#: screenreader-common/emoji/catalog.go
 msgid "Pickup Truck"
 msgstr "Пикап"
 
-#: internal/emoji/catalog.go:306
+#: screenreader-common/emoji/catalog.go
 msgid "Pie"
 msgstr "Пирог"
 
-#: internal/emoji/catalog.go:143
+#: screenreader-common/emoji/catalog.go
 msgid "Pig face"
 msgstr "Голова свиньи"
 
-#: internal/emoji/catalog.go:91
+#: screenreader-common/emoji/catalog.go
 msgid "Pinched Fingers"
 msgstr "Щепоть"
 
-#: internal/emoji/catalog.go:92
+#: screenreader-common/emoji/catalog.go
 msgid "Pinching Hand"
 msgstr "Жест «мало»"
 
-#: internal/emoji/catalog.go:259
+#: screenreader-common/emoji/catalog.go
 msgid "Pineapple"
 msgstr "Ананас"
 
-#: internal/emoji/catalog.go:506
+#: screenreader-common/emoji/catalog.go
 msgid "Pink Heart"
 msgstr "Розовое сердце"
 
-#: internal/config/config.go:139
+#: internal/config/config.go:141 screenreader-common/voiceprofiles/editor.go
 msgid "Pitch"
 msgstr "Высота голоса"
 
-#: internal/emoji/catalog.go:247
+#: screenreader-common/emoji/catalog.go
 msgid "Pizza"
 msgstr "Пицца"
 
-#: internal/emoji/catalog.go:476
+#: screenreader-common/emoji/catalog.go
 msgid "Piñata"
 msgstr "Пиньята"
 
-#: internal/emoji/catalog.go:41
+#: screenreader-common/emoji/catalog.go
 msgid "Pleading"
 msgstr "Умоляющее лицо"
 
@@ -2051,35 +2166,35 @@ msgstr "Умоляющее лицо"
 msgid "Plugins"
 msgstr "Плагины"
 
-#: internal/emoji/catalog.go:528
+#: screenreader-common/emoji/catalog.go
 msgid "Poland"
 msgstr "Польша"
 
-#: internal/emoji/catalog.go:366
+#: screenreader-common/emoji/catalog.go
 msgid "Police car"
 msgstr "Полицейская машина"
 
-#: internal/emoji/catalog.go:173
+#: screenreader-common/emoji/catalog.go
 msgid "Poodle"
 msgstr "Пудель"
 
-#: internal/emoji/catalog.go:331
+#: screenreader-common/emoji/catalog.go
 msgid "Pool 8 ball"
 msgstr "Бильярдный шар 8"
 
-#: internal/emoji/catalog.go:42
+#: screenreader-common/emoji/catalog.go
 msgid "Poop"
 msgstr "Какашка"
 
-#: internal/emoji/catalog.go:288
+#: screenreader-common/emoji/catalog.go
 msgid "Popcorn"
 msgstr "Попкорн"
 
-#: internal/emoji/catalog.go:529
+#: screenreader-common/emoji/catalog.go
 msgid "Portugal"
 msgstr "Португалия"
 
-#: internal/emoji/catalog.go:265
+#: screenreader-common/emoji/catalog.go
 msgid "Potato"
 msgstr "Картофель"
 
@@ -2091,7 +2206,7 @@ msgstr "Зелье"
 msgid "Present the version of Fenrir currently in use."
 msgstr "Назвать используемую версию Fenrir."
 
-#: internal/config/config.go:57
+#: internal/config/config.go:59
 msgid "Presentation"
 msgstr "Представление"
 
@@ -2101,19 +2216,19 @@ msgid ""
 msgstr ""
 "Сообщает текущий выбранный текст, который будет скопирован в буфер обмена."
 
-#: internal/emoji/catalog.go:289
+#: screenreader-common/emoji/catalog.go
 msgid "Pretzel"
 msgstr "Крендель"
 
-#: internal/emoji/catalog.go:400
+#: screenreader-common/emoji/catalog.go
 msgid "Printer"
 msgstr "Принтер"
 
-#: internal/app/commands.go:133
+#: internal/app/commands.go:134
 msgid "Progress monitoring disabled"
 msgstr "Отслеживание хода выполнения отключено"
 
-#: internal/app/commands.go:131
+#: internal/app/commands.go:132
 msgid "Progress monitoring enabled"
 msgstr "Отслеживание хода выполнения включено"
 
@@ -2121,19 +2236,19 @@ msgstr "Отслеживание хода выполнения включено"
 msgid "PulseAudio"
 msgstr "PulseAudio"
 
-#: internal/config/config.go:156
+#: internal/config/config.go:158
 msgid "Punctuation level"
 msgstr "Уровень пунктуации"
 
-#: internal/config/config.go:155
+#: internal/config/config.go:157
 msgid "Punctuation profile"
 msgstr "Профиль пунктуации"
 
-#: internal/emoji/catalog.go:501
+#: screenreader-common/emoji/catalog.go
 msgid "Purple heart"
 msgstr "Фиолетовое сердце"
 
-#: internal/app/quick_settings.go:115
+#: screenreader-common/quicksettings/menu.go
 msgid "Quick menu not available"
 msgstr "Быстрое меню недоступно."
 
@@ -2141,47 +2256,47 @@ msgstr "Быстрое меню недоступно."
 msgid "Quit Ninjam"
 msgstr "Выйти из Ninjam"
 
-#: internal/emoji/catalog.go:174
+#: screenreader-common/emoji/catalog.go
 msgid "Raccoon"
 msgstr "Морда енота"
 
-#: internal/emoji/catalog.go:429
+#: screenreader-common/emoji/catalog.go
 msgid "Radio"
 msgstr "Радио"
 
-#: internal/emoji/catalog.go:385
+#: screenreader-common/emoji/catalog.go
 msgid "Railway Car"
 msgstr "Вагон"
 
-#: internal/emoji/catalog.go:122
+#: screenreader-common/emoji/catalog.go
 msgid "Rainbow"
 msgstr "Радуга"
 
-#: internal/config/config.go:157
+#: internal/config/config.go:159
 msgid "Raise pitch for capital letters"
 msgstr "Повышать тон для заглавных букв"
 
-#: internal/emoji/catalog.go:93
+#: screenreader-common/emoji/catalog.go
 msgid "Raised Back Of Hand"
 msgstr "Поднятая рука"
 
-#: internal/emoji/catalog.go:94
+#: screenreader-common/emoji/catalog.go
 msgid "Raised Hand"
 msgstr "Поднятая ладонь"
 
-#: internal/emoji/catalog.go:62
+#: screenreader-common/emoji/catalog.go
 msgid "Raising hands"
 msgstr "Поднятые руки"
 
-#: internal/emoji/catalog.go:175
+#: screenreader-common/emoji/catalog.go
 msgid "Ram"
 msgstr "Баран"
 
-#: internal/emoji/catalog.go:176
+#: screenreader-common/emoji/catalog.go
 msgid "Rat"
 msgstr "Крыса"
 
-#: internal/config/config.go:132
+#: internal/config/config.go:140 screenreader-common/voiceprofiles/editor.go
 msgid "Rate"
 msgstr "Скорость"
 
@@ -2229,11 +2344,11 @@ msgstr "Прочитать динамическую область 8"
 msgid "Read live region 9"
 msgstr "Прочитать динамическую область 9"
 
-#: internal/config/config.go:164
+#: internal/config/config.go:166
 msgid "Read misspelled word"
 msgstr "Читать слово с ошибкой"
 
-#: internal/config/config.go:59
+#: internal/config/config.go:61
 msgid "Reading"
 msgstr "Чтение"
 
@@ -2257,7 +2372,11 @@ msgstr "Чтение сначала экрана до курсора."
 msgid "Remote {0}, channel {1}"
 msgstr "Удалённый пользователь {0}, канал {1}"
 
-#: internal/app/clipboard.go:264
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Remove Voice Profile"
+msgstr "Удалить голосовой профиль"
+
+#: internal/app/clipboard.go:272
 msgid "Remove marks"
 msgstr "Удалить метки."
 
@@ -2273,27 +2392,27 @@ msgstr "Переименовать канал"
 msgid "Repeat the most recent notification"
 msgstr "Повторить последнее уведомление"
 
-#: internal/config/config.go:168
+#: internal/config/config.go:170
 msgid "Repeated symbols"
 msgstr "Повторяющиеся символы"
 
-#: internal/config/config.go:169
+#: internal/config/config.go:171
 msgid "Repeated symbols minimum length"
 msgstr "Минимальное число повторяющихся символов"
 
-#: internal/emoji/catalog.go:177
+#: screenreader-common/emoji/catalog.go
 msgid "Rhinoceros"
 msgstr "Носорог"
 
-#: internal/emoji/catalog.go:473
+#: screenreader-common/emoji/catalog.go
 msgid "Ribbon"
 msgstr "Лента"
 
-#: internal/emoji/catalog.go:290
+#: screenreader-common/emoji/catalog.go
 msgid "Rice Ball"
 msgstr "Онигири"
 
-#: internal/emoji/catalog.go:291
+#: screenreader-common/emoji/catalog.go
 msgid "Rice Cracker"
 msgstr "Рисовый крекер"
 
@@ -2301,83 +2420,87 @@ msgstr "Рисовый крекер"
 msgid "Ring"
 msgstr "Кольцо"
 
-#: internal/emoji/catalog.go:292
+#: screenreader-common/emoji/catalog.go
 msgid "Roasted Sweet Potato"
 msgstr "Печеный сладкий картофель"
 
-#: internal/emoji/catalog.go:95
+#: screenreader-common/emoji/catalog.go
 msgid "Robot"
 msgstr "Робот"
 
-#: internal/emoji/catalog.go:490
+#: screenreader-common/emoji/catalog.go
 msgid "Rock on"
 msgstr "Рокерский жест"
 
-#: internal/emoji/catalog.go:370
+#: screenreader-common/emoji/catalog.go
 msgid "Rocket"
 msgstr "Ракета"
 
-#: internal/app/application_overrides.go:351
+#: internal/app/application_overrides.go:359
 msgid "Rogue"
 msgstr "Rogue"
 
-#: internal/emoji/catalog.go:354
+#: screenreader-common/emoji/catalog.go
 msgid "Roller Skate"
 msgstr "Роликовые коньки"
 
-#: internal/emoji/catalog.go:43
+#: screenreader-common/emoji/catalog.go
 msgid "Rolling laughing"
 msgstr "Катается от смеха"
 
-#: internal/emoji/catalog.go:123
+#: screenreader-common/emoji/catalog.go
 msgid "Rose"
 msgstr "Роза"
 
-#: internal/emoji/catalog.go:209
+#: screenreader-common/emoji/catalog.go
 msgid "Rosette"
 msgstr "Розетка"
 
-#: internal/emoji/catalog.go:330
+#: screenreader-common/emoji/catalog.go
 msgid "Rugby football"
 msgstr "Регби"
 
-#: internal/emoji/catalog.go:355
+#: screenreader-common/emoji/catalog.go
 msgid "Running Shirt"
 msgstr "Футболка для бега"
 
-#: internal/emoji/catalog.go:530
+#: screenreader-common/emoji/catalog.go
 msgid "Russia"
 msgstr "Россия"
 
-#: internal/emoji/catalog.go:44
+#: screenreader-common/emoji/catalog.go
 msgid "Sad"
 msgstr "Грусть"
 
-#: internal/emoji/catalog.go:442
+#: screenreader-common/emoji/catalog.go
 msgid "Safety Vest"
 msgstr "Спасательный жилет"
 
-#: internal/emoji/catalog.go:386
+#: screenreader-common/emoji/catalog.go
 msgid "Sailboat"
 msgstr "Парусник"
 
-#: internal/emoji/catalog.go:314
+#: screenreader-common/emoji/catalog.go
 msgid "Sake"
 msgstr "Бутылка саке"
 
-#: internal/emoji/catalog.go:293
+#: screenreader-common/emoji/catalog.go
 msgid "Salt"
 msgstr "Солонка"
 
-#: internal/emoji/catalog.go:59
+#: screenreader-common/emoji/catalog.go
 msgid "Saluting face"
 msgstr "Отдающее честь лицо"
 
-#: internal/emoji/catalog.go:461
+#: screenreader-common/emoji/catalog.go
 msgid "Santa"
 msgstr "Дед Мороз"
 
-#: internal/app/runtime_settings.go:186 internal/app/runtime_settings.go:203
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Save Voice Profile"
+msgstr "Сохранить голосовой профиль"
+
+#: internal/app/runtime_settings.go:187 internal/app/runtime_settings.go:204
 msgid "Save unavailable."
 msgstr "Сохранение недоступно."
 
@@ -2385,35 +2508,35 @@ msgstr "Сохранение недоступно."
 msgid "Saves your current Fenrir settings so they are the default."
 msgstr "Сохранить текущие настройки fenrir как настройки по умолчанию."
 
-#: internal/emoji/catalog.go:45
+#: screenreader-common/emoji/catalog.go
 msgid "Savoring food"
 msgstr "Наслаждение едой"
 
-#: internal/emoji/catalog.go:430
+#: screenreader-common/emoji/catalog.go
 msgid "Saxophone"
 msgstr "Саксофон"
 
-#: internal/config/config.go:159
+#: internal/config/config.go:161
 msgid "Say “cap” before capital letters"
 msgstr "Говорить «большая» перед заглавными буквами"
 
-#: internal/config/config.go:165
+#: internal/config/config.go:167
 msgid "Say “misspelled”"
 msgstr "Говорить «ошибка»"
 
-#: internal/emoji/catalog.go:445
+#: screenreader-common/emoji/catalog.go
 msgid "Scarf"
 msgstr "Шарф"
 
-#: internal/emoji/catalog.go:204
+#: screenreader-common/emoji/catalog.go
 msgid "Scorpion"
 msgstr "Скорпион"
 
-#: internal/emoji/catalog.go:46
+#: screenreader-common/emoji/catalog.go
 msgid "Screaming"
 msgstr "Крик"
 
-#: internal/app/commands.go:156 internal/app/scripts.go
+#: internal/app/commands.go:159 internal/app/scripts.go
 msgid "Script failed"
 msgstr "Ошибка сценария"
 
@@ -2437,15 +2560,15 @@ msgstr "Исходник скрипта неправильный файл"
 msgid "Scroll"
 msgstr "Свиток"
 
-#: internal/interaction/grid.go:82
+#: screenreader-common/internalui
 msgid "Search cleared"
 msgstr "Поиск очищен"
 
-#: internal/interaction/grid.go:84
+#: screenreader-common/internalui
 msgid "Search {0}"
 msgstr "Поиск {0}"
 
-#: internal/emoji/catalog.go:214
+#: screenreader-common/emoji/catalog.go
 msgid "Seedling"
 msgstr "Росток"
 
@@ -2453,19 +2576,27 @@ msgstr "Росток"
 msgid "Select a temporary application override"
 msgstr "Выбрать временные настройки приложения"
 
-#: internal/config/config.go:127
+#: internal/config/config.go:129
 msgid "Select sound theme"
 msgstr "Выбрать звуковую тему"
+
+#: screenreader-common/internalui
+msgid "Selected all"
+msgstr "Выделено всё"
 
 #: internal/applicationoverrides/ninjam/ninjam.go:159
 msgid "Selected channel or control"
 msgstr "Выбранный канал или элемент управления"
 
-#: internal/config/config.go:134
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Serial device"
+msgstr "Последовательное устройство"
+
+#: internal/config/config.go:135
 msgid "Serial port"
 msgstr "Последовательный порт"
 
-#: internal/emoji/catalog.go:178
+#: screenreader-common/emoji/catalog.go
 msgid "Service Dog"
 msgstr "Служебная собака"
 
@@ -2478,11 +2609,11 @@ msgid "Set window begin and end marks"
 msgstr "Установка начала и конца окна"
 
 #: internal/app/application_overrides.go:183
-#: internal/app/application_overrides.go:348 internal/app/commands.go:84
+#: internal/app/application_overrides.go:356 internal/app/commands.go:85
 msgid "Settings are busy"
 msgstr "Настройки заняты"
 
-#: internal/app/runtime_settings.go:142
+#: internal/app/runtime_settings.go:143
 msgid ""
 "Settings saved, but key changes could not be applied: {0}. Previous keys "
 "remain active."
@@ -2490,187 +2621,187 @@ msgstr ""
 "Настройки сохранены, но изменения клавиш не удалось применить: {0}. Прежние "
 "клавиши остаются активными."
 
-#: internal/app/quick_settings.go:298
+#: internal/app/quick_settings.go:355
 msgid "Settings saved."
 msgstr "Настройки сохранены"
 
-#: internal/emoji/catalog.go:300
+#: screenreader-common/emoji/catalog.go
 msgid "Shallow Pan Of Food"
 msgstr "Рагу в сковороде"
 
-#: internal/emoji/catalog.go:462
+#: screenreader-common/emoji/catalog.go
 msgid "Shamrock"
 msgstr "Трилистник"
 
-#: internal/emoji/catalog.go:136
+#: screenreader-common/emoji/catalog.go
 msgid "Shark"
 msgstr "Акула"
 
-#: internal/emoji/catalog.go:303
+#: screenreader-common/emoji/catalog.go
 msgid "Shaved Ice"
 msgstr "Мороженое в креманке"
 
-#: internal/emoji/catalog.go:218
+#: screenreader-common/emoji/catalog.go
 msgid "Sheaf Of Rice"
 msgstr "Колос"
 
-#: internal/emoji/catalog.go:387
+#: screenreader-common/emoji/catalog.go
 msgid "Ship"
 msgstr "Корабль"
 
-#: internal/emoji/catalog.go:431
+#: screenreader-common/emoji/catalog.go
 msgid "Shopping Bags"
 msgstr "Пакеты"
 
-#: internal/emoji/catalog.go:432
+#: screenreader-common/emoji/catalog.go
 msgid "Shopping Cart"
 msgstr "Тележка для покупок"
 
-#: internal/emoji/catalog.go:338
+#: screenreader-common/emoji/catalog.go
 msgid "Skateboard"
 msgstr "Скейтборд"
 
-#: internal/emoji/catalog.go:356
+#: screenreader-common/emoji/catalog.go
 msgid "Skier"
 msgstr "Горные лыжи"
 
-#: internal/emoji/catalog.go:357
+#: screenreader-common/emoji/catalog.go
 msgid "Skis"
 msgstr "Лыжи"
 
-#: internal/emoji/catalog.go:463
+#: screenreader-common/emoji/catalog.go
 msgid "Skull"
 msgstr "Череп"
 
-#: internal/emoji/catalog.go:491
+#: screenreader-common/emoji/catalog.go
 msgid "Skull crossbones"
 msgstr "Череп с костями"
 
-#: internal/emoji/catalog.go:179
+#: screenreader-common/emoji/catalog.go
 msgid "Skunk"
 msgstr "Скунс"
 
-#: internal/emoji/catalog.go:339
+#: screenreader-common/emoji/catalog.go
 msgid "Sled"
 msgstr "Сани"
 
-#: internal/emoji/catalog.go:96
+#: screenreader-common/emoji/catalog.go
 msgid "Slightly Smiling Face"
 msgstr "Слегка улыбается"
 
-#: internal/emoji/catalog.go:180
+#: screenreader-common/emoji/catalog.go
 msgid "Sloth"
 msgstr "Ленивец"
 
-#: internal/emoji/catalog.go:388
+#: screenreader-common/emoji/catalog.go
 msgid "Small Airplane"
 msgstr "Маленькии самолет"
 
-#: internal/emoji/catalog.go:47
+#: screenreader-common/emoji/catalog.go
 msgid "Smiling"
 msgstr "Улыбка"
 
-#: internal/emoji/catalog.go:97
+#: screenreader-common/emoji/catalog.go
 msgid "Smiling Face With Halo"
 msgstr "С нимбом"
 
-#: internal/emoji/catalog.go:56
+#: screenreader-common/emoji/catalog.go
 msgid "Smiling face with tear"
 msgstr "Улыбающееся лицо со слезой"
 
-#: internal/emoji/catalog.go:48
+#: screenreader-common/emoji/catalog.go
 msgid "Smirking"
 msgstr "Ухмылка"
 
-#: internal/emoji/catalog.go:199
+#: screenreader-common/emoji/catalog.go
 msgid "Snail"
 msgstr "Улитка"
 
-#: internal/emoji/catalog.go:131
+#: screenreader-common/emoji/catalog.go
 msgid "Snake"
 msgstr "Змея"
 
-#: internal/emoji/catalog.go:358
+#: screenreader-common/emoji/catalog.go
 msgid "Snow Capped Mountain"
 msgstr "Гора со снежнои шапкои"
 
-#: internal/emoji/catalog.go:359
+#: screenreader-common/emoji/catalog.go
 msgid "Snowboarder"
 msgstr "Сноубордист"
 
-#: internal/emoji/catalog.go:234
+#: screenreader-common/emoji/catalog.go
 msgid "Snowflake"
 msgstr "Снежинка"
 
-#: internal/emoji/catalog.go:464
+#: screenreader-common/emoji/catalog.go
 msgid "Snowman"
 msgstr "Снеговик"
 
-#: internal/emoji/catalog.go:323
+#: screenreader-common/emoji/catalog.go
 msgid "Soccer ball"
 msgstr "Футбольный мяч"
 
-#: internal/emoji/catalog.go:448
+#: screenreader-common/emoji/catalog.go
 msgid "Socks"
 msgstr "Носки"
 
-#: internal/config/config.go:101
+#: internal/config/config.go:103
 msgid "Sound"
 msgstr "Звук"
 
-#: internal/config/config.go:124
+#: internal/config/config.go:126
 msgid "Sound enabled"
 msgstr "Звук включён"
 
-#: internal/emoji/catalog.go:531
+#: screenreader-common/emoji/catalog.go
 msgid "South Africa"
 msgstr "Южная Африка"
 
-#: internal/emoji/catalog.go:532
+#: screenreader-common/emoji/catalog.go
 msgid "South Korea"
 msgstr "Южная Корея"
 
-#: internal/emoji/catalog.go:294
+#: screenreader-common/emoji/catalog.go
 msgid "Spaghetti"
 msgstr "Спагетти"
 
-#: internal/emoji/catalog.go:533
+#: screenreader-common/emoji/catalog.go
 msgid "Spain"
 msgstr "Испания"
 
-#: internal/emoji/catalog.go:492
+#: screenreader-common/emoji/catalog.go
 msgid "Sparkles"
 msgstr "Искры"
 
-#: internal/config/config.go:100
+#: internal/config/config.go:102
 msgid "Speech"
 msgstr "Речь"
 
-#: internal/speech/drivers.go:47
+#: internal/speech/drivers.go:50
 msgid "Speech Dispatcher"
 msgstr "Speech Dispatcher"
 
-#: internal/config/config.go:136
+#: internal/config/config.go:137
 msgid "Speech Dispatcher module"
 msgstr "Модуль Speech Dispatcher"
 
-#: internal/config/config.go:131
+#: internal/config/config.go:133
 msgid "Speech enabled"
 msgstr "Речь включена"
 
-#: internal/config/config.go:137
+#: internal/config/config.go:138
 msgid "Speech language"
 msgstr "Язык речи"
 
-#: internal/app/screen_updates.go:80
+#: internal/app/screen_updates.go:81
 msgid "Speech restored"
 msgstr "Речь восстановлена"
 
-#: internal/config/config.go:138
+#: internal/config/config.go:139
 msgid "Speech voice"
 msgstr "Голос синтезатора"
 
-#: internal/emoji/catalog.go:389
+#: screenreader-common/emoji/catalog.go
 msgid "Speedboat"
 msgstr "Катер"
 
@@ -2690,15 +2821,15 @@ msgstr "Меню проверки правописания"
 msgid "Spells the current word"
 msgstr "Произносит текущее слово по буквам"
 
-#: internal/emoji/catalog.go:465
+#: screenreader-common/emoji/catalog.go
 msgid "Spider"
 msgstr "Паук"
 
-#: internal/emoji/catalog.go:360
+#: screenreader-common/emoji/catalog.go
 msgid "Sports Medal"
 msgstr "Спортивная медаль"
 
-#: internal/emoji/catalog.go:134
+#: screenreader-common/emoji/catalog.go
 msgid "Spouting whale"
 msgstr "Кит с фонтаном"
 
@@ -2706,19 +2837,19 @@ msgstr "Кит с фонтаном"
 msgid "Stairs"
 msgstr "Лестница"
 
-#: internal/emoji/catalog.go:493
+#: screenreader-common/emoji/catalog.go
 msgid "Star"
 msgstr "Звезда"
 
-#: internal/emoji/catalog.go:49
+#: screenreader-common/emoji/catalog.go
 msgid "Star-struck"
 msgstr "Лицо со звёздами"
 
-#: internal/app/screen_updates.go:39
+#: internal/app/screen_updates.go:40
 msgid "Start Fenrir"
 msgstr "fenrir запущен"
 
-#: internal/emoji/catalog.go:390
+#: screenreader-common/emoji/catalog.go
 msgid "Station"
 msgstr "Железнодорожный вокзал"
 
@@ -2726,11 +2857,11 @@ msgstr "Железнодорожный вокзал"
 msgid "Status"
 msgstr "Состояние"
 
-#: internal/emoji/catalog.go:295
+#: screenreader-common/emoji/catalog.go
 msgid "Steaming Bowl"
 msgstr "Лапша"
 
-#: internal/emoji/catalog.go:248
+#: screenreader-common/emoji/catalog.go
 msgid "Strawberry"
 msgstr "Клубника"
 
@@ -2742,19 +2873,19 @@ msgstr "Сила"
 msgid "Suggestions"
 msgstr "Предложения"
 
-#: internal/emoji/catalog.go:124
+#: screenreader-common/emoji/catalog.go
 msgid "Sun"
 msgstr "Солнце"
 
-#: internal/emoji/catalog.go:229
+#: screenreader-common/emoji/catalog.go
 msgid "Sun With Face"
 msgstr "Солнце с лицом"
 
-#: internal/emoji/catalog.go:125
+#: screenreader-common/emoji/catalog.go
 msgid "Sunflower"
 msgstr "Подсолнух"
 
-#: internal/emoji/catalog.go:439
+#: screenreader-common/emoji/catalog.go
 msgid "Sunglasses"
 msgstr "Солнечные очки"
 
@@ -2762,11 +2893,11 @@ msgstr "Солнечные очки"
 msgid "Super"
 msgstr "Super"
 
-#: internal/emoji/catalog.go:98
+#: screenreader-common/emoji/catalog.go
 msgid "Superhero"
 msgstr "Супергерой"
 
-#: internal/emoji/catalog.go:99
+#: screenreader-common/emoji/catalog.go
 msgid "Supervillain"
 msgstr "Суперзлодей"
 
@@ -2774,95 +2905,107 @@ msgstr "Суперзлодей"
 msgid "Surroundings"
 msgstr "Окружение"
 
-#: internal/emoji/catalog.go:296
+#: screenreader-common/emoji/catalog.go
 msgid "Sushi"
 msgstr "Суши"
 
-#: internal/emoji/catalog.go:184
+#: screenreader-common/emoji/catalog.go
 msgid "Swan"
 msgstr "Лебедь"
 
-#: internal/emoji/catalog.go:534
+#: screenreader-common/emoji/catalog.go
 msgid "Sweden"
 msgstr "Швеция"
 
-#: internal/emoji/catalog.go:535
+#: screenreader-common/emoji/catalog.go
 msgid "Switzerland"
 msgstr "Швейцария"
 
-#: internal/emoji/catalog.go:494
+#: screenreader-common/emoji/catalog.go
 msgid "Sword"
 msgstr "Меч"
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Symbols"
 msgstr "Символы"
 
-#: internal/emoji/catalog.go:332
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Synthesizer"
+msgstr "Синтезатор"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Table tennis"
 msgstr "Настольный теннис"
 
-#: internal/emoji/catalog.go:249
+#: screenreader-common/emoji/catalog.go
 msgid "Taco"
 msgstr "Тако"
 
-#: internal/emoji/catalog.go:297
+#: screenreader-common/emoji/catalog.go
 msgid "Takeout Box"
 msgstr "Коробка для еды на вынос"
 
-#: internal/emoji/catalog.go:251
+#: screenreader-common/emoji/catalog.go
 msgid "Tangerine"
 msgstr "Мандарин"
 
-#: internal/emoji/catalog.go:365
+#: screenreader-common/emoji/catalog.go
 msgid "Taxi"
 msgstr "Такси"
 
-#: internal/emoji/catalog.go:52
+#: screenreader-common/emoji/catalog.go
 msgid "Technologist"
 msgstr "Специалист по ИТ"
 
-#: internal/emoji/catalog.go:433
+#: screenreader-common/emoji/catalog.go
 msgid "Telephone"
 msgstr "Телефон"
 
-#: internal/emoji/catalog.go:434
+#: screenreader-common/emoji/catalog.go
 msgid "Television"
 msgstr "Телевизор"
 
-#: internal/emoji/catalog.go:327
+#: screenreader-common/emoji/catalog.go
 msgid "Tennis ball"
 msgstr "Теннисный мяч"
 
-#: internal/preferences/settings.go:86
+#: internal/preferences/settings.go:87
 msgid "Test synthesizer"
 msgstr "Проверить синтезатор"
 
-#: internal/app/fenrir_menu.go:168
+#: internal/app/fenrir_menu.go:230
 msgid "Testing voice"
 msgstr "Проверка голоса"
 
-#: internal/emoji/catalog.go:54
+#: screenreader-common/internalui
+msgid "Text limit reached"
+msgstr "Достигнут предел длины текста"
+
+#: internal/app/quick_settings.go:204
+msgid "The selected setting is no longer available"
+msgstr "Выбранный параметр больше недоступен"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Thinking face"
 msgstr "Задумчивое лицо"
 
-#: internal/emoji/catalog.go:65
+#: screenreader-common/emoji/catalog.go
 msgid "Thumbs down"
 msgstr "Палец вниз"
 
-#: internal/emoji/catalog.go:50
+#: screenreader-common/emoji/catalog.go
 msgid "Thumbs up"
 msgstr "Большой палец вверх"
 
-#: internal/emoji/catalog.go:181
+#: screenreader-common/emoji/catalog.go
 msgid "Tiger Face"
 msgstr "Морда тигра"
 
-#: internal/config/config.go:103
+#: internal/config/config.go:105
 msgid "Time and date"
 msgstr "Время и дата"
 
-#: internal/config/config.go:107
+#: internal/config/config.go:109
 msgid "Time format"
 msgstr "Формат времени"
 
@@ -2870,11 +3013,11 @@ msgstr "Формат времени"
 msgid "Toggle progress bar monitoring with ascending tones"
 msgstr "Переключить отслеживание хода выполнения с повышающимися тонами"
 
-#: internal/emoji/catalog.go:262
+#: screenreader-common/emoji/catalog.go
 msgid "Tomato"
 msgstr "Помидор"
 
-#: internal/emoji/catalog.go:112
+#: screenreader-common/emoji/catalog.go
 msgid "Tooth"
 msgstr "Зуб"
 
@@ -2882,19 +3025,19 @@ msgstr "Зуб"
 msgid "Top"
 msgstr "Начало"
 
-#: internal/emoji/catalog.go:231
+#: screenreader-common/emoji/catalog.go
 msgid "Tornado"
 msgstr "Торнадо"
 
-#: internal/config/config.go:154
+#: internal/config/config.go:156
 msgid "Tracking mode"
 msgstr "Режим отслеживания"
 
-#: internal/emoji/catalog.go:391
+#: screenreader-common/emoji/catalog.go
 msgid "Tractor"
 msgstr "Трактор"
 
-#: internal/emoji/catalog.go:392
+#: screenreader-common/emoji/catalog.go
 msgid "Train"
 msgstr "Поезд"
 
@@ -2902,43 +3045,43 @@ msgstr "Поезд"
 msgid "Trap"
 msgstr "Ловушка"
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Travel"
 msgstr "Путешествия"
 
-#: internal/emoji/catalog.go:126
+#: screenreader-common/emoji/catalog.go
 msgid "Tree"
 msgstr "Дерево"
 
-#: internal/emoji/catalog.go:393
+#: screenreader-common/emoji/catalog.go
 msgid "Trolleybus"
 msgstr "Троллейбус"
 
-#: internal/emoji/catalog.go:340
+#: screenreader-common/emoji/catalog.go
 msgid "Trophy"
 msgstr "Трофей"
 
-#: internal/emoji/catalog.go:317
+#: screenreader-common/emoji/catalog.go
 msgid "Tropical Drink"
 msgstr "Тропический коктейль"
 
-#: internal/emoji/catalog.go:135
+#: screenreader-common/emoji/catalog.go
 msgid "Tropical fish"
 msgstr "Тропическая рыба"
 
-#: internal/emoji/catalog.go:435
+#: screenreader-common/emoji/catalog.go
 msgid "Trumpet"
 msgstr "Труба"
 
-#: internal/emoji/catalog.go:213
+#: screenreader-common/emoji/catalog.go
 msgid "Tulip"
 msgstr "Тюльпан"
 
-#: internal/emoji/catalog.go:319
+#: screenreader-common/emoji/catalog.go
 msgid "Tumbler Glass"
 msgstr "Стакан с виски"
 
-#: internal/emoji/catalog.go:466 internal/emoji/catalog.go:536
+#: screenreader-common/emoji/catalog.go
 msgid "Turkey"
 msgstr "Индейка"
 
@@ -2946,15 +3089,15 @@ msgstr "Индейка"
 msgid "Turn off window mode"
 msgstr "Выключить оконный режим"
 
-#: internal/emoji/catalog.go:130
+#: screenreader-common/emoji/catalog.go
 msgid "Turtle"
 msgstr "Черепаха"
 
-#: internal/emoji/catalog.go:537
+#: screenreader-common/emoji/catalog.go
 msgid "Ukraine"
 msgstr "Украина"
 
-#: internal/emoji/catalog.go:233
+#: screenreader-common/emoji/catalog.go
 msgid "Umbrella With Rain Drops"
 msgstr "Зонт под дождем"
 
@@ -2975,15 +3118,15 @@ msgstr "Действия без сочетаний клавиш"
 msgid "Undo"
 msgstr "Отменить"
 
-#: internal/emoji/catalog.go:182
+#: screenreader-common/emoji/catalog.go
 msgid "Unicorn"
 msgstr "Единорог"
 
-#: internal/emoji/catalog.go:538
+#: screenreader-common/emoji/catalog.go
 msgid "United Kingdom"
 msgstr "Великобритания"
 
-#: internal/emoji/catalog.go:539
+#: screenreader-common/emoji/catalog.go
 msgid "United States"
 msgstr "Соединённые Штаты"
 
@@ -2991,23 +3134,27 @@ msgstr "Соединённые Штаты"
 msgid "Unseen"
 msgstr "Не видно"
 
-#: internal/emoji/catalog.go:100
+#: screenreader-common/emoji/catalog.go
 msgid "Upside Down Face"
 msgstr "Вверх тормашками"
 
-#: internal/emoji/catalog.go:101
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Use Voice Profile"
+msgstr "Использовать голосовой профиль"
+
+#: screenreader-common/emoji/catalog.go
 msgid "Vampire"
 msgstr "Вампир"
 
-#: internal/emoji/catalog.go:436
+#: screenreader-common/emoji/catalog.go
 msgid "Video Camera"
 msgstr "Видеокамера"
 
-#: internal/emoji/catalog.go:341
+#: screenreader-common/emoji/catalog.go
 msgid "Video game"
 msgstr "Видеоигра"
 
-#: internal/emoji/catalog.go:437
+#: screenreader-common/emoji/catalog.go
 msgid "Violin"
 msgstr "Скрипка"
 
@@ -3019,7 +3166,31 @@ msgstr "Видимые монстры"
 msgid "Visible objects and landmarks"
 msgstr "Видимые предметы и ориентиры"
 
-#: internal/app/quick_settings.go:191 internal/app/synthesizer_preview.go:60
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Voice"
+msgstr "Голос"
+
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Voice Profile"
+msgstr "Голосовой профиль"
+
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Voice Profile Name"
+msgstr "Имя голосового профиля"
+
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Voice Profiles"
+msgstr "Голосовые профили"
+
+#: internal/app/quick_settings.go:199
+msgid "Voice profile"
+msgstr "Голосовой профиль"
+
+#: internal/app/quick_settings.go:225 internal/app/quick_settings.go:232
+msgid "Voice profile was not changed"
+msgstr "Голосовой профиль не изменён"
+
+#: internal/app/quick_settings.go:276 internal/app/synthesizer_preview.go:60
 msgid "Voice test failed"
 msgstr "Не удалось проверить голос"
 
@@ -3028,11 +3199,12 @@ msgid "Voice test: The quick brown fox jumps over the lazy dog."
 msgstr ""
 "Проверка голоса: Быстрая бурая лиса перепрыгивает через ленивую собаку."
 
-#: internal/emoji/catalog.go:328
+#: screenreader-common/emoji/catalog.go
 msgid "Volleyball"
 msgstr "Волейбол"
 
-#: internal/config/config.go:125 internal/config/config.go:140
+#: internal/config/config.go:127 internal/config/config.go:142
+#: screenreader-common/voiceprofiles/editor.go
 msgid "Volume"
 msgstr "Громкость"
 
@@ -3040,7 +3212,7 @@ msgstr "Громкость"
 msgid "Volume and pan {0}"
 msgstr "Громкость и панорама {0}"
 
-#: internal/emoji/catalog.go:102
+#: screenreader-common/emoji/catalog.go
 msgid "Vulcan Salute"
 msgstr "Вулканский салют"
 
@@ -3048,7 +3220,7 @@ msgstr "Вулканский салют"
 msgid "WTF?"
 msgstr "Какого чёрта?"
 
-#: internal/emoji/catalog.go:299
+#: screenreader-common/emoji/catalog.go
 msgid "Waffle"
 msgstr "Вафля"
 
@@ -3072,27 +3244,27 @@ msgstr ""
 "Предупреждение: полный захват клавиатуры недоступен. Неназначенные клавиши "
 "могут передаваться активному приложению."
 
-#: internal/emoji/catalog.go:396
+#: screenreader-common/emoji/catalog.go
 msgid "Watch"
 msgstr "Часы"
 
-#: internal/emoji/catalog.go:183
+#: screenreader-common/emoji/catalog.go
 msgid "Water Buffalo"
 msgstr "Буйвол"
 
-#: internal/emoji/catalog.go:237
+#: screenreader-common/emoji/catalog.go
 msgid "Water Wave"
 msgstr "Волна"
 
-#: internal/emoji/catalog.go:254
+#: screenreader-common/emoji/catalog.go
 msgid "Watermelon"
 msgstr "Арбуз"
 
-#: internal/emoji/catalog.go:103
+#: screenreader-common/emoji/catalog.go
 msgid "Waving Hand"
 msgstr "Машет рукой"
 
-#: internal/emoji/catalog.go:227
+#: screenreader-common/emoji/catalog.go
 msgid "Waxing Gibbous Moon"
 msgstr "Прибывающая луна"
 
@@ -3100,27 +3272,27 @@ msgstr "Прибывающая луна"
 msgid "Weapon"
 msgstr "Оружие"
 
-#: internal/emoji/catalog.go:467
+#: screenreader-common/emoji/catalog.go
 msgid "Web"
 msgstr "Паутина"
 
-#: internal/emoji/catalog.go:196
+#: screenreader-common/emoji/catalog.go
 msgid "Whale"
 msgstr "Кит"
 
-#: internal/emoji/catalog.go:208
+#: screenreader-common/emoji/catalog.go
 msgid "White Flower"
 msgstr "Белый цветок"
 
-#: internal/emoji/catalog.go:504
+#: screenreader-common/emoji/catalog.go
 msgid "White heart"
 msgstr "Белое сердце"
 
-#: internal/emoji/catalog.go:210
+#: screenreader-common/emoji/catalog.go
 msgid "Wilted Flower"
 msgstr "Увядший цветок"
 
-#: internal/emoji/catalog.go:232
+#: screenreader-common/emoji/catalog.go
 msgid "Wind Face"
 msgstr "Дует ветер"
 
@@ -3132,19 +3304,19 @@ msgstr "Оконный режим выключен для терминала {0}
 msgid "Window Mode on for terminal {0}"
 msgstr "Оконный режим включён для терминала {0}"
 
-#: internal/emoji/catalog.go:315
+#: screenreader-common/emoji/catalog.go
 msgid "Wine Glass"
 msgstr "Бокал вина"
 
-#: internal/emoji/catalog.go:51
+#: screenreader-common/emoji/catalog.go
 msgid "Winking"
 msgstr "Подмигивание"
 
-#: internal/emoji/catalog.go:468
+#: screenreader-common/emoji/catalog.go
 msgid "Witch"
 msgstr "Ведьма"
 
-#: internal/emoji/catalog.go:127
+#: screenreader-common/emoji/catalog.go
 msgid "Wolf"
 msgstr "Волк"
 
@@ -3152,27 +3324,27 @@ msgstr "Волк"
 msgid "Word"
 msgstr "Слово"
 
-#: internal/config/config.go:148
+#: internal/config/config.go:150
 msgid "Word echo"
 msgstr "Эхо слов"
 
-#: internal/emoji/catalog.go:58
+#: screenreader-common/emoji/catalog.go
 msgid "Yawning face"
 msgstr "Зевающее лицо"
 
-#: internal/emoji/catalog.go:498
+#: screenreader-common/emoji/catalog.go
 msgid "Yellow heart"
 msgstr "Жёлтое сердце"
 
-#: internal/emoji/catalog.go:104
+#: screenreader-common/emoji/catalog.go
 msgid "Zany Face"
 msgstr "Сумасшедшее лицо"
 
-#: internal/emoji/catalog.go:139
+#: screenreader-common/emoji/catalog.go
 msgid "Zebra"
 msgstr "Зебра"
 
-#: internal/emoji/catalog.go:105
+#: screenreader-common/emoji/catalog.go
 msgid "Zombie"
 msgstr "Зомби"
 
@@ -3258,7 +3430,7 @@ msgstr "широкая улыбка"
 msgid "black"
 msgstr "черный"
 
-#: internal/app/clipboard.go:281 internal/presentation/text.go:35
+#: internal/app/clipboard.go:289 internal/presentation/text.go:35
 #: internal/reader/regions.go:191 internal/review/line_start.go:31
 #: internal/review/screen_range.go:39 internal/review/spelling.go:44
 #: internal/review/table.go:119 internal/review/table.go:202
@@ -3290,7 +3462,7 @@ msgstr "коричневый/желтый"
 msgid "bugged"
 msgstr "досада"
 
-#: internal/app/clipboard.go:93 internal/app/review_spelling.go:27
+#: internal/app/clipboard.go:101 internal/app/review_spelling.go:27
 msgid "cap"
 msgstr "большая"
 
@@ -3307,7 +3479,7 @@ msgstr "центр"
 msgid "character {0}"
 msgstr "символ {0}"
 
-#: internal/interaction/presentation.go
+#: screenreader-common/internalui screenreader-common/quicksettings/menu.go
 msgid "checked"
 msgstr "отмечено"
 
@@ -3315,15 +3487,15 @@ msgstr "отмечено"
 msgid "clears the currently selected clipboard"
 msgstr "Очищает текущий выбранный буфер обмена."
 
-#: internal/app/clipboard.go:299
+#: internal/app/clipboard.go:307
 msgid "clipboard cleared"
 msgstr "Буфер обмена очищен."
 
-#: internal/app/clipboard.go:302 internal/app/clipboard.go:337
+#: internal/app/clipboard.go:310 internal/app/clipboard.go:345
 msgid "clipboard empty"
 msgstr "Буфер обмена пустой."
 
-#: internal/app/clipboard.go:395
+#: internal/app/clipboard.go:403
 msgid "clipboard exported to file"
 msgstr "Буфер обмена экспортирован в файл."
 
@@ -3390,11 +3562,11 @@ msgstr "тёмно-серый"
 msgid "dash"
 msgstr "дефис"
 
-#: internal/app/quick_settings.go:185 internal/app/quick_settings.go:234
 #: internal/config/definitions.go:243 internal/preferences/discovery.go:45
 #: internal/preferences/discovery.go:55 internal/preferences/discovery.go:81
 #: internal/presentation/attributes.go:18
 #: internal/presentation/attributes.go:44
+#: screenreader-common/quicksettings/menu.go
 msgid "default"
 msgstr "По умолчанию"
 
@@ -3473,11 +3645,11 @@ msgstr "Выход из режима просмотра."
 msgid "export the current fenrir clipboard to a file"
 msgstr "Экспортировать текущий буфер обмена Fenrir в файл."
 
-#: internal/app/clipboard.go:391
+#: internal/app/clipboard.go:399
 msgid "exported to the X session."
 msgstr "экспортировано в сеанс X."
 
-#: internal/app/clipboard.go:372
+#: internal/app/clipboard.go:380
 msgid "failed to export to X clipboard. No available display found."
 msgstr "не удалось экспортировать в буфер X. Доступный дисплей не найден."
 
@@ -3780,7 +3952,7 @@ msgstr "передача выключена"
 msgid "number"
 msgstr "номер"
 
-#: internal/app/clipboard.go:344 internal/app/clipboard.go:399
+#: internal/app/clipboard.go:352 internal/app/clipboard.go:407
 msgid "paste clipboard"
 msgstr "вставить буфер обмена"
 
@@ -3797,7 +3969,7 @@ msgstr "процент"
 msgid "places marks to select text to copy to the clipboard"
 msgstr "Ставит метки для выбора текста для копирования в буфер обмена."
 
-#: internal/app/clipboard.go:271
+#: internal/app/clipboard.go:279
 msgid "please set begin and endmark"
 msgstr "Пожалуйста, установите начало и конец."
 
@@ -3899,10 +4071,6 @@ msgstr "Экран пустой."
 msgid "screen {0}"
 msgstr "Экран {0}"
 
-#: internal/interaction/entry.go:31
-msgid "selected"
-msgstr "выделено"
-
 #: internal/command/descriptions.go:109
 msgid "selects the first clipboard"
 msgstr "Выбирает первый буфер обмена."
@@ -3987,31 +4155,31 @@ msgstr "речь"
 msgid "speech and beeps"
 msgstr "речь и звуковые сигналы"
 
-#: internal/app/commands.go:64 internal/app/feedback.go:45
+#: internal/app/commands.go:65 internal/app/feedback.go:45
 msgid "speech enabled"
 msgstr "Речь включена"
 
-#: internal/config/config.go:137
+#: internal/config/config.go:138
 msgid "speech language"
 msgstr "язык речи"
 
-#: internal/config/config.go:139
+#: internal/config/config.go:141
 msgid "speech pitch"
 msgstr "высота голоса"
 
-#: internal/config/config.go:132
+#: internal/config/config.go:140
 msgid "speech rate"
 msgstr "скорость речи"
 
-#: internal/app/commands.go:142
+#: internal/app/commands.go:143
 msgid "speech temporary disabled"
 msgstr "Речь временно отключена"
 
-#: internal/config/config.go:138
+#: internal/config/config.go:139
 msgid "speech voice"
 msgstr "голос синтезатора"
 
-#: internal/config/config.go:140
+#: internal/config/config.go:142
 msgid "speech volume"
 msgstr "громкость речи"
 
@@ -4065,7 +4233,7 @@ msgstr "высунутый язык"
 msgid "transmitting"
 msgstr "передача включена"
 
-#: internal/interaction/presentation.go:62
+#: screenreader-common/internalui
 msgid "unavailable"
 msgstr "недоступно"
 
@@ -4074,7 +4242,7 @@ msgstr "недоступно"
 msgid "unbound"
 msgstr "не назначено"
 
-#: internal/interaction/presentation.go
+#: screenreader-common/internalui screenreader-common/quicksettings/menu.go
 msgid "unchecked"
 msgstr "не отмечено"
 
@@ -4102,41 +4270,53 @@ msgstr "подмигивание"
 msgid "{0} added to dictionary"
 msgstr "{0} добавлено в словарь"
 
-#: internal/app/application_overrides.go:237
+#: internal/app/application_overrides.go:242
 msgid "{0} application override selected"
 msgstr "Выбраны настройки приложения {0}"
 
-#: internal/app/fenrir_menu.go:34
+#: internal/app/fenrir_menu.go:35
 msgid "{0} application settings"
 msgstr "Настройки приложения {0}"
 
-#: internal/app/fenrir_menu.go:34 internal/app/remote_persistence.go:131
+#: internal/app/fenrir_menu.go:35 internal/app/remote_persistence.go:131
 msgid "{0} application settings saved."
 msgstr "Настройки приложения {0} сохранены."
 
-#: internal/interaction/presentation.go:53
+#: screenreader-common/internalui
 msgid "{0} button"
 msgstr "{0}, кнопка"
 
-#: internal/app/internal_ui.go:123
+#: screenreader-common/internalui
+msgid "{0} characters"
+msgstr "Символов: {0}"
+
+#: internal/app/internal_ui.go:144
 msgid "{0} closed"
 msgstr "{0} закрыто"
 
-#: internal/interaction/presentation.go:51
+#: screenreader-common/internalui
 msgid "{0} combo box {1}"
 msgstr "{0}, поле со списком {1}"
 
-#: internal/interaction/presentation.go:45
+#: screenreader-common/internalui
 msgid "{0} entry {1}"
 msgstr "{0}, поле ввода {1}"
 
-#: internal/interaction/presentation.go:49
+#: screenreader-common/internalui
 msgid "{0} grid. {1}"
 msgstr "{0}, сетка. {1}"
 
 #: internal/app/spellcheck_menu.go:135
 msgid "{0} is already in dictionary"
 msgstr "{0} уже находится в словаре"
+
+#: screenreader-common/internalui
+msgid "{0} is required"
+msgstr "Поле «{0}» обязательно"
+
+#: screenreader-common/quicksettings/menu.go
+msgid "{0} not available"
+msgstr "{0} недоступно"
 
 #: internal/applicationoverrides/rogue/rogue.go:115
 msgid "{0} of {1}"
@@ -4154,7 +4334,7 @@ msgstr "{0} процентов вправо"
 msgid "{0} removed"
 msgstr "{0} удалено"
 
-#: internal/interaction/presentation.go:31
+#: screenreader-common/internalui
 msgid "{0} tab"
 msgstr "{0}, вкладка"
 
@@ -4162,25 +4342,49 @@ msgstr "{0}, вкладка"
 msgid "{0} {1}"
 msgstr "{0} {1}"
 
+#: screenreader-common/internalui
+msgid "{0}, button"
+msgstr "{0}, кнопка"
+
+#: screenreader-common/internalui
+msgid "{0}, edit: {1}"
+msgstr "{0}, поле ввода: {1}"
+
+#: screenreader-common/internalui
+msgid "{0}, password edit, {1}"
+msgstr "{0}, поле пароля, {1}"
+
+#: screenreader-common/internalui
+msgid "{0}, password edit: {1}"
+msgstr "{0}, поле пароля: {1}"
+
+#: screenreader-common/internalui
+msgid "{0}, selected"
+msgstr "{0}, выделено"
+
 #: internal/applicationoverrides/rogue/rogue.go:246
 msgid "{0}, {1}"
 msgstr "{0}, {1}"
 
-#: internal/interaction/grid.go:46
+#: screenreader-common/internalui
 msgid "{0}. row {1}, column {2}"
 msgstr "{0}. строка {1}, столбец {2}"
 
-#: internal/interaction/grid.go:44
+#: screenreader-common/internalui
 msgid "{0}. row {1}, column {2}. {3} of {4}"
 msgstr "{0}. строка {1}, столбец {2}. {3} из {4}"
 
-#: internal/interaction/grid.go:48
+#: screenreader-common/internalui
 msgid "{0}. {1} of {2}"
 msgstr "{0}. {1} из {2}"
 
 #: internal/applicationoverrides/override.go:30
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
+
+#: screenreader-common/internalui
+msgid "{0}: {1}, {2} of {3}"
+msgstr "{0}: {1}, {2} из {3}"
 
 #: internal/app/tutorial.go:25
 msgid ""
@@ -4193,6 +4397,9 @@ msgstr ""
 #: internal/app/tutorial.go internal/app/tutorial.go:66
 msgid "{} times "
 msgstr "{} раз "
+
+#~ msgid "selected"
+#~ msgstr "выделено"
 
 #~ msgid "Alien Monster"
 #~ msgstr "Космический монстр"

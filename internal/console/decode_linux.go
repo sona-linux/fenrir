@@ -27,9 +27,9 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-// decode_snapshot uses the VCSA header and native-endian UTF-32 VCSU cells. Glyph
+// decodeSnapshot uses the VCSA header and native-endian UTF-32 VCSU cells. Glyph
 // numbers from VCSA are deliberately not treated as Unicode characters.
-func decode_snapshot(tty int, header, text []byte) (screen.Snapshot, error) {
+func decodeSnapshot(tty int, header, text []byte) (screen.Snapshot, error) {
 	if len(header) < 4 {
 		return screen.Snapshot{}, fmt.Errorf("short VCSA header")
 	}
@@ -56,7 +56,7 @@ func decode_snapshot(tty int, header, text []byte) (screen.Snapshot, error) {
 	return snapshot, nil
 }
 
-func decode_attributes(snapshot *screen.Snapshot, data []byte) error {
+func decodeAttributes(snapshot *screen.Snapshot, data []byte) error {
 	if len(data) != 4+len(snapshot.Cells)*2 {
 		return fmt.Errorf("VCSA size %d does not match %dx%d console", len(data), snapshot.Cols, snapshot.Rows)
 	}

@@ -29,21 +29,50 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/fenrir/internal/preferences"
 	"git.stormux.org/storm/fenrir/internal/screen"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/internalui"
+	"git.stormux.org/storm/screenreader-common/quicksettings"
 )
+
+func TestQuickSpeechNamesBypassTranslation(t *testing.T) {
+	settings := config.Defaults()
+	settings.Presentation.Speech.Module = "all"
+	settings.Presentation.Speech.Language = "en"
+	settings.Presentation.Speech.Voice = "default"
+	menu := newQuickSettings("speech-dispatcher")
+	menu.discovery = preferences.Discovery{Catalog: speech.Catalog{Modules: []string{"all"}, Voices: map[string][]speech.Voice{"all": {{Name: "default", Language: "en"}}}}}
+	menu.menu.Messages.Translate = func(text string) string { return "translated " + text }
+	host := quickHost{quick: menu, settings: &settings}
+	for _, id := range []string{"module", "language", "voice"} {
+		entry := quicksettings.Entry{ID: "presentation.speech." + id, Kind: quicksettings.Choice}
+		value := host.Value(entry)
+		options := host.Options(entry)
+		if got := menu.menu.Describe(entry, value, options); got != value.Choice {
+			t.Fatalf("%s name translated: %q", id, got)
+		}
+		if got := menu.menu.Describe(entry, quicksettings.Value{}, options); got != "translated default" {
+			t.Fatalf("%s default label not translated: %q", id, got)
+		}
+	}
+}
 
 func TestQuickSpeechSelectionAdjustmentAndBounds(t *testing.T) {
 	settings := config.Defaults()
 	settings.Presentation.Speech.Rate = 80 // Exercise the upper rate bound.
 	voice := &fakeVoice{}
-	menu := new_quick_settings("speech-dispatcher")
+	menu := newQuickSettings("speech-dispatcher")
 	for _, testCase := range []struct {
 		id   command.ID
 		want string
 	}{
-		{command.CurrentQuickEntry, "speech rate 80"},
+		{command.CurrentQuickEntry, "Speech Dispatcher module default"},
+		{command.NextQuickEntry, "speech language default"},
+		{command.NextQuickEntry, "speech voice default"},
+		{command.CurrentQuickValue, "speech voice default"},
+		{command.NextQuickValue, "speech voice default"},
+		{command.NextQuickEntry, "speech rate 80"},
 		{command.NextQuickValue, "90"},
 		{command.NextQuickValue, "100"},
 		{command.NextQuickValue, "100"},
@@ -52,16 +81,16 @@ func TestQuickSpeechSelectionAdjustmentAndBounds(t *testing.T) {
 		{command.CurrentQuickValue, "-10"},
 		{command.NextQuickEntry, "speech volume 100"},
 		{command.PreviousQuickValue, "90"},
+		{command.NextQuickEntry, "Voice profile Custom"},
 		{command.NextQuickEntry, "Speech Dispatcher module default"},
-		{command.NextQuickEntry, "speech language default"},
-		{command.NextQuickEntry, "speech voice default"},
-		{command.CurrentQuickValue, "speech voice default"},
-		{command.NextQuickValue, "speech voice default"},
-		{command.NextQuickEntry, "speech rate 100"},
-		{command.PreviousQuickEntry, "speech voice default"},
-		{command.PreviousQuickEntry, "speech language default"},
-		{command.PreviousQuickEntry, "Speech Dispatcher module default"},
+		{command.PreviousQuickEntry, "Voice profile Custom"},
 		{command.PreviousQuickEntry, "speech volume 90"},
+		{command.PreviousQuickEntry, "speech pitch -10"},
+		{command.PreviousQuickEntry, "speech rate 100"},
+		{command.PreviousQuickEntry, "speech voice default"},
+		{command.NextQuickEntry, "speech rate 100"},
+		{command.NextQuickEntry, "speech pitch -10"},
+		{command.NextQuickEntry, "speech volume 90"},
 	} {
 		if !menu.command(testCase.id, &settings, voice) || voice.messages[len(voice.messages)-1] != testCase.want {
 			t.Fatal(testCase, voice.messages)
@@ -86,11 +115,11 @@ func TestHardwareQuickSettingsOnlyOfferSupportedControls(t *testing.T) {
 		settings := config.Defaults()
 		settings.Presentation.Speech.Driver = driver
 		settings.Presentation.Speech.HardwareDevice = "/dev/fixture-synth"
-		menu, voice := new_quick_settings(driver), &fakeVoice{}
+		menu, voice := newQuickSettings(driver), &fakeVoice{}
 		menu.selectSpeech = func(config.Speech, func(error, bool)) {
 			t.Fatal("hardware numeric adjustment tried reopening the device")
 		}
-		for _, want := range []string{"speech pitch 0", "speech volume 100", "speech rate 0"} {
+		for _, want := range []string{"speech pitch 0", "speech volume 100", "Voice profile Custom", "speech rate 0"} {
 			menu.command(command.NextQuickEntry, &settings, voice)
 			if got := voice.messages[len(voice.messages)-1]; got != want {
 				t.Fatal(driver, got, want)
@@ -116,7 +145,7 @@ func TestQuickChangesSurviveMenuCancelAndExplicitSaveThenQuit(t *testing.T) {
 	defer cancel()
 	keys.poll = func(_ bool, handle func(input.Decision)) error {
 		keys.poll = nil
-		for _, id := range []command.ID{command.NextQuickValue, command.NextQuickEntry, command.PreviousQuickValue, command.AutoRead, command.ToggleTracking, command.SaveSettings, command.Quit} {
+		for _, id := range append(quickToRate, command.NextQuickValue, command.NextQuickEntry, command.PreviousQuickValue, command.AutoRead, command.ToggleTracking, command.SaveSettings, command.Quit) {
 			handle(input.Decision{Command: id, Interrupt: true})
 		}
 		return nil
@@ -138,15 +167,16 @@ func TestQuickChangesSurviveMenuCancelAndExplicitSaveThenQuit(t *testing.T) {
 
 	// Opening the full menu reflects unsaved quick adjustments; cancelling
 	// it leaves the running values and the existing disk file intact.
-	menu := new_quick_settings("speech-dispatcher")
+	menu := newQuickSettings("speech-dispatcher")
+	quickSelectRate(menu, &base, voice)
 	menu.command(command.NextQuickValue, &base, voice)
-	ui := new_internal_ui(context.Background(), keys, voice)
-	ui.open_settings(base, path, base)
-	receive_ui(t, ui)
+	ui := newInternalUi(context.Background(), keys, voice)
+	ui.openSettings(base, path, base)
+	receiveUi(t, ui)
 	if got := ui.session.Values()["presentation.speech.pitch"].Number; got != 0 {
 		t.Fatal(got)
 	}
-	ui.handle(interaction.Key{Name: "escape"})
+	ui.handle(internalui.Key{Name: "escape"})
 	stillSaved, _, err := config.Load(path, nil)
 	if err != nil || !reflect.DeepEqual(saved, stillSaved) {
 		t.Fatal(stillSaved, err)
@@ -192,6 +222,9 @@ func TestSessionMuteDoesNotPersistAcrossRestart(t *testing.T) {
 							t.Fatal("session mute did not toggle", voice.muted)
 						}
 						if trial.save {
+							for _, id := range quickToRate {
+								handle(input.Decision{Command: id})
+							}
 							handle(input.Decision{Command: command.NextQuickValue})
 							handle(input.Decision{Command: command.SaveSettings})
 						}
@@ -255,6 +288,9 @@ func TestSessionAutomaticReadingDoesNotPersistAcrossRestart(t *testing.T) {
 							t.Fatal(voice.messages)
 						}
 						if trial.save {
+							for _, id := range quickToRate {
+								handle(input.Decision{Command: id})
+							}
 							handle(input.Decision{Command: command.NextQuickValue})
 							handle(input.Decision{Command: command.SaveSettings})
 						}
@@ -293,7 +329,8 @@ func TestSaveFailureKeepsRunningQuickSettings(t *testing.T) {
 	}
 	settings := config.Defaults()
 	voice := &fakeVoice{}
-	menu := new_quick_settings("speech-dispatcher")
+	menu := newQuickSettings("speech-dispatcher")
+	quickSelectRate(menu, &settings, voice)
 	menu.command(command.NextQuickValue, &settings, voice)
 	saver := &settingsSaver{results: make(chan error, 1)}
 	saver.save(context.Background(), filepath.Join(path, "settings.toml"), settings)
@@ -314,12 +351,12 @@ func TestSaveFailureKeepsRunningQuickSettings(t *testing.T) {
 func TestQuickCategoriesRememberSelectionAndWrap(t *testing.T) {
 	settings := config.Defaults()
 	voice := &fakeVoice{}
-	menu := new_quick_settings("speech-dispatcher")
+	menu := newQuickSettings("speech-dispatcher")
 	for _, trial := range []struct {
 		id   command.ID
 		want string
 	}{
-		{command.NextQuickEntry, "speech pitch 0"},
+		{command.NextQuickEntry, "speech language default"},
 		{command.NextQuickCategory, "Reading. Punctuation level some"},
 		{command.NextQuickValue, "most"},
 		{command.NextQuickValue, "all"},
@@ -331,10 +368,10 @@ func TestQuickCategoriesRememberSelectionAndWrap(t *testing.T) {
 		{command.NextQuickCategory, "Keyboard. Character echo checked"},
 		{command.NextQuickValue, "unchecked"},
 		{command.PreviousQuickEntry, "Echo on CapsLock unchecked"},
-		{command.NextQuickCategory, "Speech. speech pitch 0"},
+		{command.NextQuickCategory, "Speech. speech language default"},
 		{command.PreviousQuickCategory, "Keyboard. Echo on CapsLock unchecked"},
 		{command.PreviousQuickCategory, "Reading. Indentation none"},
-		{command.PreviousQuickCategory, "Speech. speech pitch 0"},
+		{command.PreviousQuickCategory, "Speech. speech language default"},
 		{command.PreviousQuickCategory, "Keyboard. Echo on CapsLock unchecked"},
 	} {
 		menu.command(trial.id, &settings, voice)
@@ -342,7 +379,7 @@ func TestQuickCategoriesRememberSelectionAndWrap(t *testing.T) {
 			t.Fatalf("%s: got %q, want %q", trial.id, got, trial.want)
 		}
 	}
-	if menu := new_quick_settings("speech-dispatcher"); !menu.command(command.CurrentQuickEntry, &settings, voice) || voice.messages[len(voice.messages)-1] != "speech rate 0" {
+	if menu := newQuickSettings("speech-dispatcher"); !menu.command(command.CurrentQuickEntry, &settings, voice) || voice.messages[len(voice.messages)-1] != "Speech Dispatcher module default" {
 		t.Fatal("new session did not reset selection", voice.messages)
 	}
 }
@@ -361,12 +398,13 @@ func TestQuickEchoCombinationsAndMenuCancelOrSave(t *testing.T) {
 			}
 			settings := original
 			voice := &fakeVoice{}
-			menu := new_quick_settings("speech-dispatcher")
+			menu := newQuickSettings("speech-dispatcher")
 			menu.command(command.NextQuickCategory, &settings, voice)
 			menu.command(command.PreviousQuickValue, &settings, voice) // punctuation none
 			menu.command(command.NextQuickCategory, &settings, voice)
 			for index := range 3 {
-				entry := menu.categories[menu.category].entries[index]
+				selected, _ := menu.menu.Selected()
+				entry := menu.definitions[selected.ID]
 				if entry.Value(settings).(bool) != (mask&(1<<index) != 0) {
 					menu.command(command.NextQuickValue, &settings, voice)
 				}
@@ -376,19 +414,19 @@ func TestQuickEchoCombinationsAndMenuCancelOrSave(t *testing.T) {
 			if settings.Keyboard.CharacterEcho != (mask&1 != 0) || settings.Keyboard.WordEcho != (mask&2 != 0) || settings.Keyboard.EchoOnCapsLock != (mask&4 != 0) {
 				t.Fatal(mask, settings.Keyboard)
 			}
-			a := settings_ui_application(t, &fakeKeys{}, voice, path)
+			a := settingsUiApplication(t, &fakeKeys{}, voice, path)
 			ui := a.ui
-			ui.open_settings(settings, path, settings)
-			receive_ui(t, ui)
+			ui.openSettings(settings, path, settings)
+			receiveUi(t, ui)
 			values := ui.session.Values()
 			if values["keyboard.character_echo"].Checked != settings.Keyboard.CharacterEcho || values["keyboard.word_echo"].Checked != settings.Keyboard.WordEcho || values["keyboard.echo_on_capslock"].Checked != settings.Keyboard.EchoOnCapsLock || values["reading.punctuation_level"].Choices[values["reading.punctuation_level"].Selected].ID != "none" {
 				t.Fatal("form lost unsaved quick choices", values)
 			}
 			if save {
 				ui.action("save", ui.session)
-				finish_persistence(t, a, false)
+				finishPersistence(t, a, false)
 			} else {
-				ui.handle(interaction.Key{Name: "escape"})
+				ui.handle(internalui.Key{Name: "escape"})
 			}
 			disk, _, err := config.Load(path, nil)
 			if !save {
@@ -474,5 +512,14 @@ func TestQuickEchoAppliesLiveWithAutomaticReadingOff(t *testing.T) {
 				t.Fatal(mask, saved, err)
 			}
 		}
+	}
+}
+
+// quickToRate reaches rate past the module, language and voice entries.
+var quickToRate = []command.ID{command.NextQuickEntry, command.NextQuickEntry, command.NextQuickEntry}
+
+func quickSelectRate(menu *quickSettings, settings *config.Settings, voice Speaker) {
+	for _, id := range quickToRate {
+		menu.command(id, settings, voice)
 	}
 }

@@ -25,7 +25,7 @@ import (
 
 func TestQueuedPasteUsesChildBracketedModeAndRetiresWithTarget(t *testing.T) {
 	for _, bracketed := range []bool{false, true} {
-		vt, err := new_emulator(2, 20)
+		vt, err := newEmulator(2, 20)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -33,7 +33,7 @@ func TestQueuedPasteUsesChildBracketedModeAndRetiresWithTarget(t *testing.T) {
 			vt.feed([]byte("\x1b[?2004h"))
 		}
 		session := &Session{vt: vt, active: true, pending: []byte("before"), arm: make(chan waitState, 1)}
-		if err := session.Queue_paste("é界\n"); err != nil {
+		if err := session.QueuePaste("é界\n"); err != nil {
 			t.Fatal(err)
 		}
 		want := "beforeé界\n"
@@ -45,16 +45,16 @@ func TestQueuedPasteUsesChildBracketedModeAndRetiresWithTarget(t *testing.T) {
 		}
 		session.pending = append(session.pending, "after"...)
 		session.active = false
-		session.retire_paste()
+		session.retirePaste()
 		if string(session.pending) != "beforeafter" {
 			t.Fatalf("paste survived focus loss: %q", session.pending)
 		}
 		session.active = true
-		if err := session.Queue_paste("old buffer"); err != nil {
+		if err := session.QueuePaste("old buffer"); err != nil {
 			t.Fatal(err)
 		}
 		vt.feed([]byte("\x1b[?1049h"))
-		session.retire_paste()
+		session.retirePaste()
 		if string(session.pending) != "beforeafter" {
 			t.Fatal("paste survived screen replacement")
 		}

@@ -13,12 +13,12 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/fenrir/internal/screen"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
-func prompt_snapshot(lines ...string) screen.Snapshot {
+func promptSnapshot(lines ...string) screen.Snapshot {
 	result := screen.Snapshot{Terminal: 1, Active: true, Rows: len(lines), Cols: 80, Y: len(lines) - 1}
 	for _, line := range lines {
 		cells := make([]rune, result.Cols)
@@ -39,7 +39,7 @@ func TestPromptRestorationDiscardsBatchAndPreservesModes(t *testing.T) {
 				settings.Presentation.Sound.Enabled = mode != "speech"
 				settings.Reading.Automatic = mode != "automatic off"
 				settings.Prompt.ExactMatches = []string{"CUSTOM READY"}
-				source := &fakeSource{snapshot: prompt_snapshot("old", "working"), events: make(chan error, 1)}
+				source := &fakeSource{snapshot: promptSnapshot("old", "working"), events: make(chan error, 1)}
 				keys := &fakeKeys{events: make(chan error, 1)}
 				voice, sounds := &fakeVoice{}, &fakeSounds{}
 				if mode == "missing sound" {
@@ -69,20 +69,20 @@ func TestPromptRestorationDiscardsBatchAndPreservesModes(t *testing.T) {
 								}
 								voice.onSay = nil
 								voice.messages, sounds.cues = nil, nil
-								source.snapshot = prompt_snapshot("discard this backlog", "Worked for 19s • 7:4")
+								source.snapshot = promptSnapshot("discard this backlog", "Worked for 19s • 7:4")
 								source.events <- nil
 							}
 							handle(input.Decision{Command: command.FenrirMenu})
 							return nil
 						}
 						voice.messages, sounds.cues = nil, nil
-						source.snapshot = prompt_snapshot("discard this backlog", "Worked for 19s • 7:4")
+						source.snapshot = promptSnapshot("discard this backlog", "Worked for 19s • 7:4")
 						source.events <- nil
 					case 2:
 						if len(voice.messages) != 0 || len(sounds.cues) != 0 {
 							t.Fatal("incomplete line restored speech", voice.messages, sounds.cues)
 						}
-						source.snapshot = prompt_snapshot("also discard this batch", line)
+						source.snapshot = promptSnapshot("also discard this batch", line)
 						source.events <- nil
 					case 3:
 						var wantSpeech []string
@@ -107,7 +107,7 @@ func TestPromptRestorationDiscardsBatchAndPreservesModes(t *testing.T) {
 							t.Fatal("repeated restoration", voice.messages, sounds.cues)
 						}
 						if mode == "menu" {
-							handle(input.Decision{UI: &interaction.Key{Name: "escape"}})
+							handle(input.Decision{UI: &internalui.Key{Name: "escape"}})
 						}
 						handle(input.Decision{Command: command.Quit})
 					}

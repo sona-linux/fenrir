@@ -39,7 +39,7 @@ func TestAutomaticSpellcheckDropsResultsAfterInputMuteSilenceAndScreenChanges(t 
 			settings.Presentation.Sound.Enabled = false
 			keys := &fakeKeys{events: make(chan error, 2)}
 			gate := make(chan struct{})
-			service := spellcheck.New_service(context.Background(), spellcheck.Options{ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (spellcheck.Dictionary, error) { return &LoopDictionary{keys.events, gate}, nil }})
+			service := spellcheck.NewService(context.Background(), spellcheck.Options{ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (spellcheck.Dictionary, error) { return &LoopDictionary{keys.events, gate}, nil }})
 			defer service.Close()
 			voice := &fakeVoice{}
 			source := &fakeSource{snapshot: screen.Snapshot{Terminal: 2, Active: true, Rows: 1, Cols: 32, X: 6, Cells: []rune("$ helo" + strings.Repeat(" ", 26))}, events: make(chan error, 2)}

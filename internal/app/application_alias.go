@@ -9,13 +9,13 @@ import (
 	"git.stormux.org/storm/fenrir/internal/control"
 )
 
-func shell_quote(text string) string {
+func shellQuote(text string) string {
 	return "'" + strings.ReplaceAll(text, "'", "'\"'\"'") + "'"
 }
 
 // The last simple command receives the arguments following the alias. Keep the
 // optional reader request in an OR list so errexit cannot prevent the launch.
-func application_alias(id, socketPath string) string {
+func applicationAlias(id, socketPath string) string {
 	program := ""
 	switch id {
 	case "networkmanager":
@@ -30,6 +30,6 @@ func application_alias(id, socketPath string) string {
 	if socketPath == "" {
 		socketPath = control.MainSocket
 	}
-	body := "(echo " + shell_quote("command application "+id) + " | socat -T 2 - " + shell_quote("UNIX-CLIENT:"+socketPath) + ") || :; command " + program
-	return "alias " + program + "=" + shell_quote(body)
+	body := "(echo " + shellQuote("command application "+id) + " | socat -T 2 - " + shellQuote("UNIX-CLIENT:"+socketPath) + ") || :; command " + program
+	return "alias " + program + "=" + shellQuote(body)
 }

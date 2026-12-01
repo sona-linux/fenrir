@@ -43,7 +43,7 @@ type ScriptBinding struct {
 	Keys []string
 }
 
-func Key_code(name string) (uint16, bool) {
+func KeyCode(name string) (uint16, bool) {
 	name = strings.ToUpper(name)
 	aliases := map[string]string{"KEY_CTRL": "KEY_LEFTCTRL", "KEY_SHIFT": "KEY_LEFTSHIFT", "KEY_ALT": "KEY_LEFTALT", "KEY_META": "KEY_LEFTMETA"}
 	if alias := aliases[name]; alias != "" {
@@ -55,16 +55,16 @@ func Key_code(name string) (uint16, bool) {
 	return uint16(code), code >= 0 && code <= int(C.KEY_MAX)
 }
 
-func Valid_script_key(name string) bool {
+func ValidScriptKey(name string) bool {
 	if name == "KEY_SCRIPT" || name == "KEY_FENRIR" {
 		return true
 	}
-	_, ok := Key_code(name)
+	_, ok := KeyCode(name)
 	return ok
 }
 
-// Key_name retains the physical left/right/keypad identity for tutorial input.
-func Key_name(code uint16) string {
+// KeyName retains the physical left/right/keypad identity for tutorial input.
+func KeyName(code uint16) string {
 	name := C.libevdev_event_code_get_name(C.EV_KEY, C.uint(code))
 	if name == nil {
 		return strconv.Itoa(int(code))
@@ -72,20 +72,20 @@ func Key_name(code uint16) string {
 	return C.GoString(name)
 }
 
-func Script_chord(keys []string) string {
+func ScriptChord(keys []string) string {
 	keys = slices.Clone(keys)
 	slices.Sort(keys)
 	return strings.Join(keys, ",")
 }
 
-func (r *Router) Configure_scripts(keys []string, bindings []ScriptBinding) error {
-	scriptKeys, err := Modifier_codes(keys)
+func (r *Router) ConfigureScripts(keys []string, bindings []ScriptBinding) error {
+	scriptKeys, err := ModifierCodes(keys)
 	if err != nil {
 		return err
 	}
 	for code := range scriptKeys {
-		if r.reader_modifier(code, false) {
-			return fmt.Errorf("%s cannot be both a Fenrir key and a script key", Key_name(code))
+		if r.readerModifier(code, false) {
+			return fmt.Errorf("%s cannot be both a Fenrir key and a script key", KeyName(code))
 		}
 	}
 	scriptBindings := make(map[string]command.ID)
@@ -94,11 +94,11 @@ func (r *Router) Configure_scripts(keys []string, bindings []ScriptBinding) erro
 			return fmt.Errorf("script binding has no command")
 		}
 		for _, name := range binding.Keys {
-			if !Valid_script_key(name) {
+			if !ValidScriptKey(name) {
 				return fmt.Errorf("invalid script shortcut %q", name)
 			}
 		}
-		chord := Script_chord(binding.Keys)
+		chord := ScriptChord(binding.Keys)
 		if _, exists := scriptBindings[chord]; exists {
 			return fmt.Errorf("duplicate script shortcut %s", chord)
 		}
@@ -108,7 +108,7 @@ func (r *Router) Configure_scripts(keys []string, bindings []ScriptBinding) erro
 	return nil
 }
 
-func (r *Router) Script_keys() []uint16 {
+func (r *Router) ScriptKeys() []uint16 {
 	var keys []uint16
 	for key := range r.scriptKeys {
 		keys = append(keys, key)
@@ -117,7 +117,7 @@ func (r *Router) Script_keys() []uint16 {
 	return keys
 }
 
-func (r *Router) script_name(key uint16, numLock bool) string {
+func (r *Router) scriptName(key uint16, numLock bool) string {
 	// Python normalizes left/right modifiers before resolving reader modifiers.
 	physical := key
 	switch key {
@@ -130,10 +130,10 @@ func (r *Router) script_name(key uint16, numLock bool) string {
 	case KeyRightMeta:
 		key = KeyMeta
 	}
-	if r.script_modifier(physical, numLock) {
+	if r.scriptModifier(physical, numLock) {
 		return "KEY_SCRIPT"
 	}
-	if r.reader_modifier(physical, numLock) {
+	if r.readerModifier(physical, numLock) {
 		return "KEY_FENRIR"
 	}
 	switch key {
@@ -151,11 +151,11 @@ func (r *Router) script_name(key uint16, numLock bool) string {
 	return C.GoString(name)
 }
 
-func (r *Router) script_binding(key uint16, numLock bool) (command.ID, bool) {
-	active := r.script_modifier(key, numLock)
+func (r *Router) scriptBinding(key uint16, numLock bool) (command.ID, bool) {
+	active := r.scriptModifier(key, numLock)
 	if !active {
 		for scriptKey := range r.scriptKeys {
-			if r.script_modifier(scriptKey, numLock) && r.down(scriptKey) {
+			if r.scriptModifier(scriptKey, numLock) && r.down(scriptKey) {
 				active = true
 				break
 			}
@@ -167,10 +167,10 @@ func (r *Router) script_binding(key uint16, numLock bool) (command.ID, bool) {
 	names := map[string]bool{}
 	for _, held := range r.keys {
 		for code := range held {
-			names[r.script_name(code, numLock)] = true
+			names[r.scriptName(code, numLock)] = true
 		}
 	}
-	names[r.script_name(key, numLock)] = true
+	names[r.scriptName(key, numLock)] = true
 	if !names["KEY_SCRIPT"] {
 		return "", false
 	}
@@ -178,7 +178,7 @@ func (r *Router) script_binding(key uint16, numLock bool) (command.ID, bool) {
 	for name := range names {
 		keys = append(keys, name)
 	}
-	if id := r.scriptBindings[Script_chord(keys)]; id != "" {
+	if id := r.scriptBindings[ScriptChord(keys)]; id != "" {
 		return id, true
 	}
 	// Modifier prefixes are silent. Nonmatching script chords are consumed.

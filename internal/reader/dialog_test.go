@@ -13,7 +13,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func dialog_snapshot(lines map[int]string, x, y int) screen.Snapshot {
+func dialogSnapshot(lines map[int]string, x, y int) screen.Snapshot {
 	snapshot := screen.Snapshot{Terminal: 1, Active: true, Rows: 25, Cols: 80, X: x, Y: y}
 	snapshot.Cells = make([]rune, snapshot.Rows*snapshot.Cols)
 	for index := range snapshot.Cells {
@@ -35,10 +35,10 @@ func TestDialogBodyWithUnchangedCursorRow(t *testing.T) {
 	}{
 		{
 			name: "saved preferences body",
-			before: dialog_snapshot(map[int]string{
+			before: dialogSnapshot(map[int]string{
 				8: "I38", 14: "< OK >",
 			}, 0, 19),
-			after: dialog_snapshot(map[int]string{
+			after: dialogSnapshot(map[int]string{
 				8: "I38", 9: "Loaded saved preferences from", 10: "/tmp/I38_preferences.conf",
 				12: "Missing or invalid values will be prompted.", 14: "< OK >",
 			}, 2, 14),
@@ -49,11 +49,11 @@ func TestDialogBodyWithUnchangedCursorRow(t *testing.T) {
 		},
 		{
 			name: "last warning line",
-			before: dialog_snapshot(map[int]string{
+			before: dialogSnapshot(map[int]string{
 				0: "I38", 1: "I38Lock is not available with the current screen reader setup.",
 				2: "Requires i38lock and either Cthulhu or Orca 50 or newer.", 22: "< OK >",
 			}, 2, 3),
-			after: dialog_snapshot(map[int]string{
+			after: dialogSnapshot(map[int]string{
 				0: "I38", 1: "I38Lock is not available with the current screen reader setup.",
 				2: "Requires i38lock and either Cthulhu or Orca 50 or newer.",
 				3: "Please choose another screen lock method.", 22: "< OK >",
@@ -122,7 +122,7 @@ func TestDialogRedrawRespectsReadingModes(t *testing.T) {
 			case "cursor off":
 				r.Configure(true, false)
 			case "table", "highlight":
-				r.Configure_tracking(mode)
+				r.ConfigureTracking(mode)
 			case "review":
 				r.Command(command.CurrentLine)
 			case "automatic off":

@@ -3,6 +3,6 @@
 
 package review
 
-func (r *Review) review_down() string {
-	return r.vertical_character(1)
+func (r *Review) reviewDown() string {
+	return r.verticalCharacter(1)
 }

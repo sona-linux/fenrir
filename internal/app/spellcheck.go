@@ -10,7 +10,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/spellcheck"
 )
 
-func present_misspelling(word string, settings config.Reading, voice Speaker, play func(presentation.Cue) bool) {
+func presentMisspelling(word string, settings config.Reading, voice Speaker, play func(presentation.Cue) bool) {
 	accepted := false
 	if settings.SpellcheckSound {
 		accepted = play(presentation.Misspelled)
@@ -23,7 +23,7 @@ func present_misspelling(word string, settings config.Reading, voice Speaker, pl
 	}
 }
 
-func (a *application) spellcheck_result(result spellcheck.Result) {
+func (a *application) spellcheckResult(result spellcheck.Result) {
 	if result.Operation != spellcheck.Automatic {
 		a.spellMenu.result(result)
 		return
@@ -31,7 +31,7 @@ func (a *application) spellcheck_result(result spellcheck.Result) {
 	if result.Generation != a.spellSession || result.Revision != a.spellFeedback || !a.lastActive || a.ui.active || a.muted || a.temporarySilence || !a.settings.live.Reading.Spellcheck || !result.Available || result.Err != nil || result.Correct || result.Word == "" {
 		return
 	}
-	present_misspelling(result.Word, a.settings.live.Reading, a.voice, func(cue presentation.Cue) bool {
+	presentMisspelling(result.Word, a.settings.live.Reading, a.voice, func(cue presentation.Cue) bool {
 		return a.settings.live.Presentation.Sound.Volume > 0 && a.play(cue)
 	})
 }

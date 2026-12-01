@@ -33,7 +33,7 @@ type TableCell struct {
 // Match Python's delimiter preference and two-or-more-space aligned columns.
 // Bounds come directly from screen positions, never byte offsets or searches
 // for cell text (which can repeat within a row).
-func table_cells(line []rune) []TableCell {
+func tableCells(line []rune) []TableCell {
 	end := len(line)
 	for end > 0 && (line[end-1] == ' ' || line[end-1] == 0) {
 		end--
@@ -41,7 +41,7 @@ func table_cells(line []rune) []TableCell {
 	if end == 0 {
 		return nil
 	}
-	separator := table_separator(line[:end])
+	separator := tableSeparator(line[:end])
 	var cells []TableCell
 	appendCell := func(start, end int) {
 		for start < end && unicode.IsSpace(line[start]) {
@@ -80,7 +80,7 @@ func table_cells(line []rune) []TableCell {
 	return cells
 }
 
-func (r *Review) Set_table_mode(enabled bool) {
+func (r *Review) SetTableMode(enabled bool) {
 	if r.tableMode == enabled {
 		return
 	}
@@ -89,12 +89,12 @@ func (r *Review) Set_table_mode(enabled bool) {
 	r.tableLayout = tableLayout{}
 	r.tableManual, r.tableAutoDisabled = false, false
 	if enabled && r.ready {
-		r.sync_table_column()
+		r.syncTableColumn()
 	}
 }
 
-func (r *Review) sync_table_column() {
-	cells := r.current_table_cells()
+func (r *Review) syncTableColumn() {
+	cells := r.currentTableCells()
 	r.tableColumn = 0
 	for index, cell := range cells {
 		if r.x < cell.start {
@@ -104,7 +104,7 @@ func (r *Review) sync_table_column() {
 	}
 }
 
-func (r *Review) column_header() string {
+func (r *Review) columnHeader() string {
 	if r.tableColumn < len(r.tableHeaders) && r.tableHeaders[r.tableColumn] != "" {
 		return r.tableHeaders[r.tableColumn]
 	}
@@ -112,17 +112,17 @@ func (r *Review) column_header() string {
 	return "Column " + strconv.Itoa(r.tableColumn+1)
 }
 
-func (r *Review) table_cell_text(cells []TableCell) string {
+func (r *Review) tableCellText(cells []TableCell) string {
 	cell := cells[r.tableColumn]
 	text := string(r.screen.Line(r.y)[cell.start:cell.end])
 	if text == "" {
 		text = i18n.T("blank")
 	}
-	return text + " " + r.column_header()
+	return text + " " + r.columnHeader()
 }
 
-func (r *Review) set_table_headers() presentation.Message {
-	layout := r.layout_at(r.y)
+func (r *Review) setTableHeaders() presentation.Message {
+	layout := r.layoutAt(r.y)
 	cells := layout.cells(r.screen.Line(r.y))
 	if len(cells) == 0 {
 		return presentation.Message{Text: i18n.T("could not set header row")}
@@ -135,14 +135,14 @@ func (r *Review) set_table_headers() presentation.Message {
 	return presentation.Message{Text: i18n.T("header row set"), Cue: presentation.PlaceStartMark}
 }
 
-func (r *Review) table_command(id command.ID) (string, bool) {
+func (r *Review) tableCommand(id command.ID) (string, bool) {
 	switch id {
 	case command.CurrentWord, command.PreviousWord, command.NextWord, command.LineStart, command.LineEnd,
 		command.CurrentChar, command.PreviousChar, command.NextChar, command.FirstText, command.LastText:
 	default:
 		return "", false
 	}
-	cells := r.current_table_cells()
+	cells := r.currentTableCells()
 	if len(cells) == 0 {
 		return i18n.T("no table data"), true
 	}
@@ -156,7 +156,7 @@ func (r *Review) table_command(id command.ID) (string, bool) {
 	}
 	switch id {
 	case command.CurrentWord:
-		return r.table_cell_text(cells), true
+		return r.tableCellText(cells), true
 	case command.PreviousWord, command.NextWord, command.LineStart, command.LineEnd:
 		boundary := ""
 		switch id {
@@ -180,7 +180,7 @@ func (r *Review) table_command(id command.ID) (string, bool) {
 			r.tableColumn = len(cells) - 1
 		}
 		r.x = min(cells[r.tableColumn].start, r.screen.Cols-1)
-		text := r.table_cell_text(cells)
+		text := r.tableCellText(cells)
 		if boundary != "" {
 			r.result.After.Text = boundary
 		} else if id == command.LineStart {
@@ -218,10 +218,10 @@ func (r *Review) table_command(id command.ID) (string, bool) {
 		r.x++
 	case command.FirstText:
 		r.x = first
-		return character() + " " + i18n.Format("first character in cell {0}", r.column_header()), true
+		return character() + " " + i18n.Format("first character in cell {0}", r.columnHeader()), true
 	case command.LastText:
 		r.x = last
-		return character() + " " + i18n.Format("last character in cell {0}", r.column_header()), true
+		return character() + " " + i18n.Format("last character in cell {0}", r.columnHeader()), true
 	}
 	return character(), true
 }

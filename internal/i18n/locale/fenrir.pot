@@ -5,6 +5,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: screenreader-common/internalui
+msgid " (selected {0} characters)"
+msgstr ""
+
 #: internal/review/cursor_column.go:13
 msgid " column number"
 msgstr ""
@@ -21,15 +25,19 @@ msgstr ""
 msgid " text cursor "
 msgstr ""
 
-#: internal/emoji/catalog.go:343
+#: screenreader-common/internalui
+msgid "1 character"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "1st Place Medal"
 msgstr ""
 
-#: internal/emoji/catalog.go:344
+#: screenreader-common/emoji/catalog.go
 msgid "2nd Place Medal"
 msgstr ""
 
-#: internal/emoji/catalog.go:345
+#: screenreader-common/emoji/catalog.go
 msgid "3rd Place Medal"
 msgstr ""
 
@@ -37,11 +45,11 @@ msgstr ""
 msgid "ALSA"
 msgstr ""
 
-#: internal/emoji/catalog.go:406
+#: screenreader-common/emoji/catalog.go
 msgid "Abacus"
 msgstr ""
 
-#: internal/emoji/catalog.go:407
+#: screenreader-common/emoji/catalog.go
 msgid "Accordion"
 msgstr ""
 
@@ -49,7 +57,7 @@ msgstr ""
 msgid "Active actions"
 msgstr ""
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Activity"
 msgstr ""
 
@@ -57,27 +65,31 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Add Voice Profile"
+msgstr ""
+
 #: internal/app/emoji_menu.go:35 internal/app/spellcheck_menu.go:108
 msgid "Added {0} to clipboard"
 msgstr ""
 
-#: internal/emoji/catalog.go:371
+#: screenreader-common/emoji/catalog.go
 msgid "Airplane"
 msgstr ""
 
-#: internal/emoji/catalog.go:373
+#: screenreader-common/emoji/catalog.go
 msgid "Airplane Departure"
 msgstr ""
 
-#: internal/emoji/catalog.go:69
+#: screenreader-common/emoji/catalog.go
 msgid "Alien"
 msgstr ""
 
-#: internal/emoji/catalog.go:452
+#: screenreader-common/emoji/catalog.go
 msgid "Alien monster"
 msgstr ""
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/picker.go
 msgid "All"
 msgstr ""
 
@@ -85,11 +97,11 @@ msgstr ""
 msgid "All 10 live regions are set"
 msgstr ""
 
-#: internal/emoji/catalog.go:367
+#: screenreader-common/emoji/catalog.go
 msgid "Ambulance"
 msgstr ""
 
-#: internal/emoji/catalog.go:325
+#: screenreader-common/emoji/catalog.go
 msgid "American football"
 msgstr ""
 
@@ -97,43 +109,43 @@ msgstr ""
 msgid "Amulet"
 msgstr ""
 
-#: internal/emoji/catalog.go:372
+#: screenreader-common/emoji/catalog.go
 msgid "Anchor"
 msgstr ""
 
-#: internal/emoji/catalog.go:23
+#: screenreader-common/emoji/catalog.go
 msgid "Angry"
 msgstr ""
 
-#: internal/config/config.go:51
+#: internal/config/config.go:52
 msgid "Announce grid row and column"
 msgstr ""
 
-#: internal/config/config.go:52
+#: internal/config/config.go:53
 msgid "Announce item position"
 msgstr ""
 
-#: internal/emoji/catalog.go:201
+#: screenreader-common/emoji/catalog.go
 msgid "Ant"
 msgstr ""
 
-#: internal/emoji/catalog.go:240
+#: screenreader-common/emoji/catalog.go
 msgid "Apple"
 msgstr ""
 
-#: internal/app/application_overrides.go:358
+#: internal/app/application_overrides.go:366
 msgid "Application"
 msgstr ""
 
-#: internal/app/application_overrides.go:390
+#: internal/app/application_overrides.go:398
 msgid "Application alias copied to clipboard"
 msgstr ""
 
-#: internal/app/application_overrides.go:357
+#: internal/app/application_overrides.go:365
 msgid "Applications"
 msgstr ""
 
-#: internal/emoji/catalog.go:509
+#: screenreader-common/emoji/catalog.go
 msgid "Argentina"
 msgstr ""
 
@@ -141,187 +153,187 @@ msgstr ""
 msgid "Armor"
 msgstr ""
 
-#: internal/emoji/catalog.go:31
+#: screenreader-common/emoji/catalog.go
 msgid "Astronaut"
 msgstr ""
 
-#: internal/config/config.go:162
+#: internal/config/config.go:164
 msgid "Attribute format"
 msgstr ""
 
-#: internal/config/config.go:161
+#: internal/config/config.go:163
 msgid "Attributes"
 msgstr ""
 
-#: internal/emoji/catalog.go:510
+#: screenreader-common/emoji/catalog.go
 msgid "Australia"
 msgstr ""
 
-#: internal/emoji/catalog.go:374
+#: screenreader-common/emoji/catalog.go
 msgid "Auto Rickshaw"
 msgstr ""
 
-#: internal/config/config.go:152
+#: internal/config/config.go:154
 msgid "Automatic reading"
 msgstr ""
 
-#: internal/config/config.go:163
+#: internal/config/config.go:165
 msgid "Automatic spell checking"
 msgstr ""
 
-#: internal/emoji/catalog.go:363
+#: screenreader-common/emoji/catalog.go
 msgid "Automobile"
 msgstr ""
 
-#: internal/emoji/catalog.go:241
+#: screenreader-common/emoji/catalog.go
 msgid "Avocado"
 msgstr ""
 
-#: internal/emoji/catalog.go:68
+#: screenreader-common/emoji/catalog.go
 msgid "Baby"
 msgstr ""
 
-#: internal/emoji/catalog.go:70
+#: screenreader-common/emoji/catalog.go
 msgid "Baby Angel"
 msgstr ""
 
-#: internal/emoji/catalog.go:312
+#: screenreader-common/emoji/catalog.go
 msgid "Baby Bottle"
 msgstr ""
 
-#: internal/emoji/catalog.go:71
+#: screenreader-common/emoji/catalog.go
 msgid "Backhand Index Pointing Left"
 msgstr ""
 
-#: internal/emoji/catalog.go:72
+#: screenreader-common/emoji/catalog.go
 msgid "Backhand Index Pointing Right"
 msgstr ""
 
-#: internal/emoji/catalog.go:148
+#: screenreader-common/emoji/catalog.go
 msgid "Badger"
 msgstr ""
 
-#: internal/emoji/catalog.go:333
+#: screenreader-common/emoji/catalog.go
 msgid "Badminton"
 msgstr ""
 
-#: internal/emoji/catalog.go:298
+#: screenreader-common/emoji/catalog.go
 msgid "Bagel"
 msgstr ""
 
-#: internal/emoji/catalog.go:270
+#: screenreader-common/emoji/catalog.go
 msgid "Baguette Bread"
 msgstr ""
 
-#: internal/emoji/catalog.go:472
+#: screenreader-common/emoji/catalog.go
 msgid "Balloon"
 msgstr ""
 
-#: internal/emoji/catalog.go:253
+#: screenreader-common/emoji/catalog.go
 msgid "Banana"
 msgstr ""
 
-#: internal/emoji/catalog.go:408
+#: screenreader-common/emoji/catalog.go
 msgid "Banjo"
 msgstr ""
 
-#: internal/emoji/catalog.go:326
+#: screenreader-common/emoji/catalog.go
 msgid "Baseball"
 msgstr ""
 
-#: internal/emoji/catalog.go:324
+#: screenreader-common/emoji/catalog.go
 msgid "Basketball"
 msgstr ""
 
-#: internal/emoji/catalog.go:149
+#: screenreader-common/emoji/catalog.go
 msgid "Bat"
 msgstr ""
 
-#: internal/emoji/catalog.go:409
+#: screenreader-common/emoji/catalog.go
 msgid "Battery"
 msgstr ""
 
-#: internal/config/config.go:135
+#: internal/config/config.go:136 screenreader-common/voiceprofiles/editor.go
 msgid "Baud rate"
 msgstr ""
 
-#: internal/emoji/catalog.go:24
+#: screenreader-common/emoji/catalog.go
 msgid "Beaming"
 msgstr ""
 
-#: internal/emoji/catalog.go:147
+#: screenreader-common/emoji/catalog.go
 msgid "Bear"
 msgstr ""
 
-#: internal/emoji/catalog.go:150
+#: screenreader-common/emoji/catalog.go
 msgid "Beaver"
 msgstr ""
 
-#: internal/emoji/catalog.go:128
+#: screenreader-common/emoji/catalog.go
 msgid "Bee"
 msgstr ""
 
-#: internal/config/config.go:158
+#: internal/config/config.go:160
 msgid "Beep for capital letters"
 msgstr ""
 
-#: internal/emoji/catalog.go:242
+#: screenreader-common/emoji/catalog.go
 msgid "Beer"
 msgstr ""
 
-#: internal/emoji/catalog.go:202
+#: screenreader-common/emoji/catalog.go
 msgid "Beetle"
 msgstr ""
 
-#: internal/emoji/catalog.go:511
+#: screenreader-common/emoji/catalog.go
 msgid "Belgium"
 msgstr ""
 
-#: internal/emoji/catalog.go:271
+#: screenreader-common/emoji/catalog.go
 msgid "Bento Box"
 msgstr ""
 
-#: internal/emoji/catalog.go:369
+#: screenreader-common/emoji/catalog.go
 msgid "Bicycle"
 msgstr ""
 
-#: internal/emoji/catalog.go:243
+#: screenreader-common/emoji/catalog.go
 msgid "Birthday cake"
 msgstr ""
 
-#: internal/emoji/catalog.go:453
+#: screenreader-common/emoji/catalog.go
 msgid "Black cat"
 msgstr ""
 
-#: internal/emoji/catalog.go:502
+#: screenreader-common/emoji/catalog.go
 msgid "Black heart"
 msgstr ""
 
-#: internal/emoji/catalog.go:212
+#: screenreader-common/emoji/catalog.go
 msgid "Blossom"
 msgstr ""
 
-#: internal/emoji/catalog.go:198
+#: screenreader-common/emoji/catalog.go
 msgid "Blowfish"
 msgstr ""
 
-#: internal/emoji/catalog.go:25
+#: screenreader-common/emoji/catalog.go
 msgid "Blowing kiss"
 msgstr ""
 
-#: internal/emoji/catalog.go:500
+#: screenreader-common/emoji/catalog.go
 msgid "Blue heart"
 msgstr ""
 
-#: internal/emoji/catalog.go:272
+#: screenreader-common/emoji/catalog.go
 msgid "Blueberries"
 msgstr ""
 
-#: internal/emoji/catalog.go:151
+#: screenreader-common/emoji/catalog.go
 msgid "Boar"
 msgstr ""
 
-#: internal/emoji/catalog.go:480
+#: screenreader-common/emoji/catalog.go
 msgid "Bone"
 msgstr ""
 
@@ -329,31 +341,31 @@ msgstr ""
 msgid "Bottom"
 msgstr ""
 
-#: internal/emoji/catalog.go:207
+#: screenreader-common/emoji/catalog.go
 msgid "Bouquet"
 msgstr ""
 
-#: internal/emoji/catalog.go:111
+#: screenreader-common/emoji/catalog.go
 msgid "Brain"
 msgstr ""
 
-#: internal/emoji/catalog.go:512
+#: screenreader-common/emoji/catalog.go
 msgid "Brazil"
 msgstr ""
 
-#: internal/emoji/catalog.go:266
+#: screenreader-common/emoji/catalog.go
 msgid "Bread"
 msgstr ""
 
-#: internal/emoji/catalog.go:273
+#: screenreader-common/emoji/catalog.go
 msgid "Broccoli"
 msgstr ""
 
-#: internal/emoji/catalog.go:495
+#: screenreader-common/emoji/catalog.go
 msgid "Broken heart"
 msgstr ""
 
-#: internal/emoji/catalog.go:503
+#: screenreader-common/emoji/catalog.go
 msgid "Brown heart"
 msgstr ""
 
@@ -361,67 +373,67 @@ msgstr ""
 msgid "Browse notifications with their received times"
 msgstr ""
 
-#: internal/emoji/catalog.go:200
+#: screenreader-common/emoji/catalog.go
 msgid "Bug"
 msgstr ""
 
-#: internal/emoji/catalog.go:454
+#: screenreader-common/emoji/catalog.go
 msgid "Bunny"
 msgstr ""
 
-#: internal/emoji/catalog.go:364
+#: screenreader-common/emoji/catalog.go
 msgid "Bus"
 msgstr ""
 
-#: internal/emoji/catalog.go:274
+#: screenreader-common/emoji/catalog.go
 msgid "Butter"
 msgstr ""
 
-#: internal/emoji/catalog.go:117
+#: screenreader-common/emoji/catalog.go
 msgid "Butterfly"
 msgstr ""
 
-#: internal/emoji/catalog.go:217
+#: screenreader-common/emoji/catalog.go
 msgid "Cactus"
 msgstr ""
 
-#: internal/emoji/catalog.go:73
+#: screenreader-common/emoji/catalog.go
 msgid "Call Me Hand"
 msgstr ""
 
-#: internal/emoji/catalog.go:152
+#: screenreader-common/emoji/catalog.go
 msgid "Camel"
 msgstr ""
 
-#: internal/emoji/catalog.go:410
+#: screenreader-common/emoji/catalog.go
 msgid "Camera"
 msgstr ""
 
-#: internal/emoji/catalog.go:411
+#: screenreader-common/emoji/catalog.go
 msgid "Camera With Flash"
 msgstr ""
 
-#: internal/emoji/catalog.go:513
+#: screenreader-common/emoji/catalog.go
 msgid "Canada"
 msgstr ""
 
-#: internal/app/application_overrides.go:360 internal/preferences/settings.go:96
+#: internal/app/application_overrides.go:368 internal/preferences/settings.go:104 internal/preferences/settings.go:97 screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr ""
 
-#: internal/emoji/catalog.go:412
+#: screenreader-common/emoji/catalog.go
 msgid "Candle"
 msgstr ""
 
-#: internal/emoji/catalog.go:308
+#: screenreader-common/emoji/catalog.go
 msgid "Candy"
 msgstr ""
 
-#: internal/emoji/catalog.go:275
+#: screenreader-common/emoji/catalog.go
 msgid "Canned Food"
 msgstr ""
 
-#: internal/emoji/catalog.go:375
+#: screenreader-common/emoji/catalog.go
 msgid "Canoe"
 msgstr ""
 
@@ -429,15 +441,15 @@ msgstr ""
 msgid "Caps Lock"
 msgstr ""
 
-#: internal/emoji/catalog.go:263
+#: screenreader-common/emoji/catalog.go
 msgid "Carrot"
 msgstr ""
 
-#: internal/emoji/catalog.go:118
+#: screenreader-common/emoji/catalog.go
 msgid "Cat"
 msgstr ""
 
-#: internal/emoji/catalog.go:481
+#: screenreader-common/emoji/catalog.go
 msgid "Chains"
 msgstr ""
 
@@ -445,7 +457,7 @@ msgstr ""
 msgid "Channel name {0}"
 msgstr ""
 
-#: internal/config/config.go:147
+#: internal/config/config.go:149
 msgid "Character echo"
 msgstr ""
 
@@ -453,47 +465,51 @@ msgstr ""
 msgid "Chat message"
 msgstr ""
 
-#: internal/emoji/catalog.go:482
+#: screenreader-common/emoji/catalog.go
 msgid "Checkmark"
 msgstr ""
 
-#: internal/emoji/catalog.go:269
+#: screenreader-common/emoji/catalog.go
 msgid "Cheese"
 msgstr ""
 
-#: internal/emoji/catalog.go:256
+#: screenreader-common/emoji/catalog.go
 msgid "Cherries"
 msgstr ""
 
-#: internal/emoji/catalog.go:119
+#: screenreader-common/emoji/catalog.go
 msgid "Cherry blossom"
 msgstr ""
 
-#: internal/emoji/catalog.go:225
+#: screenreader-common/emoji/catalog.go
 msgid "Chestnut"
 msgstr ""
 
-#: internal/emoji/catalog.go:514
+#: screenreader-common/emoji/catalog.go
 msgid "China"
 msgstr ""
 
-#: internal/emoji/catalog.go:153
+#: screenreader-common/emoji/catalog.go
 msgid "Chipmunk"
 msgstr ""
 
-#: internal/emoji/catalog.go:307
+#: screenreader-common/emoji/catalog.go
 msgid "Chocolate Bar"
 msgstr ""
 
-#: internal/emoji/catalog.go:455
+#: internal/app/quick_settings.go:216
+msgid "Choose a saved voice profile"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Christmas tree"
 msgstr ""
 
-#: internal/emoji/catalog.go:413
+#: screenreader-common/emoji/catalog.go
 msgid "Clapper Board"
 msgstr ""
 
-#: internal/emoji/catalog.go:61
+#: screenreader-common/emoji/catalog.go
 msgid "Clapping hands"
 msgstr ""
 
@@ -545,47 +561,51 @@ msgstr ""
 msgid "Clear live region 9"
 msgstr ""
 
-#: internal/emoji/catalog.go:318
+#: screenreader-common/emoji/catalog.go
 msgid "Clinking Glasses"
 msgstr ""
 
-#: internal/config/config.go:63
+#: internal/config/config.go:65
 msgid "Clipboard"
 msgstr ""
 
-#: internal/app/application.go:146 internal/app/application.go:149 internal/app/clipboard.go:218 internal/app/clipboard.go:374
+#: internal/app/application.go:169 internal/app/application.go:172 internal/app/clipboard.go:226 internal/app/clipboard.go:382
 msgid "Clipboard import failed"
 msgstr ""
 
-#: internal/config/config.go:112
+#: internal/config/config.go:114
 msgid "Clipboard sync"
 msgstr ""
 
-#: internal/app/notifications.go:62
+#: internal/app/internal_ui.go:219
+msgid "Clipboard text unavailable"
+msgstr ""
+
+#: internal/app/notifications.go:188
 msgid "Close"
 msgstr ""
 
-#: internal/emoji/catalog.go:230
+#: screenreader-common/emoji/catalog.go
 msgid "Cloud"
 msgstr ""
 
-#: internal/emoji/catalog.go:74
+#: screenreader-common/emoji/catalog.go
 msgid "Clown Face"
 msgstr ""
 
-#: internal/emoji/catalog.go:447
+#: screenreader-common/emoji/catalog.go
 msgid "Coat"
 msgstr ""
 
-#: internal/emoji/catalog.go:316
+#: screenreader-common/emoji/catalog.go
 msgid "Cocktail Glass"
 msgstr ""
 
-#: internal/emoji/catalog.go:260
+#: screenreader-common/emoji/catalog.go
 msgid "Coconut"
 msgstr ""
 
-#: internal/app/application_overrides.go:351
+#: internal/app/application_overrides.go:359
 msgid "Codex"
 msgstr ""
 
@@ -621,11 +641,11 @@ msgstr ""
 msgid "Codex working"
 msgstr ""
 
-#: internal/emoji/catalog.go:244
+#: screenreader-common/emoji/catalog.go
 msgid "Coffee"
 msgstr ""
 
-#: internal/emoji/catalog.go:456
+#: screenreader-common/emoji/catalog.go
 msgid "Coffin"
 msgstr ""
 
@@ -633,7 +653,7 @@ msgstr ""
 msgid "Column number for cursor"
 msgstr ""
 
-#: internal/emoji/catalog.go:235
+#: screenreader-common/emoji/catalog.go
 msgid "Comet"
 msgstr ""
 
@@ -641,11 +661,11 @@ msgstr ""
 msgid "Compose"
 msgstr ""
 
-#: internal/emoji/catalog.go:402
+#: screenreader-common/emoji/catalog.go
 msgid "Computer mouse"
 msgstr ""
 
-#: internal/emoji/catalog.go:470
+#: screenreader-common/emoji/catalog.go
 msgid "Confetti ball"
 msgstr ""
 
@@ -653,23 +673,35 @@ msgstr ""
 msgid "Connection, tempo and interval"
 msgstr ""
 
-#: internal/emoji/catalog.go:376
+#: screenreader-common/emoji/catalog.go
 msgid "Construction"
 msgstr ""
 
-#: internal/emoji/catalog.go:304
+#: screenreader-common/emoji/catalog.go
 msgid "Cookie"
 msgstr ""
 
-#: internal/emoji/catalog.go:26
+#: screenreader-common/emoji/catalog.go
 msgid "Cool"
 msgstr ""
 
-#: internal/app/application_overrides.go:359
+#: internal/app/internal_ui.go:227
+msgid "Copied"
+msgstr ""
+
+#: internal/app/application_overrides.go:367
 msgid "Copy alias to clipboard"
 msgstr ""
 
-#: internal/emoji/catalog.go:264
+#: screenreader-common/internalui
+msgid "Copy and cut are unavailable for password fields"
+msgstr ""
+
+#: internal/app/internal_ui.go:225
+msgid "Copy failed"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Corn"
 msgstr ""
 
@@ -677,11 +709,15 @@ msgstr ""
 msgid "Could not check spelling: {0}"
 msgstr ""
 
-#: internal/app/application_overrides.go:311 internal/app/application_overrides.go:86
+#: internal/app/fenrir_menu.go:182 internal/app/voice_profiles.go:68
+msgid "Could not edit voice profiles: {0}"
+msgstr ""
+
+#: internal/app/application_overrides.go:319 internal/app/application_overrides.go:86
 msgid "Could not load application settings: {0}"
 msgstr ""
 
-#: internal/app/application_overrides.go:363 internal/app/application_overrides.go:367
+#: internal/app/application_overrides.go:371 internal/app/application_overrides.go:375
 msgid "Could not open Applications: {0}"
 msgstr ""
 
@@ -689,11 +725,11 @@ msgstr ""
 msgid "Could not open Emoji Menu: {0}"
 msgstr ""
 
-#: internal/app/fenrir_menu.go:40 internal/app/fenrir_menu.go:69 internal/app/fenrir_menu.go:92 internal/app/runtime_settings.go:164
+#: internal/app/fenrir_menu.go:102 internal/app/fenrir_menu.go:191 internal/app/fenrir_menu.go:41 internal/app/fenrir_menu.go:79 internal/app/runtime_settings.go:165
 msgid "Could not open Fenrir Menu: {0}"
 msgstr ""
 
-#: internal/app/notifications.go:66 internal/app/notifications.go:70
+#: internal/app/notifications.go:192 internal/app/notifications.go:196
 msgid "Could not open Notifications: {0}"
 msgstr ""
 
@@ -701,7 +737,7 @@ msgstr ""
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr ""
 
-#: internal/app/application_overrides.go:172 internal/app/application_overrides.go:329
+#: internal/app/application_overrides.go:172 internal/app/application_overrides.go:337
 msgid "Could not restore application settings: {0}"
 msgstr ""
 
@@ -709,99 +745,115 @@ msgstr ""
 msgid "Could not save exceptions: {0}"
 msgstr ""
 
-#: internal/app/fenrir_menu.go:203 internal/app/fenrir_menu.go:209 internal/app/runtime_settings.go:207 internal/app/runtime_settings.go:235
+#: internal/app/fenrir_menu.go:265 internal/app/fenrir_menu.go:271 internal/app/runtime_settings.go:208 internal/app/runtime_settings.go:248
 msgid "Could not save settings: {0}"
 msgstr ""
 
-#: internal/emoji/catalog.go:154
+#: internal/app/voice_profiles.go:93 internal/app/voice_profiles.go:98
+msgid "Could not save voice profile: {0}"
+msgstr ""
+
+#: internal/app/voice_profiles.go:33
+msgid "Could not select voice profile: {0}"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Cow"
 msgstr ""
 
-#: internal/emoji/catalog.go:142
+#: screenreader-common/emoji/catalog.go
 msgid "Cow face"
 msgstr ""
 
-#: internal/emoji/catalog.go:57
+#: screenreader-common/emoji/catalog.go
 msgid "Cowboy hat face"
 msgstr ""
 
-#: internal/emoji/catalog.go:203
+#: screenreader-common/emoji/catalog.go
 msgid "Cricket"
 msgstr ""
 
-#: internal/emoji/catalog.go:337
+#: screenreader-common/emoji/catalog.go
 msgid "Cricket game"
 msgstr ""
 
-#: internal/emoji/catalog.go:192
+#: screenreader-common/emoji/catalog.go
 msgid "Crocodile"
 msgstr ""
 
-#: internal/emoji/catalog.go:267
+#: screenreader-common/emoji/catalog.go
 msgid "Croissant"
 msgstr ""
 
-#: internal/emoji/catalog.go:75
+#: screenreader-common/emoji/catalog.go
 msgid "Crossed Fingers"
 msgstr ""
 
-#: internal/emoji/catalog.go:27
+#: screenreader-common/emoji/catalog.go
 msgid "Crying"
 msgstr ""
 
-#: internal/emoji/catalog.go:475
+#: screenreader-common/emoji/catalog.go
 msgid "Crystal ball"
 msgstr ""
 
-#: internal/emoji/catalog.go:320
+#: screenreader-common/emoji/catalog.go
 msgid "Cup With Straw"
 msgstr ""
 
-#: internal/emoji/catalog.go:305
+#: screenreader-common/emoji/catalog.go
 msgid "Cupcake"
 msgstr ""
 
-#: internal/emoji/catalog.go:346
+#: screenreader-common/emoji/catalog.go
 msgid "Curling Stone"
 msgstr ""
 
-#: internal/emoji/catalog.go:276
+#: screenreader-common/emoji/catalog.go
 msgid "Curry Rice"
 msgstr ""
 
-#: internal/config/config.go:153
+#: internal/config/config.go:155
 msgid "Cursor echo"
 msgstr ""
 
-#: internal/emoji/catalog.go:310
+#: screenreader-common/emoji/catalog.go
 msgid "Custard"
 msgstr ""
 
-#: internal/emoji/catalog.go:483
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Custom"
+msgstr ""
+
+#: internal/app/internal_ui.go:230
+msgid "Cut"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Dagger"
 msgstr ""
 
-#: internal/emoji/catalog.go:277
+#: screenreader-common/emoji/catalog.go
 msgid "Dango"
 msgstr ""
 
-#: internal/config/config.go:108
+#: internal/config/config.go:110
 msgid "Date format"
 msgstr ""
 
-#: internal/emoji/catalog.go:140
+#: screenreader-common/emoji/catalog.go
 msgid "Deer"
 msgstr ""
 
-#: internal/app/application_overrides.go:351
+#: internal/app/application_overrides.go:359 screenreader-common/voiceprofiles/editor.go
 msgid "Default"
 msgstr ""
 
-#: internal/app/application_overrides.go:386
+#: internal/app/application_overrides.go:394
 msgid "Default has no application alias"
 msgstr ""
 
-#: internal/app/application_overrides.go:211 internal/app/application_overrides.go:275
+#: internal/app/application_overrides.go:216 internal/app/application_overrides.go:280
 msgid "Default settings restored"
 msgstr ""
 
@@ -809,7 +861,11 @@ msgstr ""
 msgid "Delete channel"
 msgstr ""
 
-#: internal/emoji/catalog.go:515
+#: screenreader-common/internalui
+msgid "Deleted {0}"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Denmark"
 msgstr ""
 
@@ -817,15 +873,15 @@ msgstr ""
 msgid "Desktop"
 msgstr ""
 
-#: internal/emoji/catalog.go:399
+#: screenreader-common/emoji/catalog.go
 msgid "Desktop computer"
 msgstr ""
 
-#: internal/config/config.go:144
+#: internal/config/config.go:146
 msgid "Devices"
 msgstr ""
 
-#: internal/emoji/catalog.go:28
+#: screenreader-common/emoji/catalog.go
 msgid "Devil"
 msgstr ""
 
@@ -833,31 +889,31 @@ msgstr ""
 msgid "Dictionary {0}. {1}. {2}"
 msgstr ""
 
-#: internal/emoji/catalog.go:342
+#: screenreader-common/emoji/catalog.go
 msgid "Direct hit"
 msgstr ""
 
-#: internal/emoji/catalog.go:347
+#: screenreader-common/emoji/catalog.go
 msgid "Diving Mask"
 msgstr ""
 
-#: internal/emoji/catalog.go:414
+#: screenreader-common/emoji/catalog.go
 msgid "Diya Lamp"
 msgstr ""
 
-#: internal/emoji/catalog.go:29
+#: screenreader-common/emoji/catalog.go
 msgid "Dizzy"
 msgstr ""
 
-#: internal/emoji/catalog.go:120 internal/emoji/catalog.go:155
+#: screenreader-common/emoji/catalog.go
 msgid "Dog"
 msgstr ""
 
-#: internal/emoji/catalog.go:133
+#: screenreader-common/emoji/catalog.go
 msgid "Dolphin"
 msgstr ""
 
-#: internal/emoji/catalog.go:245
+#: screenreader-common/emoji/catalog.go
 msgid "Donut"
 msgstr ""
 
@@ -865,35 +921,35 @@ msgstr ""
 msgid "Door"
 msgstr ""
 
-#: internal/emoji/catalog.go:188
+#: screenreader-common/emoji/catalog.go
 msgid "Dove"
 msgstr ""
 
-#: internal/emoji/catalog.go:195
+#: screenreader-common/emoji/catalog.go
 msgid "Dragon"
 msgstr ""
 
-#: internal/emoji/catalog.go:194
+#: screenreader-common/emoji/catalog.go
 msgid "Dragon Face"
 msgstr ""
 
-#: internal/config/config.go:126 internal/config/config.go:133
+#: internal/config/config.go:128 internal/config/config.go:134
 msgid "Driver"
 msgstr ""
 
-#: internal/emoji/catalog.go:236
+#: screenreader-common/emoji/catalog.go
 msgid "Droplet"
 msgstr ""
 
-#: internal/emoji/catalog.go:415
+#: screenreader-common/emoji/catalog.go
 msgid "Drum"
 msgstr ""
 
-#: internal/emoji/catalog.go:190
+#: screenreader-common/emoji/catalog.go
 msgid "Duck"
 msgstr ""
 
-#: internal/emoji/catalog.go:278
+#: screenreader-common/emoji/catalog.go
 msgid "Dumpling"
 msgstr ""
 
@@ -901,43 +957,47 @@ msgstr ""
 msgid "Dungeon level"
 msgstr ""
 
-#: internal/emoji/catalog.go:416
+#: screenreader-common/emoji/catalog.go
 msgid "Dvd"
 msgstr ""
 
-#: internal/emoji/catalog.go:189
+#: screenreader-common/emoji/catalog.go
 msgid "Eagle"
 msgstr ""
 
-#: internal/emoji/catalog.go:107
+#: screenreader-common/emoji/catalog.go
 msgid "Ear"
 msgstr ""
 
-#: internal/config/config.go:149
+#: internal/config/config.go:151
 msgid "Echo on CapsLock"
 msgstr ""
 
-#: internal/emoji/catalog.go:457
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Edit Voice Profile"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Egg"
 msgstr ""
 
-#: internal/emoji/catalog.go:279
+#: screenreader-common/emoji/catalog.go
 msgid "Eggplant"
 msgstr ""
 
-#: internal/emoji/catalog.go:417
+#: screenreader-common/emoji/catalog.go
 msgid "Electric Plug"
 msgstr ""
 
-#: internal/emoji/catalog.go:137
+#: screenreader-common/emoji/catalog.go
 msgid "Elephant"
 msgstr ""
 
-#: internal/emoji/catalog.go:76
+#: screenreader-common/emoji/catalog.go
 msgid "Elf"
 msgstr ""
 
-#: internal/emoji/catalog.go:554
+#: internal/emoji/catalog.go:26
 msgid "Emoji"
 msgstr ""
 
@@ -945,23 +1005,27 @@ msgstr ""
 msgid "Emoji Menu"
 msgstr ""
 
-#: internal/config/config.go:167
+#: internal/config/config.go:169
 msgid "Emoticons"
 msgstr ""
 
-#: internal/config/config.go:113
+#: internal/config/config.go:115
 msgid "Enable Persistent Clipboard"
+msgstr ""
+
+#: screenreader-common/internalui
+msgid "End of text"
 msgstr ""
 
 #: internal/app/tutorial.go:21
 msgid "Entering tutorial mode. In this mode commands are described but not executed. Use up and down to browse actions and left and right to switch between Active actions, Unbound actions, and Plugins. Press Space to repeat the current item. To exit tutorial mode press Fenrir+F1 or Escape. Active actions."
 msgstr ""
 
-#: internal/emoji/catalog.go:215
+#: screenreader-common/emoji/catalog.go
 msgid "Evergreen Tree"
 msgstr ""
 
-#: internal/emoji/catalog.go:156
+#: screenreader-common/emoji/catalog.go
 msgid "Ewe"
 msgstr ""
 
@@ -981,7 +1045,7 @@ msgstr ""
 msgid "Experience level"
 msgstr ""
 
-#: internal/emoji/catalog.go:32
+#: screenreader-common/emoji/catalog.go
 msgid "Exploding head"
 msgstr ""
 
@@ -989,39 +1053,39 @@ msgstr ""
 msgid "Export current fenrir clipboard to X or GUI clipboard"
 msgstr ""
 
-#: internal/emoji/catalog.go:110
+#: screenreader-common/emoji/catalog.go
 msgid "Eyes"
 msgstr ""
 
-#: internal/emoji/catalog.go:106
+#: screenreader-common/emoji/catalog.go
 msgid "Face With Hand Over Mouth"
 msgstr ""
 
-#: internal/emoji/catalog.go:77
+#: screenreader-common/emoji/catalog.go
 msgid "Face With Monocle"
 msgstr ""
 
-#: internal/emoji/catalog.go:78
+#: screenreader-common/emoji/catalog.go
 msgid "Face With Tongue"
 msgstr ""
 
-#: internal/emoji/catalog.go:33
+#: screenreader-common/emoji/catalog.go
 msgid "Face with symbols"
 msgstr ""
 
-#: internal/app/quick_settings.go:295 internal/app/runtime_settings.go:190
+#: internal/app/quick_settings.go:352 internal/app/runtime_settings.go:191
 msgid "Failed to save settings."
 msgstr ""
 
-#: internal/emoji/catalog.go:79
+#: screenreader-common/emoji/catalog.go
 msgid "Fairy"
 msgstr ""
 
-#: internal/emoji/catalog.go:222
+#: screenreader-common/emoji/catalog.go
 msgid "Fallen Leaf"
 msgstr ""
 
-#: internal/command/descriptions.go:57 internal/preferences/settings.go:38
+#: internal/command/descriptions.go:57 internal/preferences/settings.go:39
 msgid "Fenrir Menu"
 msgstr ""
 
@@ -1029,63 +1093,63 @@ msgstr ""
 msgid "Fenrir keys"
 msgstr ""
 
-#: internal/app/commands.go:102
+#: internal/app/commands.go:103
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr ""
 
-#: internal/app/clipboard.go:377
+#: internal/app/clipboard.go:385
 msgid "File does not exist"
 msgstr ""
 
-#: internal/emoji/catalog.go:418
+#: screenreader-common/emoji/catalog.go
 msgid "Film Projector"
 msgstr ""
 
-#: internal/emoji/catalog.go:516
+#: screenreader-common/emoji/catalog.go
 msgid "Finland"
 msgstr ""
 
-#: internal/emoji/catalog.go:484
+#: screenreader-common/emoji/catalog.go
 msgid "Fire"
 msgstr ""
 
-#: internal/emoji/catalog.go:419
+#: screenreader-common/emoji/catalog.go
 msgid "Fire Extinguisher"
 msgstr ""
 
-#: internal/emoji/catalog.go:368
+#: screenreader-common/emoji/catalog.go
 msgid "Fire engine"
 msgstr ""
 
-#: internal/emoji/catalog.go:469
+#: screenreader-common/emoji/catalog.go
 msgid "Firecracker"
 msgstr ""
 
-#: internal/emoji/catalog.go:458
+#: screenreader-common/emoji/catalog.go
 msgid "Fireworks"
 msgstr ""
 
-#: internal/app/clipboard.go:323
+#: internal/app/clipboard.go:331
 msgid "First clipboard "
 msgstr ""
 
-#: internal/emoji/catalog.go:197
+#: screenreader-common/emoji/catalog.go
 msgid "Fish"
 msgstr ""
 
-#: internal/emoji/catalog.go:348
+#: screenreader-common/emoji/catalog.go
 msgid "Fishing Pole"
 msgstr ""
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Flags"
 msgstr ""
 
-#: internal/emoji/catalog.go:420
+#: screenreader-common/emoji/catalog.go
 msgid "Flashlight"
 msgstr ""
 
-#: internal/emoji/catalog.go:66
+#: screenreader-common/emoji/catalog.go
 msgid "Flexed biceps"
 msgstr ""
 
@@ -1093,111 +1157,111 @@ msgstr ""
 msgid "Floor"
 msgstr ""
 
-#: internal/emoji/catalog.go:403
+#: screenreader-common/emoji/catalog.go
 msgid "Floppy disk"
 msgstr ""
 
-#: internal/emoji/catalog.go:329
+#: screenreader-common/emoji/catalog.go
 msgid "Flying disc"
 msgstr ""
 
-#: internal/emoji/catalog.go:485
+#: screenreader-common/emoji/catalog.go
 msgid "Folded hands"
 msgstr ""
 
-#: internal/emoji/catalog.go:301
+#: screenreader-common/emoji/catalog.go
 msgid "Fondue"
 msgstr ""
 
-#: internal/applicationoverrides/rogue/rogue.go:278 internal/emoji/catalog.go
+#: internal/applicationoverrides/rogue/rogue.go:278 screenreader-common/emoji/catalog.go
 msgid "Food"
 msgstr ""
 
-#: internal/emoji/catalog.go:67
+#: screenreader-common/emoji/catalog.go
 msgid "Foot"
 msgstr ""
 
-#: internal/emoji/catalog.go:109
+#: screenreader-common/emoji/catalog.go
 msgid "Footprints"
 msgstr ""
 
-#: internal/emoji/catalog.go:280
+#: screenreader-common/emoji/catalog.go
 msgid "Fortune Cookie"
 msgstr ""
 
-#: internal/app/commands.go:147
+#: internal/app/commands.go:148
 msgid "Forward next keypress"
 msgstr ""
 
-#: internal/emoji/catalog.go:220
+#: screenreader-common/emoji/catalog.go
 msgid "Four Leaf Clover"
 msgstr ""
 
-#: internal/emoji/catalog.go:146
+#: screenreader-common/emoji/catalog.go
 msgid "Fox"
 msgstr ""
 
-#: internal/emoji/catalog.go:517
+#: screenreader-common/emoji/catalog.go
 msgid "France"
 msgstr ""
 
-#: internal/emoji/catalog.go:281
+#: screenreader-common/emoji/catalog.go
 msgid "Fried Shrimp"
 msgstr ""
 
-#: internal/emoji/catalog.go:191
+#: screenreader-common/emoji/catalog.go
 msgid "Frog"
 msgstr ""
 
-#: internal/emoji/catalog.go:228
+#: screenreader-common/emoji/catalog.go
 msgid "Full Moon"
 msgstr ""
 
-#: internal/emoji/catalog.go:80
+#: screenreader-common/emoji/catalog.go
 msgid "Genie"
 msgstr ""
 
-#: internal/emoji/catalog.go:518
+#: screenreader-common/emoji/catalog.go
 msgid "Germany"
 msgstr ""
 
-#: internal/emoji/catalog.go:81
+#: screenreader-common/emoji/catalog.go
 msgid "Ghost"
 msgstr ""
 
-#: internal/emoji/catalog.go:459
+#: screenreader-common/emoji/catalog.go
 msgid "Gift"
 msgstr ""
 
-#: internal/emoji/catalog.go:138
+#: screenreader-common/emoji/catalog.go
 msgid "Giraffe"
 msgstr ""
 
-#: internal/emoji/catalog.go:313
+#: screenreader-common/emoji/catalog.go
 msgid "Glass Of Milk"
 msgstr ""
 
-#: internal/emoji/catalog.go:438
+#: screenreader-common/emoji/catalog.go
 msgid "Glasses"
 msgstr ""
 
-#: internal/emoji/catalog.go:446
+#: screenreader-common/emoji/catalog.go
 msgid "Gloves"
 msgstr ""
 
-#: internal/emoji/catalog.go:335
+#: screenreader-common/emoji/catalog.go
 msgid "Goal net"
 msgstr ""
 
-#: internal/emoji/catalog.go:157
+#: screenreader-common/emoji/catalog.go
 msgid "Goat"
 msgstr ""
 
-#: internal/emoji/catalog.go:82
+#: screenreader-common/emoji/catalog.go
 msgid "Goblin"
 msgstr ""
 
-#: internal/emoji/catalog.go:440
+#: screenreader-common/emoji/catalog.go
 msgid "Goggles"
 msgstr ""
 
@@ -1205,71 +1269,71 @@ msgstr ""
 msgid "Gold"
 msgstr ""
 
-#: internal/emoji/catalog.go:158
+#: screenreader-common/emoji/catalog.go
 msgid "Gorilla"
 msgstr ""
 
-#: internal/emoji/catalog.go:255
+#: screenreader-common/emoji/catalog.go
 msgid "Grapes"
 msgstr ""
 
-#: internal/emoji/catalog.go:519
+#: screenreader-common/emoji/catalog.go
 msgid "Greece"
 msgstr ""
 
-#: internal/emoji/catalog.go:282
+#: screenreader-common/emoji/catalog.go
 msgid "Green Apple"
 msgstr ""
 
-#: internal/emoji/catalog.go:283
+#: screenreader-common/emoji/catalog.go
 msgid "Green Salad"
 msgstr ""
 
-#: internal/emoji/catalog.go:499
+#: screenreader-common/emoji/catalog.go
 msgid "Green heart"
 msgstr ""
 
-#: internal/emoji/catalog.go:34
+#: screenreader-common/emoji/catalog.go
 msgid "Grinning"
 msgstr ""
 
-#: internal/emoji/catalog.go:83
+#: screenreader-common/emoji/catalog.go
 msgid "Grinning Face With Big Eyes"
 msgstr ""
 
-#: internal/emoji/catalog.go:84
+#: screenreader-common/emoji/catalog.go
 msgid "Grinning Face With Smiling Eyes"
 msgstr ""
 
-#: internal/emoji/catalog.go:35
+#: screenreader-common/emoji/catalog.go
 msgid "Grinning sweat"
 msgstr ""
 
-#: internal/emoji/catalog.go:159
+#: screenreader-common/emoji/catalog.go
 msgid "Guide Dog"
 msgstr ""
 
-#: internal/emoji/catalog.go:421
+#: screenreader-common/emoji/catalog.go
 msgid "Guitar"
 msgstr ""
 
-#: internal/emoji/catalog.go:246
+#: screenreader-common/emoji/catalog.go
 msgid "Hamburger"
 msgstr ""
 
-#: internal/emoji/catalog.go:145
+#: screenreader-common/emoji/catalog.go
 msgid "Hamster"
 msgstr ""
 
-#: internal/emoji/catalog.go:60
+#: screenreader-common/emoji/catalog.go
 msgid "Handshake"
 msgstr ""
 
-#: internal/emoji/catalog.go:422
+#: screenreader-common/emoji/catalog.go
 msgid "Headphone"
 msgstr ""
 
-#: internal/emoji/catalog.go:477
+#: screenreader-common/emoji/catalog.go
 msgid "Headstone"
 msgstr ""
 
@@ -1277,99 +1341,103 @@ msgstr ""
 msgid "Health"
 msgstr ""
 
-#: internal/emoji/catalog.go:486
+#: screenreader-common/emoji/catalog.go
 msgid "Heart"
 msgstr ""
 
-#: internal/emoji/catalog.go:36
+#: screenreader-common/emoji/catalog.go
 msgid "Heart eyes"
 msgstr ""
 
-#: internal/emoji/catalog.go:63
+#: screenreader-common/emoji/catalog.go
 msgid "Heart hands"
 msgstr ""
 
-#: internal/emoji/catalog.go:496
+#: screenreader-common/emoji/catalog.go
 msgid "Heart on fire"
 msgstr ""
 
-#: internal/emoji/catalog.go:37
+#: screenreader-common/emoji/catalog.go
 msgid "Hearts around"
 msgstr ""
 
-#: internal/emoji/catalog.go:160
+#: screenreader-common/emoji/catalog.go
 msgid "Hedgehog"
 msgstr ""
 
-#: internal/emoji/catalog.go:377
+#: screenreader-common/emoji/catalog.go
 msgid "Helicopter"
 msgstr ""
 
-#: internal/emoji/catalog.go:219
+#: screenreader-common/emoji/catalog.go
 msgid "Herb"
 msgstr ""
 
-#: internal/emoji/catalog.go:211
+#: screenreader-common/emoji/catalog.go
 msgid "Hibiscus"
 msgstr ""
 
-#: internal/emoji/catalog.go:487
+#: screenreader-common/internalui
+msgid "Hidden character"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "High voltage"
 msgstr ""
 
-#: internal/emoji/catalog.go:449
+#: screenreader-common/emoji/catalog.go
 msgid "Hiking Boot"
 msgstr ""
 
-#: internal/emoji/catalog.go:161
+#: screenreader-common/emoji/catalog.go
 msgid "Hippopotamus"
 msgstr ""
 
-#: internal/config/config.go:115
+#: internal/config/config.go:117
 msgid "History items"
 msgstr ""
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Holidays"
 msgstr ""
 
-#: internal/emoji/catalog.go:311
+#: screenreader-common/emoji/catalog.go
 msgid "Honey Pot"
 msgstr ""
 
-#: internal/emoji/catalog.go:141
+#: screenreader-common/emoji/catalog.go
 msgid "Horse face"
 msgstr ""
 
-#: internal/emoji/catalog.go:488
+#: screenreader-common/emoji/catalog.go
 msgid "Hundred points"
 msgstr ""
 
-#: internal/emoji/catalog.go:302
+#: screenreader-common/emoji/catalog.go
 msgid "Ice Cream"
 msgstr ""
 
-#: internal/emoji/catalog.go:349
+#: screenreader-common/emoji/catalog.go
 msgid "Ice Skate"
 msgstr ""
 
-#: internal/emoji/catalog.go:334
+#: screenreader-common/emoji/catalog.go
 msgid "Ice hockey"
 msgstr ""
 
-#: internal/emoji/catalog.go:38
+#: screenreader-common/emoji/catalog.go
 msgid "Imp"
 msgstr ""
 
-#: internal/app/clipboard.go:412
+#: internal/app/clipboard.go:420
 msgid "Import to Clipboard"
 msgstr ""
 
-#: internal/config/config.go:160
+#: internal/config/config.go:162
 msgid "Indentation"
 msgstr ""
 
-#: internal/emoji/catalog.go:520
+#: screenreader-common/emoji/catalog.go
 msgid "India"
 msgstr ""
 
@@ -1385,7 +1453,11 @@ msgstr ""
 msgid "Insert"
 msgstr ""
 
-#: internal/config/config.go:60
+#: screenreader-common/internalui
+msgid "Inserted {0}"
+msgstr ""
+
+#: internal/config/config.go:62
 msgid "Internal UI"
 msgstr ""
 
@@ -1393,35 +1465,39 @@ msgstr ""
 msgid "Interval position {0} of {1}"
 msgstr ""
 
-#: internal/emoji/catalog.go:521
+#: screenreader-common/internalui
+msgid "Invalid text"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Ireland"
 msgstr ""
 
-#: internal/emoji/catalog.go:522
+#: screenreader-common/emoji/catalog.go
 msgid "Israel"
 msgstr ""
 
-#: internal/emoji/catalog.go:523
+#: screenreader-common/emoji/catalog.go
 msgid "Italy"
 msgstr ""
 
-#: internal/emoji/catalog.go:460
+#: screenreader-common/emoji/catalog.go
 msgid "Jack o'lantern"
 msgstr ""
 
-#: internal/emoji/catalog.go:524
+#: screenreader-common/emoji/catalog.go
 msgid "Japan"
 msgstr ""
 
-#: internal/emoji/catalog.go:444
+#: screenreader-common/emoji/catalog.go
 msgid "Jeans"
 msgstr ""
 
-#: internal/emoji/catalog.go:162
+#: screenreader-common/emoji/catalog.go
 msgid "Kangaroo"
 msgstr ""
 
-#: internal/config/config.go:58 internal/emoji/catalog.go:401
+#: internal/config/config.go:60 screenreader-common/emoji/catalog.go
 msgid "Keyboard"
 msgstr ""
 
@@ -1429,39 +1505,63 @@ msgstr ""
 msgid "Keypad Insert"
 msgstr ""
 
-#: internal/emoji/catalog.go:378
+#: screenreader-common/emoji/catalog.go
 msgid "Kick Scooter"
 msgstr ""
 
-#: internal/emoji/catalog.go:350
+#: screenreader-common/emoji/catalog.go
+msgid "Kiss"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
+msgid "Kiss mark"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
+msgid "Kissing face"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
+msgid "Kissing face with closed eyes"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
+msgid "Kissing face with smiling eyes"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Kite"
 msgstr ""
 
-#: internal/emoji/catalog.go:261
+#: screenreader-common/emoji/catalog.go
 msgid "Kiwi fruit"
 msgstr ""
 
-#: internal/emoji/catalog.go:163
+#: screenreader-common/emoji/catalog.go
 msgid "Koala"
 msgstr ""
 
-#: internal/emoji/catalog.go:441
+#: screenreader-common/emoji/catalog.go
 msgid "Lab Coat"
 msgstr ""
 
-#: internal/emoji/catalog.go:336
+#: screenreader-common/emoji/catalog.go
 msgid "Lacrosse"
 msgstr ""
 
-#: internal/emoji/catalog.go:129
+#: screenreader-common/emoji/catalog.go
 msgid "Lady beetle"
 msgstr ""
 
-#: internal/config/definitions.go:168 internal/emoji/catalog.go:398
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Language"
+msgstr ""
+
+#: internal/config/definitions.go:168 screenreader-common/emoji/catalog.go
 msgid "Laptop"
 msgstr ""
 
-#: internal/app/clipboard.go:326
+#: internal/app/clipboard.go:334
 msgid "Last clipboard "
 msgstr ""
 
@@ -1473,35 +1573,35 @@ msgstr ""
 msgid "Latest message"
 msgstr ""
 
-#: internal/emoji/catalog.go:39
+#: screenreader-common/emoji/catalog.go
 msgid "Laughing"
 msgstr ""
 
-#: internal/config/config.go:146
+#: internal/config/config.go:148
 msgid "Layout"
 msgstr ""
 
-#: internal/emoji/catalog.go:223
+#: screenreader-common/emoji/catalog.go
 msgid "Leaf Fluttering In Wind"
 msgstr ""
 
-#: internal/emoji/catalog.go:30
+#: screenreader-common/emoji/catalog.go
 msgid "Leg"
 msgstr ""
 
-#: internal/emoji/catalog.go:252
+#: screenreader-common/emoji/catalog.go
 msgid "Lemon"
 msgstr ""
 
-#: internal/emoji/catalog.go:164
+#: screenreader-common/emoji/catalog.go
 msgid "Leopard"
 msgstr ""
 
-#: internal/emoji/catalog.go:423
+#: screenreader-common/emoji/catalog.go
 msgid "Light Bulb"
 msgstr ""
 
-#: internal/emoji/catalog.go:379
+#: screenreader-common/emoji/catalog.go
 msgid "Light Rail"
 msgstr ""
 
@@ -1509,7 +1609,7 @@ msgstr ""
 msgid "Line number for cursor"
 msgstr ""
 
-#: internal/emoji/catalog.go:165
+#: screenreader-common/emoji/catalog.go
 msgid "Lion"
 msgstr ""
 
@@ -1541,15 +1641,19 @@ msgstr ""
 msgid "Live regions cleared"
 msgstr ""
 
-#: internal/emoji/catalog.go:193
+#: screenreader-common/emoji/catalog.go
 msgid "Lizard"
 msgstr ""
 
-#: internal/emoji/catalog.go:166
+#: screenreader-common/emoji/catalog.go
 msgid "Llama"
 msgstr ""
 
-#: internal/emoji/catalog.go:284
+#: internal/app/voice_profiles.go:113
+msgid "Loading voices"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Lobster"
 msgstr ""
 
@@ -1557,19 +1661,19 @@ msgstr ""
 msgid "Local channel {0}"
 msgstr ""
 
-#: internal/emoji/catalog.go:309
+#: screenreader-common/emoji/catalog.go
 msgid "Lollipop"
 msgstr ""
 
-#: internal/emoji/catalog.go:424
+#: screenreader-common/emoji/catalog.go
 msgid "Long Drum"
 msgstr ""
 
-#: internal/emoji/catalog.go:85
+#: screenreader-common/emoji/catalog.go
 msgid "Love You Gesture"
 msgstr ""
 
-#: internal/emoji/catalog.go:86
+#: screenreader-common/emoji/catalog.go
 msgid "Mage"
 msgstr ""
 
@@ -1577,15 +1681,15 @@ msgstr ""
 msgid "Magic"
 msgstr ""
 
-#: internal/emoji/catalog.go:474
+#: screenreader-common/emoji/catalog.go
 msgid "Magic wand"
 msgstr ""
 
-#: internal/emoji/catalog.go:258
+#: screenreader-common/emoji/catalog.go
 msgid "Mango"
 msgstr ""
 
-#: internal/emoji/catalog.go:221
+#: screenreader-common/emoji/catalog.go
 msgid "Maple Leaf"
 msgstr ""
 
@@ -1593,23 +1697,23 @@ msgstr ""
 msgid "Master"
 msgstr ""
 
-#: internal/emoji/catalog.go:113
+#: screenreader-common/emoji/catalog.go
 msgid "Mechanical Arm"
 msgstr ""
 
-#: internal/emoji/catalog.go:114
+#: screenreader-common/emoji/catalog.go
 msgid "Mechanical Leg"
 msgstr ""
 
-#: internal/emoji/catalog.go:55
+#: screenreader-common/emoji/catalog.go
 msgid "Melting face"
 msgstr ""
 
-#: internal/emoji/catalog.go:497
+#: screenreader-common/emoji/catalog.go
 msgid "Mending heart"
 msgstr ""
 
-#: internal/emoji/catalog.go:87
+#: screenreader-common/emoji/catalog.go
 msgid "Merperson"
 msgstr ""
 
@@ -1617,43 +1721,47 @@ msgstr ""
 msgid "Metronome"
 msgstr ""
 
-#: internal/emoji/catalog.go:525
+#: screenreader-common/emoji/catalog.go
 msgid "Mexico"
 msgstr ""
 
-#: internal/emoji/catalog.go:206
+#: screenreader-common/emoji/catalog.go
 msgid "Microbe"
 msgstr ""
 
-#: internal/emoji/catalog.go:425
+#: screenreader-common/emoji/catalog.go
 msgid "Microphone"
 msgstr ""
 
-#: internal/emoji/catalog.go:380
+#: screenreader-common/emoji/catalog.go
 msgid "Minibus"
 msgstr ""
 
-#: internal/config/config.go:166
+#: internal/config/config.go:168
 msgid "Misspelling sound"
 msgstr ""
 
-#: internal/emoji/catalog.go:397
+#: screenreader-common/emoji/catalog.go
 msgid "Mobile phone"
 msgstr ""
 
-#: internal/emoji/catalog.go:167
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Module"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Monkey Face"
 msgstr ""
 
-#: internal/emoji/catalog.go:381
+#: screenreader-common/emoji/catalog.go
 msgid "Monorail"
 msgstr ""
 
-#: internal/emoji/catalog.go:121
+#: screenreader-common/emoji/catalog.go
 msgid "Moon"
 msgstr ""
 
-#: internal/emoji/catalog.go:285
+#: screenreader-common/emoji/catalog.go
 msgid "Moon Cake"
 msgstr ""
 
@@ -1661,15 +1769,15 @@ msgstr ""
 msgid "More; press Space"
 msgstr ""
 
-#: internal/emoji/catalog.go:205
+#: screenreader-common/emoji/catalog.go
 msgid "Mosquito"
 msgstr ""
 
-#: internal/emoji/catalog.go:382
+#: screenreader-common/emoji/catalog.go
 msgid "Motorcycle"
 msgstr ""
 
-#: internal/emoji/catalog.go:144
+#: screenreader-common/emoji/catalog.go
 msgid "Mouse face"
 msgstr ""
 
@@ -1709,51 +1817,51 @@ msgstr ""
 msgid "Moves review to the next character"
 msgstr ""
 
-#: internal/emoji/catalog.go:405
+#: screenreader-common/emoji/catalog.go
 msgid "Movie camera"
 msgstr ""
 
-#: internal/emoji/catalog.go:88
+#: screenreader-common/emoji/catalog.go
 msgid "Mrs. Claus"
 msgstr ""
 
-#: internal/emoji/catalog.go:224
+#: screenreader-common/emoji/catalog.go
 msgid "Mushroom"
 msgstr ""
 
-#: internal/emoji/catalog.go:426
+#: screenreader-common/emoji/catalog.go
 msgid "Musical Keyboard"
 msgstr ""
 
-#: internal/emoji/catalog.go:427
+#: screenreader-common/emoji/catalog.go
 msgid "Musical Score"
 msgstr ""
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Nature"
 msgstr ""
 
-#: internal/emoji/catalog.go:40
+#: screenreader-common/emoji/catalog.go
 msgid "Nauseated"
 msgstr ""
 
-#: internal/emoji/catalog.go:443
+#: screenreader-common/emoji/catalog.go
 msgid "Necktie"
 msgstr ""
 
-#: internal/emoji/catalog.go:89
+#: screenreader-common/emoji/catalog.go
 msgid "Nerd Face"
 msgstr ""
 
-#: internal/emoji/catalog.go:526
+#: screenreader-common/emoji/catalog.go
 msgid "Netherlands"
 msgstr ""
 
-#: internal/app/application_overrides.go:351
+#: internal/app/application_overrides.go:359
 msgid "NetworkManager"
 msgstr ""
 
-#: internal/emoji/catalog.go:226
+#: screenreader-common/emoji/catalog.go
 msgid "New Moon"
 msgstr ""
 
@@ -1761,7 +1869,7 @@ msgstr ""
 msgid "New channel"
 msgstr ""
 
-#: internal/app/application_overrides.go:351
+#: internal/app/application_overrides.go:359
 msgid "Ninjam"
 msgstr ""
 
@@ -1781,11 +1889,11 @@ msgstr ""
 msgid "No chat message received"
 msgstr ""
 
-#: internal/interaction/grid.go:54 internal/interaction/grid.go:90 internal/interaction/list.go:46
+#: screenreader-common/internalui
 msgid "No matches"
 msgstr ""
 
-#: internal/app/notifications.go:41 internal/app/notifications.go:49
+#: internal/app/notifications.go:165 internal/app/notifications.go:175
 msgid "No notifications"
 msgstr ""
 
@@ -1797,7 +1905,7 @@ msgstr ""
 msgid "No remote users"
 msgstr ""
 
-#: internal/app/clipboard.go:416
+#: internal/app/clipboard.go:424
 msgid "No text found in clipboard or no accessible display"
 msgstr ""
 
@@ -1809,11 +1917,11 @@ msgstr ""
 msgid "None visible"
 msgstr ""
 
-#: internal/emoji/catalog.go:527
+#: screenreader-common/emoji/catalog.go
 msgid "Norway"
 msgstr ""
 
-#: internal/emoji/catalog.go:108
+#: screenreader-common/emoji/catalog.go
 msgid "Nose"
 msgstr ""
 
@@ -1829,95 +1937,99 @@ msgstr ""
 msgid "Not in window Mode"
 msgstr ""
 
-#: internal/app/notifications.go:59 internal/app/notifications.go:60 internal/app/notifications.go:61
+#: internal/app/notifications.go:185 internal/app/notifications.go:186 internal/app/notifications.go:187
 msgid "Notifications"
 msgstr ""
 
-#: internal/preferences/settings.go:96
+#: internal/preferences/settings.go:103 internal/preferences/settings.go:97
 msgid "OK"
 msgstr ""
 
-#: internal/emoji/catalog.go:64
+#: screenreader-common/emoji/catalog.go
 msgid "OK hand"
 msgstr ""
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Objects"
 msgstr ""
 
-#: internal/emoji/catalog.go:132
+#: screenreader-common/emoji/catalog.go
 msgid "Octopus"
 msgstr ""
 
-#: internal/emoji/catalog.go:286
+#: screenreader-common/emoji/catalog.go
 msgid "Oden"
 msgstr ""
 
-#: internal/emoji/catalog.go:90
+#: screenreader-common/emoji/catalog.go
 msgid "Ogre"
 msgstr ""
 
-#: internal/emoji/catalog.go:428
+#: screenreader-common/emoji/catalog.go
 msgid "Oil Drum"
 msgstr ""
 
-#: internal/emoji/catalog.go:383
+#: screenreader-common/emoji/catalog.go
 msgid "Oncoming Bus"
 msgstr ""
 
-#: internal/app/clipboard.go:269 internal/reader/regions.go:197
+#: internal/app/clipboard.go:277 internal/reader/regions.go:197
 msgid "One or two marks are needed"
 msgstr ""
 
-#: internal/emoji/catalog.go:404
+#: screenreader-common/internalui
+msgid "Only single-line text is accepted"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Optical disk"
 msgstr ""
 
-#: internal/emoji/catalog.go:505
+#: screenreader-common/emoji/catalog.go
 msgid "Orange Heart"
 msgstr ""
 
-#: internal/emoji/catalog.go:168
+#: screenreader-common/emoji/catalog.go
 msgid "Orangutan"
 msgstr ""
 
-#: internal/emoji/catalog.go:169
+#: screenreader-common/emoji/catalog.go
 msgid "Otter"
 msgstr ""
 
-#: internal/emoji/catalog.go:185
+#: screenreader-common/emoji/catalog.go
 msgid "Owl"
 msgstr ""
 
-#: internal/emoji/catalog.go:170
+#: screenreader-common/emoji/catalog.go
 msgid "Ox"
 msgstr ""
 
-#: internal/emoji/catalog.go:287
+#: screenreader-common/emoji/catalog.go
 msgid "Oyster"
 msgstr ""
 
-#: internal/emoji/catalog.go:216
+#: screenreader-common/emoji/catalog.go
 msgid "Palm Tree"
 msgstr ""
 
-#: internal/emoji/catalog.go:268
+#: screenreader-common/emoji/catalog.go
 msgid "Pancakes"
 msgstr ""
 
-#: internal/emoji/catalog.go:171
+#: screenreader-common/emoji/catalog.go
 msgid "Panda"
 msgstr ""
 
-#: internal/emoji/catalog.go:187
+#: screenreader-common/emoji/catalog.go
 msgid "Parrot"
 msgstr ""
 
-#: internal/emoji/catalog.go:471
+#: screenreader-common/emoji/catalog.go
 msgid "Party popper"
 msgstr ""
 
-#: internal/emoji/catalog.go:53
+#: screenreader-common/emoji/catalog.go
 msgid "Partying face"
 msgstr ""
 
@@ -1925,39 +2037,39 @@ msgstr ""
 msgid "Passage"
 msgstr ""
 
-#: internal/emoji/catalog.go:172
+#: screenreader-common/emoji/catalog.go
 msgid "Paw Prints"
 msgstr ""
 
-#: internal/emoji/catalog.go:489
+#: screenreader-common/emoji/catalog.go
 msgid "Peace"
 msgstr ""
 
-#: internal/emoji/catalog.go:257
+#: screenreader-common/emoji/catalog.go
 msgid "Peach"
 msgstr ""
 
-#: internal/emoji/catalog.go:186
+#: screenreader-common/emoji/catalog.go
 msgid "Peacock"
 msgstr ""
 
-#: internal/emoji/catalog.go:250
+#: screenreader-common/emoji/catalog.go
 msgid "Pear"
 msgstr ""
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "People"
 msgstr ""
 
-#: internal/emoji/catalog.go:351
+#: screenreader-common/emoji/catalog.go
 msgid "Person Golfing"
 msgstr ""
 
-#: internal/emoji/catalog.go:352
+#: screenreader-common/emoji/catalog.go
 msgid "Person Surfing"
 msgstr ""
 
-#: internal/emoji/catalog.go:353
+#: screenreader-common/emoji/catalog.go
 msgid "Person Swimming"
 msgstr ""
 
@@ -1965,47 +2077,47 @@ msgstr ""
 msgid "Phonetically spells the current word"
 msgstr ""
 
-#: internal/emoji/catalog.go:384
+#: screenreader-common/emoji/catalog.go
 msgid "Pickup Truck"
 msgstr ""
 
-#: internal/emoji/catalog.go:306
+#: screenreader-common/emoji/catalog.go
 msgid "Pie"
 msgstr ""
 
-#: internal/emoji/catalog.go:143
+#: screenreader-common/emoji/catalog.go
 msgid "Pig face"
 msgstr ""
 
-#: internal/emoji/catalog.go:91
+#: screenreader-common/emoji/catalog.go
 msgid "Pinched Fingers"
 msgstr ""
 
-#: internal/emoji/catalog.go:92
+#: screenreader-common/emoji/catalog.go
 msgid "Pinching Hand"
 msgstr ""
 
-#: internal/emoji/catalog.go:259
+#: screenreader-common/emoji/catalog.go
 msgid "Pineapple"
 msgstr ""
 
-#: internal/emoji/catalog.go:506
+#: screenreader-common/emoji/catalog.go
 msgid "Pink Heart"
 msgstr ""
 
-#: internal/config/config.go:139
+#: internal/config/config.go:141 screenreader-common/voiceprofiles/editor.go
 msgid "Pitch"
 msgstr ""
 
-#: internal/emoji/catalog.go:247
+#: screenreader-common/emoji/catalog.go
 msgid "Pizza"
 msgstr ""
 
-#: internal/emoji/catalog.go:476
+#: screenreader-common/emoji/catalog.go
 msgid "Piñata"
 msgstr ""
 
-#: internal/emoji/catalog.go:41
+#: screenreader-common/emoji/catalog.go
 msgid "Pleading"
 msgstr ""
 
@@ -2013,35 +2125,35 @@ msgstr ""
 msgid "Plugins"
 msgstr ""
 
-#: internal/emoji/catalog.go:528
+#: screenreader-common/emoji/catalog.go
 msgid "Poland"
 msgstr ""
 
-#: internal/emoji/catalog.go:366
+#: screenreader-common/emoji/catalog.go
 msgid "Police car"
 msgstr ""
 
-#: internal/emoji/catalog.go:173
+#: screenreader-common/emoji/catalog.go
 msgid "Poodle"
 msgstr ""
 
-#: internal/emoji/catalog.go:331
+#: screenreader-common/emoji/catalog.go
 msgid "Pool 8 ball"
 msgstr ""
 
-#: internal/emoji/catalog.go:42
+#: screenreader-common/emoji/catalog.go
 msgid "Poop"
 msgstr ""
 
-#: internal/emoji/catalog.go:288
+#: screenreader-common/emoji/catalog.go
 msgid "Popcorn"
 msgstr ""
 
-#: internal/emoji/catalog.go:529
+#: screenreader-common/emoji/catalog.go
 msgid "Portugal"
 msgstr ""
 
-#: internal/emoji/catalog.go:265
+#: screenreader-common/emoji/catalog.go
 msgid "Potato"
 msgstr ""
 
@@ -2053,7 +2165,7 @@ msgstr ""
 msgid "Present the version of Fenrir currently in use."
 msgstr ""
 
-#: internal/config/config.go:57
+#: internal/config/config.go:59
 msgid "Presentation"
 msgstr ""
 
@@ -2061,19 +2173,19 @@ msgstr ""
 msgid "Presents the currently selected text that will be copied to the clipboard"
 msgstr ""
 
-#: internal/emoji/catalog.go:289
+#: screenreader-common/emoji/catalog.go
 msgid "Pretzel"
 msgstr ""
 
-#: internal/emoji/catalog.go:400
+#: screenreader-common/emoji/catalog.go
 msgid "Printer"
 msgstr ""
 
-#: internal/app/commands.go:133
+#: internal/app/commands.go:134
 msgid "Progress monitoring disabled"
 msgstr ""
 
-#: internal/app/commands.go:131
+#: internal/app/commands.go:132
 msgid "Progress monitoring enabled"
 msgstr ""
 
@@ -2081,19 +2193,19 @@ msgstr ""
 msgid "PulseAudio"
 msgstr ""
 
-#: internal/config/config.go:156
+#: internal/config/config.go:158
 msgid "Punctuation level"
 msgstr ""
 
-#: internal/config/config.go:155
+#: internal/config/config.go:157
 msgid "Punctuation profile"
 msgstr ""
 
-#: internal/emoji/catalog.go:501
+#: screenreader-common/emoji/catalog.go
 msgid "Purple heart"
 msgstr ""
 
-#: internal/app/quick_settings.go:115
+#: screenreader-common/quicksettings/menu.go
 msgid "Quick menu not available"
 msgstr ""
 
@@ -2101,47 +2213,47 @@ msgstr ""
 msgid "Quit Ninjam"
 msgstr ""
 
-#: internal/emoji/catalog.go:174
+#: screenreader-common/emoji/catalog.go
 msgid "Raccoon"
 msgstr ""
 
-#: internal/emoji/catalog.go:429
+#: screenreader-common/emoji/catalog.go
 msgid "Radio"
 msgstr ""
 
-#: internal/emoji/catalog.go:385
+#: screenreader-common/emoji/catalog.go
 msgid "Railway Car"
 msgstr ""
 
-#: internal/emoji/catalog.go:122
+#: screenreader-common/emoji/catalog.go
 msgid "Rainbow"
 msgstr ""
 
-#: internal/config/config.go:157
+#: internal/config/config.go:159
 msgid "Raise pitch for capital letters"
 msgstr ""
 
-#: internal/emoji/catalog.go:93
+#: screenreader-common/emoji/catalog.go
 msgid "Raised Back Of Hand"
 msgstr ""
 
-#: internal/emoji/catalog.go:94
+#: screenreader-common/emoji/catalog.go
 msgid "Raised Hand"
 msgstr ""
 
-#: internal/emoji/catalog.go:62
+#: screenreader-common/emoji/catalog.go
 msgid "Raising hands"
 msgstr ""
 
-#: internal/emoji/catalog.go:175
+#: screenreader-common/emoji/catalog.go
 msgid "Ram"
 msgstr ""
 
-#: internal/emoji/catalog.go:176
+#: screenreader-common/emoji/catalog.go
 msgid "Rat"
 msgstr ""
 
-#: internal/config/config.go:132
+#: internal/config/config.go:140 screenreader-common/voiceprofiles/editor.go
 msgid "Rate"
 msgstr ""
 
@@ -2189,11 +2301,11 @@ msgstr ""
 msgid "Read live region 9"
 msgstr ""
 
-#: internal/config/config.go:164
+#: internal/config/config.go:166
 msgid "Read misspelled word"
 msgstr ""
 
-#: internal/config/config.go:59
+#: internal/config/config.go:61
 msgid "Reading"
 msgstr ""
 
@@ -2217,7 +2329,11 @@ msgstr ""
 msgid "Remote {0}, channel {1}"
 msgstr ""
 
-#: internal/app/clipboard.go:264
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Remove Voice Profile"
+msgstr ""
+
+#: internal/app/clipboard.go:272
 msgid "Remove marks"
 msgstr ""
 
@@ -2233,27 +2349,27 @@ msgstr ""
 msgid "Repeat the most recent notification"
 msgstr ""
 
-#: internal/config/config.go:168
+#: internal/config/config.go:170
 msgid "Repeated symbols"
 msgstr ""
 
-#: internal/config/config.go:169
+#: internal/config/config.go:171
 msgid "Repeated symbols minimum length"
 msgstr ""
 
-#: internal/emoji/catalog.go:177
+#: screenreader-common/emoji/catalog.go
 msgid "Rhinoceros"
 msgstr ""
 
-#: internal/emoji/catalog.go:473
+#: screenreader-common/emoji/catalog.go
 msgid "Ribbon"
 msgstr ""
 
-#: internal/emoji/catalog.go:290
+#: screenreader-common/emoji/catalog.go
 msgid "Rice Ball"
 msgstr ""
 
-#: internal/emoji/catalog.go:291
+#: screenreader-common/emoji/catalog.go
 msgid "Rice Cracker"
 msgstr ""
 
@@ -2261,83 +2377,87 @@ msgstr ""
 msgid "Ring"
 msgstr ""
 
-#: internal/emoji/catalog.go:292
+#: screenreader-common/emoji/catalog.go
 msgid "Roasted Sweet Potato"
 msgstr ""
 
-#: internal/emoji/catalog.go:95
+#: screenreader-common/emoji/catalog.go
 msgid "Robot"
 msgstr ""
 
-#: internal/emoji/catalog.go:490
+#: screenreader-common/emoji/catalog.go
 msgid "Rock on"
 msgstr ""
 
-#: internal/emoji/catalog.go:370
+#: screenreader-common/emoji/catalog.go
 msgid "Rocket"
 msgstr ""
 
-#: internal/app/application_overrides.go:351
+#: internal/app/application_overrides.go:359
 msgid "Rogue"
 msgstr ""
 
-#: internal/emoji/catalog.go:354
+#: screenreader-common/emoji/catalog.go
 msgid "Roller Skate"
 msgstr ""
 
-#: internal/emoji/catalog.go:43
+#: screenreader-common/emoji/catalog.go
 msgid "Rolling laughing"
 msgstr ""
 
-#: internal/emoji/catalog.go:123
+#: screenreader-common/emoji/catalog.go
 msgid "Rose"
 msgstr ""
 
-#: internal/emoji/catalog.go:209
+#: screenreader-common/emoji/catalog.go
 msgid "Rosette"
 msgstr ""
 
-#: internal/emoji/catalog.go:330
+#: screenreader-common/emoji/catalog.go
 msgid "Rugby football"
 msgstr ""
 
-#: internal/emoji/catalog.go:355
+#: screenreader-common/emoji/catalog.go
 msgid "Running Shirt"
 msgstr ""
 
-#: internal/emoji/catalog.go:530
+#: screenreader-common/emoji/catalog.go
 msgid "Russia"
 msgstr ""
 
-#: internal/emoji/catalog.go:44
+#: screenreader-common/emoji/catalog.go
 msgid "Sad"
 msgstr ""
 
-#: internal/emoji/catalog.go:442
+#: screenreader-common/emoji/catalog.go
 msgid "Safety Vest"
 msgstr ""
 
-#: internal/emoji/catalog.go:386
+#: screenreader-common/emoji/catalog.go
 msgid "Sailboat"
 msgstr ""
 
-#: internal/emoji/catalog.go:314
+#: screenreader-common/emoji/catalog.go
 msgid "Sake"
 msgstr ""
 
-#: internal/emoji/catalog.go:293
+#: screenreader-common/emoji/catalog.go
 msgid "Salt"
 msgstr ""
 
-#: internal/emoji/catalog.go:59
+#: screenreader-common/emoji/catalog.go
 msgid "Saluting face"
 msgstr ""
 
-#: internal/emoji/catalog.go:461
+#: screenreader-common/emoji/catalog.go
 msgid "Santa"
 msgstr ""
 
-#: internal/app/runtime_settings.go:186 internal/app/runtime_settings.go:203
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Save Voice Profile"
+msgstr ""
+
+#: internal/app/runtime_settings.go:187 internal/app/runtime_settings.go:204
 msgid "Save unavailable."
 msgstr ""
 
@@ -2345,35 +2465,35 @@ msgstr ""
 msgid "Saves your current Fenrir settings so they are the default."
 msgstr ""
 
-#: internal/emoji/catalog.go:45
+#: screenreader-common/emoji/catalog.go
 msgid "Savoring food"
 msgstr ""
 
-#: internal/emoji/catalog.go:430
+#: screenreader-common/emoji/catalog.go
 msgid "Saxophone"
 msgstr ""
 
-#: internal/config/config.go:159
+#: internal/config/config.go:161
 msgid "Say “cap” before capital letters"
 msgstr ""
 
-#: internal/config/config.go:165
+#: internal/config/config.go:167
 msgid "Say “misspelled”"
 msgstr ""
 
-#: internal/emoji/catalog.go:445
+#: screenreader-common/emoji/catalog.go
 msgid "Scarf"
 msgstr ""
 
-#: internal/emoji/catalog.go:204
+#: screenreader-common/emoji/catalog.go
 msgid "Scorpion"
 msgstr ""
 
-#: internal/emoji/catalog.go:46
+#: screenreader-common/emoji/catalog.go
 msgid "Screaming"
 msgstr ""
 
-#: internal/app/commands.go:156 internal/app/scripts.go
+#: internal/app/commands.go:159 internal/app/scripts.go
 msgid "Script failed"
 msgstr ""
 
@@ -2397,15 +2517,15 @@ msgstr ""
 msgid "Scroll"
 msgstr ""
 
-#: internal/interaction/grid.go:82
+#: screenreader-common/internalui
 msgid "Search cleared"
 msgstr ""
 
-#: internal/interaction/grid.go:84
+#: screenreader-common/internalui
 msgid "Search {0}"
 msgstr ""
 
-#: internal/emoji/catalog.go:214
+#: screenreader-common/emoji/catalog.go
 msgid "Seedling"
 msgstr ""
 
@@ -2413,19 +2533,27 @@ msgstr ""
 msgid "Select a temporary application override"
 msgstr ""
 
-#: internal/config/config.go:127
+#: internal/config/config.go:129
 msgid "Select sound theme"
+msgstr ""
+
+#: screenreader-common/internalui
+msgid "Selected all"
 msgstr ""
 
 #: internal/applicationoverrides/ninjam/ninjam.go:159
 msgid "Selected channel or control"
 msgstr ""
 
-#: internal/config/config.go:134
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Serial device"
+msgstr ""
+
+#: internal/config/config.go:135
 msgid "Serial port"
 msgstr ""
 
-#: internal/emoji/catalog.go:178
+#: screenreader-common/emoji/catalog.go
 msgid "Service Dog"
 msgstr ""
 
@@ -2437,195 +2565,195 @@ msgstr ""
 msgid "Set window begin and end marks"
 msgstr ""
 
-#: internal/app/application_overrides.go:183 internal/app/application_overrides.go:348 internal/app/commands.go:84
+#: internal/app/application_overrides.go:183 internal/app/application_overrides.go:356 internal/app/commands.go:85
 msgid "Settings are busy"
 msgstr ""
 
-#: internal/app/runtime_settings.go:142
+#: internal/app/runtime_settings.go:143
 msgid "Settings saved, but key changes could not be applied: {0}. Previous keys remain active."
 msgstr ""
 
-#: internal/app/quick_settings.go:298
+#: internal/app/quick_settings.go:355
 msgid "Settings saved."
 msgstr ""
 
-#: internal/emoji/catalog.go:300
+#: screenreader-common/emoji/catalog.go
 msgid "Shallow Pan Of Food"
 msgstr ""
 
-#: internal/emoji/catalog.go:462
+#: screenreader-common/emoji/catalog.go
 msgid "Shamrock"
 msgstr ""
 
-#: internal/emoji/catalog.go:136
+#: screenreader-common/emoji/catalog.go
 msgid "Shark"
 msgstr ""
 
-#: internal/emoji/catalog.go:303
+#: screenreader-common/emoji/catalog.go
 msgid "Shaved Ice"
 msgstr ""
 
-#: internal/emoji/catalog.go:218
+#: screenreader-common/emoji/catalog.go
 msgid "Sheaf Of Rice"
 msgstr ""
 
-#: internal/emoji/catalog.go:387
+#: screenreader-common/emoji/catalog.go
 msgid "Ship"
 msgstr ""
 
-#: internal/emoji/catalog.go:431
+#: screenreader-common/emoji/catalog.go
 msgid "Shopping Bags"
 msgstr ""
 
-#: internal/emoji/catalog.go:432
+#: screenreader-common/emoji/catalog.go
 msgid "Shopping Cart"
 msgstr ""
 
-#: internal/emoji/catalog.go:338
+#: screenreader-common/emoji/catalog.go
 msgid "Skateboard"
 msgstr ""
 
-#: internal/emoji/catalog.go:356
+#: screenreader-common/emoji/catalog.go
 msgid "Skier"
 msgstr ""
 
-#: internal/emoji/catalog.go:357
+#: screenreader-common/emoji/catalog.go
 msgid "Skis"
 msgstr ""
 
-#: internal/emoji/catalog.go:463
+#: screenreader-common/emoji/catalog.go
 msgid "Skull"
 msgstr ""
 
-#: internal/emoji/catalog.go:491
+#: screenreader-common/emoji/catalog.go
 msgid "Skull crossbones"
 msgstr ""
 
-#: internal/emoji/catalog.go:179
+#: screenreader-common/emoji/catalog.go
 msgid "Skunk"
 msgstr ""
 
-#: internal/emoji/catalog.go:339
+#: screenreader-common/emoji/catalog.go
 msgid "Sled"
 msgstr ""
 
-#: internal/emoji/catalog.go:96
+#: screenreader-common/emoji/catalog.go
 msgid "Slightly Smiling Face"
 msgstr ""
 
-#: internal/emoji/catalog.go:180
+#: screenreader-common/emoji/catalog.go
 msgid "Sloth"
 msgstr ""
 
-#: internal/emoji/catalog.go:388
+#: screenreader-common/emoji/catalog.go
 msgid "Small Airplane"
 msgstr ""
 
-#: internal/emoji/catalog.go:47
+#: screenreader-common/emoji/catalog.go
 msgid "Smiling"
 msgstr ""
 
-#: internal/emoji/catalog.go:97
+#: screenreader-common/emoji/catalog.go
 msgid "Smiling Face With Halo"
 msgstr ""
 
-#: internal/emoji/catalog.go:56
+#: screenreader-common/emoji/catalog.go
 msgid "Smiling face with tear"
 msgstr ""
 
-#: internal/emoji/catalog.go:48
+#: screenreader-common/emoji/catalog.go
 msgid "Smirking"
 msgstr ""
 
-#: internal/emoji/catalog.go:199
+#: screenreader-common/emoji/catalog.go
 msgid "Snail"
 msgstr ""
 
-#: internal/emoji/catalog.go:131
+#: screenreader-common/emoji/catalog.go
 msgid "Snake"
 msgstr ""
 
-#: internal/emoji/catalog.go:358
+#: screenreader-common/emoji/catalog.go
 msgid "Snow Capped Mountain"
 msgstr ""
 
-#: internal/emoji/catalog.go:359
+#: screenreader-common/emoji/catalog.go
 msgid "Snowboarder"
 msgstr ""
 
-#: internal/emoji/catalog.go:234
+#: screenreader-common/emoji/catalog.go
 msgid "Snowflake"
 msgstr ""
 
-#: internal/emoji/catalog.go:464
+#: screenreader-common/emoji/catalog.go
 msgid "Snowman"
 msgstr ""
 
-#: internal/emoji/catalog.go:323
+#: screenreader-common/emoji/catalog.go
 msgid "Soccer ball"
 msgstr ""
 
-#: internal/emoji/catalog.go:448
+#: screenreader-common/emoji/catalog.go
 msgid "Socks"
 msgstr ""
 
-#: internal/config/config.go:101
+#: internal/config/config.go:103
 msgid "Sound"
 msgstr ""
 
-#: internal/config/config.go:124
+#: internal/config/config.go:126
 msgid "Sound enabled"
 msgstr ""
 
-#: internal/emoji/catalog.go:531
+#: screenreader-common/emoji/catalog.go
 msgid "South Africa"
 msgstr ""
 
-#: internal/emoji/catalog.go:532
+#: screenreader-common/emoji/catalog.go
 msgid "South Korea"
 msgstr ""
 
-#: internal/emoji/catalog.go:294
+#: screenreader-common/emoji/catalog.go
 msgid "Spaghetti"
 msgstr ""
 
-#: internal/emoji/catalog.go:533
+#: screenreader-common/emoji/catalog.go
 msgid "Spain"
 msgstr ""
 
-#: internal/emoji/catalog.go:492
+#: screenreader-common/emoji/catalog.go
 msgid "Sparkles"
 msgstr ""
 
-#: internal/config/config.go:100
+#: internal/config/config.go:102
 msgid "Speech"
 msgstr ""
 
-#: internal/speech/drivers.go:47
+#: internal/speech/drivers.go:50
 msgid "Speech Dispatcher"
 msgstr ""
 
-#: internal/config/config.go:136
+#: internal/config/config.go:137
 msgid "Speech Dispatcher module"
 msgstr ""
 
-#: internal/config/config.go:131
+#: internal/config/config.go:133
 msgid "Speech enabled"
 msgstr ""
 
-#: internal/config/config.go:137
+#: internal/config/config.go:138
 msgid "Speech language"
 msgstr ""
 
-#: internal/app/screen_updates.go:80
+#: internal/app/screen_updates.go:81
 msgid "Speech restored"
 msgstr ""
 
-#: internal/config/config.go:138
+#: internal/config/config.go:139
 msgid "Speech voice"
 msgstr ""
 
-#: internal/emoji/catalog.go:389
+#: screenreader-common/emoji/catalog.go
 msgid "Speedboat"
 msgstr ""
 
@@ -2645,15 +2773,15 @@ msgstr ""
 msgid "Spells the current word"
 msgstr ""
 
-#: internal/emoji/catalog.go:465
+#: screenreader-common/emoji/catalog.go
 msgid "Spider"
 msgstr ""
 
-#: internal/emoji/catalog.go:360
+#: screenreader-common/emoji/catalog.go
 msgid "Sports Medal"
 msgstr ""
 
-#: internal/emoji/catalog.go:134
+#: screenreader-common/emoji/catalog.go
 msgid "Spouting whale"
 msgstr ""
 
@@ -2661,19 +2789,19 @@ msgstr ""
 msgid "Stairs"
 msgstr ""
 
-#: internal/emoji/catalog.go:493
+#: screenreader-common/emoji/catalog.go
 msgid "Star"
 msgstr ""
 
-#: internal/emoji/catalog.go:49
+#: screenreader-common/emoji/catalog.go
 msgid "Star-struck"
 msgstr ""
 
-#: internal/app/screen_updates.go:39
+#: internal/app/screen_updates.go:40
 msgid "Start Fenrir"
 msgstr ""
 
-#: internal/emoji/catalog.go:390
+#: screenreader-common/emoji/catalog.go
 msgid "Station"
 msgstr ""
 
@@ -2681,11 +2809,11 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: internal/emoji/catalog.go:295
+#: screenreader-common/emoji/catalog.go
 msgid "Steaming Bowl"
 msgstr ""
 
-#: internal/emoji/catalog.go:248
+#: screenreader-common/emoji/catalog.go
 msgid "Strawberry"
 msgstr ""
 
@@ -2697,19 +2825,19 @@ msgstr ""
 msgid "Suggestions"
 msgstr ""
 
-#: internal/emoji/catalog.go:124
+#: screenreader-common/emoji/catalog.go
 msgid "Sun"
 msgstr ""
 
-#: internal/emoji/catalog.go:229
+#: screenreader-common/emoji/catalog.go
 msgid "Sun With Face"
 msgstr ""
 
-#: internal/emoji/catalog.go:125
+#: screenreader-common/emoji/catalog.go
 msgid "Sunflower"
 msgstr ""
 
-#: internal/emoji/catalog.go:439
+#: screenreader-common/emoji/catalog.go
 msgid "Sunglasses"
 msgstr ""
 
@@ -2717,11 +2845,11 @@ msgstr ""
 msgid "Super"
 msgstr ""
 
-#: internal/emoji/catalog.go:98
+#: screenreader-common/emoji/catalog.go
 msgid "Superhero"
 msgstr ""
 
-#: internal/emoji/catalog.go:99
+#: screenreader-common/emoji/catalog.go
 msgid "Supervillain"
 msgstr ""
 
@@ -2729,95 +2857,107 @@ msgstr ""
 msgid "Surroundings"
 msgstr ""
 
-#: internal/emoji/catalog.go:296
+#: screenreader-common/emoji/catalog.go
 msgid "Sushi"
 msgstr ""
 
-#: internal/emoji/catalog.go:184
+#: screenreader-common/emoji/catalog.go
 msgid "Swan"
 msgstr ""
 
-#: internal/emoji/catalog.go:534
+#: screenreader-common/emoji/catalog.go
 msgid "Sweden"
 msgstr ""
 
-#: internal/emoji/catalog.go:535
+#: screenreader-common/emoji/catalog.go
 msgid "Switzerland"
 msgstr ""
 
-#: internal/emoji/catalog.go:494
+#: screenreader-common/emoji/catalog.go
 msgid "Sword"
 msgstr ""
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Symbols"
 msgstr ""
 
-#: internal/emoji/catalog.go:332
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Synthesizer"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Table tennis"
 msgstr ""
 
-#: internal/emoji/catalog.go:249
+#: screenreader-common/emoji/catalog.go
 msgid "Taco"
 msgstr ""
 
-#: internal/emoji/catalog.go:297
+#: screenreader-common/emoji/catalog.go
 msgid "Takeout Box"
 msgstr ""
 
-#: internal/emoji/catalog.go:251
+#: screenreader-common/emoji/catalog.go
 msgid "Tangerine"
 msgstr ""
 
-#: internal/emoji/catalog.go:365
+#: screenreader-common/emoji/catalog.go
 msgid "Taxi"
 msgstr ""
 
-#: internal/emoji/catalog.go:52
+#: screenreader-common/emoji/catalog.go
 msgid "Technologist"
 msgstr ""
 
-#: internal/emoji/catalog.go:433
+#: screenreader-common/emoji/catalog.go
 msgid "Telephone"
 msgstr ""
 
-#: internal/emoji/catalog.go:434
+#: screenreader-common/emoji/catalog.go
 msgid "Television"
 msgstr ""
 
-#: internal/emoji/catalog.go:327
+#: screenreader-common/emoji/catalog.go
 msgid "Tennis ball"
 msgstr ""
 
-#: internal/preferences/settings.go:86
+#: internal/preferences/settings.go:87
 msgid "Test synthesizer"
 msgstr ""
 
-#: internal/app/fenrir_menu.go:168
+#: internal/app/fenrir_menu.go:230
 msgid "Testing voice"
 msgstr ""
 
-#: internal/emoji/catalog.go:54
+#: screenreader-common/internalui
+msgid "Text limit reached"
+msgstr ""
+
+#: internal/app/quick_settings.go:204
+msgid "The selected setting is no longer available"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Thinking face"
 msgstr ""
 
-#: internal/emoji/catalog.go:65
+#: screenreader-common/emoji/catalog.go
 msgid "Thumbs down"
 msgstr ""
 
-#: internal/emoji/catalog.go:50
+#: screenreader-common/emoji/catalog.go
 msgid "Thumbs up"
 msgstr ""
 
-#: internal/emoji/catalog.go:181
+#: screenreader-common/emoji/catalog.go
 msgid "Tiger Face"
 msgstr ""
 
-#: internal/config/config.go:103
+#: internal/config/config.go:105
 msgid "Time and date"
 msgstr ""
 
-#: internal/config/config.go:107
+#: internal/config/config.go:109
 msgid "Time format"
 msgstr ""
 
@@ -2825,11 +2965,11 @@ msgstr ""
 msgid "Toggle progress bar monitoring with ascending tones"
 msgstr ""
 
-#: internal/emoji/catalog.go:262
+#: screenreader-common/emoji/catalog.go
 msgid "Tomato"
 msgstr ""
 
-#: internal/emoji/catalog.go:112
+#: screenreader-common/emoji/catalog.go
 msgid "Tooth"
 msgstr ""
 
@@ -2837,19 +2977,19 @@ msgstr ""
 msgid "Top"
 msgstr ""
 
-#: internal/emoji/catalog.go:231
+#: screenreader-common/emoji/catalog.go
 msgid "Tornado"
 msgstr ""
 
-#: internal/config/config.go:154
+#: internal/config/config.go:156
 msgid "Tracking mode"
 msgstr ""
 
-#: internal/emoji/catalog.go:391
+#: screenreader-common/emoji/catalog.go
 msgid "Tractor"
 msgstr ""
 
-#: internal/emoji/catalog.go:392
+#: screenreader-common/emoji/catalog.go
 msgid "Train"
 msgstr ""
 
@@ -2857,43 +2997,43 @@ msgstr ""
 msgid "Trap"
 msgstr ""
 
-#: internal/emoji/catalog.go
+#: screenreader-common/emoji/catalog.go
 msgid "Travel"
 msgstr ""
 
-#: internal/emoji/catalog.go:126
+#: screenreader-common/emoji/catalog.go
 msgid "Tree"
 msgstr ""
 
-#: internal/emoji/catalog.go:393
+#: screenreader-common/emoji/catalog.go
 msgid "Trolleybus"
 msgstr ""
 
-#: internal/emoji/catalog.go:340
+#: screenreader-common/emoji/catalog.go
 msgid "Trophy"
 msgstr ""
 
-#: internal/emoji/catalog.go:317
+#: screenreader-common/emoji/catalog.go
 msgid "Tropical Drink"
 msgstr ""
 
-#: internal/emoji/catalog.go:135
+#: screenreader-common/emoji/catalog.go
 msgid "Tropical fish"
 msgstr ""
 
-#: internal/emoji/catalog.go:435
+#: screenreader-common/emoji/catalog.go
 msgid "Trumpet"
 msgstr ""
 
-#: internal/emoji/catalog.go:213
+#: screenreader-common/emoji/catalog.go
 msgid "Tulip"
 msgstr ""
 
-#: internal/emoji/catalog.go:319
+#: screenreader-common/emoji/catalog.go
 msgid "Tumbler Glass"
 msgstr ""
 
-#: internal/emoji/catalog.go:466 internal/emoji/catalog.go:536
+#: screenreader-common/emoji/catalog.go
 msgid "Turkey"
 msgstr ""
 
@@ -2901,15 +3041,15 @@ msgstr ""
 msgid "Turn off window mode"
 msgstr ""
 
-#: internal/emoji/catalog.go:130
+#: screenreader-common/emoji/catalog.go
 msgid "Turtle"
 msgstr ""
 
-#: internal/emoji/catalog.go:537
+#: screenreader-common/emoji/catalog.go
 msgid "Ukraine"
 msgstr ""
 
-#: internal/emoji/catalog.go:233
+#: screenreader-common/emoji/catalog.go
 msgid "Umbrella With Rain Drops"
 msgstr ""
 
@@ -2925,15 +3065,15 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
-#: internal/emoji/catalog.go:182
+#: screenreader-common/emoji/catalog.go
 msgid "Unicorn"
 msgstr ""
 
-#: internal/emoji/catalog.go:538
+#: screenreader-common/emoji/catalog.go
 msgid "United Kingdom"
 msgstr ""
 
-#: internal/emoji/catalog.go:539
+#: screenreader-common/emoji/catalog.go
 msgid "United States"
 msgstr ""
 
@@ -2941,23 +3081,27 @@ msgstr ""
 msgid "Unseen"
 msgstr ""
 
-#: internal/emoji/catalog.go:100
+#: screenreader-common/emoji/catalog.go
 msgid "Upside Down Face"
 msgstr ""
 
-#: internal/emoji/catalog.go:101
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Use Voice Profile"
+msgstr ""
+
+#: screenreader-common/emoji/catalog.go
 msgid "Vampire"
 msgstr ""
 
-#: internal/emoji/catalog.go:436
+#: screenreader-common/emoji/catalog.go
 msgid "Video Camera"
 msgstr ""
 
-#: internal/emoji/catalog.go:341
+#: screenreader-common/emoji/catalog.go
 msgid "Video game"
 msgstr ""
 
-#: internal/emoji/catalog.go:437
+#: screenreader-common/emoji/catalog.go
 msgid "Violin"
 msgstr ""
 
@@ -2969,7 +3113,31 @@ msgstr ""
 msgid "Visible objects and landmarks"
 msgstr ""
 
-#: internal/app/quick_settings.go:191 internal/app/synthesizer_preview.go:60
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Voice"
+msgstr ""
+
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Voice Profile"
+msgstr ""
+
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Voice Profile Name"
+msgstr ""
+
+#: screenreader-common/voiceprofiles/editor.go
+msgid "Voice Profiles"
+msgstr ""
+
+#: internal/app/quick_settings.go:199
+msgid "Voice profile"
+msgstr ""
+
+#: internal/app/quick_settings.go:225 internal/app/quick_settings.go:232
+msgid "Voice profile was not changed"
+msgstr ""
+
+#: internal/app/quick_settings.go:276 internal/app/synthesizer_preview.go:60
 msgid "Voice test failed"
 msgstr ""
 
@@ -2977,11 +3145,11 @@ msgstr ""
 msgid "Voice test: The quick brown fox jumps over the lazy dog."
 msgstr ""
 
-#: internal/emoji/catalog.go:328
+#: screenreader-common/emoji/catalog.go
 msgid "Volleyball"
 msgstr ""
 
-#: internal/config/config.go:125 internal/config/config.go:140
+#: internal/config/config.go:127 internal/config/config.go:142 screenreader-common/voiceprofiles/editor.go
 msgid "Volume"
 msgstr ""
 
@@ -2989,7 +3157,7 @@ msgstr ""
 msgid "Volume and pan {0}"
 msgstr ""
 
-#: internal/emoji/catalog.go:102
+#: screenreader-common/emoji/catalog.go
 msgid "Vulcan Salute"
 msgstr ""
 
@@ -2997,7 +3165,7 @@ msgstr ""
 msgid "WTF?"
 msgstr ""
 
-#: internal/emoji/catalog.go:299
+#: screenreader-common/emoji/catalog.go
 msgid "Waffle"
 msgstr ""
 
@@ -3017,27 +3185,27 @@ msgstr ""
 msgid "Warning: full keyboard capture is unavailable. Unbound keys may reach the active application."
 msgstr ""
 
-#: internal/emoji/catalog.go:396
+#: screenreader-common/emoji/catalog.go
 msgid "Watch"
 msgstr ""
 
-#: internal/emoji/catalog.go:183
+#: screenreader-common/emoji/catalog.go
 msgid "Water Buffalo"
 msgstr ""
 
-#: internal/emoji/catalog.go:237
+#: screenreader-common/emoji/catalog.go
 msgid "Water Wave"
 msgstr ""
 
-#: internal/emoji/catalog.go:254
+#: screenreader-common/emoji/catalog.go
 msgid "Watermelon"
 msgstr ""
 
-#: internal/emoji/catalog.go:103
+#: screenreader-common/emoji/catalog.go
 msgid "Waving Hand"
 msgstr ""
 
-#: internal/emoji/catalog.go:227
+#: screenreader-common/emoji/catalog.go
 msgid "Waxing Gibbous Moon"
 msgstr ""
 
@@ -3045,27 +3213,27 @@ msgstr ""
 msgid "Weapon"
 msgstr ""
 
-#: internal/emoji/catalog.go:467
+#: screenreader-common/emoji/catalog.go
 msgid "Web"
 msgstr ""
 
-#: internal/emoji/catalog.go:196
+#: screenreader-common/emoji/catalog.go
 msgid "Whale"
 msgstr ""
 
-#: internal/emoji/catalog.go:208
+#: screenreader-common/emoji/catalog.go
 msgid "White Flower"
 msgstr ""
 
-#: internal/emoji/catalog.go:504
+#: screenreader-common/emoji/catalog.go
 msgid "White heart"
 msgstr ""
 
-#: internal/emoji/catalog.go:210
+#: screenreader-common/emoji/catalog.go
 msgid "Wilted Flower"
 msgstr ""
 
-#: internal/emoji/catalog.go:232
+#: screenreader-common/emoji/catalog.go
 msgid "Wind Face"
 msgstr ""
 
@@ -3077,19 +3245,19 @@ msgstr ""
 msgid "Window Mode on for terminal {0}"
 msgstr ""
 
-#: internal/emoji/catalog.go:315
+#: screenreader-common/emoji/catalog.go
 msgid "Wine Glass"
 msgstr ""
 
-#: internal/emoji/catalog.go:51
+#: screenreader-common/emoji/catalog.go
 msgid "Winking"
 msgstr ""
 
-#: internal/emoji/catalog.go:468
+#: screenreader-common/emoji/catalog.go
 msgid "Witch"
 msgstr ""
 
-#: internal/emoji/catalog.go:127
+#: screenreader-common/emoji/catalog.go
 msgid "Wolf"
 msgstr ""
 
@@ -3097,27 +3265,27 @@ msgstr ""
 msgid "Word"
 msgstr ""
 
-#: internal/config/config.go:148
+#: internal/config/config.go:150
 msgid "Word echo"
 msgstr ""
 
-#: internal/emoji/catalog.go:58
+#: screenreader-common/emoji/catalog.go
 msgid "Yawning face"
 msgstr ""
 
-#: internal/emoji/catalog.go:498
+#: screenreader-common/emoji/catalog.go
 msgid "Yellow heart"
 msgstr ""
 
-#: internal/emoji/catalog.go:104
+#: screenreader-common/emoji/catalog.go
 msgid "Zany Face"
 msgstr ""
 
-#: internal/emoji/catalog.go:139
+#: screenreader-common/emoji/catalog.go
 msgid "Zebra"
 msgstr ""
 
-#: internal/emoji/catalog.go:105
+#: screenreader-common/emoji/catalog.go
 msgid "Zombie"
 msgstr ""
 
@@ -3197,7 +3365,7 @@ msgstr ""
 msgid "black"
 msgstr ""
 
-#: internal/app/clipboard.go:281 internal/presentation/text.go:35 internal/reader/regions.go:191 internal/review/line_start.go:31 internal/review/screen_range.go:39 internal/review/spelling.go:44 internal/review/table.go:119 internal/review/table.go:202 internal/review/vertical_character.go:31 internal/review/word.go:64
+#: internal/app/clipboard.go:289 internal/presentation/text.go:35 internal/reader/regions.go:191 internal/review/line_start.go:31 internal/review/screen_range.go:39 internal/review/spelling.go:44 internal/review/table.go:119 internal/review/table.go:202 internal/review/vertical_character.go:31 internal/review/word.go:64
 msgid "blank"
 msgstr ""
 
@@ -3225,7 +3393,7 @@ msgstr ""
 msgid "bugged"
 msgstr ""
 
-#: internal/app/clipboard.go:93 internal/app/review_spelling.go:27
+#: internal/app/clipboard.go:101 internal/app/review_spelling.go:27
 msgid "cap"
 msgstr ""
 
@@ -3241,7 +3409,7 @@ msgstr ""
 msgid "character {0}"
 msgstr ""
 
-#: internal/interaction/presentation.go
+#: screenreader-common/internalui screenreader-common/quicksettings/menu.go
 msgid "checked"
 msgstr ""
 
@@ -3249,15 +3417,15 @@ msgstr ""
 msgid "clears the currently selected clipboard"
 msgstr ""
 
-#: internal/app/clipboard.go:299
+#: internal/app/clipboard.go:307
 msgid "clipboard cleared"
 msgstr ""
 
-#: internal/app/clipboard.go:302 internal/app/clipboard.go:337
+#: internal/app/clipboard.go:310 internal/app/clipboard.go:345
 msgid "clipboard empty"
 msgstr ""
 
-#: internal/app/clipboard.go:395
+#: internal/app/clipboard.go:403
 msgid "clipboard exported to file"
 msgstr ""
 
@@ -3321,7 +3489,7 @@ msgstr ""
 msgid "dash"
 msgstr ""
 
-#: internal/app/quick_settings.go:185 internal/app/quick_settings.go:234 internal/config/definitions.go:243 internal/preferences/discovery.go:45 internal/preferences/discovery.go:55 internal/preferences/discovery.go:81 internal/presentation/attributes.go:18 internal/presentation/attributes.go:44
+#: internal/config/definitions.go:243 internal/preferences/discovery.go:45 internal/preferences/discovery.go:55 internal/preferences/discovery.go:81 internal/presentation/attributes.go:18 internal/presentation/attributes.go:44 screenreader-common/quicksettings/menu.go
 msgid "default"
 msgstr ""
 
@@ -3397,11 +3565,11 @@ msgstr ""
 msgid "export the current fenrir clipboard to a file"
 msgstr ""
 
-#: internal/app/clipboard.go:391
+#: internal/app/clipboard.go:399
 msgid "exported to the X session."
 msgstr ""
 
-#: internal/app/clipboard.go:372
+#: internal/app/clipboard.go:380
 msgid "failed to export to X clipboard. No available display found."
 msgstr ""
 
@@ -3693,7 +3861,7 @@ msgstr ""
 msgid "number"
 msgstr ""
 
-#: internal/app/clipboard.go:344 internal/app/clipboard.go:399
+#: internal/app/clipboard.go:352 internal/app/clipboard.go:407
 msgid "paste clipboard"
 msgstr ""
 
@@ -3709,7 +3877,7 @@ msgstr ""
 msgid "places marks to select text to copy to the clipboard"
 msgstr ""
 
-#: internal/app/clipboard.go:271
+#: internal/app/clipboard.go:279
 msgid "please set begin and endmark"
 msgstr ""
 
@@ -3797,10 +3965,6 @@ msgstr ""
 msgid "screen {0}"
 msgstr ""
 
-#: internal/interaction/entry.go:31
-msgid "selected"
-msgstr ""
-
 #: internal/command/descriptions.go:109
 msgid "selects the first clipboard"
 msgstr ""
@@ -3881,31 +4045,31 @@ msgstr ""
 msgid "speech and beeps"
 msgstr ""
 
-#: internal/app/commands.go:64 internal/app/feedback.go:45
+#: internal/app/commands.go:65 internal/app/feedback.go:45
 msgid "speech enabled"
 msgstr ""
 
-#: internal/config/config.go:137
+#: internal/config/config.go:138
 msgid "speech language"
 msgstr ""
 
-#: internal/config/config.go:139
+#: internal/config/config.go:141
 msgid "speech pitch"
 msgstr ""
 
-#: internal/config/config.go:132
+#: internal/config/config.go:140
 msgid "speech rate"
 msgstr ""
 
-#: internal/app/commands.go:142
+#: internal/app/commands.go:143
 msgid "speech temporary disabled"
 msgstr ""
 
-#: internal/config/config.go:138
+#: internal/config/config.go:139
 msgid "speech voice"
 msgstr ""
 
-#: internal/config/config.go:140
+#: internal/config/config.go:142
 msgid "speech volume"
 msgstr ""
 
@@ -3957,7 +4121,7 @@ msgstr ""
 msgid "transmitting"
 msgstr ""
 
-#: internal/interaction/presentation.go:62
+#: screenreader-common/internalui
 msgid "unavailable"
 msgstr ""
 
@@ -3965,7 +4129,7 @@ msgstr ""
 msgid "unbound"
 msgstr ""
 
-#: internal/interaction/presentation.go
+#: screenreader-common/internalui screenreader-common/quicksettings/menu.go
 msgid "unchecked"
 msgstr ""
 
@@ -3993,40 +4157,52 @@ msgstr ""
 msgid "{0} added to dictionary"
 msgstr ""
 
-#: internal/app/application_overrides.go:237
+#: internal/app/application_overrides.go:242
 msgid "{0} application override selected"
 msgstr ""
 
-#: internal/app/fenrir_menu.go:34
+#: internal/app/fenrir_menu.go:35
 msgid "{0} application settings"
 msgstr ""
 
-#: internal/app/fenrir_menu.go:34 internal/app/remote_persistence.go:131
+#: internal/app/fenrir_menu.go:35 internal/app/remote_persistence.go:131
 msgid "{0} application settings saved."
 msgstr ""
 
-#: internal/interaction/presentation.go:53
+#: screenreader-common/internalui
 msgid "{0} button"
 msgstr ""
 
-#: internal/app/internal_ui.go:123
+#: screenreader-common/internalui
+msgid "{0} characters"
+msgstr ""
+
+#: internal/app/internal_ui.go:144
 msgid "{0} closed"
 msgstr ""
 
-#: internal/interaction/presentation.go:51
+#: screenreader-common/internalui
 msgid "{0} combo box {1}"
 msgstr ""
 
-#: internal/interaction/presentation.go:45
+#: screenreader-common/internalui
 msgid "{0} entry {1}"
 msgstr ""
 
-#: internal/interaction/presentation.go:49
+#: screenreader-common/internalui
 msgid "{0} grid. {1}"
 msgstr ""
 
 #: internal/app/spellcheck_menu.go:135
 msgid "{0} is already in dictionary"
+msgstr ""
+
+#: screenreader-common/internalui
+msgid "{0} is required"
+msgstr ""
+
+#: screenreader-common/quicksettings/menu.go
+msgid "{0} not available"
 msgstr ""
 
 #: internal/applicationoverrides/rogue/rogue.go:115
@@ -4045,7 +4221,7 @@ msgstr ""
 msgid "{0} removed"
 msgstr ""
 
-#: internal/interaction/presentation.go:31
+#: screenreader-common/internalui
 msgid "{0} tab"
 msgstr ""
 
@@ -4053,24 +4229,48 @@ msgstr ""
 msgid "{0} {1}"
 msgstr ""
 
+#: screenreader-common/internalui
+msgid "{0}, button"
+msgstr ""
+
+#: screenreader-common/internalui
+msgid "{0}, edit: {1}"
+msgstr ""
+
+#: screenreader-common/internalui
+msgid "{0}, password edit, {1}"
+msgstr ""
+
+#: screenreader-common/internalui
+msgid "{0}, password edit: {1}"
+msgstr ""
+
+#: screenreader-common/internalui
+msgid "{0}, selected"
+msgstr ""
+
 #: internal/applicationoverrides/rogue/rogue.go:246
 msgid "{0}, {1}"
 msgstr ""
 
-#: internal/interaction/grid.go:46
+#: screenreader-common/internalui
 msgid "{0}. row {1}, column {2}"
 msgstr ""
 
-#: internal/interaction/grid.go:44
+#: screenreader-common/internalui
 msgid "{0}. row {1}, column {2}. {3} of {4}"
 msgstr ""
 
-#: internal/interaction/grid.go:48
+#: screenreader-common/internalui
 msgid "{0}. {1} of {2}"
 msgstr ""
 
 #: internal/applicationoverrides/override.go:30
 msgid "{0}: {1}"
+msgstr ""
+
+#: screenreader-common/internalui
+msgid "{0}: {1}, {2} of {3}"
 msgstr ""
 
 #: internal/app/tutorial.go:25

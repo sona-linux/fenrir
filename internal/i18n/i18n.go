@@ -15,105 +15,45 @@
 // You should have received a copy of the GNU General Public License along with
 // this program. If not, see <https://www.gnu.org/licenses/gpl-3.0.html>.
 
-// Package i18n combines installed and bundled Fenrir gettext catalogs. Screen
-// contents and internal command/cue IDs must never pass through this package.
+// Package i18n is Fenrir's setup of the shared gettext loader: the "fenrir"
+// domain, installed catalogs under /usr/share/locale and the catalogs bundled
+// from locale/. Screen contents and internal command/cue IDs must never pass
+// through this package.
 package i18n
 
 import (
 	"embed"
-	"os"
-	"strconv"
-	"strings"
-	"sync/atomic"
+	"io/fs"
 
-	"github.com/leonelquinteros/gotext"
+	common "git.stormux.org/storm/screenreader-common/i18n"
 )
 
 const Domain = "fenrir"
-const LocaleDir = "/usr/share/locale"
+const LocaleDir = common.LocaleDir
 
 //go:embed locale/*/LC_MESSAGES/fenrir.po
 var bundled embed.FS
 
-type Catalog struct{ locales []*gotext.Locale }
+type Catalog = common.Catalog
 
-var current atomic.Pointer[Catalog]
+var active common.Active
 
-// Language follows Python gettext's environment precedence. LANGUAGE may list
-// several languages separated by colons; C/POSIX stop catalog fallback.
-func Language() string {
-	for _, name := range []string{"LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"} {
-		if value := os.Getenv(name); value != "" {
-			return value
-		}
-	}
-	return "C"
-}
+// Language follows Python gettext's environment precedence.
+func Language() string { return common.Language() }
 
+// New loads Fenrir's installed catalogs under root, then its bundled ones.
 func New(root, languages string) *Catalog {
-	catalog := &Catalog{}
-	for _, language := range strings.Split(languages, ":") {
-		language = strings.TrimSpace(language)
-		if index := strings.IndexByte(language, '.'); index >= 0 {
-			modifier := ""
-			if at := strings.IndexByte(language[index:], '@'); at >= 0 {
-				modifier = language[index+at:]
-			}
-			language = language[:index] + modifier
-		}
-		if language == "C" || language == "POSIX" {
-			break
-		}
-		if language == "" || strings.ContainsAny(language, "/\\") {
-			continue
-		}
-		locale := gotext.NewLocale(root, language)
-		locale.AddDomain(Domain)
-		catalog.locales = append(catalog.locales, locale)
-		// Keep each language's additions ahead of the next LANGUAGE fallback.
-		// Installed contributor translations retain priority within a language.
-		local := gotext.NewLocaleFSWithPath(language, bundled, "locale")
-		local.AddDomain(Domain)
-		catalog.locales = append(catalog.locales, local)
-	}
-	return catalog
+	return common.New(Domain, root, languages, fs.FS(bundled), "locale")
 }
 
 // Use installs an immutable catalog and returns the previous one. Configure
 // once at startup; no catalog loading belongs on the input/event path.
-func Use(catalog *Catalog) *Catalog { return current.Swap(catalog) }
+func Use(catalog *Catalog) *Catalog { return active.Use(catalog) }
 
-func T(message string) string {
-	if catalog := current.Load(); catalog != nil {
-		for _, locale := range catalog.locales {
-			if locale.IsTranslated(message) {
-				return locale.Get(message)
-			}
-		}
-	}
-	return message
-}
+func T(message string) string { return active.T(message) }
 
-func N(singular, plural string, count int) string {
-	if catalog := current.Load(); catalog != nil {
-		for _, locale := range catalog.locales {
-			if locale.IsTranslatedN(singular, count) {
-				return locale.GetN(singular, plural, count)
-			}
-		}
-	}
-	if count == 1 {
-		return singular
-	}
-	return plural
-}
+func N(singular, plural string, count int) string { return active.N(singular, plural, count) }
 
 // Format substitutes Python-style positional fields after lookup. Keeping
 // {0}/{1} intact lets the Go reader reuse existing catalog message IDs.
-func Format(message string, fields ...string) string {
-	replacements := []string{"{{", "{", "}}", "}"}
-	for index, value := range fields {
-		replacements = append(replacements, "{"+strconv.Itoa(index)+"}", value)
-	}
-	return strings.NewReplacer(replacements...).Replace(T(message))
-}
+func Format(message string, fields ...string) string { return active.Format(message, fields...) }

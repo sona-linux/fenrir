@@ -5,10 +5,10 @@ package review
 
 import "git.stormux.org/storm/fenrir/internal/i18n"
 
-func (r *Review) screen_last_character() string {
+func (r *Review) screenLastCharacter() string {
 	r.x, r.y = r.screen.Cols-1, r.screen.Rows-1
 	if r.tableMode {
-		r.sync_table_column()
+		r.syncTableColumn()
 	}
 	return r.currentCharacter() + " " + i18n.T("last character in screen")
 }

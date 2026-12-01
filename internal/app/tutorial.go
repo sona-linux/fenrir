@@ -32,14 +32,14 @@ type tutorialMode struct {
 	names     map[command.ID]string
 }
 
-func tutorial_key_name(name string) string {
+func tutorialKeyName(name string) string {
 	name = strings.ToLower(name)
 	name = strings.ReplaceAll(name, "key_kp", "keypad ")
 	name = strings.TrimPrefix(name, "key_")
 	return i18n.T(name)
 }
 
-func tutorial_shortcut(keys []string, presses int, scriptKeys []string) string {
+func tutorialShortcut(keys []string, presses int, scriptKeys []string) string {
 	keys = slices.Clone(keys)
 	var ordered []string
 	for _, modifier := range []string{"KEY_FENRIR", "KEY_SCRIPT", "KEY_CTRL", "KEY_SHIFT", "KEY_ALT", "KEY_META"} {
@@ -54,11 +54,11 @@ func tutorial_shortcut(keys []string, presses int, scriptKeys []string) string {
 		if key == "KEY_SCRIPT" {
 			var physical []string
 			for _, scriptKey := range scriptKeys {
-				physical = append(physical, tutorial_key_name(scriptKey))
+				physical = append(physical, tutorialKeyName(scriptKey))
 			}
 			names = append(names, strings.Join(physical, " / "))
 		} else {
-			names = append(names, tutorial_key_name(key))
+			names = append(names, tutorialKeyName(key))
 		}
 	}
 	prefix := ""
@@ -68,7 +68,7 @@ func tutorial_shortcut(keys []string, presses int, scriptKeys []string) string {
 	return prefix + strings.Join(names, ", ")
 }
 
-func new_tutorial(bindings []input.Binding, installed map[command.ID]scripts.Script, scriptKeys []string) *tutorialMode {
+func newTutorial(bindings []input.Binding, installed map[command.ID]scripts.Script, scriptKeys []string) *tutorialMode {
 	mode := &tutorialMode{index: -1, shortcuts: map[command.ID][]string{}, names: map[command.ID]string{}}
 	for _, binding := range bindings {
 		keys := make([]string, len(binding.Keys))
@@ -77,7 +77,7 @@ func new_tutorial(bindings []input.Binding, installed map[command.ID]scripts.Scr
 		}
 		for index, id := range []command.ID{binding.Command, binding.DoubleCommand, binding.TripleCommand} {
 			if id != "" {
-				mode.shortcuts[id] = append(mode.shortcuts[id], tutorial_shortcut(keys, index+1, scriptKeys))
+				mode.shortcuts[id] = append(mode.shortcuts[id], tutorialShortcut(keys, index+1, scriptKeys))
 			}
 		}
 	}
@@ -90,7 +90,7 @@ func new_tutorial(bindings []input.Binding, installed map[command.ID]scripts.Scr
 	}
 	for id, script := range installed {
 		mode.names[id] = strings.ReplaceAll(strings.ToLower(script.Name), "_", " ")
-		mode.shortcuts[id] = []string{tutorial_shortcut(script.Keys, 1, scriptKeys)}
+		mode.shortcuts[id] = []string{tutorialShortcut(script.Keys, 1, scriptKeys)}
 		mode.sections[2] = append(mode.sections[2], id)
 	}
 	slices.Sort(mode.sections[2])
@@ -152,7 +152,7 @@ func (mode *tutorialMode) handle(key input.LearnKey) (string, bool) {
 	}
 	var names []string
 	for _, code := range append(slices.Clone(key.Held), key.Code) {
-		names = append(names, tutorial_key_name(input.Key_name(code)))
+		names = append(names, tutorialKeyName(input.KeyName(code)))
 	}
 	text := strings.Join(names, ", ")
 	if key.Command != "" && key.Command != command.Unbound {
@@ -163,7 +163,7 @@ func (mode *tutorialMode) handle(key input.LearnKey) (string, bool) {
 	return text, false
 }
 
-func (ui *internalUI) open_tutorial(bindings []input.Binding, installed map[command.ID]scripts.Script, scriptKeys []string) {
+func (ui *internalUI) openTutorial(bindings []input.Binding, installed map[command.ID]scripts.Script, scriptKeys []string) {
 	if ui.active {
 		return
 	}
@@ -172,11 +172,11 @@ func (ui *internalUI) open_tutorial(bindings []input.Binding, installed map[comm
 		ui.voice.Say(i18n.T(tutorialCaptureFailed))
 		return
 	}
-	ui.tutorial = new_tutorial(bindings, installed, scriptKeys)
+	ui.tutorial = newTutorial(bindings, installed, scriptKeys)
 	ui.voice.Say(i18n.T(tutorialEntry))
 }
 
-func (ui *internalUI) handle_tutorial(key input.LearnKey) {
+func (ui *internalUI) handleTutorial(key input.LearnKey) {
 	text, close := ui.tutorial.handle(key)
 	if close {
 		ui.close()

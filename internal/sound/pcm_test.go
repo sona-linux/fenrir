@@ -59,7 +59,7 @@ func TestPCMShortWritesAndUnderrunRecoveryPreserveSampleOrder(t *testing.T) {
 		return 2, nil
 	}
 	samples := []float32{1, -1, .5, -.5, .25, -.25}
-	if err := s.write_pcm(pcm, samples); err != nil {
+	if err := s.writePcm(pcm, samples); err != nil {
 		t.Fatal(err)
 	}
 	if !slices.Equal(pcm.received, samples) || pcm.preparations != 2 {
@@ -70,25 +70,25 @@ func TestPCMShortWritesAndUnderrunRecoveryPreserveSampleOrder(t *testing.T) {
 func TestPCMStallsAndDrainRespectCancellation(t *testing.T) {
 	s := &Service{done: make(chan struct{})}
 	pcm := &fakePCM{writeSamples: func([]float32) (int, error) { return 0, syscall.EAGAIN }, drainResult: func() error { return syscall.EAGAIN }}
-	if err := s.write_pcm(pcm, []float32{1, 1}); !errors.Is(err, context.DeadlineExceeded) {
+	if err := s.writePcm(pcm, []float32{1, 1}); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatal("write did not expire", err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := s.drain_pcm(ctx, pcm); !errors.Is(err, context.Canceled) {
+	if err := s.drainPcm(ctx, pcm); !errors.Is(err, context.Canceled) {
 		t.Fatal("drain did not cancel", err)
 	}
 	close(s.done)
-	if err := s.drain_pcm(context.Background(), pcm); !errors.Is(err, context.Canceled) {
+	if err := s.drainPcm(context.Background(), pcm); !errors.Is(err, context.Canceled) {
 		t.Fatal("close did not cancel drain", err)
 	}
 }
 
 func TestPCMShutdownUsesSharedCueVolumeAndDrainsBeforeClose(t *testing.T) {
 	s := &Service{clips: map[presentation.Cue]*clip{presentation.Stopped: {samples: []float32{.8, -.8, .4, -.4}}}, done: make(chan struct{}), errors: make(chan error, 1)}
-	s.Set_volume(.5)
+	s.SetVolume(.5)
 	pcm := &fakePCM{}
-	s.start_pcm(pcm)
+	s.startPcm(pcm)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	if err := s.Finish(ctx); err != nil {
@@ -108,7 +108,7 @@ func TestPCMShutdownUsesSharedCueVolumeAndDrainsBeforeClose(t *testing.T) {
 func TestPCMFailureDisablesOutputWithoutBlockingAdmission(t *testing.T) {
 	s := &Service{done: make(chan struct{}), errors: make(chan error, 1)}
 	pcm := &fakePCM{writeSamples: func([]float32) (int, error) { return 0, syscall.ENODEV }}
-	s.start_pcm(pcm)
+	s.startPcm(pcm)
 	select {
 	case err := <-s.Errors():
 		if !errors.Is(err, syscall.ENODEV) {
@@ -129,7 +129,7 @@ func TestALSANullSinkLifecycleWithoutHardwareOrDesktopAudio(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	if !s.Play(presentation.Ready) || !s.Play_progress(50) {
+	if !s.Play(presentation.Ready) || !s.PlayProgress(50) {
 		t.Fatal("shared audio admission failed")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
@@ -145,7 +145,7 @@ func TestMissingPackKeepsGeneratedTonesOnALSANull(t *testing.T) {
 		t.Fatal(s, err)
 	}
 	defer s.Close()
-	if s.Play(presentation.Ready) || !s.Play_progress(50) {
+	if s.Play(presentation.Ready) || !s.PlayProgress(50) {
 		t.Fatal("missing cue or generated tone admission")
 	}
 }

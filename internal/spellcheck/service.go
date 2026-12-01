@@ -48,7 +48,7 @@ type Service struct {
 	once                sync.Once
 }
 
-func New_service(parent context.Context, options Options) *Service {
+func NewService(parent context.Context, options Options) *Service {
 	ctx, cancel := context.WithCancel(parent)
 	s := &Service{ctx: ctx, cancel: cancel, requests: make(chan Request, 16), automatic: make(chan Request, 32), results: make(chan Result, 32), done: make(chan struct{})}
 	go s.run(options)
@@ -84,7 +84,7 @@ type commandEntry struct {
 // Commands are tested as executable PATH entries, never executed. Builtins are
 // accepted separately because they have no executable file. Aliases/functions
 // belong to the child shell and cannot be discovered from the reader process.
-func valid_command(word string, cache map[string]commandEntry) bool {
+func validCommand(word string, cache map[string]commandEntry) bool {
 	if strings.ContainsAny(word, "/\\\x00") {
 		return false
 	}
@@ -107,13 +107,13 @@ func (s *Service) run(options Options) {
 	defer close(s.done)
 	open := options.OpenDictionary
 	if open == nil {
-		open = open_dictionary
+		open = openDictionary
 	}
 	dict, dictionaryErr := open(options.Language)
 	if dict != nil {
 		defer dict.Close()
 	}
-	words, storeErr := load_exceptions(options.ExceptionsPath)
+	words, storeErr := loadExceptions(options.ExceptionsPath)
 	cache := make(map[string]commandEntry)
 	for {
 		var request Request
@@ -133,12 +133,12 @@ func (s *Service) run(options Options) {
 		result := Result{Request: request, Language: options.Language, Word: Word(request.Word), Available: dict != nil && dictionaryErr == nil, DictionaryError: dictionaryErr, Err: storeErr}
 		if request.Operation == Add || request.Operation == Remove {
 			result.Word = strings.TrimSpace(request.Word)
-			if result.Err == nil && !valid_word(result.Word) {
+			if result.Err == nil && !validWord(result.Word) {
 				result.Err = fmt.Errorf("enter a single word of at most 128 characters")
 			}
 			if result.Err == nil {
 				var draft map[string]string
-				draft, result.Err = update_exceptions(s.ctx, options.ExceptionsPath, request.Operation, result.Word)
+				draft, result.Err = updateExceptions(s.ctx, options.ExceptionsPath, request.Operation, result.Word)
 				if result.Err == nil {
 					words = draft
 				}
@@ -146,7 +146,7 @@ func (s *Service) run(options Options) {
 		} else if result.Err == nil && result.Word != "" {
 			_, result.Correct = words[strings.ToLower(result.Word)]
 			if request.Operation == Automatic && !result.Correct {
-				result.Correct = valid_command(result.Word, cache)
+				result.Correct = validCommand(result.Word, cache)
 			}
 			if !result.Correct && result.Available {
 				result.Correct, result.Err = dict.Check(result.Word)
@@ -156,7 +156,7 @@ func (s *Service) run(options Options) {
 			}
 		}
 		if request.Operation != Automatic {
-			result.Exceptions = exception_list(words)
+			result.Exceptions = exceptionList(words)
 		}
 		select {
 		case s.results <- result:

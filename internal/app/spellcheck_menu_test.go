@@ -7,8 +7,8 @@ import (
 	"context"
 	"errors"
 	"git.stormux.org/storm/fenrir/internal/config"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/spellcheck"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -23,7 +23,7 @@ func (*SpellDictionary) Suggest(string) ([]string, error) {
 }
 func (*SpellDictionary) Close() {}
 
-func receive_spelling(t *testing.T, menu *spellcheckMenu) spellcheck.Result {
+func receiveSpelling(t *testing.T, menu *spellcheckMenu) spellcheck.Result {
 	t.Helper()
 	select {
 	case result := <-menu.service.Results():
@@ -36,45 +36,45 @@ func receive_spelling(t *testing.T, menu *spellcheckMenu) spellcheck.Result {
 }
 
 func TestSpellcheckMenuSuggestionsFilterCopyCancelAndEditableSource(t *testing.T) {
-	service := spellcheck.New_service(context.Background(), spellcheck.Options{Language: "en_US", ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (spellcheck.Dictionary, error) { return &SpellDictionary{}, nil }})
+	service := spellcheck.NewService(context.Background(), spellcheck.Options{Language: "en_US", ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (spellcheck.Dictionary, error) { return &SpellDictionary{}, nil }})
 	defer service.Close()
-	clipboard, _, _, _ := clipboard_fixture()
+	clipboard, _, _, _ := clipboardFixture()
 	clipboard.add("original", false)
-	ui := new_internal_ui(context.Background(), &fakeKeys{}, &fakeVoice{})
+	ui := newInternalUi(context.Background(), &fakeKeys{}, &fakeVoice{})
 	menu := &spellcheckMenu{ui: ui, service: service, clipboards: clipboard}
 	menu.open("helo")
-	receive_spelling(t, menu)
-	ui.handle(interaction.Key{Name: "tab"})
-	ui.handle(interaction.Key{Name: "tab"})
-	ui.handle(interaction.Key{Text: "zz"})
-	ui.handle(interaction.Key{Name: "enter"})
+	receiveSpelling(t, menu)
+	ui.handle(internalui.Key{Name: "tab"})
+	ui.handle(internalui.Key{Name: "tab"})
+	ui.handle(internalui.Key{Text: "zz"})
+	ui.handle(internalui.Key{Name: "enter"})
 	if !ui.active {
 		t.Fatal("empty suggestions closed menu")
 	}
-	ui.handle(interaction.Key{Name: "escape"})
+	ui.handle(internalui.Key{Name: "escape"})
 	if text, _ := clipboard.history.Current(); text != "original" {
 		t.Fatal(text)
 	}
 	menu.open("helo")
-	receive_spelling(t, menu)
-	ui.handle(interaction.Key{Name: "tab"})
-	ui.handle(interaction.Key{Name: "tab"})
-	ui.handle(interaction.Key{Text: "hel"})
-	ui.handle(interaction.Key{Name: "right"})
-	ui.handle(interaction.Key{Name: "enter"})
+	receiveSpelling(t, menu)
+	ui.handle(internalui.Key{Name: "tab"})
+	ui.handle(internalui.Key{Name: "tab"})
+	ui.handle(internalui.Key{Text: "hel"})
+	ui.handle(internalui.Key{Name: "right"})
+	ui.handle(internalui.Key{Name: "enter"})
 	if text, _ := clipboard.history.Current(); text != "help" || ui.active {
 		t.Fatal(text, ui.active)
 	}
 	menu.open("helo")
-	receive_spelling(t, menu)
-	ui.handle(interaction.Key{Name: "tab"})
-	ui.handle(interaction.Key{Text: "a", Ctrl: true})
-	ui.handle(interaction.Key{Text: "hello"})
-	ui.handle(interaction.Key{Name: "enter"})
-	if result := receive_spelling(t, menu); result.Word != "hello" || !result.Correct {
+	receiveSpelling(t, menu)
+	ui.handle(internalui.Key{Name: "tab"})
+	ui.handle(internalui.Key{Text: "a", Ctrl: true})
+	ui.handle(internalui.Key{Text: "hello"})
+	ui.handle(internalui.Key{Name: "enter"})
+	if result := receiveSpelling(t, menu); result.Word != "hello" || !result.Correct {
 		t.Fatal(result)
 	}
-	if control, _ := ui.session.Focused_control(); control.ID != "word" || control.Text != "hello" {
+	if control, _ := ui.session.FocusedControl(); control.ID != "word" || control.Text != "hello" {
 		t.Fatal(control)
 	}
 	ui.close()
@@ -87,54 +87,54 @@ func TestSpellcheckMenuSuggestionsFilterCopyCancelAndEditableSource(t *testing.T
 }
 
 func TestSpellcheckExceptionAddDeleteUndoAndCopy(t *testing.T) {
-	service := spellcheck.New_service(context.Background(), spellcheck.Options{Language: "en_US", ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (spellcheck.Dictionary, error) { return &SpellDictionary{}, nil }})
+	service := spellcheck.NewService(context.Background(), spellcheck.Options{Language: "en_US", ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (spellcheck.Dictionary, error) { return &SpellDictionary{}, nil }})
 	defer service.Close()
-	clipboard, _, _, _ := clipboard_fixture()
-	ui := new_internal_ui(context.Background(), &fakeKeys{}, &fakeVoice{})
+	clipboard, _, _, _ := clipboardFixture()
+	ui := newInternalUi(context.Background(), &fakeKeys{}, &fakeVoice{})
 	menu := &spellcheckMenu{ui: ui, service: service, clipboards: clipboard}
 	menu.open("Fenrir")
-	receive_spelling(t, menu)
-	ui.handle(interaction.Key{Name: "right"})
-	ui.handle(interaction.Key{Name: "tab"})
-	ui.handle(interaction.Key{Name: "enter"})
-	if result := receive_spelling(t, menu); result.Err != nil {
+	receiveSpelling(t, menu)
+	ui.handle(internalui.Key{Name: "right"})
+	ui.handle(internalui.Key{Name: "tab"})
+	ui.handle(internalui.Key{Name: "enter"})
+	if result := receiveSpelling(t, menu); result.Err != nil {
 		t.Fatal(result)
 	}
-	ui.handle(interaction.Key{Name: "tab"})
-	ui.handle(interaction.Key{Name: "tab"})
-	ui.handle(interaction.Key{Text: "fen"})
-	ui.handle(interaction.Key{Name: "delete", Repeat: true})
+	ui.handle(internalui.Key{Name: "tab"})
+	ui.handle(internalui.Key{Name: "tab"})
+	ui.handle(internalui.Key{Text: "fen"})
+	ui.handle(internalui.Key{Name: "delete", Repeat: true})
 	if menu.busy {
 		t.Fatal("held Delete removed exception")
 	}
-	ui.handle(interaction.Key{Name: "delete"})
-	receive_spelling(t, menu)
+	ui.handle(internalui.Key{Name: "delete"})
+	receiveSpelling(t, menu)
 	if !ui.active || len(ui.session.Values()["exceptions.exceptions"].Choices) != 0 {
 		t.Fatal("remove did not retain empty grid")
 	}
-	ui.handle(interaction.Key{Name: "tab"})
-	ui.handle(interaction.Key{Name: "enter"})
-	receive_spelling(t, menu)
-	ui.handle(interaction.Key{Name: "tab", Shift: true})
-	control, _ := ui.session.Focused_control()
+	ui.handle(internalui.Key{Name: "tab"})
+	ui.handle(internalui.Key{Name: "enter"})
+	receiveSpelling(t, menu)
+	ui.handle(internalui.Key{Name: "tab", Shift: true})
+	control, _ := ui.session.FocusedControl()
 	if control.Text != "fen" || len(control.Choices) != 1 {
 		t.Fatal(control)
 	}
-	ui.handle(interaction.Key{Name: "enter"})
+	ui.handle(internalui.Key{Name: "enter"})
 	if text, _ := clipboard.history.Current(); text != "Fenrir" || ui.active {
 		t.Fatal(text, ui.active)
 	}
 }
 
 func TestSpellcheckMenuMissingDictionaryAndCaptureFailure(t *testing.T) {
-	service := spellcheck.New_service(context.Background(), spellcheck.Options{ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (spellcheck.Dictionary, error) { return nil, errors.New("missing dictionary") }})
+	service := spellcheck.NewService(context.Background(), spellcheck.Options{ExceptionsPath: filepath.Join(t.TempDir(), "exceptions.json"), OpenDictionary: func(string) (spellcheck.Dictionary, error) { return nil, errors.New("missing dictionary") }})
 	defer service.Close()
 	voice := &fakeVoice{}
-	clipboard, _, _, _ := clipboard_fixture()
-	ui := new_internal_ui(context.Background(), &fakeKeys{}, voice)
+	clipboard, _, _, _ := clipboardFixture()
+	ui := newInternalUi(context.Background(), &fakeKeys{}, voice)
 	menu := &spellcheckMenu{ui: ui, service: service, clipboards: clipboard}
 	menu.open("helo")
-	receive_spelling(t, menu)
+	receiveSpelling(t, menu)
 	if !ui.active || !strings.Contains(strings.Join(voice.messages, "|"), "missing dictionary") {
 		t.Fatal(voice.messages)
 	}
@@ -154,38 +154,38 @@ func TestSpellcheckReadingPreviewCancelAndSave(t *testing.T) {
 			t.Fatal(err)
 		}
 		voice := &fakeVoice{}
-		a := settings_ui_application(t, &fakeKeys{}, voice, path)
+		a := settingsUiApplication(t, &fakeKeys{}, voice, path)
 		ui := a.ui
 		live := &a.settings.live.Reading
-		ui.open_settings(settings, path)
-		receive_ui(t, ui)
+		ui.openSettings(settings, path)
+		receiveUi(t, ui)
 		for range 8 {
 			if strings.Contains(ui.session.Describe(), "Reading tab") {
 				break
 			}
-			ui.handle(interaction.Key{Name: "right"})
+			ui.handle(internalui.Key{Name: "right"})
 		}
 		for range 32 {
-			ui.handle(interaction.Key{Name: "tab"})
-			if control, ok := ui.session.Focused_control(); ok && control.ID == "spellcheck" {
+			ui.handle(internalui.Key{Name: "tab"})
+			if control, ok := ui.session.FocusedControl(); ok && control.ID == "spellcheck" {
 				break
 			}
 		}
-		ui.handle(interaction.Key{Name: "space"})
+		ui.handle(internalui.Key{Name: "space"})
 		if live.Spellcheck {
 			t.Fatal("checkbox preview did not take effect")
 		}
 		if save {
 			for range 32 {
-				ui.handle(interaction.Key{Name: "tab"})
+				ui.handle(internalui.Key{Name: "tab"})
 				if ui.session.Describe() == "OK button" {
 					break
 				}
 			}
-			ui.handle(interaction.Key{Name: "enter"})
-			finish_persistence(t, a, false)
+			ui.handle(internalui.Key{Name: "enter"})
+			finishPersistence(t, a, false)
 		} else {
-			ui.handle(interaction.Key{Name: "escape"})
+			ui.handle(internalui.Key{Name: "escape"})
 		}
 		saved, _, err := config.Load(path, nil)
 		if err != nil || live.Spellcheck != !save || saved.Reading.Spellcheck != !save {

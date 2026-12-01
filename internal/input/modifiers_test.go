@@ -13,43 +13,43 @@ func TestModifierConflictsUsePhysicalAliases(t *testing.T) {
 		{"KEY_INSERT", "KEY_INSERT"}, {"KEY_KP0", "KEY_KP0"}, {"KEY_CAPSLOCK", "KEY_CAPSLOCK"},
 		{"KEY_META", "KEY_LEFTMETA"}, {"KEY_META", "KEY_RIGHTMETA"}, {"KEY_RIGHTMETA", "KEY_META"},
 	} {
-		if err := Validate_modifier_keys([]string{pair[0]}, []string{pair[1]}); err == nil {
+		if err := ValidateModifierKeys([]string{pair[0]}, []string{pair[1]}); err == nil {
 			t.Fatal("accepted overlap", pair)
 		}
 	}
-	r := desktop_router(t)
-	if err := r.Configure_modifiers(nil, []string{"KEY_META"}); err != nil {
+	r := desktopRouter(t)
+	if err := r.ConfigureModifiers(nil, []string{"KEY_META"}); err != nil {
 		t.Fatal(err)
 	}
-	if r.reader_modifier(KeyMeta, false) || r.reader_modifier(KeyRightMeta, false) || !r.scriptKeys[KeyMeta] || !r.scriptKeys[KeyRightMeta] {
+	if r.readerModifier(KeyMeta, false) || r.readerModifier(KeyRightMeta, false) || !r.scriptKeys[KeyMeta] || !r.scriptKeys[KeyRightMeta] {
 		t.Fatal("default reader stole explicit script key")
 	}
-	if err := r.Configure_modifiers([]string{"KEY_META"}, []string{"KEY_RIGHTMETA"}); err == nil {
+	if err := r.ConfigureModifiers([]string{"KEY_META"}, []string{"KEY_RIGHTMETA"}); err == nil {
 		t.Fatal("explicit conflict accepted")
 	}
-	if !r.scriptKeys[KeyMeta] || r.reader_modifier(KeyMeta, false) {
+	if !r.scriptKeys[KeyMeta] || r.readerModifier(KeyMeta, false) {
 		t.Fatal("failed reconfiguration changed keys")
 	}
-	if err := r.Configure_modifiers([]string{"KEY_META"}, []string{"KEY_COMPOSE"}); err != nil {
+	if err := r.ConfigureModifiers([]string{"KEY_META"}, []string{"KEY_COMPOSE"}); err != nil {
 		t.Fatal("could not move script key to reader", err)
 	}
-	if r.scriptKeys[KeyMeta] || !r.reader_modifier(KeyRightMeta, false) {
+	if r.scriptKeys[KeyMeta] || !r.readerModifier(KeyRightMeta, false) {
 		t.Fatal("old assignment survived")
 	}
 }
 
 func TestConfigurableScriptModifiersAndNumLock(t *testing.T) {
 	for _, key := range []uint16{KeyInsert, KeyKP0, KeyCapsLock, KeyMeta, KeyRightMeta} {
-		r := desktop_router(t)
-		if err := r.Configure_modifiers([]string{"KEY_CAPSLOCK"}, []string{Key_name(key)}); err != nil {
+		r := desktopRouter(t)
+		if err := r.ConfigureModifiers([]string{"KEY_CAPSLOCK"}, []string{KeyName(key)}); err != nil {
 			if key != KeyCapsLock {
 				t.Fatal(err)
 			}
-			if err := r.Configure_modifiers([]string{"KEY_INSERT"}, []string{Key_name(key)}); err != nil {
+			if err := r.ConfigureModifiers([]string{"KEY_INSERT"}, []string{KeyName(key)}); err != nil {
 				t.Fatal(err)
 			}
 		}
-		if err := r.Configure_scripts([]string{Key_name(key)}, []ScriptBinding{{ID: "script:example", Keys: []string{"KEY_SCRIPT", "KEY_U"}}}); err != nil {
+		if err := r.ConfigureScripts([]string{KeyName(key)}, []ScriptBinding{{ID: "script:example", Keys: []string{"KEY_SCRIPT", "KEY_U"}}}); err != nil {
 			t.Fatal(err)
 		}
 		if got := r.Key(0, key, 1, false, false); got.Forward || got.Command != "" {
@@ -74,8 +74,8 @@ func TestConfigurableScriptModifiersAndNumLock(t *testing.T) {
 }
 
 func TestCapsLockScriptModifierKeepsShiftToggle(t *testing.T) {
-	r := desktop_router(t)
-	if err := r.Configure_modifiers([]string{"KEY_INSERT"}, []string{"KEY_CAPSLOCK"}); err != nil {
+	r := desktopRouter(t)
+	if err := r.ConfigureModifiers([]string{"KEY_INSERT"}, []string{"KEY_CAPSLOCK"}); err != nil {
 		t.Fatal(err)
 	}
 	r.Key(0, KeyShift, 1, false, false)
@@ -96,14 +96,14 @@ func TestCapsLockScriptModifierKeepsShiftToggle(t *testing.T) {
 }
 
 func TestModifierReconfigurationPreservesInstalledScriptBindings(t *testing.T) {
-	r := desktop_router(t)
-	if err := r.Configure_modifiers([]string{"KEY_INSERT"}, []string{"KEY_COMPOSE"}); err != nil {
+	r := desktopRouter(t)
+	if err := r.ConfigureModifiers([]string{"KEY_INSERT"}, []string{"KEY_COMPOSE"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.Configure_scripts([]string{"KEY_COMPOSE"}, []ScriptBinding{{ID: "script:example", Keys: []string{"KEY_SCRIPT", "KEY_U"}}}); err != nil {
+	if err := r.ConfigureScripts([]string{"KEY_COMPOSE"}, []ScriptBinding{{ID: "script:example", Keys: []string{"KEY_SCRIPT", "KEY_U"}}}); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.Configure_modifiers([]string{"KEY_META"}, []string{"KEY_CAPSLOCK"}); err != nil {
+	if err := r.ConfigureModifiers([]string{"KEY_META"}, []string{"KEY_CAPSLOCK"}); err != nil {
 		t.Fatal(err)
 	}
 	r.Key(0, KeyCapsLock, 1, false, false)

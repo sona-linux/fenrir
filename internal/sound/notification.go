@@ -22,10 +22,10 @@ type notificationPlayback struct {
 	err     error // published by closing drained
 }
 
-// Play_wait runs on the speech worker, never the reader's input loop. A
+// PlayWait runs on the speech worker, never the reader's input loop. A
 // completion means the output device drained, rather than just received samples.
 // Missing, silent or disconnected sound leaves speech available immediately.
-func (s *Service) Play_wait(ctx context.Context, cue presentation.Cue) error {
+func (s *Service) PlayWait(ctx context.Context, cue presentation.Cue) error {
 	if s == nil || s.closed.Load() || s.finishing.Load() || math.Float32frombits(s.volume.Load()) == 0 {
 		return nil
 	}
@@ -56,7 +56,7 @@ func (s *Service) Play_wait(ctx context.Context, cue presentation.Cue) error {
 	}
 }
 
-func (s *Service) drain_notification(request *notificationPlayback, drain func(context.Context) error) error {
+func (s *Service) drainNotification(request *notificationPlayback, drain func(context.Context) error) error {
 	ctx, cancel := context.WithTimeout(context.Background(), pcmTimeout)
 	defer cancel()
 	request.err = drain(ctx)
@@ -68,7 +68,7 @@ func (s *Service) drain_notification(request *notificationPlayback, drain func(c
 // A callback blocked for the whole drain would also block its drain reply. Yield
 // empty reads at a paced interval so requests are consumed without feeding any
 // more samples (including silence) until the server acknowledges the drain.
-func (s *Service) read_pulse_samples(samples []float32, drainRequests chan<- *notificationPlayback) (int, error) {
+func (s *Service) readPulseSamples(samples []float32, drainRequests chan<- *notificationPlayback) (int, error) {
 	if s.draining != nil {
 		timer := time.NewTimer(audioPeriod)
 		defer timer.Stop()
@@ -81,8 +81,8 @@ func (s *Service) read_pulse_samples(samples []float32, drainRequests chan<- *no
 			return 0, nil
 		}
 	}
-	count, err := s.read_samples(samples)
-	if err != errNotificationDrain {
+	count, err := s.readSamples(samples)
+	if !errors.Is(err, errNotificationDrain) {
 		return count, err
 	}
 	select {

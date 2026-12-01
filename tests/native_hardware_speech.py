@@ -12,6 +12,7 @@ import tempfile
 import tomllib
 
 from native_terminal import KeyboardFixture, wait_for
+from hardware_fixture import build_usb_fixture
 
 
 def main():
@@ -24,8 +25,7 @@ def main():
         suiteRoot = Path(directory)
         libraryRoot = suiteRoot / "usb"
         libraryRoot.mkdir()
-        subprocess.run(["cc", "-shared", "-fPIC", "-o", str(libraryRoot / "libusb-1.0.so.0"),
-                        str(repository / "internal/speech/testdata/usb_fixture.c")], check=True)
+        build_usb_fixture(libraryRoot)
         keyboard = KeyboardFixture()
         try:
             for driver in ("dectalk", "dectalk-usb", "litetalk", "doubletalk", "tripletalk"):
@@ -72,8 +72,8 @@ def main():
                         subprocess.run(["xdotool", "windowfocus", "--sync", state["window"]], check=True)
                         expect(b"prompt")
                         start = len(output())
-                        keyboard.key("Insert+Right", "Insert+Right", "Insert+Right")
-                        expect(b"speech rate 0", start)  # Hardware wraps after volume.
+                        keyboard.key("Insert+Right", "Insert+Right", "Insert+Right", "Insert+Right")
+                        expect(b"speech rate 0", start)  # Wrap after pitch, volume and voice profile.
                         start = len(output())
                         keyboard.key("Insert+Up", "Insert+ctrl+s")
                         expect(b"Settings saved", start)

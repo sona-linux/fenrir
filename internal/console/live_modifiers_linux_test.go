@@ -13,24 +13,24 @@ import (
 )
 
 func TestConsoleModifierUpdateWaitsForCaptureAndHeldChord(t *testing.T) {
-	layout, _, err := input.Load_bindings([]string{"../../config/keyboard/laptop.toml"})
+	layout, _, err := input.LoadBindings([]string{"../../config/keyboard/laptop.toml"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	router, err := input.New_router(layout)
+	router, err := input.NewRouter(layout)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := router.Configure_modifiers([]string{"KEY_INSERT"}, []string{"KEY_COMPOSE"}); err != nil {
+	if err := router.ConfigureModifiers([]string{"KEY_INSERT"}, []string{"KEY_COMPOSE"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := router.Configure_scripts([]string{"KEY_COMPOSE"}, []input.ScriptBinding{{ID: "script:example", Keys: []string{"KEY_SCRIPT", "KEY_U"}}}); err != nil {
+	if err := router.ConfigureScripts([]string{"KEY_COMPOSE"}, []input.ScriptBinding{{ID: "script:example", Keys: []string{"KEY_SCRIPT", "KEY_U"}}}); err != nil {
 		t.Fatal(err)
 	}
 	keys := &Keyboards{router: router}
 	update := func(want bool) {
 		t.Helper()
-		applied, err := keys.Update_modifiers([]string{"KEY_META"}, []string{"KEY_CAPSLOCK"})
+		applied, err := keys.UpdateModifiers([]string{"KEY_META"}, []string{"KEY_CAPSLOCK"})
 		if err != nil || applied != want {
 			t.Fatal(applied, err)
 		}

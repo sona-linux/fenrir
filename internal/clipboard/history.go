@@ -34,9 +34,9 @@ type History struct {
 	limit   int
 }
 
-func New_history(limit int) *History { return &History{limit: max(1, limit)} }
+func NewHistory(limit int) *History { return &History{limit: max(1, limit)} }
 
-func Validate_text(text string) error {
+func ValidateText(text string) error {
 	if len(text) > MaxBytes || !utf8.ValidString(text) {
 		return fmt.Errorf("clipboard text must be valid UTF-8 and at most 4 MiB")
 	}
@@ -44,7 +44,7 @@ func Validate_text(text string) error {
 }
 
 func (h *History) Add(text string) error {
-	if err := Validate_text(text); err != nil {
+	if err := ValidateText(text); err != nil {
 		return err
 	}
 	h.entries = append([]string{text}, h.entries[:min(len(h.entries), h.limit-1)]...)
@@ -64,11 +64,11 @@ func (h *History) Move(delta int) {
 		h.index = (h.index + delta + len(h.entries)) % len(h.entries)
 	}
 }
-func (h *History) First()         { h.index = 0 }
-func (h *History) Last()          { h.index = max(0, len(h.entries)-1) }
-func (h *History) At_first() bool { return len(h.entries) > 0 && h.index == 0 }
-func (h *History) At_last() bool  { return len(h.entries) > 0 && h.index == len(h.entries)-1 }
-func (h *History) Clear()         { h.entries, h.index = nil, 0 }
+func (h *History) First()        { h.index = 0 }
+func (h *History) Last()         { h.index = max(0, len(h.entries)-1) }
+func (h *History) AtFirst() bool { return len(h.entries) > 0 && h.index == 0 }
+func (h *History) AtLast() bool  { return len(h.entries) > 0 && h.index == len(h.entries)-1 }
+func (h *History) Clear()        { h.entries, h.index = nil, 0 }
 
 // Refresh adopts shared entries while retaining this reader's selected copy.
 // Count duplicates from the oldest end so a new identical copy stays distinct.

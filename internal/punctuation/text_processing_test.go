@@ -43,24 +43,24 @@ func TestTextSubstitutionsAndBoundaries(t *testing.T) {
 		{"[#####--]", " 5 number  dash  dash  "},
 		{"Oo", "WTF?"},
 	} {
-		if got := processor.Process_text(trial.text, "some", options); got != trial.want {
+		if got := processor.ProcessText(trial.text, "some", options); got != trial.want {
 			t.Errorf("%q: %q, want %q", trial.text, got, trial.want)
 		}
 	}
 	for _, text := range []string{"hello :)!", "path/to:)file", "https://example.invalid/:)", "https://example.invalid/:-/", "(o_O)", "###", "##--##", "a####b", "https://example.invalid/####", "10000", "aaaa", "🙂🙂🙂🙂", "", "[]", "[###]", "[##--##]", "[a####b]", "[https://example.invalid/####]"} {
 		for _, level := range Levels() {
-			if got, want := processor.Process_text(text, level, options), processor.Text(text, level); got != want {
+			if got, want := processor.ProcessText(text, level, options), processor.Text(text, level); got != want {
 				t.Errorf("%q, %s changed ordinary processing: %q, want %q", text, level, got, want)
 			}
 		}
 	}
-	if got := processor.Process_text("\t:)\u00a0:) \n", "none", options); got != "\tsmile\u00a0smile \n" {
+	if got := processor.ProcessText("\t:)\u00a0:) \n", "none", options); got != "\tsmile\u00a0smile \n" {
 		t.Fatal("whitespace changed", got)
 	}
-	if got := processor.Process_text("##### ####", "all", options); got != "5 number space 4 number" {
+	if got := processor.ProcessText("##### ####", "all", options); got != "5 number space 4 number" {
 		t.Fatal("generated names were processed again", got)
 	}
-	if got := processor.Process_text("Oo", "all", options); got != "WTF?" {
+	if got := processor.ProcessText("Oo", "all", options); got != "WTF?" {
 		t.Fatal("punctuation in emoticon name processed again", got)
 	}
 }
@@ -72,20 +72,20 @@ func TestSubstitutionOptionsAndProfileNames(t *testing.T) {
 	}
 	text := ":) #####"
 	for _, level := range Levels() {
-		if got := processor.Process_text(text, level, TextOptions{}); got != processor.Text(text, level) {
+		if got := processor.ProcessText(text, level, TextOptions{}); got != processor.Text(text, level) {
 			t.Fatal("disabled substitutions changed text", level, got)
 		}
 	}
 	options := TextOptions{RepeatedSymbols: true, RepeatedSymbolsMin: 5}
-	if got := processor.Process_text("####", "some", options); got != processor.Text("####", "some") {
+	if got := processor.ProcessText("####", "some", options); got != processor.Text("####", "some") {
 		t.Fatal("minimum ignored", got)
 	}
-	if got := processor.Process_text("#####", "none", options); got != processor.Text("#####", "none") {
+	if got := processor.ProcessText("#####", "none", options); got != processor.Text("#####", "none") {
 		t.Fatal("summarized unselected symbol", got)
 	}
 	for _, minimum := range []int{0, 1} {
 		options.RepeatedSymbolsMin = minimum
-		if got := processor.Process_text("#####", "some", options); got != processor.Text("#####", "some") {
+		if got := processor.ProcessText("#####", "some", options); got != processor.Text("#####", "some") {
 			t.Fatal("invalid options summarized text", got)
 		}
 	}
@@ -99,20 +99,20 @@ func TestSubstitutionOptionsAndProfileNames(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := custom.Process_text("////", "some", options); got != "4 path/separator" {
+	if got := custom.ProcessText("////", "some", options); got != "4 path/separator" {
 		t.Fatal("custom name changed or processed twice", got)
 	}
-	if got := custom.Process_text("[////####]", "some", options); got != " 4 path/separator 4 number " {
+	if got := custom.ProcessText("[////####]", "some", options); got != " 4 path/separator 4 number " {
 		t.Fatal("mixed summary reprocessed custom name", got)
 	}
-	if got := custom.Process_text("////####", "some", options); got != "4 path/separator 4 number" {
+	if got := custom.ProcessText("////####", "some", options); got != "4 path/separator 4 number" {
 		t.Fatal("unbracketed summary reprocessed custom name", got)
 	}
 	french, _, err := Load([]string{"../../config/punctuation/fr.toml"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := french.Process_text("#####", "most", options); got != "5 dièse" {
+	if got := french.ProcessText("#####", "most", options); got != "5 dièse" {
 		t.Fatal("localized profile name lost", got)
 	}
 	if got := processor.Character('#'); got != "hash" {
@@ -151,7 +151,7 @@ func TestRepeatedSymbolsRespectOptionsAndLevels(t *testing.T) {
 						}
 					}
 				}
-				if got := processor.Process_text(text, level, options); got != want {
+				if got := processor.ProcessText(text, level, options); got != want {
 					t.Errorf("%q, level %s, options %+v: got %q, want %q", text, level, options, got, want)
 				}
 			}
@@ -188,7 +188,7 @@ msgstr "{1}: {0}"
 		t.Fatal(err)
 	}
 	options := TextOptions{Emoticons: true, RepeatedSymbols: true, RepeatedSymbolsMin: 4}
-	if got := processor.Process_text(":) #####", "some", options); got != "translated-smile translated-number: 5" {
+	if got := processor.ProcessText(":) #####", "some", options); got != "translated-smile translated-number: 5" {
 		t.Fatal("translation or positional order lost", got)
 	}
 }

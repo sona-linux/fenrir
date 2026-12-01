@@ -27,8 +27,8 @@ import (
 func TestTableHeadersColumnsCharactersAndMarks(t *testing.T) {
 	r := Review{}
 	r.Update(fixture("Name | Subject", "José | Hello world", "Other |", "", "Name | Subject"))
-	r.Set_table_mode(true)
-	if got := r.Set_mark(); got.Text != "no review cursor" {
+	r.SetTableMode(true)
+	if got := r.SetMark(); got.Text != "no review cursor" {
 		t.Fatal("header command silently entered review", got)
 	}
 	check := func(id command.ID, want string) {
@@ -38,10 +38,10 @@ func TestTableHeadersColumnsCharactersAndMarks(t *testing.T) {
 		}
 	}
 	check(command.CurrentWord, "Name Column 1")
-	if got := r.Set_mark(); got.Text != "header row set" {
+	if got := r.SetMark(); got.Text != "header row set" {
 		t.Fatal(got)
 	}
-	if _, ok := r.Marked_text(true); ok {
+	if _, ok := r.MarkedText(true); ok {
 		t.Fatal("header command created a clipboard mark")
 	}
 	check(command.NextLine, "José | Hello world")
@@ -61,18 +61,18 @@ func TestTableHeadersColumnsCharactersAndMarks(t *testing.T) {
 	check(command.CurrentWord, "blank Subject")
 	check(command.NextLine, "blank")
 	check(command.NextWord, "no table data")
-	if got := r.Set_mark(); got.Text != "could not set header row" {
+	if got := r.SetMark(); got.Text != "could not set header row" {
 		t.Fatal(got)
 	}
 	// An empty row must not discard the selected column or stored headers.
 	check(command.NextLine, "Name | Subject")
 	check(command.CurrentWord, "Subject Subject")
-	r.Set_table_mode(false)
+	r.SetTableMode(false)
 	check(command.CurrentWord, "Subject")
-	if got := r.Set_mark(); got.Text != "set mark" {
+	if got := r.SetMark(); got.Text != "set mark" {
 		t.Fatal("ordinary clipboard marks did not return", got)
 	}
-	r.Set_table_mode(true)
+	r.SetTableMode(true)
 	check(command.CurrentWord, "Subject Column 2")
 }
 
@@ -80,7 +80,7 @@ func TestTableRuneBoundsEmptyCellsAndShortRows(t *testing.T) {
 	for _, text := range []string{"é,é,,界", "é|é||界", "é;é;;界", "é\té\t\t界", "  é  é    界  "} {
 		r := Review{}
 		r.Update(fixture(text, "short"))
-		r.Set_table_mode(true)
+		r.SetTableMode(true)
 		if got := r.Execute(command.NextWord).Text; got != "é Column 2" {
 			t.Fatal(text, got)
 		}
@@ -105,9 +105,9 @@ func TestTableSessionChangesClearHeadersAndPosition(t *testing.T) {
 	r := Review{}
 	s := fixture("Name|Subject", "é|hello")
 	r.Update(s)
-	r.Set_table_mode(true)
+	r.SetTableMode(true)
 	r.Execute(command.CurrentWord)
-	r.Set_mark()
+	r.SetMark()
 	r.Execute(command.NextWord)
 	for _, next := range []screen.Snapshot{
 		{Terminal: s.Terminal},
@@ -129,14 +129,14 @@ func TestTableResumingTrackingPreservesHeaders(t *testing.T) {
 	var r Review
 	s := fixture("Name|Subject", "Sender|Hello")
 	r.Update(s)
-	r.Set_table_mode(true)
+	r.SetTableMode(true)
 	r.Execute(command.CurrentWord)
-	r.Set_mark()
+	r.SetMark()
 	if got := r.Execute(command.NextWord).Text; got != "Subject Subject" {
 		t.Fatal(got)
 	}
 	s.X, s.Y = 1, 1
-	r.Resume_tracking()
+	r.ResumeTracking()
 	r.Update(s)
 	if r.Active() {
 		t.Fatal("table review retained the old position after cursor movement")

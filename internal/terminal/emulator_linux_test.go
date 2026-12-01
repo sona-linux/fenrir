@@ -34,7 +34,7 @@ import (
 )
 
 func TestPTYAttributeOnlyHighlightMovement(t *testing.T) {
-	emulator, err := new_emulator(4, 30)
+	emulator, err := newEmulator(4, 30)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +45,7 @@ func TestPTYAttributeOnlyHighlightMovement(t *testing.T) {
 		t.Fatal("reverse video attributes were discarded")
 	}
 	engine := reader.New()
-	engine.Configure_tracking("highlight")
+	engine.ConfigureTracking("highlight")
 	engine.Update(before)
 	emulator.feed([]byte("\x1b[1;1HFirst message\x1b[2;1H\x1b[7mSecond message\x1b[0m\x1b[4;1H"))
 	after := emulator.snapshot(true, false)
@@ -68,7 +68,7 @@ func TestPTYAttributeOnlyHighlightMovement(t *testing.T) {
 }
 
 func TestPTYUnicodeSplitSequencesAndSharedReview(t *testing.T) {
-	emulator, err := new_emulator(4, 20)
+	emulator, err := newEmulator(4, 20)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestPTYUnicodeSplitSequencesAndSharedReview(t *testing.T) {
 }
 
 func TestPTYAlternateScreenResizeAndScroll(t *testing.T) {
-	emulator, err := new_emulator(3, 12)
+	emulator, err := newEmulator(3, 12)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,7 +143,7 @@ func TestPTYAlternateScreenResizeAndScroll(t *testing.T) {
 func TestPTYReverseSearchPromptReplacement(t *testing.T) {
 	for _, promptWidth := range []int{2, 23, 24, 25, 26, 40} {
 		t.Run(fmt.Sprint(promptWidth), func(t *testing.T) {
-			emulator, err := new_emulator(3, 80)
+			emulator, err := newEmulator(3, 80)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -162,7 +162,7 @@ func TestPTYReverseSearchPromptReplacement(t *testing.T) {
 }
 
 func TestPTYCarriageReturnEraseAndCursorEcho(t *testing.T) {
-	emulator, err := new_emulator(3, 20)
+	emulator, err := newEmulator(3, 20)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -174,7 +174,7 @@ func TestPTYCarriageReturnEraseAndCursorEcho(t *testing.T) {
 		t.Fatal("shared automatic reading", got)
 	}
 	emulator.feed([]byte("\b \b"))
-	if got := engine.Update(emulator.snapshot(true, false)); !reflect.DeepEqual(got, []presentation.Message{presentation.Character_message('o')}) {
+	if got := engine.Update(emulator.snapshot(true, false)); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('o')}) {
 		t.Fatal("shared deletion echo", got)
 	}
 	emulator.feed([]byte("\rnew\x1b[K"))
@@ -190,7 +190,7 @@ func TestPTYCarriageReturnEraseAndCursorEcho(t *testing.T) {
 }
 
 func TestPTYChatScrollRegionPreservesFixedRows(t *testing.T) {
-	emulator, err := new_emulator(7, 30)
+	emulator, err := newEmulator(7, 30)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -220,7 +220,7 @@ func TestTerminalEnvironmentValidation(t *testing.T) {
 		t.Fatal("missing shell", err)
 	}
 	for _, size := range [][2]int{{0, 80}, {25, 0}, {1001, 80}, {1000, 2000}} {
-		if emulator, err := new_emulator(size[0], size[1]); err == nil {
+		if emulator, err := newEmulator(size[0], size[1]); err == nil {
 			emulator.close()
 			t.Fatal("accepted excessive geometry", size)
 		}
@@ -229,19 +229,19 @@ func TestTerminalEnvironmentValidation(t *testing.T) {
 
 func TestPTYTypingEchoAtMarginsAndWithWideCharacters(t *testing.T) {
 	for _, enabled := range []bool{false, true} {
-		emulator, err := new_emulator(3, 5)
+		emulator, err := newEmulator(3, 5)
 		if err != nil {
 			t.Fatal(err)
 		}
 		engine := reader.New()
-		engine.Configure_echo(enabled, false, false)
+		engine.ConfigureEcho(enabled, false, false)
 		engine.Update(emulator.snapshot(true, false))
 		for _, char := range "abcdefghijklmnop q 界r" {
-			engine.Note_input(true, true, char == ' ')
+			engine.NoteInput(true, true, char == ' ')
 			emulator.feed([]byte(string(char)))
 			var want []presentation.Message
 			if enabled && char != ' ' {
-				want = []presentation.Message{presentation.Character_message(char)}
+				want = []presentation.Message{presentation.CharacterMessage(char)}
 			}
 			if got := engine.Update(emulator.snapshot(true, false)); !reflect.DeepEqual(got, want) {
 				t.Fatalf("echo=%v, char=%q: got %v, want %v", enabled, char, got, want)
@@ -254,13 +254,13 @@ func TestPTYTypingEchoAtMarginsAndWithWideCharacters(t *testing.T) {
 func TestProgressAfterTerminalScroll(t *testing.T) {
 	for _, mode := range []string{"percent", "spinner", "scroll region"} {
 		t.Run(mode, func(t *testing.T) {
-			emulator, err := new_emulator(79, 318)
+			emulator, err := newEmulator(79, 318)
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer emulator.close()
 			engine := reader.New()
-			engine.Configure_progress(true)
+			engine.ConfigureProgress(true)
 			// Fill the screen, then produce newline-terminated updates exactly as a
 			// script does at the bottom of the viewport. A fixed status row exercises
 			// a terminal multiplexer-style scrolling region too.
@@ -281,7 +281,7 @@ func TestProgressAfterTerminalScroll(t *testing.T) {
 				}
 				emulator.feed([]byte(text))
 				engine.Update(emulator.snapshot(true, false))
-				if value, ok := engine.Next_progress(now.Add(time.Duration(index) * 2 * time.Second)); !ok || value != want {
+				if value, ok := engine.NextProgress(now.Add(time.Duration(index) * 2 * time.Second)); !ok || value != want {
 					t.Fatalf("scroll update %d: value=%v accepted=%v", index, value, ok)
 				}
 			}
@@ -292,35 +292,35 @@ func TestProgressAfterTerminalScroll(t *testing.T) {
 func TestProgressIgnoresTerminalBackspaceAndDelete(t *testing.T) {
 	for _, key := range []string{"backspace", "delete"} {
 		t.Run(key, func(t *testing.T) {
-			emulator, err := new_emulator(3, 40)
+			emulator, err := newEmulator(3, 40)
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer emulator.close()
 			engine := reader.New()
-			engine.Configure_progress(true)
+			engine.ConfigureProgress(true)
 			emulator.feed([]byte("type 2% abc"))
 			if key == "delete" {
 				emulator.feed([]byte("\x1b[1;11H"))
 			}
 			engine.Update(emulator.snapshot(true, false))
-			engine.Note_input(true, false, false)
-			engine.Note_deletion()
+			engine.NoteInput(true, false, false)
+			engine.NoteDeletion()
 			if key == "backspace" {
 				emulator.feed([]byte("\b \b"))
 			} else {
 				emulator.feed([]byte("\x1b[P"))
 			}
 			output := engine.Update(emulator.snapshot(true, false))
-			if value, ok := engine.Next_progress(time.Now()); ok {
+			if value, ok := engine.NextProgress(time.Now()); ok {
 				t.Fatal("deletion beeped", value)
 			}
-			if key == "backspace" && !reflect.DeepEqual(output, []presentation.Message{presentation.Character_message('c')}) {
+			if key == "backspace" && !reflect.DeepEqual(output, []presentation.Message{presentation.CharacterMessage('c')}) {
 				t.Fatal("deletion feedback lost", output)
 			}
 			emulator.feed([]byte("\x1b[2;1HDownload 30%\x1b[1;11H"))
 			engine.Update(emulator.snapshot(true, false))
-			if value, ok := engine.Next_progress(time.Now()); !ok || value != 30 {
+			if value, ok := engine.NextProgress(time.Now()); !ok || value != 30 {
 				t.Fatal("background progress stopped", value, ok)
 			}
 		})
@@ -328,13 +328,13 @@ func TestProgressIgnoresTerminalBackspaceAndDelete(t *testing.T) {
 }
 
 func TestPTYAttributesReportStylesPaletteRGBAndDefaults(t *testing.T) {
-	emulator, err := new_emulator(2, 30)
+	emulator, err := newEmulator(2, 30)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer emulator.close()
 	engine := reader.New()
-	engine.Configure_attributes("speech", "fenrirFGColor|fenrirBGColor|fenrirBold|fenrirUnderline|fenrirItalics|fenrirBlink|fenrirReverse|fenrirStrikethrough")
+	engine.ConfigureAttributes("speech", "fenrirFGColor|fenrirBGColor|fenrirBold|fenrirUnderline|fenrirItalics|fenrirBlink|fenrirReverse|fenrirStrikethrough")
 	for _, trial := range []struct{ sgr, want string }{
 		{"1;4;3;5;7;9;31;44", "red|blue|bold|underline|italic|blink|reverse|strikethrough"},
 		{"38;5;196;48;5;232", "#ff0000|#080808||||||"},

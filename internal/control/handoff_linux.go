@@ -55,7 +55,7 @@ func handoff(caller *net.UnixConn, path string) error {
 	return sendErr
 }
 
-func receive_request(connection *net.UnixConn) (string, *net.UnixConn, error) {
+func receiveRequest(connection *net.UnixConn) (string, *net.UnixConn, error) {
 	_ = connection.SetReadDeadline(time.Now().Add(250 * time.Millisecond))
 	var buffer [8192]byte
 	control := make([]byte, syscall.CmsgSpace(4))
@@ -108,6 +108,6 @@ func receive_request(connection *net.UnixConn) (string, *net.UnixConn, error) {
 		}
 		return "", unix, nil
 	}
-	text, err := read_request(connection, buffer[:count])
+	text, err := readRequest(connection, buffer[:count])
 	return text, nil, err
 }

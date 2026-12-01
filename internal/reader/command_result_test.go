@@ -51,8 +51,8 @@ func TestFallbackMessagesTranslateWithoutChangingScreenContentOrMetadata(t *test
 
 func TestCommandResultsRetainFeedbackAcrossCommandsAndUpdates(t *testing.T) {
 	r := New()
-	r.Configure_attributes("both", "fenrirBold")
-	r.Configure_indentation("speech")
+	r.ConfigureAttributes("both", "fenrirBold")
+	r.ConfigureIndentation("speech")
 	s := fixture("root", "    child")
 	s.Attributes = make([]screen.Attribute, len(s.Cells))
 	for index := range s.Attributes {

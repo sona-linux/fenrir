@@ -85,14 +85,14 @@ type Session struct {
 	}
 }
 
-func native_error(code C.int) error {
+func nativeError(code C.int) error {
 	if code < 0 {
 		return syscall.Errno(-code)
 	}
 	return nil
 }
 
-func valid_size(rows, cols int) bool {
+func validSize(rows, cols int) bool {
 	return rows > 0 && cols > 0 && rows <= 1000 && cols <= 2000 && rows*cols <= 1_000_000
 }
 
@@ -108,10 +108,10 @@ func Open(inputFile, outputFile *os.File, router input.Router) (*Session, error)
 	if shell == "" {
 		return nil, fmt.Errorf("-x requires SHELL to name your shell")
 	}
-	return open_session(inputFile, outputFile, window, exec.Command(shell), router)
+	return openSession(inputFile, outputFile, window, exec.Command(shell), router)
 }
 
-func open_session(inputFile, outputFile *os.File, window uint64, child *exec.Cmd, router input.Router) (_ *Session, result error) {
+func openSession(inputFile, outputFile *os.File, window uint64, child *exec.Cmd, router input.Router) (_ *Session, result error) {
 	s := &Session{input: inputFile, output: outputFile, master: -1, router: router,
 		held: make(map[int]uint16), replayed: make(map[int]uint16),
 		events: make(chan error, 1), inputEvents: make(chan error, 1), arm: make(chan waitState, 1), stop: make(chan struct{}), exited: make(chan struct{}),
@@ -122,11 +122,11 @@ func open_session(inputFile, outputFile *os.File, window uint64, child *exec.Cmd
 		}
 	}()
 	var rows, cols C.int
-	if err := native_error(C.terminal_size(C.int(inputFile.Fd()), &rows, &cols)); err != nil {
+	if err := nativeError(C.terminal_size(C.int(inputFile.Fd()), &rows, &cols)); err != nil {
 		return nil, fmt.Errorf("-x requires a terminal on stdin: %w", err)
 	}
 	s.rows, s.cols = int(rows), int(cols)
-	if !valid_size(s.rows, s.cols) {
+	if !validSize(s.rows, s.cols) {
 		return nil, fmt.Errorf("unsupported terminal geometry %dx%d", s.cols, s.rows)
 	}
 	var xError C.int
@@ -135,20 +135,20 @@ func open_session(inputFile, outputFile *os.File, window uint64, child *exec.Cmd
 		return nil, fmt.Errorf("open X11 terminal or acquire its keys (error %d); check DISPLAY, WINDOWID and competing grabs", xError)
 	}
 	var scriptKeys []C.int
-	for _, key := range append(router.Reader_keys(), router.Script_keys()...) {
+	for _, key := range append(router.ReaderKeys(), router.ScriptKeys()...) {
 		scriptKeys = append(scriptKeys, C.int(key))
 	}
 	if len(scriptKeys) > 0 {
-		if err := native_error(C.terminal_x_script_keys(s.x, &scriptKeys[0], C.int(len(scriptKeys)))); err != nil {
+		if err := nativeError(C.terminal_x_script_keys(s.x, &scriptKeys[0], C.int(len(scriptKeys)))); err != nil {
 			return nil, fmt.Errorf("acquire script modifier keys: %w", err)
 		}
 	}
-	emulator, err := new_emulator(s.rows, s.cols)
+	emulator, err := newEmulator(s.rows, s.cols)
 	if err != nil {
 		return nil, err
 	}
 	s.vt = emulator
-	master, slave, err := open_pty(s.rows, s.cols)
+	master, slave, err := openPty(s.rows, s.cols)
 	if err != nil {
 		return nil, err
 	}
@@ -161,7 +161,7 @@ func open_session(inputFile, outputFile *os.File, window uint64, child *exec.Cmd
 	if err := syscall.Pipe2(s.wake[:], syscall.O_CLOEXEC|syscall.O_NONBLOCK); err != nil {
 		return nil, err
 	}
-	if err := native_error(C.terminal_raw(C.int(inputFile.Fd()), &s.saved, &s.flags)); err != nil {
+	if err := nativeError(C.terminal_raw(C.int(inputFile.Fd()), &s.saved, &s.flags)); err != nil {
 		return nil, fmt.Errorf("set terminal mode: %w", err)
 	}
 	s.raw = true
@@ -183,7 +183,7 @@ func open_session(inputFile, outputFile *os.File, window uint64, child *exec.Cmd
 
 func (s *Session) State() (int, bool, bool, error) {
 	var active, lock, capsLock, rows, cols C.int
-	if err := native_error(C.terminal_x_state(s.x, &active, &lock, &capsLock)); err != nil {
+	if err := nativeError(C.terminal_x_state(s.x, &active, &lock, &capsLock)); err != nil {
 		return 0, false, false, err
 	}
 	if s.active && active == 0 {
@@ -194,7 +194,7 @@ func (s *Session) State() (int, bool, bool, error) {
 		s.grabbed = false
 	}
 	s.active, s.lock = active != 0, lock != 0
-	s.retire_paste()
+	s.retirePaste()
 	s.capsLock = capsLock != 0
 	// Synchronous X queries can buffer key events before the readiness worker
 	// sees the socket. Preserve that wakeup even when Xlib drained the fd.
@@ -204,14 +204,14 @@ func (s *Session) State() (int, bool, bool, error) {
 		default:
 		}
 	}
-	if err := native_error(C.terminal_size(C.int(s.input.Fd()), &rows, &cols)); err != nil {
+	if err := nativeError(C.terminal_size(C.int(s.input.Fd()), &rows, &cols)); err != nil {
 		return 0, false, false, err
 	}
 	if int(rows) != s.rows || int(cols) != s.cols {
-		if !valid_size(int(rows), int(cols)) {
+		if !validSize(int(rows), int(cols)) {
 			return 0, false, false, fmt.Errorf("unsupported terminal geometry %dx%d", cols, rows)
 		}
-		if err := native_error(C.terminal_resize(C.int(s.master), rows, cols)); err != nil {
+		if err := nativeError(C.terminal_resize(C.int(s.master), rows, cols)); err != nil {
 			return 0, false, false, err
 		}
 		s.vt.resize(int(rows), int(cols))
@@ -236,7 +236,7 @@ func (s *Session) Close() error {
 	s.workers.Wait()
 	var result error
 	if s.raw {
-		result = native_error(C.terminal_restore(C.int(s.input.Fd()), &s.saved, s.flags))
+		result = nativeError(C.terminal_restore(C.int(s.input.Fd()), &s.saved, s.flags))
 		// A child may exit while its alternate screen or input modes are
 		// active. Restore xterm's normal screen, cursor and keyboard modes.
 		_, err := s.output.WriteString("\x1b[?1049l\x1b[?1l\x1b>\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?2004l\x1b[?25h\x1b[0m")

@@ -28,10 +28,12 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	sd "git.stormux.org/storm/screenreader-common/speechdispatcher"
 )
 
 func TestSpeechAcknowledgementWaitsForBusyDispatcher(t *testing.T) {
-	server := new_fake_server(t, true)
+	server := newFakeServer(t, true)
 	client, err := Open(Options{Socket: server.path})
 	if err != nil {
 		t.Fatal(err)
@@ -39,7 +41,7 @@ func TestSpeechAcknowledgementWaitsForBusyDispatcher(t *testing.T) {
 	defer client.Close()
 	result := make(chan error, 1)
 	go func() { result <- client.Say("startup") }()
-	wait_event(t, server.events, "say:startup")
+	waitEvent(t, server.events, "say:startup")
 	// Voice catalog requests can occupy the dispatcher for more than 750 ms.
 	time.Sleep(time.Second)
 	close(server.ack)
@@ -62,16 +64,16 @@ type fakeServer struct {
 	wg          sync.WaitGroup
 }
 
-func new_fake_server(t *testing.T, block bool) *fakeServer {
+func newFakeServer(t *testing.T, block bool) *fakeServer {
 	t.Helper()
 	listener, err := net.Listen("unix", filepath.Join(t.TempDir(), "s"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return new_fake_server_listener(t, block, listener)
+	return newFakeServerListener(t, block, listener)
 }
 
-func new_fake_server_listener(t *testing.T, block bool, listener net.Listener) *fakeServer {
+func newFakeServerListener(t *testing.T, block bool, listener net.Listener) *fakeServer {
 	t.Helper()
 	server := &fakeServer{path: listener.Addr().String(), events: make(chan string, 64), ack: make(chan struct{}), stop: make(chan struct{})}
 	if !block {
@@ -146,7 +148,7 @@ func (s *fakeServer) serve(conn net.Conn) {
 			s.nextID++
 			id := 40 + s.nextID
 			s.mu.Unlock()
-			fmt.Fprintf(conn, "200-%d\r\n200 OK CLIENT ID SENT\r\n", id)
+			fmt.Fprintf(conn, "245-%d\r\n245 OK CLIENT ID SENT\r\n", id)
 		case strings.HasPrefix(line, "CHAR "):
 			s.events <- "char:" + strings.TrimPrefix(line, "CHAR ")
 			fmt.Fprint(conn, "200 OK\r\n")
@@ -185,7 +187,7 @@ func (s *fakeServer) serve(conn net.Conn) {
 }
 
 func TestSSIPDotStuffingAndTargetedCancellation(t *testing.T) {
-	server := new_fake_server(t, false)
+	server := newFakeServer(t, false)
 	client, err := Open(Options{Socket: server.path})
 	if err != nil {
 		t.Fatal(err)
@@ -195,15 +197,15 @@ func TestSSIPDotStuffingAndTargetedCancellation(t *testing.T) {
 	if err := client.Say(text); err != nil {
 		t.Fatal(err)
 	}
-	wait_event(t, server.events, "say:"+text)
+	waitEvent(t, server.events, "say:"+text)
 	if err := client.Cancel(); err != nil {
 		t.Fatal(err)
 	}
-	wait_event(t, server.events, "CANCEL 41")
+	waitEvent(t, server.events, "CANCEL 41")
 }
 
 func TestSingleCharactersUseOneCommandWithoutSpeakHandshake(t *testing.T) {
-	server := new_fake_server(t, false)
+	server := newFakeServer(t, false)
 	client, err := Open(Options{Socket: server.path})
 	if err != nil {
 		t.Fatal(err)
@@ -226,12 +228,12 @@ func TestSingleCharactersUseOneCommandWithoutSpeakHandshake(t *testing.T) {
 		if err := client.Say(text); err != nil {
 			t.Fatal(err)
 		}
-		wait_event(t, server.events, "say:"+strings.ReplaceAll(text, "\x00", ""))
+		waitEvent(t, server.events, "say:"+strings.ReplaceAll(text, "\x00", ""))
 	}
 }
 
 func TestSSIPControlWorksWhileSpeakAcknowledgementIsBlocked(t *testing.T) {
-	server := new_fake_server(t, true)
+	server := newFakeServer(t, true)
 	client, err := Open(Options{Socket: server.path})
 	if err != nil {
 		t.Fatal(err)
@@ -239,11 +241,11 @@ func TestSSIPControlWorksWhileSpeakAcknowledgementIsBlocked(t *testing.T) {
 	defer client.Close()
 	result := make(chan error, 1)
 	go func() { result <- client.Say("blocked") }()
-	wait_event(t, server.events, "say:blocked")
+	waitEvent(t, server.events, "say:blocked")
 	if err := client.Cancel(); err != nil {
 		t.Fatal(err)
 	}
-	wait_event(t, server.events, "CANCEL 41")
+	waitEvent(t, server.events, "CANCEL 41")
 	close(server.ack)
 	if err := <-result; err != nil {
 		t.Fatal(err)
@@ -259,7 +261,7 @@ func TestSpeechOptionsRejectCommandInjection(t *testing.T) {
 }
 
 func TestLiveParametersUseSpeakingClientAndRejectInvalidValues(t *testing.T) {
-	server := new_fake_server(t, false)
+	server := newFakeServer(t, false)
 	pitch, volume := -20, 90
 	client, err := Open(Options{Socket: server.path, Rate: 80, Pitch: &pitch, Volume: &volume})
 	if err != nil {
@@ -291,11 +293,11 @@ func TestLiveParametersUseSpeakingClientAndRejectInvalidValues(t *testing.T) {
 	if err := client.Say("feedback"); err != nil {
 		t.Fatal(err)
 	}
-	wait_event(t, server.events, "say:feedback")
+	waitEvent(t, server.events, "say:feedback")
 	if err := client.Cancel(); err != nil {
 		t.Fatal(err)
 	}
-	wait_event(t, server.events, "CANCEL 41")
+	waitEvent(t, server.events, "CANCEL 41")
 }
 
 func TestDefaultSocketForSudo(t *testing.T) {
@@ -304,11 +306,11 @@ func TestDefaultSocketForSudo(t *testing.T) {
 	runtimeDirectory := t.TempDir()
 	t.Setenv("SUDO_UID", strconv.Itoa(os.Getuid()))
 	t.Setenv("XDG_RUNTIME_DIR", runtimeDirectory)
-	if got, err := resolve_server_address(""); err != nil || got.address != filepath.Join(runtimeDirectory, "speech-dispatcher/speechd.sock") {
+	if got, err := sd.ResolveAddress(""); err != nil || got.Address != filepath.Join(runtimeDirectory, "speech-dispatcher/speechd.sock") {
 		t.Fatal(got, err)
 	}
 	t.Setenv("SPEECHD_ADDRESS", "unix_socket:/tmp/example-speechd.sock")
-	if got, err := resolve_server_address(""); err != nil || got.address != "/tmp/example-speechd.sock" {
+	if got, err := sd.ResolveAddress(""); err != nil || got.Address != "/tmp/example-speechd.sock" {
 		t.Fatal(got, err)
 	}
 }

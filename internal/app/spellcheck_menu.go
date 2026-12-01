@@ -5,9 +5,9 @@ package app
 
 import (
 	"git.stormux.org/storm/fenrir/internal/i18n"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/fenrir/internal/spellcheck"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	"strings"
 	"time"
 )
@@ -24,10 +24,10 @@ type spellcheckMenu struct {
 	busy                 bool
 }
 
-func word_choices(words []string) []interaction.Choice {
-	choices := make([]interaction.Choice, 0, len(words))
+func wordChoices(words []string) []internalui.Choice {
+	choices := make([]internalui.Choice, 0, len(words))
 	for _, word := range words {
-		choices = append(choices, interaction.Choice{ID: word, Label: word, Literal: true})
+		choices = append(choices, internalui.Choice{ID: word, Label: word, Literal: true})
 	}
 	return choices
 }
@@ -41,16 +41,16 @@ func (h *spellcheckMenu) open(word string) {
 	}
 	h.generation, h.source, h.deleted, h.busy = generation, spellcheck.Word(word), "", false
 	h.revision++
-	session, err := interaction.New_session(interaction.Form{Type: interaction.TabForm, Title: spellcheckTitle, Tabs: []interaction.Tab{
-		{ID: "suggestions", Label: "Suggestions", Controls: []interaction.Control{
-			{ID: "word", Label: "Word", Kind: interaction.Entry, Text: h.source, Action: "check_word"},
-			{ID: "suggestions", Label: "Suggestions", Kind: interaction.Grid, Columns: 6, Action: "copy_word"},
+	session, err := newInternalUISession(internalui.Form{Type: internalui.TabForm, Title: spellcheckTitle, Tabs: []internalui.Tab{
+		{ID: "suggestions", Label: "Suggestions", Controls: []internalui.Control{
+			{ID: "word", Label: "Word", Kind: internalui.Entry, Text: h.source, Action: "check_word"},
+			{ID: "suggestions", Label: "Suggestions", Kind: internalui.Grid, Columns: 6, Action: "copy_word"},
 		}},
-		{ID: "exceptions", Label: "Exceptions", Controls: []interaction.Control{
-			{ID: "word", Label: "Word", Kind: interaction.Entry, Text: h.source, Action: "add_word"},
-			{ID: "add", Label: "Add", Kind: interaction.Button, Action: "add_word"},
-			{ID: "exceptions", Label: "Exceptions", Kind: interaction.Grid, Columns: 6, Action: "copy_word", DeleteAction: "remove_word"},
-			{ID: "undo", Label: "Undo", Kind: interaction.Button, Action: "undo_remove"},
+		{ID: "exceptions", Label: "Exceptions", Controls: []internalui.Control{
+			{ID: "word", Label: "Word", Kind: internalui.Entry, Text: h.source, Action: "add_word"},
+			{ID: "add", Label: "Add", Kind: internalui.Button, Action: "add_word"},
+			{ID: "exceptions", Label: "Exceptions", Kind: internalui.Grid, Columns: 6, Action: "copy_word", DeleteAction: "remove_word"},
+			{ID: "undo", Label: "Undo", Kind: internalui.Button, Action: "undo_remove"},
 		}},
 	}})
 	if err != nil {
@@ -58,15 +58,15 @@ func (h *spellcheckMenu) open(word string) {
 		ui.failed("Could not open Spellcheck Menu: {0}", err)
 		return
 	}
-	ui.configure_session(session)
+	ui.configureSession(session)
 	ui.session, ui.action = session, h.action
-	ui.changed = func(session *interaction.Session) {
+	ui.changed = func(session *internalui.Session) {
 		source := session.Values()["suggestions.word"].Text
 		if source != h.source {
 			h.source = source
 			h.revision++
 			h.due = time.Now().Add(150 * time.Millisecond)
-			session.Set_choices("suggestions", "suggestions", nil)
+			session.SetChoices("suggestions", "suggestions", nil)
 		}
 	}
 	ui.voice.Say(session.Open())
@@ -88,7 +88,7 @@ func (h *spellcheckMenu) poll() {
 	}
 }
 
-func (h *spellcheckMenu) action(action string, session *interaction.Session) {
+func (h *spellcheckMenu) action(action string, session *internalui.Session) {
 	if action == "check_word" {
 		h.revision++
 		h.due = time.Now()
@@ -96,7 +96,7 @@ func (h *spellcheckMenu) action(action string, session *interaction.Session) {
 		return
 	}
 	if action == "copy_word" {
-		control, ok := session.Focused_control()
+		control, ok := session.FocusedControl()
 		if !ok || control.Selected < 0 || control.Selected >= len(control.Choices) {
 			return
 		}
@@ -116,7 +116,7 @@ func (h *spellcheckMenu) action(action string, session *interaction.Session) {
 	case "add_word":
 		word = session.Values()["exceptions.word"].Text
 	case "remove_word":
-		control, ok := session.Focused_control()
+		control, ok := session.FocusedControl()
 		if !ok || control.Selected < 0 || control.Selected >= len(control.Choices) {
 			return
 		}
@@ -163,15 +163,15 @@ func (h *spellcheckMenu) result(result spellcheck.Result) {
 		} else if strings.EqualFold(h.deleted, result.Word) {
 			h.deleted = ""
 		}
-		ui.session.Set_choices("exceptions", "exceptions", word_choices(result.Exceptions))
+		ui.session.SetChoices("exceptions", "exceptions", wordChoices(result.Exceptions))
 		// An exception change may alter the source word's status immediately.
 		h.revision++
 		h.due = time.Now().Add(150 * time.Millisecond)
 		ui.voice.Say(i18n.Format(message, result.Word))
 		return
 	}
-	ui.session.Set_choices("exceptions", "exceptions", word_choices(result.Exceptions))
-	ui.session.Set_choices("suggestions", "suggestions", word_choices(result.Suggestions))
+	ui.session.SetChoices("exceptions", "exceptions", wordChoices(result.Exceptions))
+	ui.session.SetChoices("suggestions", "suggestions", wordChoices(result.Suggestions))
 	if result.Err != nil {
 		ui.failed("Could not check spelling: {0}", result.Err)
 		return

@@ -48,14 +48,14 @@ type Persistence struct {
 	lastErr        error
 }
 
-func New_persistence(path string, load bool) *Persistence {
+func NewPersistence(path string, load bool) *Persistence {
 	p := &Persistence{Initial: Snapshot{Version: 1}, InitialEnabled: load, wake: make(chan struct{}, 1), errors: make(chan error, 1), updates: make(chan HistoryUpdate, 1), done: make(chan struct{})}
 	if load {
-		file, err := acquire_history(path, false)
+		file, err := acquireHistory(path, false)
 		if err == nil {
-			p.InitialEnabled, err = persistence_enabled(file)
+			p.InitialEnabled, err = persistenceEnabled(file)
 			if err == nil && p.InitialEnabled {
-				p.Initial, err = load_history(path)
+				p.Initial, err = loadHistory(path)
 			}
 			if file != nil {
 				file.Close()
@@ -121,7 +121,7 @@ func (p *Persistence) report(err error) {
 	p.lastErr = err
 	if err != nil {
 		select {
-		case <-p.errors:
+		case _ = <-p.errors: // Keep only the newest error.
 		default:
 		}
 		p.errors <- err
@@ -146,7 +146,7 @@ func (p *Persistence) run(path string, watching bool) {
 		p.jobs = nil
 		p.mutex.Unlock()
 		for _, job := range jobs {
-			update, err := apply_history(path, job)
+			update, err := applyHistory(path, job)
 			acknowledged = job.sequence
 			p.report(err)
 			if job.action == "enable" {
@@ -167,16 +167,16 @@ func (p *Persistence) run(path string, watching bool) {
 		if !watching {
 			continue
 		}
-		nextSignature := history_signature(path)
+		nextSignature := historySignature(path)
 		if nextSignature == signature && !retryLock {
 			continue
 		}
-		file, err := acquire_history(path, false)
+		file, err := acquireHistory(path, false)
 		update := HistoryUpdate{State: Snapshot{Version: 1}, Sequence: acknowledged}
 		if err == nil {
-			update.Enabled, err = persistence_enabled(file)
+			update.Enabled, err = persistenceEnabled(file)
 			if err == nil && update.Enabled {
-				update.State, err = load_history(path)
+				update.State, err = loadHistory(path)
 			}
 			if file != nil {
 				file.Close()
@@ -210,7 +210,7 @@ func (p *Persistence) publish(update HistoryUpdate) {
 	p.updates <- update
 }
 
-func history_signature(path string) string {
+func historySignature(path string) string {
 	result := ""
 	for _, name := range []string{path, path + ".lock"} {
 		info, err := os.Lstat(name)
@@ -226,7 +226,7 @@ func history_signature(path string) string {
 
 // The empty original lock file means enabled. One metadata byte coordinates
 // disabling without retaining clipboard text or resurrecting a deleted file.
-func persistence_enabled(file *os.File) (bool, error) {
+func persistenceEnabled(file *os.File) (bool, error) {
 	if file == nil {
 		return true, nil
 	}
@@ -244,7 +244,7 @@ func persistence_enabled(file *os.File) (bool, error) {
 	return value[0] == '1', nil
 }
 
-func set_persistence_enabled(file *os.File, enabled bool) error {
+func setPersistenceEnabled(file *os.File, enabled bool) error {
 	value := []byte("0")
 	if enabled {
 		value[0] = '1'
@@ -253,36 +253,36 @@ func set_persistence_enabled(file *os.File, enabled bool) error {
 	return errors.Join(err, file.Sync())
 }
 
-func apply_history(path string, job historyJob) (HistoryUpdate, error) {
+func applyHistory(path string, job historyJob) (HistoryUpdate, error) {
 	result := HistoryUpdate{State: Snapshot{Version: 1}}
 	create := job.action == "enable" || job.action == "add" || job.action == "disable"
-	file, err := acquire_history(path, create)
+	file, err := acquireHistory(path, create)
 	if err != nil {
 		return result, err
 	}
 	if file != nil {
 		defer file.Close()
 	}
-	result.Enabled, err = persistence_enabled(file)
+	result.Enabled, err = persistenceEnabled(file)
 	if err != nil {
 		return result, err
 	}
 	switch job.action {
 	case "clear", "disable":
 		if job.action == "disable" {
-			if err := set_persistence_enabled(file, false); err != nil {
+			if err := setPersistenceEnabled(file, false); err != nil {
 				return result, err
 			}
 			result.Enabled = false
 		}
-		return result, remove_history(path)
+		return result, removeHistory(path)
 	case "enable":
-		if err := validate_snapshot(job.state); err != nil {
+		if err := validateSnapshot(job.state); err != nil {
 			return result, err
 		}
 		// Enabling deliberately saves retained memory, but preserves newer shared
 		// entries when another reader already has an active saved history.
-		state, err := load_history(path)
+		state, err := loadHistory(path)
 		if err != nil {
 			return result, err
 		}
@@ -304,16 +304,16 @@ func apply_history(path string, job historyJob) (HistoryUpdate, error) {
 				}
 			}
 		}
-		result.State = trim_history(state, job.limit)
+		result.State = trimHistory(state, job.limit)
 		if len(result.State.Entries) > 0 {
-			err = save_history(path, result.State)
+			err = saveHistory(path, result.State)
 		} else {
-			err = remove_history(path)
+			err = removeHistory(path)
 		}
 		if err != nil {
 			return result, err
 		}
-		if err := set_persistence_enabled(file, true); err != nil {
+		if err := setPersistenceEnabled(file, true); err != nil {
 			return result, err
 		}
 		result.Enabled = true
@@ -322,13 +322,13 @@ func apply_history(path string, job historyJob) (HistoryUpdate, error) {
 	if !result.Enabled {
 		return result, nil
 	}
-	result.State, err = load_history(path)
+	result.State, err = loadHistory(path)
 	if err != nil {
 		return result, err
 	}
 	switch job.action {
 	case "add":
-		if err := Validate_text(job.text); err != nil {
+		if err := ValidateText(job.text); err != nil {
 			return result, err
 		}
 		if job.imported && len(result.State.Entries) > 0 && result.State.Entries[0] == job.text {
@@ -336,11 +336,11 @@ func apply_history(path string, job historyJob) (HistoryUpdate, error) {
 		}
 		result.State.Entries = append([]string{job.text}, result.State.Entries...)
 		result.State.Selected = 0
-		result.State = trim_history(result.State, job.limit)
+		result.State = trimHistory(result.State, job.limit)
 	case "select":
 		// Navigation cannot recreate entries removed by another reader.
 		if job.state.Selected < len(job.state.Entries) && job.state.Selected >= 0 {
-			history := New_history(10000)
+			history := NewHistory(10000)
 			if err := history.Restore(job.state); err != nil {
 				return result, err
 			}
@@ -350,15 +350,15 @@ func apply_history(path string, job historyJob) (HistoryUpdate, error) {
 			result.State.Selected = history.Snapshot().Selected
 		}
 	case "resize":
-		result.State = trim_history(result.State, job.limit)
+		result.State = trimHistory(result.State, job.limit)
 	}
 	if len(result.State.Entries) == 0 {
 		return result, nil
 	}
-	return result, save_history(path, result.State)
+	return result, saveHistory(path, result.State)
 }
 
-func trim_history(state Snapshot, limit int) Snapshot {
+func trimHistory(state Snapshot, limit int) Snapshot {
 	state.Entries = state.Entries[:min(len(state.Entries), max(1, limit))]
 	state.Selected = min(state.Selected, max(0, len(state.Entries)-1))
 	return state

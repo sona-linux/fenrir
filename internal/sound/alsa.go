@@ -31,14 +31,14 @@ import (
 
 type alsaPCM struct{ handle *C.snd_pcm_t }
 
-func open_alsa(s *Service, device string) error {
+func openAlsa(s *Service, device string) error {
 	name := C.CString(device)
 	defer C.free(unsafe.Pointer(name))
 	pcm := &alsaPCM{}
 	if result := C.fenrir_pcm_open(&pcm.handle, name); result < 0 {
 		return fmt.Errorf("open ALSA PCM %q: %s", device, C.GoString(C.snd_strerror(result)))
 	}
-	s.start_pcm(pcm)
+	s.startPcm(pcm)
 	return nil
 }
 
@@ -51,10 +51,10 @@ func (p *alsaPCM) write(samples []float32) (int, error) {
 	}
 	return int(result) * 2, nil
 }
-func (p *alsaPCM) prepare() error { return pcm_error(C.snd_pcm_prepare(p.handle)) }
-func (p *alsaPCM) drain() error   { return pcm_error(C.snd_pcm_drain(p.handle)) }
+func (p *alsaPCM) prepare() error { return pcmError(C.snd_pcm_prepare(p.handle)) }
+func (p *alsaPCM) drain() error   { return pcmError(C.snd_pcm_drain(p.handle)) }
 func (p *alsaPCM) close()         { C.snd_pcm_drop(p.handle); C.snd_pcm_close(p.handle) }
-func pcm_error(result C.int) error {
+func pcmError(result C.int) error {
 	if result < 0 {
 		return syscall.Errno(-result)
 	}

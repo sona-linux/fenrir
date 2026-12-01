@@ -50,12 +50,12 @@ func TestStartupSaveDestinationAndLegacySettingsIgnored(t *testing.T) {
 				paths, destination = []string{systemPath}, systemPath
 			}
 			systemBefore, _ := os.ReadFile(systemPath)
-			settings, path, err := Load_startup(requested, paths)
+			settings, path, err := LoadStartup(requested, paths)
 			if err != nil || path != destination || settings.Presentation.Speech.Rate != rate {
 				t.Fatalf("startup: destination=%q rate=%d err=%v", path, settings.Presentation.Speech.Rate, err)
 			}
 			// Follow the settings menu's document save workflow, then restart.
-			doc, err := Open_document(path, settings)
+			doc, err := OpenDocument(path, settings)
 			if err != nil || doc.Settings.Presentation.Speech.Rate != rate {
 				t.Fatalf("open settings: %+v %v", doc, err)
 			}
@@ -63,7 +63,7 @@ func TestStartupSaveDestinationAndLegacySettingsIgnored(t *testing.T) {
 			if err := doc.Save(settings); err != nil {
 				t.Fatal(err)
 			}
-			restarted, path, err := Load_startup(requested, paths)
+			restarted, path, err := LoadStartup(requested, paths)
 			if err != nil || path != destination || restarted.Presentation.Speech.Rate != 55 {
 				t.Fatalf("restart: destination=%q rate=%d err=%v", path, restarted.Presentation.Speech.Rate, err)
 			}
@@ -86,10 +86,10 @@ func TestStartupErrorsIdentifySource(t *testing.T) {
 	if err := os.WriteFile(systemPath, []byte("invalid=true"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, path, err := Load_startup("", []string{userPath, systemPath}); err == nil || path != systemPath {
+	if _, path, err := LoadStartup("", []string{userPath, systemPath}); err == nil || path != systemPath {
 		t.Fatal("invalid fallback did not identify source", path, err)
 	}
-	if _, path, err := Load_startup(userPath, []string{systemPath}); err == nil || path != userPath {
+	if _, path, err := LoadStartup(userPath, []string{systemPath}); err == nil || path != userPath {
 		t.Fatal("explicit missing file did not identify source", path, err)
 	}
 }

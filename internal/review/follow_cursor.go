@@ -25,12 +25,12 @@ func (r *Review) followCursor() string {
 	if !r.reviewing {
 		return i18n.T("Not in Review Mode")
 	}
-	r.Resume_tracking()
+	r.ResumeTracking()
 	return i18n.T("Exiting Review Mode")
 }
 
-// Resume_tracking silently returns review ownership to the application cursor.
-func (r *Review) Resume_tracking() {
+// ResumeTracking silently returns review ownership to the application cursor.
+func (r *Review) ResumeTracking() {
 	r.reviewing = false
 	r.x, r.y = r.screen.X, r.screen.Y
 }

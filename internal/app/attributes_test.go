@@ -15,9 +15,9 @@ import (
 	"git.stormux.org/storm/fenrir/internal/command"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/input"
-	"git.stormux.org/storm/fenrir/internal/interaction"
 	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/fenrir/internal/screen"
+	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 func TestQuickAttributesChoicesMenuCancelSaveAndRestart(t *testing.T) {
@@ -28,7 +28,7 @@ func TestQuickAttributesChoicesMenuCancelSaveAndRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	voice := &fakeVoice{}
-	quick := new_quick_settings("speech-dispatcher")
+	quick := newQuickSettings("speech-dispatcher")
 	quick.command(command.NextQuickCategory, &base, voice)
 	for range 2 {
 		quick.command(command.NextQuickEntry, &base, voice)
@@ -50,14 +50,14 @@ func TestQuickAttributesChoicesMenuCancelSaveAndRestart(t *testing.T) {
 	if len(voice.parameters) != 0 || base.Reading.Attributes != "both" {
 		t.Fatal(base, voice.parameters)
 	}
-	ui := new_internal_ui(context.Background(), &fakeKeys{}, voice)
-	ui.open_settings(base, path, base)
-	receive_ui(t, ui)
+	ui := newInternalUi(context.Background(), &fakeKeys{}, voice)
+	ui.openSettings(base, path, base)
+	receiveUi(t, ui)
 	control := ui.session.Values()["reading.attributes"]
 	if control.Choices[control.Selected].ID != "both" {
 		t.Fatal("menu lost quick choice", control)
 	}
-	ui.handle(interaction.Key{Name: "escape"})
+	ui.handle(internalui.Key{Name: "escape"})
 	saved, _, err := config.Load(path, nil)
 	if err != nil || saved.Reading.Attributes != "none" {
 		t.Fatal("cancel saved choice", saved.Reading, err)
@@ -174,7 +174,7 @@ func TestMenuAttributesAppliesOnlyAfterSuccessfulSave(t *testing.T) {
 			step := 0
 			keys.poll = func(_ bool, handle func(input.Decision)) error {
 				step++
-				key := func(name string) { handle(input.Decision{UI: &interaction.Key{Name: name}}) }
+				key := func(name string) { handle(input.Decision{UI: &internalui.Key{Name: name}}) }
 				switch step {
 				case 1:
 					handle(input.Decision{Command: command.FenrirMenu})
@@ -243,6 +243,9 @@ func TestAttributeSessionToggleQuickSaveAndFreshStartup(t *testing.T) {
 						handle(input.Decision{Command: command.ToggleAttributes})
 						// Every quick command reapplies configuration; it must
 						// preserve the session override and still save the default.
+						for _, id := range quickToRate {
+							handle(input.Decision{Command: id})
+						}
 						handle(input.Decision{Command: command.NextQuickValue})
 						handle(input.Decision{Command: command.SaveSettings})
 					}

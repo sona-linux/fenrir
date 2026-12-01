@@ -37,8 +37,8 @@ func Line(s screen.Snapshot, row int) string {
 	return text
 }
 
-// Line_message describes a row with Python's blank-line sound alternative.
-func Line_message(s screen.Snapshot, row int) Message {
+// LineMessage describes a row with Python's blank-line sound alternative.
+func LineMessage(s screen.Snapshot, row int) Message {
 	message := Message{Text: Line(s, row)}
 	if strings.TrimSpace(s.Text(row)) == "" {
 		message.Cue = Blank
@@ -46,7 +46,7 @@ func Line_message(s screen.Snapshot, row int) Message {
 	return message
 }
 
-func Character_message(char rune) Message {
+func CharacterMessage(char rune) Message {
 	return Message{Text: Character(char), Character: &char}
 }
 

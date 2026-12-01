@@ -54,7 +54,7 @@ cursor_echo = false
 	if err := os.WriteFile(path, original, 0600); err != nil {
 		t.Fatal(err)
 	}
-	doc, err := Open_document(path, Defaults())
+	doc, err := OpenDocument(path, Defaults())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ cursor_echo = false
 	if err != nil || !strings.Contains(string(data), "version = 3") || strings.Contains(string(data), "\n[sound]") || strings.Contains(string(data), "socket =") {
 		t.Fatal(string(data), err)
 	}
-	got, err := Open_document(path, Defaults())
+	got, err := OpenDocument(path, Defaults())
 	wantedOrder := []string{"clipboard", "presentation", "presentation.sound", "presentation.speech", "presentation.progress", "presentation.time_and_date", "keyboard", "reading", "internal_ui", "review", "screen", "general", "scripts", "remote", "prompt"}
 	if err != nil || !reflect.DeepEqual(got.Settings, wanted) || !reflect.DeepEqual(got.Order, wantedOrder) {
 		t.Fatal(got, err)
@@ -114,7 +114,7 @@ func TestNestedDottedAndInlineSectionsShareOrder(t *testing.T) {
 		if err := os.WriteFile(path, []byte(input), 0600); err != nil {
 			t.Fatal(err)
 		}
-		doc, err := Open_document(path, Defaults())
+		doc, err := OpenDocument(path, Defaults())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -125,7 +125,7 @@ func TestNestedDottedAndInlineSectionsShareOrder(t *testing.T) {
 		if err := doc.Save(doc.Settings); err != nil {
 			t.Fatal(err)
 		}
-		saved, err := Open_document(path, Defaults())
+		saved, err := OpenDocument(path, Defaults())
 		if err == nil {
 			saved.Settings.Keyboard.Devices = doc.Settings.Keyboard.Devices
 		}

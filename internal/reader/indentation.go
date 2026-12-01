@@ -13,9 +13,9 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func (r *Reader) Configure_indentation(mode string) { r.indentationMode = mode }
+func (r *Reader) ConfigureIndentation(mode string) { r.indentationMode = mode }
 
-func (r *Reader) indentation_feedback(announce bool) *presentation.Message {
+func (r *Reader) indentationFeedback(announce bool) *presentation.Message {
 	level, valid := r.review.Indentation()
 	if !valid {
 		return nil // Blank rows preserve the last meaningful level.
@@ -25,24 +25,24 @@ func (r *Reader) indentation_feedback(announce bool) *presentation.Message {
 	if !announce || !changed || r.indentationMode == "" || r.indentationMode == "none" {
 		return nil
 	}
-	message := presentation.Indentation_message(level, r.indentationMode)
+	message := presentation.IndentationMessage(level, r.indentationMode)
 	return &message
 }
 
-func (r *Reader) automatic_indentation(previous, next screen.Snapshot, switched bool) *presentation.Message {
+func (r *Reader) automaticIndentation(previous, next screen.Snapshot, switched bool) *presentation.Message {
 	if switched {
 		r.indentKnown = false
 	}
 	// Passive program output must not create indentation chatter. Match Python's
 	// cursor-input window and suppress automatic cursor feedback during review.
 	announce := !switched && next.Active && r.automatic && r.cursorEcho && r.trackingMode == "cursor" && !r.review.Active() &&
-		r.region_state().allows(next.X, next.Y, next.Cols, true, true) &&
+		r.regionState().allows(next.X, next.Y, next.Cols, true, true) &&
 		!r.applicationInputAt.IsZero() && time.Since(r.applicationInputAt) < 300*time.Millisecond
 	if announce {
 		// A hidden leading-whitespace edit must not produce indentation cues
 		// at an otherwise visible cursor farther along the same row.
 		for col, char := range next.Line(next.Y) {
-			if !r.region_state().allows(col, next.Y, next.Cols, true, true) {
+			if !r.regionState().allows(col, next.Y, next.Cols, true, true) {
 				announce = false
 				break
 			}
@@ -60,5 +60,5 @@ func (r *Reader) automatic_indentation(previous, next screen.Snapshot, switched 
 		// A cursor moving with new program output is not line navigation.
 		announce = slices.Equal(previous.Line(next.Y), next.Line(next.Y))
 	}
-	return r.indentation_feedback(announce)
+	return r.indentationFeedback(announce)
 }

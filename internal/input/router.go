@@ -20,7 +20,7 @@ package input
 
 import (
 	"git.stormux.org/storm/fenrir/internal/command"
-	"git.stormux.org/storm/fenrir/internal/interaction"
+	"git.stormux.org/storm/screenreader-common/internalui"
 	"time"
 )
 
@@ -54,6 +54,8 @@ const (
 	KeyKPEnter    = 96
 	KeyRightCtrl  = 97
 	KeyRightAlt   = 100
+	KeyPageUp     = 104
+	KeyPageDown   = 109
 	KeyHome       = 102
 	KeyUp         = 103
 	KeyLeft       = 105
@@ -76,7 +78,7 @@ type Decision struct {
 	Typing         bool // forwarded text key or repeat; the screen supplies its actual text
 	WordBoundary   bool // a forwarded Space, rather than cursor navigation
 	Command        command.ID
-	UI             *interaction.Key
+	UI             *internalui.Key
 	Learn          *LearnKey // captured physical press and its inactive command
 }
 
@@ -141,7 +143,7 @@ func (r *Router) Idle() bool { return r.empty() }
 // release has not arrived yet.
 func (r *Router) Held(device int) bool { return len(r.keys[device]) != 0 }
 
-func (r *Router) Pass_next() {
+func (r *Router) PassNext() {
 	r.lastPress = time.Time{}
 	r.passArmed = true
 }
@@ -152,12 +154,12 @@ func (r *Router) Key(device int, key uint16, value int32, numLock, syncEvent boo
 	return r.key(device, key, value, numLock, syncEvent, syncEvent)
 }
 
-// Observe_modifier records an aggregate X11 modifier sample on its separate
+// ObserveModifier records an aggregate X11 modifier sample on its separate
 // shadow device. These samples accompany ordinary presses/releases; they are
 // not evidence of lost input and must not cancel a pending double press. The
 // next physical action still checks the complete chord and timeout. Actual
 // state repair, handoff and capture continue to invalidate through Key/Reset.
-func (r *Router) Observe_modifier(device int, key uint16, value int32, numLock bool) {
+func (r *Router) ObserveModifier(device int, key uint16, value int32, numLock bool) {
 	if key == KeyCtrl || key == KeyShift || key == KeyAlt {
 		r.key(device, key, value, numLock, true, false)
 	}
@@ -186,7 +188,7 @@ func (r *Router) key(device int, key uint16, value int32, numLock, syncEvent, re
 		if r.empty() {
 			r.passing = false
 		}
-		toggle := key == KeyCapsLock && exists && !state.forwarded && r.Caps_modifier() && r.capsShift && !r.capsUsed && !syncEvent && !r.captured && !r.passing
+		toggle := key == KeyCapsLock && exists && !state.forwarded && r.CapsModifier() && r.capsShift && !r.capsUsed && !syncEvent && !r.captured && !r.passing
 		if key == KeyCapsLock {
 			r.capsShift, r.capsUsed = false, false
 		}
@@ -197,16 +199,16 @@ func (r *Router) key(device int, key uint16, value int32, numLock, syncEvent, re
 	}
 	if exists {
 		if state.ui {
-			if r.captured && value == 2 && !syncEvent && !pure_modifier(key) && key != KeyEsc && key != KeyEnter && key != KeyKPEnter && key != KeySpace {
-				decision := r.ui_key(key)
+			if r.captured && value == 2 && !syncEvent && !pureModifier(key) && key != KeyEsc && key != KeyEnter && key != KeyKPEnter && key != KeySpace {
+				decision := r.uiKey(key)
 				decision.UI.Repeat = true
 				return decision
 			}
 			return Decision{}
 		}
 		if state.forwarded {
-			typing := !syncEvent && r.typing_key(key, numLock)
-			return Decision{Code: key, Forward: true, Deletion: !syncEvent && deletion_key(key, numLock), Typing: typing, WordBoundary: typing && key == KeySpace, Interrupt: !syncEvent && !pure_modifier(key)}
+			typing := !syncEvent && r.typingKey(key, numLock)
+			return Decision{Code: key, Forward: true, Deletion: !syncEvent && deletionKey(key, numLock), Typing: typing, WordBoundary: typing && key == KeySpace, Interrupt: !syncEvent && !pureModifier(key)}
 		}
 		commandID := state.commandID
 		if value == 2 && repeatable(commandID) && !syncEvent {
@@ -218,7 +220,7 @@ func (r *Router) key(device int, key uint16, value int32, numLock, syncEvent, re
 	if value == 2 {
 		return Decision{}
 	}
-	if !syncEvent && r.Caps_modifier() {
+	if !syncEvent && r.CapsModifier() {
 		switch key {
 		case KeyCapsLock:
 			r.capsShift, r.capsUsed = r.down(KeyShift) || r.down(KeyRightShift), false
@@ -242,13 +244,13 @@ func (r *Router) key(device int, key uint16, value int32, numLock, syncEvent, re
 	if r.captured {
 		var learn *LearnKey
 		if !syncEvent {
-			learn = r.learn_key(device, key, numLock)
+			learn = r.learnKey(device, key, numLock)
 		}
 		held[key] = heldKey{ui: true}
-		if syncEvent || pure_modifier(key) || r.reader_modifier(key, numLock) {
+		if syncEvent || pureModifier(key) || r.readerModifier(key, numLock) {
 			return Decision{Learn: learn, Keypress: !syncEvent, Interrupt: !syncEvent && (key == KeyCtrl || key == KeyRightCtrl)}
 		}
-		decision := r.ui_key(key)
+		decision := r.uiKey(key)
 		decision.Learn = learn
 		decision.Keypress = true
 		return decision
@@ -259,30 +261,30 @@ func (r *Router) key(device int, key uint16, value int32, numLock, syncEvent, re
 	commandID := command.ID("")
 	scriptChord := false
 	if !r.passing {
-		commandID, scriptChord = r.script_binding(key, numLock)
+		commandID, scriptChord = r.scriptBinding(key, numLock)
 		if !scriptChord {
 			commandID = r.binding(key, numLock)
 		}
 	}
-	if !syncEvent && !pure_modifier(key) && !r.reader_modifier(key, numLock) {
-		commandID = r.multi_press(device, r.binding_chord(key, numLock), commandID, scriptChord)
+	if !syncEvent && !pureModifier(key) && !r.readerModifier(key, numLock) {
+		commandID = r.multiPress(device, r.bindingChord(key, numLock), commandID, scriptChord)
 	}
-	forwarded := commandID == "" && !scriptChord && !(r.reader_modifier(key, numLock) && !r.passing)
+	forwarded := commandID == "" && !scriptChord && !(r.readerModifier(key, numLock) && !r.passing)
 	held[key] = heldKey{forwarded: forwarded, commandID: commandID}
 	if syncEvent {
 		return Decision{Forward: forwarded}
 	}
-	typing := forwarded && r.typing_key(key, numLock)
-	return Decision{Code: key, Keypress: true, Deletion: forwarded && deletion_key(key, numLock), Typing: typing, WordBoundary: typing && key == KeySpace, Forward: forwarded, Command: commandID, Interrupt: commandID != "" || forwarded && (!pure_modifier(key) || key == KeyCtrl || key == KeyRightCtrl)}
+	typing := forwarded && r.typingKey(key, numLock)
+	return Decision{Code: key, Keypress: true, Deletion: forwarded && deletionKey(key, numLock), Typing: typing, WordBoundary: typing && key == KeySpace, Forward: forwarded, Command: commandID, Interrupt: commandID != "" || forwarded && (!pureModifier(key) || key == KeyCtrl || key == KeyRightCtrl)}
 }
 
-func (r *Router) typing_key(key uint16, numLock bool) bool {
+func (r *Router) typingKey(key uint16, numLock bool) bool {
 	for scriptKey := range r.scriptKeys {
-		if r.script_modifier(scriptKey, numLock) && r.down(scriptKey) {
+		if r.scriptModifier(scriptKey, numLock) && r.down(scriptKey) {
 			return false
 		}
 	}
-	if r.down(KeyCtrl) || r.down(KeyRightCtrl) || r.down(KeyAlt) || r.reader_down(numLock) || r.down(KeyMeta) || r.down(KeyRightMeta) {
+	if r.down(KeyCtrl) || r.down(KeyRightCtrl) || r.down(KeyAlt) || r.readerDown(numLock) || r.down(KeyMeta) || r.down(KeyRightMeta) {
 		return false
 	}
 	// Physical text-key positions, independent of keyboard layout. AltGr is
@@ -319,45 +321,45 @@ func (r *Router) empty() bool {
 	return true
 }
 
-func (r *Router) reader_modifier(key uint16, numLock bool) bool {
+func (r *Router) readerModifier(key uint16, numLock bool) bool {
 	if r.readerKeys == nil {
 		return key == KeyInsert || key == KeyMeta || key == KeyRightMeta || key == KeyKP0 && !numLock
 	}
 	return r.readerKeys[key] && (key != KeyKP0 || !numLock)
 }
 
-// Caps_modifier reports whether Caps Lock is reserved for reader or script chords.
-func (r *Router) Caps_modifier() bool { return r.readerKeys[KeyCapsLock] || r.scriptKeys[KeyCapsLock] }
+// CapsModifier reports whether Caps Lock is reserved for reader or script chords.
+func (r *Router) CapsModifier() bool { return r.readerKeys[KeyCapsLock] || r.scriptKeys[KeyCapsLock] }
 
-// Reader_keys supplies the X11 adapter with the physical keys to intercept.
-func (r *Router) Reader_keys() []uint16 {
+// ReaderKeys supplies the X11 adapter with the physical keys to intercept.
+func (r *Router) ReaderKeys() []uint16 {
 	var keys []uint16
 	for _, key := range []uint16{KeyInsert, KeyMeta, KeyRightMeta, KeyCapsLock, KeyKP0} {
-		if r.reader_modifier(key, false) {
+		if r.readerModifier(key, false) {
 			keys = append(keys, key)
 		}
 	}
 	return keys
 }
 
-func (r *Router) reader_down(numLock bool) bool {
-	for _, key := range r.Reader_keys() {
-		if r.reader_modifier(key, numLock) && r.down(key) {
+func (r *Router) readerDown(numLock bool) bool {
+	for _, key := range r.ReaderKeys() {
+		if r.readerModifier(key, numLock) && r.down(key) {
 			return true
 		}
 	}
 	return false
 }
 
-func pure_modifier(key uint16) bool {
+func pureModifier(key uint16) bool {
 	return key == KeyCtrl || key == KeyRightCtrl || key == KeyShift || key == KeyRightShift || key == KeyAlt || key == KeyRightAlt || key == KeyInsert || key == KeyMeta || key == KeyRightMeta
 }
 
 func (r *Router) binding(key uint16, numLock bool) command.ID {
-	if r.reader_modifier(key, numLock) || pure_modifier(key) {
+	if r.readerModifier(key, numLock) || pureModifier(key) {
 		return ""
 	}
-	combo := r.binding_chord(key, numLock)
+	combo := r.bindingChord(key, numLock)
 	if combo.modifiers&fenrirModifier != 0 {
 		if id := r.bindings[combo]; id != "" {
 			return id
@@ -370,9 +372,9 @@ func (r *Router) binding(key uint16, numLock bool) command.ID {
 	return r.bindings[combo]
 }
 
-func (r *Router) binding_chord(key uint16, numLock bool) chord {
+func (r *Router) bindingChord(key uint16, numLock bool) chord {
 	var mods modifiers
-	if r.reader_down(numLock) {
+	if r.readerDown(numLock) {
 		mods |= fenrirModifier
 	}
 	if r.down(KeyCtrl) || r.down(KeyRightCtrl) {
@@ -399,6 +401,6 @@ func repeatable(commandID command.ID) bool {
 	return false
 }
 
-func deletion_key(key uint16, numLock bool) bool {
+func deletionKey(key uint16, numLock bool) bool {
 	return key == KeyBackspace || key == KeyDelete || key == KeyKPDot && !numLock
 }
