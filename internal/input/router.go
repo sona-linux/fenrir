@@ -79,8 +79,9 @@ type Decision struct {
 	WordBoundary   bool // a forwarded Space, rather than cursor navigation
 	Command        command.ID
 	UI             *internalui.Key
-	Learn          *LearnKey // captured physical press and its inactive command
-	Released       uint16    // physical key released while the UI owned it
+	Learn          *LearnKey   // captured physical press and its inactive command
+	Released       uint16      // physical key released while the UI owned it
+	Lock           *LockChange // confirmed lock transition, sent as its own decision
 }
 
 type Router struct {

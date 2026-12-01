@@ -461,6 +461,14 @@ msgstr ""
 msgid "Caps Lock"
 msgstr ""
 
+#: internal/app/commands.go:102
+msgid "Caps Lock off"
+msgstr ""
+
+#: internal/app/commands.go:104
+msgid "Caps Lock on"
+msgstr ""
+
 #: screenreader-common/emoji/catalog.go
 msgid "Carrot"
 msgstr ""
@@ -1141,7 +1149,7 @@ msgstr ""
 msgid "Fenrir keys"
 msgstr ""
 
-#: internal/app/commands.go:112
+#: internal/app/commands.go:142
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr ""
 
@@ -1237,7 +1245,7 @@ msgstr ""
 msgid "Fortune Cookie"
 msgstr ""
 
-#: internal/app/commands.go:157
+#: internal/app/commands.go:187
 msgid "Forward next keypress"
 msgstr ""
 
@@ -2041,6 +2049,14 @@ msgstr ""
 msgid "Num Lock"
 msgstr ""
 
+#: internal/app/commands.go:107
+msgid "Num Lock off"
+msgstr ""
+
+#: internal/app/commands.go:109
+msgid "Num Lock on"
+msgstr ""
+
 #: screenreader-common/interruption
 msgid "Numpad 5"
 msgstr ""
@@ -2369,11 +2385,11 @@ msgstr ""
 msgid "Printer"
 msgstr ""
 
-#: internal/app/commands.go:143
+#: internal/app/commands.go:173
 msgid "Progress monitoring disabled"
 msgstr ""
 
-#: internal/app/commands.go:141
+#: internal/app/commands.go:171
 msgid "Progress monitoring enabled"
 msgstr ""
 
@@ -2725,7 +2741,7 @@ msgstr ""
 msgid "Screaming"
 msgstr ""
 
-#: internal/app/commands.go:168 internal/app/scripts.go
+#: internal/app/commands.go:198 internal/app/scripts.go
 msgid "Script failed"
 msgstr ""
 
@@ -2751,6 +2767,14 @@ msgstr ""
 
 #: screenreader-common/interruption
 msgid "Scroll Lock"
+msgstr ""
+
+#: internal/app/commands.go:112
+msgid "Scroll Lock off"
+msgstr ""
+
+#: internal/app/commands.go:114
+msgid "Scroll Lock on"
 msgstr ""
 
 #: screenreader-common/internalui
@@ -2805,7 +2829,7 @@ msgstr ""
 msgid "Set window begin and end marks"
 msgstr ""
 
-#: internal/app/application_overrides.go:183 internal/app/application_overrides.go:356 internal/app/commands.go:94
+#: internal/app/application_overrides.go:183 internal/app/application_overrides.go:356 internal/app/commands.go:124
 msgid "Settings are busy"
 msgstr ""
 
@@ -4301,7 +4325,7 @@ msgstr ""
 msgid "speech and beeps"
 msgstr ""
 
-#: internal/app/commands.go:71 internal/app/feedback.go:45
+#: internal/app/commands.go:75 internal/app/feedback.go:45
 msgid "speech enabled"
 msgstr ""
 
@@ -4317,7 +4341,7 @@ msgstr ""
 msgid "speech rate"
 msgstr ""
 
-#: internal/app/commands.go:152
+#: internal/app/commands.go:182
 msgid "speech temporary disabled"
 msgstr ""
 

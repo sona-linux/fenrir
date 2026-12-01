@@ -38,6 +38,11 @@ func (s *Session) Keyboard() *Keyboard { return &Keyboard{session: s} }
 
 type Keyboard struct{ session *Session }
 
+type lockPress struct {
+	key    uint16
+	before uint8
+}
+
 func (k *Keyboard) Events() <-chan error { return k.session.inputEvents }
 func (k *Keyboard) Scan() error          { return nil }
 func (k *Keyboard) PassNext()            { k.session.router.PassNext() }
@@ -120,6 +125,7 @@ func (s *Session) captureKeyboard() (int, error) {
 	s.router.Capture(captured)
 	clear(s.held)
 	clear(s.replayed)
+	clear(s.lockPending)
 	s.grabbed = false
 	s.captureBlocked = true
 	return int(status), nil
@@ -142,6 +148,14 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 		if err := nativeError(code); err != nil {
 			return fmt.Errorf("X11 terminal input: %w", err)
 		}
+		if event._type == 2 {
+			if active && !s.captureBlocked {
+				if lock := s.observeLockEvent(int(event.keycode), uint8(event.state)); lock != nil {
+					handle(input.Decision{Lock: lock})
+				}
+			}
+			continue
+		}
 		if event._type != 1 {
 			continue
 		}
@@ -153,6 +167,7 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 		}
 		if !active {
 			C.terminal_x_release(s.x)
+			clear(s.lockPending)
 			continue
 		}
 		// ReplayKeyboard redelivers a forwarded press to normal event
@@ -160,6 +175,10 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 		if event.value == 1 && s.lastReplay.code == int(event.keycode) && s.lastReplay.time == uint64(event.time) {
 			continue
 		}
+		// Route each queued key using its own modifier state, rather than the
+		// server's possibly newer state sampled at the beginning of this pass.
+		bits := uint8(C.terminal_x_lock_bits(s.x, event.state))
+		numLock = bits&input.LockNum != 0
 		key := uint16(C.terminal_key_code(event.symbol, event.keycode))
 		if held, exists := s.held[int(event.keycode)]; exists {
 			key = held
@@ -205,9 +224,22 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 				s.capsConsumed = false
 			}
 		}
+		var lock *input.LockChange
 		if decision.ToggleCapsLock {
 			if err := nativeError(C.terminal_x_toggle_caps(s.x)); err != nil {
 				return err
+			}
+			if after, ok := s.locks(); ok {
+				lock = &input.LockChange{Key: input.KeyCapsLock, On: after&input.LockCaps != 0}
+			}
+		}
+		if value == 1 {
+			delete(s.lockPending, int(event.keycode))
+			if decision.Forward && input.LockBit(key) != 0 {
+				if s.lockPending == nil {
+					s.lockPending = make(map[int]lockPress)
+				}
+				s.lockPending[int(event.keycode)] = lockPress{key: key, before: bits}
 			}
 		}
 		// Acquire before dispatch: a failed capture must not execute a command
@@ -229,6 +261,9 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 			}
 		}
 		handle(decision)
+		if lock != nil {
+			handle(input.Decision{Lock: lock})
+		}
 		if event.value == 1 {
 			if decision.Forward && !s.grabbed {
 				C.terminal_x_replay(s.x, event.time)
@@ -255,4 +290,28 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 		s.captureBlocked = false
 	}
 	return s.relayInput()
+}
+
+func (s *Session) locks() (uint8, bool) {
+	var bits C.int
+	if err := nativeError(C.terminal_x_locks(s.x, &bits)); err != nil {
+		// Without the server's state, silence is safer than guessing.
+		diagnostic.Record("X11 lock state unavailable", "error", err)
+		return 0, false
+	}
+	return uint8(bits), true
+}
+
+// observeLockEvent pairs an ordered XKB notification with a forwarded press.
+// Queries of the current server state can skip transitions in queued input.
+func (s *Session) observeLockEvent(keycode int, after uint8) *input.LockChange {
+	pending, ok := s.lockPending[keycode]
+	if !ok {
+		return nil
+	}
+	if change, changed := input.ResolveLock(pending.key, pending.before, after); changed {
+		delete(s.lockPending, keycode)
+		return &change
+	}
+	return nil
 }

@@ -36,6 +36,8 @@ int terminal_x_down(TerminalX *x, int code);
 int terminal_x_keys_down(TerminalX *x);
 int terminal_x_pending(TerminalX *x);
 int terminal_x_state(TerminalX *x, int *active, int *numlock, int *capslock);
+int terminal_x_lock_bits(TerminalX *x, unsigned int mods);
+int terminal_x_locks(TerminalX *x, int *bits);
 int terminal_x_next(TerminalX *x, TerminalEvent *event);
 enum { TERMINAL_CAPTURE_INACTIVE = 5 };
 // Zero means captured; positive values are X grab refusal statuses or

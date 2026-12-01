@@ -175,7 +175,7 @@ int terminal_key(VTerm *vt, const TerminalEvent *event, char *bytes, int size) {
     return length;
 }
 
-struct TerminalX { Display *display; Window window; unsigned int numlock; int grabbed; XIM im; XIC ic; int scriptKeys[KEY_MAX+1]; int scriptKeyCount; unsigned char grabbedKeys[256]; };
+struct TerminalX { Display *display; Window window; unsigned int numlock, scrolllock; int grabbed, xkbEvent; XIM im; XIC ic; int scriptKeys[KEY_MAX+1]; int scriptKeyCount; unsigned char grabbedKeys[256]; };
 static int x_error;
 static int trap_error(Display *display, XErrorEvent *event) {
     (void)display;
@@ -208,13 +208,19 @@ static void observe_windows(TerminalX *x, Window window, int depth, int *remaini
 }
 static void collect_grabs(TerminalX *x, const int *keys, int count, unsigned char wanted[256]) {
     x->numlock = 0;
+    x->scrolllock = 0;
     XModifierKeymap *modifiers = XGetModifierMapping(x->display);
     KeyCode numlock = XKeysymToKeycode(x->display, XK_Num_Lock);
+    // Scroll Lock usually has no modifier under X; then it changes nothing
+    // and is never announced.
+    KeyCode scrolllock = XKeysymToKeycode(x->display, XK_Scroll_Lock);
     if (modifiers) {
         for (int mask=0; mask<8; mask++)
-            for (int k=0; k<modifiers->max_keypermod; k++)
-                if (numlock && modifiers->modifiermap[mask*modifiers->max_keypermod+k] == numlock)
-                    x->numlock |= 1u << mask;
+            for (int k=0; k<modifiers->max_keypermod; k++) {
+                KeyCode code = modifiers->modifiermap[mask*modifiers->max_keypermod+k];
+                if (numlock && code == numlock) x->numlock |= 1u << mask;
+                if (scrolllock && code == scrolllock) x->scrolllock |= 1u << mask;
+            }
         XFreeModifiermap(modifiers);
     }
     KeySym fixedKeys[] = {XK_Insert,
@@ -327,6 +333,11 @@ TerminalX *terminal_x_open(unsigned long window, int *error) {
     int remaining = 1024;
     observe_windows(x, window, 0, &remaining);
     install_grabs(x);
+    int opcode, errorBase, major = XkbMajorVersion, minor = XkbMinorVersion;
+    if (!XkbQueryExtension(x->display, &opcode, &x->xkbEvent, &errorBase, &major, &minor) ||
+        !XkbSelectEventDetails(x->display, XkbUseCoreKbd, XkbStateNotify,
+                              XkbAllStateComponentsMask, XkbModifierLockMask))
+        x_error = BadImplementation;
     Bool supported;
     XkbSetDetectableAutoRepeat(x->display, True, &supported);
     if (!supported) x_error = BadImplementation;
@@ -395,11 +406,43 @@ int terminal_x_state(TerminalX *x, int *active, int *numlock, int *capslock) {
     if (error == BadWindow) { *active = 0; return 0; }
     return error ? -EIO : 0;
 }
+// Bits match the console's KDGKBLED layout: 1 Scroll, 2 Num, 4 Caps.
+int terminal_x_lock_bits(TerminalX *x, unsigned int mods) {
+    int bits = 0;
+    if (mods & x->scrolllock) bits |= 1;
+    if (mods & x->numlock) bits |= 2;
+    if (mods & LockMask) bits |= 4;
+    return bits;
+}
+// Locked modifiers only: a lock key's base modifier stays set while it is
+// held, and XKB clears a lock on release when the press began locked.
+int terminal_x_locks(TerminalX *x, int *bits) {
+    XErrorHandler previous = begin_trap(x->display);
+    XkbStateRec state;
+    int haveState = XkbGetState(x->display, XkbUseCoreKbd, &state) == Success;
+    int error = end_trap(x->display, previous);
+    if (error || !haveState) return -EIO;
+    *bits = terminal_x_lock_bits(x, state.locked_mods);
+    return 0;
+}
 int terminal_x_next(TerminalX *x, TerminalEvent *event) {
     if (!XPending(x->display)) return 0;
     XEvent native;
     XNextEvent(x->display, &native);
     memset(event, 0, sizeof(*event));
+    if (native.type == x->xkbEvent) {
+        XkbStateNotifyEvent *state = &((XkbEvent *)&native)->state;
+        // Key-generated notifications preserve the transition's position in
+        // the input stream. Ignore programmatic changes and other XKB events.
+        if (state->xkb_type == XkbStateNotify &&
+            (state->changed & XkbModifierLockMask) && state->keycode &&
+            (state->event_type == KeyPress || state->event_type == KeyRelease)) {
+            event->type = 2;
+            event->keycode = state->keycode;
+            event->state = terminal_x_lock_bits(x, state->locked_mods);
+        }
+        return 1;
+    }
     if (native.type == DestroyNotify) return native.xdestroywindow.window == x->window ? -EPIPE : 1;
     if (native.type == CreateNotify) {
         XErrorHandler previous = begin_trap(x->display);
@@ -499,6 +542,8 @@ int terminal_key_code(unsigned long symbol, int keycode) {
     case XK_Page_Down: return KEY_PAGEDOWN;
     case XK_Insert: return KEY_INSERT;
     case XK_Caps_Lock: return KEY_CAPSLOCK;
+    case XK_Num_Lock: return KEY_NUMLOCK;
+    case XK_Scroll_Lock: return KEY_SCROLLLOCK;
     case XK_Multi_key: return KEY_COMPOSE;
     case XK_Menu: return KEY_MENU;
     case XK_Super_L: case XK_Meta_L: return KEY_LEFTMETA;

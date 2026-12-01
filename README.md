@@ -425,6 +425,8 @@ export GOWORK=off
 go build -o /tmp/fenrir-test ./cmd/fenrir
 export FENRIR_TEST_BINARY=/tmp/fenrir-test
 xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_terminal.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 FENRIR_LOCKS_TEST_ONLY=1 python3 -B tests/native_terminal.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 FENRIR_CAPS_TEST_ONLY=1 python3 -B tests/native_terminal.py
 xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_hardware_settings.py
 xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_hardware_speech.py
 ```

@@ -474,6 +474,14 @@ msgstr "Canoa"
 msgid "Caps Lock"
 msgstr "Bloq Mayús"
 
+#: internal/app/commands.go:102
+msgid "Caps Lock off"
+msgstr "Bloq Mayús desactivado"
+
+#: internal/app/commands.go:104
+msgid "Caps Lock on"
+msgstr "Bloq Mayús activado"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Carrot"
 msgstr "Zanahoria"
@@ -1177,7 +1185,7 @@ msgstr "Menú de Fenrir"
 msgid "Fenrir keys"
 msgstr "Teclas de Fenrir"
 
-#: internal/app/commands.go:112
+#: internal/app/commands.go:142
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr "Lector de pantalla Fenrir versión {0}-{1}"
 
@@ -1274,7 +1282,7 @@ msgstr "Huellas de pies"
 msgid "Fortune Cookie"
 msgstr "Galleta de la fortuna"
 
-#: internal/app/commands.go:157
+#: internal/app/commands.go:187
 msgid "Forward next keypress"
 msgstr "Enviar la siguiente tecla"
 
@@ -2093,6 +2101,14 @@ msgstr "Notificaciones"
 msgid "Num Lock"
 msgstr "Bloqueo numérico"
 
+#: internal/app/commands.go:107
+msgid "Num Lock off"
+msgstr "Bloqueo numérico desactivado"
+
+#: internal/app/commands.go:109
+msgid "Num Lock on"
+msgstr "Bloqueo numérico activado"
+
 #: screenreader-common/interruption
 msgid "Numpad 5"
 msgstr "5 del teclado numérico"
@@ -2412,7 +2428,11 @@ msgid ""
 "can be recorded. Press and release a modifier by itself to record it. "
 "Control+Enter finishes; Control+Escape cancels. Recording replaces the "
 "previous keys. Up to 64 keys can be recorded."
-msgstr "Pulse cada tecla que deba interrumpir la voz. Se pueden registrar Tabulador, Intro, Espacio y Escape. Para registrar un modificador, púlselo y suéltelo por separado. Control+Intro finaliza; Control+Escape cancela. El registro sustituye las teclas anteriores. Se pueden registrar hasta 64 teclas."
+msgstr ""
+"Pulse cada tecla que deba interrumpir la voz. Se pueden registrar Tabulador, "
+"Intro, Espacio y Escape. Para registrar un modificador, púlselo y suéltelo "
+"por separado. Control+Intro finaliza; Control+Escape cancela. El registro "
+"sustituye las teclas anteriores. Se pueden registrar hasta 64 teclas."
 
 #: screenreader-common/emoji/catalog.go
 msgid "Pretzel"
@@ -2426,11 +2446,11 @@ msgstr "Imprimir pantalla"
 msgid "Printer"
 msgstr "Impresora"
 
-#: internal/app/commands.go:143
+#: internal/app/commands.go:173
 msgid "Progress monitoring disabled"
 msgstr "Seguimiento del progreso desactivado"
 
-#: internal/app/commands.go:141
+#: internal/app/commands.go:171
 msgid "Progress monitoring enabled"
 msgstr "Seguimiento del progreso activado"
 
@@ -2782,7 +2802,7 @@ msgstr "Escorpión"
 msgid "Screaming"
 msgstr "Gritando"
 
-#: internal/app/commands.go:168 internal/app/scripts.go
+#: internal/app/commands.go:198 internal/app/scripts.go
 msgid "Script failed"
 msgstr "El script falló"
 
@@ -2809,6 +2829,14 @@ msgstr "Pergamino"
 #: screenreader-common/interruption
 msgid "Scroll Lock"
 msgstr "Bloqueo de desplazamiento"
+
+#: internal/app/commands.go:112
+msgid "Scroll Lock off"
+msgstr "Bloqueo de desplazamiento desactivado"
+
+#: internal/app/commands.go:114
+msgid "Scroll Lock on"
+msgstr "Bloqueo de desplazamiento activado"
 
 #: screenreader-common/internalui
 msgid "Search cleared"
@@ -2863,7 +2891,7 @@ msgid "Set window begin and end marks"
 msgstr "Establece una marca de principio y otra para el final de la ventana"
 
 #: internal/app/application_overrides.go:183
-#: internal/app/application_overrides.go:356 internal/app/commands.go:94
+#: internal/app/application_overrides.go:356 internal/app/commands.go:124
 msgid "Settings are busy"
 msgstr "La configuración está ocupada"
 
@@ -4427,7 +4455,7 @@ msgstr "voz"
 msgid "speech and beeps"
 msgstr "voz y pitidos"
 
-#: internal/app/commands.go:71 internal/app/feedback.go:45
+#: internal/app/commands.go:75 internal/app/feedback.go:45
 msgid "speech enabled"
 msgstr "Habla activada"
 
@@ -4443,7 +4471,7 @@ msgstr "tono de voz"
 msgid "speech rate"
 msgstr "velocidad de voz"
 
-#: internal/app/commands.go:152
+#: internal/app/commands.go:182
 msgid "speech temporary disabled"
 msgstr "Habla desactivada temporalmente"
 

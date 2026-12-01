@@ -538,6 +538,53 @@ def main():
                 print("PASS: modifier checkbox announcements, rejected overlap without saving, passive grab conflict rollback, retry after held-key release, immediate key role changes, restarted Super review, Caps Lock script dispatch, Shift Caps toggle and ordinary typing")
                 return
 
+            if os.environ.get("FENRIR_LOCKS_TEST_ONLY") == "1":
+                def lock_messages(start):
+                    return [item for item in server.events[start:]
+                            if item.startswith(("Caps Lock ", "Num Lock ", "Scroll Lock "))]
+
+                for name, label in [("Caps_Lock", "Caps Lock"), ("Num_Lock", "Num Lock")]:
+                    for enabled in ["on", "off"]:
+                        start = len(server.events)
+                        key(name)
+                        spoken(label + " " + enabled, start)
+                        time.sleep(0.05)
+                        assert lock_messages(start) == [label + " " + enabled], server.events[start:]
+                start = len(server.events)
+                key("Scroll_Lock")
+                time.sleep(0.1)
+                assert not lock_messages(start), server.events[start:]
+                subprocess.run(["xmodmap", "-e", "add mod3 = Scroll_Lock"], check=True)
+                for enabled in ["on", "off"]:
+                    start = len(server.events)
+                    key("Scroll_Lock")
+                    spoken("Scroll Lock " + enabled, start)
+                    assert lock_messages(start) == ["Scroll Lock " + enabled], server.events[start:]
+
+                # A later programmatic change must not hide a queued physical
+                # transition or generate an announcement of its own.
+                start = len(server.events)
+                os.kill(state["pid"], signal.SIGSTOP)
+                try:
+                    wait_for(lambda: "State:\tT" in Path(f'/proc/{state["pid"]}/status').read_text(), "lock reader paused")
+                    key("Caps_Lock")
+                    keyboard.x11.XkbLockModifiers.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint, ctypes.c_uint]
+                    assert keyboard.x11.XkbLockModifiers(keyboard.display, 0x100, 2, 0)
+                    keyboard.x11.XSync(keyboard.display, 0)
+                finally:
+                    os.kill(state["pid"], signal.SIGCONT)
+                spoken("Caps Lock on", start)
+                time.sleep(0.1)
+                assert lock_messages(start) == ["Caps Lock on"], server.events[start:]
+                key("a")
+                wait_for(lambda: recorded() == b"a", "typing after queued locks")
+                assert not server.errors, server.errors
+                key("Insert+q")
+                wait_for(lambda: (root / "finished").exists(), "lock fixture quit")
+                assert json.loads((root / "finished").read_text()) == {"status": 0, "restored": True, "flagsRestored": True}
+                print("PASS: lock on/off announcements, unmapped Scroll Lock silence, mapped Scroll Lock, queued transitions and typing")
+                return
+
             if os.environ.get("FENRIR_CAPS_TEST_ONLY") == "1":
                 start = len(server.events)
                 key("Caps_Lock+i")
@@ -546,6 +593,7 @@ def main():
                 key("a")
                 wait_for(lambda: recorded() == b"a", "Caps modifier leaves lowercase typing")
                 key("Shift_L+Caps_Lock", "b")
+                spoken("Caps Lock on")
                 wait_for(lambda: recorded() == b"aB", "Shift Caps turns capitalization on")
                 start = len(server.events)
                 key("Caps_Lock+i")
@@ -553,6 +601,7 @@ def main():
                 key("c")
                 wait_for(lambda: recorded() == b"aBC", "reader chord preserves Caps on")
                 key("Caps_Lock+Shift_R", "d")
+                spoken("Caps Lock off")
                 wait_for(lambda: recorded() == b"aBCd", "Caps then Shift turns capitalization off")
                 start = len(server.events)
                 key("Caps_Lock+Shift_L+u")

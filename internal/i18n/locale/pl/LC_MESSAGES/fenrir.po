@@ -475,6 +475,14 @@ msgstr "kajak"
 msgid "Caps Lock"
 msgstr "Caps Lock"
 
+#: internal/app/commands.go:102
+msgid "Caps Lock off"
+msgstr "Caps Lock wyłączony"
+
+#: internal/app/commands.go:104
+msgid "Caps Lock on"
+msgstr "Caps Lock włączony"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Carrot"
 msgstr "Marchew"
@@ -1176,7 +1184,7 @@ msgstr "Menu Fenrira"
 msgid "Fenrir keys"
 msgstr "Klawisze Fenrira"
 
-#: internal/app/commands.go:112
+#: internal/app/commands.go:142
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr "Czytnik ekranu Fenrir, wersja {0}-{1}"
 
@@ -1273,7 +1281,7 @@ msgstr "ślady stóp"
 msgid "Fortune Cookie"
 msgstr "ciastko z wróżbą"
 
-#: internal/app/commands.go:157
+#: internal/app/commands.go:187
 msgid "Forward next keypress"
 msgstr "Przepuść następny klawisz"
 
@@ -2087,6 +2095,14 @@ msgstr "Powiadomienia"
 msgid "Num Lock"
 msgstr "Num Lock"
 
+#: internal/app/commands.go:107
+msgid "Num Lock off"
+msgstr "Num Lock wyłączony"
+
+#: internal/app/commands.go:109
+msgid "Num Lock on"
+msgstr "Num Lock włączony"
+
 #: screenreader-common/interruption
 msgid "Numpad 5"
 msgstr "5 na klawiaturze numerycznej"
@@ -2406,7 +2422,12 @@ msgid ""
 "can be recorded. Press and release a modifier by itself to record it. "
 "Control+Enter finishes; Control+Escape cancels. Recording replaces the "
 "previous keys. Up to 64 keys can be recorded."
-msgstr "Naciśnij każdy klawisz, który ma przerywać mowę. Można zarejestrować Tab, Enter, Spację i Escape. Aby zarejestrować modyfikator, naciśnij i zwolnij go osobno. Control+Enter kończy rejestrowanie; Control+Escape anuluje. Rejestrowanie zastępuje poprzednie klawisze. Można zarejestrować do 64 klawiszy."
+msgstr ""
+"Naciśnij każdy klawisz, który ma przerywać mowę. Można zarejestrować Tab, "
+"Enter, Spację i Escape. Aby zarejestrować modyfikator, naciśnij i zwolnij go "
+"osobno. Control+Enter kończy rejestrowanie; Control+Escape anuluje. "
+"Rejestrowanie zastępuje poprzednie klawisze. Można zarejestrować do 64 "
+"klawiszy."
 
 #: screenreader-common/emoji/catalog.go
 msgid "Pretzel"
@@ -2420,11 +2441,11 @@ msgstr "Print Screen"
 msgid "Printer"
 msgstr "Drukarka"
 
-#: internal/app/commands.go:143
+#: internal/app/commands.go:173
 msgid "Progress monitoring disabled"
 msgstr "Monitorowanie postępu wyłączone"
 
-#: internal/app/commands.go:141
+#: internal/app/commands.go:171
 msgid "Progress monitoring enabled"
 msgstr "Monitorowanie postępu włączone"
 
@@ -2566,7 +2587,8 @@ msgstr "Czyta od góry ekranu do pozycji kursora."
 
 #: screenreader-common/interruption
 msgid "Record at least one key, then press Control+Enter."
-msgstr "Zarejestruj co najmniej jeden klawisz, a następnie naciśnij Control+Enter."
+msgstr ""
+"Zarejestruj co najmniej jeden klawisz, a następnie naciśnij Control+Enter."
 
 #: internal/preferences/interruption.go:50
 msgid "Record interruption keys"
@@ -2776,7 +2798,7 @@ msgstr "brązowy skorpion"
 msgid "Screaming"
 msgstr "Krzyk"
 
-#: internal/app/commands.go:168 internal/app/scripts.go
+#: internal/app/commands.go:198 internal/app/scripts.go
 msgid "Script failed"
 msgstr "Skrypt nie powiódł się"
 
@@ -2803,6 +2825,14 @@ msgstr "Zwój"
 #: screenreader-common/interruption
 msgid "Scroll Lock"
 msgstr "Scroll Lock"
+
+#: internal/app/commands.go:112
+msgid "Scroll Lock off"
+msgstr "Scroll Lock wyłączony"
+
+#: internal/app/commands.go:114
+msgid "Scroll Lock on"
+msgstr "Scroll Lock włączony"
 
 #: screenreader-common/internalui
 msgid "Search cleared"
@@ -2857,7 +2887,7 @@ msgid "Set window begin and end marks"
 msgstr "Ustaw początek i koniec okna."
 
 #: internal/app/application_overrides.go:183
-#: internal/app/application_overrides.go:356 internal/app/commands.go:94
+#: internal/app/application_overrides.go:356 internal/app/commands.go:124
 msgid "Settings are busy"
 msgstr "Ustawienia są zajęte"
 
@@ -4418,7 +4448,7 @@ msgstr "mowa"
 msgid "speech and beeps"
 msgstr "mowa i sygnały"
 
-#: internal/app/commands.go:71 internal/app/feedback.go:45
+#: internal/app/commands.go:75 internal/app/feedback.go:45
 msgid "speech enabled"
 msgstr "Mowa włączona."
 
@@ -4434,7 +4464,7 @@ msgstr "wysokość głosu"
 msgid "speech rate"
 msgstr "szybkość mowy"
 
-#: internal/app/commands.go:152
+#: internal/app/commands.go:182
 msgid "speech temporary disabled"
 msgstr "Mowa tymczasowo wyłączona."
 

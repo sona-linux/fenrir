@@ -83,6 +83,9 @@ type Session struct {
 		code int
 		time uint64
 	}
+
+	// A lock can unlock on release, after another lock key has been pressed.
+	lockPending map[int]lockPress
 }
 
 func nativeError(code C.int) error {
@@ -188,6 +191,7 @@ func (s *Session) State() (int, bool, bool, error) {
 	}
 	if s.active && active == 0 {
 		C.terminal_x_release(s.x)
+		clear(s.lockPending)
 		s.router.Reset()
 		clear(s.held)
 		clear(s.replayed)

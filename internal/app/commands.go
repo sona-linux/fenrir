@@ -39,6 +39,10 @@ func (a *application) handleInput(decision input.Decision) {
 	if a.quitting {
 		return
 	}
+	if decision.Lock != nil {
+		a.announceLock(*decision.Lock)
+		return
+	}
 	diagnostic.Record("input decision", "command", decision.Command, "forward", decision.Forward,
 		"interrupt", decision.Interrupt, "keypress", decision.Keypress, "typing", decision.Typing, "deletion", decision.Deletion,
 		"ui_active", a.ui.active)
@@ -87,6 +91,32 @@ func (a *application) handleInput(decision input.Decision) {
 		return
 	}
 	a.handleCommand(decision.Command)
+}
+
+// announceLock speaks a confirmed lock transition. The keyboard adapters send
+// one only after observing the state change, never for the key press alone.
+func (a *application) announceLock(change input.LockChange) {
+	var text string
+	switch change.Key {
+	case input.KeyCapsLock:
+		text = i18n.T("Caps Lock off")
+		if change.On {
+			text = i18n.T("Caps Lock on")
+		}
+	case input.KeyNumLock:
+		text = i18n.T("Num Lock off")
+		if change.On {
+			text = i18n.T("Num Lock on")
+		}
+	case input.KeyScrollLock:
+		text = i18n.T("Scroll Lock off")
+		if change.On {
+			text = i18n.T("Scroll Lock on")
+		}
+	default:
+		return
+	}
+	a.present(text, "")
 }
 
 func (a *application) handleCommand(id command.ID) {

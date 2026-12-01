@@ -472,6 +472,14 @@ msgstr "Каноэ"
 msgid "Caps Lock"
 msgstr "Caps Lock"
 
+#: internal/app/commands.go:102
+msgid "Caps Lock off"
+msgstr "Caps Lock выключен"
+
+#: internal/app/commands.go:104
+msgid "Caps Lock on"
+msgstr "Caps Lock включён"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Carrot"
 msgstr "Морковь"
@@ -1172,7 +1180,7 @@ msgstr "Меню Fenrir"
 msgid "Fenrir keys"
 msgstr "Клавиши Fenrir"
 
-#: internal/app/commands.go:112
+#: internal/app/commands.go:142
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr "Программа экранного доступа Fenrir, версия {0}-{1}"
 
@@ -1269,7 +1277,7 @@ msgstr "Следы"
 msgid "Fortune Cookie"
 msgstr "Печенье с предсказанием"
 
-#: internal/app/commands.go:157
+#: internal/app/commands.go:187
 msgid "Forward next keypress"
 msgstr "Переслать следующую клавишу."
 
@@ -2082,6 +2090,14 @@ msgstr "Уведомления"
 msgid "Num Lock"
 msgstr "Num Lock"
 
+#: internal/app/commands.go:107
+msgid "Num Lock off"
+msgstr "Num Lock выключен"
+
+#: internal/app/commands.go:109
+msgid "Num Lock on"
+msgstr "Num Lock включён"
+
 #: screenreader-common/interruption
 msgid "Numpad 5"
 msgstr "5 на цифровой клавиатуре"
@@ -2402,7 +2418,11 @@ msgid ""
 "can be recorded. Press and release a modifier by itself to record it. "
 "Control+Enter finishes; Control+Escape cancels. Recording replaces the "
 "previous keys. Up to 64 keys can be recorded."
-msgstr "Нажмите каждую клавишу, которая должна прерывать речь. Можно записать Tab, Enter, Пробел и Escape. Чтобы записать модификатор, нажмите и отпустите его отдельно. Control+Enter завершает запись; Control+Escape отменяет. Запись заменяет предыдущие клавиши. Можно записать до 64 клавиш."
+msgstr ""
+"Нажмите каждую клавишу, которая должна прерывать речь. Можно записать Tab, "
+"Enter, Пробел и Escape. Чтобы записать модификатор, нажмите и отпустите его "
+"отдельно. Control+Enter завершает запись; Control+Escape отменяет. Запись "
+"заменяет предыдущие клавиши. Можно записать до 64 клавиш."
 
 #: screenreader-common/emoji/catalog.go
 msgid "Pretzel"
@@ -2416,11 +2436,11 @@ msgstr "Print Screen"
 msgid "Printer"
 msgstr "Принтер"
 
-#: internal/app/commands.go:143
+#: internal/app/commands.go:173
 msgid "Progress monitoring disabled"
 msgstr "Отслеживание хода выполнения отключено"
 
-#: internal/app/commands.go:141
+#: internal/app/commands.go:171
 msgid "Progress monitoring enabled"
 msgstr "Отслеживание хода выполнения включено"
 
@@ -2772,7 +2792,7 @@ msgstr "Скорпион"
 msgid "Screaming"
 msgstr "Крик"
 
-#: internal/app/commands.go:168 internal/app/scripts.go
+#: internal/app/commands.go:198 internal/app/scripts.go
 msgid "Script failed"
 msgstr "Ошибка сценария"
 
@@ -2799,6 +2819,14 @@ msgstr "Свиток"
 #: screenreader-common/interruption
 msgid "Scroll Lock"
 msgstr "Scroll Lock"
+
+#: internal/app/commands.go:112
+msgid "Scroll Lock off"
+msgstr "Scroll Lock выключен"
+
+#: internal/app/commands.go:114
+msgid "Scroll Lock on"
+msgstr "Scroll Lock включён"
 
 #: screenreader-common/internalui
 msgid "Search cleared"
@@ -2853,7 +2881,7 @@ msgid "Set window begin and end marks"
 msgstr "Установка начала и конца окна"
 
 #: internal/app/application_overrides.go:183
-#: internal/app/application_overrides.go:356 internal/app/commands.go:94
+#: internal/app/application_overrides.go:356 internal/app/commands.go:124
 msgid "Settings are busy"
 msgstr "Настройки заняты"
 
@@ -4415,7 +4443,7 @@ msgstr "речь"
 msgid "speech and beeps"
 msgstr "речь и звуковые сигналы"
 
-#: internal/app/commands.go:71 internal/app/feedback.go:45
+#: internal/app/commands.go:75 internal/app/feedback.go:45
 msgid "speech enabled"
 msgstr "Речь включена"
 
@@ -4431,7 +4459,7 @@ msgstr "высота голоса"
 msgid "speech rate"
 msgstr "скорость речи"
 
-#: internal/app/commands.go:152
+#: internal/app/commands.go:182
 msgid "speech temporary disabled"
 msgstr "Речь временно отключена"
 
