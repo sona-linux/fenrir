@@ -504,7 +504,7 @@ The Default choice remains available even when no named profiles are saved.
 Removing a preset leaves the configured primary voice in place. Application
 settings do not edit the global preset catalog.
 
-Profiles and their editor are shared through `screenreader-common v0.8.0`,
+Profiles and their editor are shared through `screenreader-common v0.10.0`,
 pinned for standalone builds. A sibling Go workspace can use local shared-module
 changes during development.
 

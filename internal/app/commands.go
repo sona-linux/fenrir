@@ -42,6 +42,10 @@ func (a *application) handleInput(decision input.Decision) {
 	diagnostic.Record("input decision", "command", decision.Command, "forward", decision.Forward,
 		"interrupt", decision.Interrupt, "keypress", decision.Keypress, "typing", decision.Typing, "deletion", decision.Deletion,
 		"ui_active", a.ui.active)
+	interruptSpeech := a.interruptsSpeech(decision)
+	if !decision.Interrupt && interruptSpeech {
+		a.voice.Interrupt()
+	}
 	if decision.Interrupt {
 		if decision.Forward && !a.ui.active && a.overrideCurrent != nil {
 			if observer, ok := a.overrideCurrent.adapter.(interface{ NoteKey(uint16) }); ok {
@@ -54,7 +58,9 @@ func (a *application) handleInput(decision input.Decision) {
 			a.cues.ClearProgress()
 		}
 		a.clipboards.feedback++
-		a.voice.Interrupt()
+		if interruptSpeech {
+			a.voice.Interrupt()
+		}
 		a.engine.NoteInput(decision.Forward && !a.ui.active, decision.Typing, decision.WordBoundary)
 		if decision.Forward && decision.Deletion && !a.ui.active {
 			a.engine.NoteDeletion()
@@ -65,6 +71,9 @@ func (a *application) handleInput(decision input.Decision) {
 		a.present(i18n.T("speech enabled"), presentation.SpeechOn)
 	}
 	if a.ui.active {
+		if a.ui.handleRecording(decision) {
+			return
+		}
 		if a.ui.tutorial != nil {
 			if decision.Learn != nil {
 				if !decision.Interrupt {

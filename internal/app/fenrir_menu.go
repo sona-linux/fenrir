@@ -129,6 +129,9 @@ func (ui *internalUI) openSettingsContext(settings config.Settings, path string,
 			if previewChanged != nil {
 				previewChanged(session)
 			}
+			if applicationBase == nil {
+				preferences.RefreshInterruption(session)
+			}
 			// Discovery below can replace dependent voice choices first.
 			defer previewSpeech(session)
 			if ui.cancelTest != nil {
@@ -209,6 +212,10 @@ func (ui *internalUI) openSettingsContext(settings config.Settings, path string,
 					previewSpeech(restored)
 					ui.say(restored.Describe())
 				})
+				return
+			}
+			if name == preferences.RecordInterruptionAction && applicationBase == nil {
+				ui.startInterruptionRecording(session)
 				return
 			}
 			if name == "test-synthesizer" {

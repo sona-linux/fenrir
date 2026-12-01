@@ -60,6 +60,16 @@ word_echo = false
 # Enables character echo while CapsLock is on, even if character_echo is false.
 echo_on_capslock = false
 
+[keyboard.interruption]
+# Which keys passed to applications stop speech; shared with Cthulhu.
+# "all": every key except Shift, Alt, Super, Meta and AltGr by themselves.
+# "common": Control, Enter, Space, Escape and the arrow keys.
+# "custom": only the keys listed below, recorded from the Keyboard tab.
+# Fenrir commands and the Fenrir Menu always interrupt speech.
+mode = "all"
+# XKB key names, such as "Tab", "Return", "Control_R", "Up" or "F8".
+keys = []
+
 [internal_ui]
 # Spoken detail in Fenrir-owned grids, such as Emoji and Spellcheck.
 announce_grid_coordinates = true

@@ -439,7 +439,7 @@ func (k *Keyboards) drain(device *Device, numLock bool, handle func(input.Decisi
 				return false, err
 			}
 		}
-		if decision.Keypress || decision.Interrupt || decision.Command != "" || decision.UI != nil {
+		if decision.Keypress || decision.Interrupt || decision.Command != "" || decision.UI != nil || decision.Released != 0 {
 			handle(decision)
 		}
 	}

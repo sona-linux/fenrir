@@ -135,13 +135,29 @@ Outside table mode, Fenrir+X places a text-selection mark instead.
 
 ## Speech and automatic reading
 
-- **Control** interrupts speech.
+- **Control** interrupts speech. By default, so does any other key except
+  Shift, Alt, Super and AltGr pressed by themselves.
 - **Fenrir+F4** toggles mute.
 - **Keypad Enter** on desktop temporarily silences speech. Speech can return on
   the next keypress or a newly recognized prompt or completion.
 - **Fenrir+Keypad Enter** on desktop, or **Fenrir+Enter** on laptop, toggles
   automatic reading of new text.
 - **Fenrir+Backspace** passes the next key through to the application.
+
+The **Keys that interrupt speech** setting in the Keyboard tab of the Fenrir
+Menu chooses which keys typed into applications stop speech. Cthulhu offers the
+same three choices with the same keys:
+
+- **All keys interrupt**, the default.
+- **Control, Enter, Space, Escape, and arrow keys**. Both Control keys and
+  keypad Enter count; letters, Tab and Shift let speech continue.
+- **Define interruption keys**. Activate **Record interruption keys**, then
+  press each key to record it, including Tab, Enter, Space and Escape. Press
+  and release a modifier by itself to record it. **Control+Enter** finishes and
+  **Control+Escape** cancels; recording replaces the previous keys. The
+  **Defined interruption keys** list shows the result. Press **OK** to save.
+
+Fenrir commands and keys pressed in the Fenrir Menu always interrupt speech.
 
 Character echo, word echo, and cursor echo can be configured separately.
 Punctuation levels are `none`, `some`, `most`, and `all`. At `some` and `most`,

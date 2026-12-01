@@ -38,7 +38,7 @@ func TestSettingsFormCoversSchemaAndReturnsIsolatedDraft(t *testing.T) {
 		t.Fatal(got)
 	}
 	values := session.Values()
-	if len(values) != 67 {
+	if len(values) != 70 {
 		t.Fatal("missing settings or buttons", len(values))
 	}
 	if values["voice-profiles.ok"].Action != "save" || values["voice-profiles.cancel"].Action != "cancel" {

@@ -131,3 +131,31 @@ func TestCapturedPageKeysReachInternalUI(t *testing.T) {
 		router.Key(1, step.code, 0, false, false)
 	}
 }
+
+func TestCapturedReleasesAreReportedForRecording(t *testing.T) {
+	router := desktopRouter(t)
+	router.Key(1, KeyShift, 1, false, false)
+	router.Capture(true)
+	if got := router.Key(1, KeyShift, 0, false, false); got.Released != 0 {
+		t.Fatal("key held before capture reported its release", got)
+	}
+	if got := router.Key(1, KeyShift, 1, false, false); got.Learn == nil || got.Learn.Code != KeyShift {
+		t.Fatal("captured press not reported", got)
+	}
+	if got := router.Key(1, KeyShift, 0, false, false); got.Released != KeyShift || got.Forward {
+		t.Fatal("captured release not reported", got)
+	}
+	router.Key(1, KeyCtrl, 1, false, false)
+	if got := router.Key(1, KeyEnter, 1, false, false); got.Learn == nil || len(got.Learn.Held) != 1 || got.Learn.Held[0] != KeyCtrl {
+		t.Fatal("Control+Enter did not report held Control", got)
+	}
+	router.Capture(false)
+	router.Reset()
+	router.Key(1, KeyF, 1, false, false)
+	if got := router.Key(1, KeyF, 0, false, false); got.Released != 0 {
+		t.Fatal("uncaptured release reported", got)
+	}
+	if name := KeysymName(KeyUp); name != "Up" || KeysymName(KeyKP8) != "KP_Up" || KeysymName(KeyRightCtrl) != "Control_R" || KeysymName(KeyKPEnter) != "KP_Enter" {
+		t.Fatal("shared key names changed", name)
+	}
+}

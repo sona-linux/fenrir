@@ -114,6 +114,7 @@ func (a *application) applySavedSettings(saved config.Settings, speechApplied bo
 	a.settings.live.Keyboard.CharacterEcho = saved.Keyboard.CharacterEcho
 	a.settings.live.Keyboard.WordEcho = saved.Keyboard.WordEcho
 	a.settings.live.Keyboard.EchoOnCapsLock = saved.Keyboard.EchoOnCapsLock
+	a.settings.live.Keyboard.Interruption = saved.Keyboard.Interruption.Clone()
 	a.engine.ConfigureEcho(a.settings.live.Keyboard.CharacterEcho, a.settings.live.Keyboard.WordEcho, a.settings.live.Keyboard.EchoOnCapsLock)
 	a.quick.changed = false
 	a.quick.selectionChanged = false

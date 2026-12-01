@@ -80,6 +80,7 @@ type Decision struct {
 	Command        command.ID
 	UI             *internalui.Key
 	Learn          *LearnKey // captured physical press and its inactive command
+	Released       uint16    // physical key released while the UI owned it
 }
 
 type Router struct {
@@ -192,7 +193,11 @@ func (r *Router) key(device int, key uint16, value int32, numLock, syncEvent, re
 		if key == KeyCapsLock {
 			r.capsShift, r.capsUsed = false, false
 		}
-		return Decision{Forward: exists && state.forwarded, ToggleCapsLock: toggle}
+		released := uint16(0)
+		if exists && state.ui && r.captured && !syncEvent {
+			released = key
+		}
+		return Decision{Forward: exists && state.forwarded, ToggleCapsLock: toggle, Released: released}
 	}
 	if value != 1 && value != 2 {
 		return Decision{}

@@ -43,6 +43,7 @@ type internalUI struct {
 	voice           Speaker
 	active          bool
 	tutorial        *tutorialMode
+	recording       *interruptionRecording
 	name            string
 	generation      uint64
 	session         *internalui.Session
@@ -133,6 +134,7 @@ func (ui *internalUI) close() {
 		ui.session.Close()
 	}
 	ui.returnToParent = nil
+	ui.recording = nil
 	ui.active, ui.session, ui.action = false, nil, nil
 	if ui.onClosed != nil {
 		ui.onClosed()

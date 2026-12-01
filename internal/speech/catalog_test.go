@@ -45,8 +45,8 @@ func TestLargeVoiceCatalogAndSilentPreparation(t *testing.T) {
 	server.mu.Lock()
 	commands := strings.Join(server.settings, "|")
 	server.mu.Unlock()
-	if !strings.Contains(commands, "SET SELF LANGUAGE en-US|SET SELF SYNTHESIS_VOICE Voice 12000") {
-		t.Fatal("voice must follow language")
+	if !strings.Contains(commands, "SET SELF LANGUAGE en-US|SET SELF OUTPUT_MODULE fixture|SET SELF SYNTHESIS_VOICE Voice 12000") {
+		t.Fatal("explicit module must follow language, then voice")
 	}
 	candidate.Close()
 }
