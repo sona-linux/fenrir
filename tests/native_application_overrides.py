@@ -40,13 +40,38 @@ def fixture_shell():
     tty.setraw(0)
     (root / "shell-pid").write_text(str(os.getpid()))
     os.write(1, draw(0, ["<Username> old"]))
+    editor = False
+    editorText, editorX, editorY = "abc", 3, 1
+
+    def draw_editor():
+        os.write(1, ("\x1b[2J\x1b[Hfirst line\r\n" + editorText +
+                     f"\x1b[24;1Hstatus {editorX}\x1b[{editorY + 1};{editorX + 1}H").encode())
+
     with (root / "input").open("ab", buffering=0) as record:
         while True:
             data = os.read(0, 4096)
             if not data:
                 return
             record.write(data)
-            if b"q" in data:
+            if data == b"v":
+                editor = True
+                draw_editor()
+            elif editor:
+                if data in (b"\x1b[D", b"\x1bOD"):
+                    editorX = max(0, editorX - 1)
+                elif data in (b"\x1b[C", b"\x1bOC"):
+                    editorX = min(len(editorText), editorX + 1)
+                elif data in (b"\x1b[A", b"\x1bOA"):
+                    editorY = 0
+                elif data in (b"\x1b[B", b"\x1bOB"):
+                    editorY = 1
+                elif data in (b"\x7f", b"\x08") and editorX:
+                    editorText = editorText[:editorX - 1] + editorText[editorX:]
+                    editorX -= 1
+                elif data == b"\x1b[3~":
+                    editorText = editorText[:editorX] + editorText[editorX + 1:]
+                draw_editor()
+            elif b"q" in data:
                 os.write(1, b"\x1b[0m\x1b[2J\x1b[H[Username@host directory] $ ")
             elif data in (b"\x1b[C", b"\x1bOC"):
                 os.write(1, draw(1, ["<Username> old", "<Username> incoming"]))
@@ -83,6 +108,7 @@ def main():
             env = dict(os.environ, HOME=str(root / "home"), TMPDIR=str(root),
                        FENRIR_FIXTURE_DIR=str(root), FENRIR_TEST_BINARY=binary,
                        SPEECHD_ADDRESS="unix_socket:" + str(root / "speech.sock"),
+                       FENRIR_TEST_READER_TIMEOUT="90",
                        LOGNAME="Username", USER="Username", LC_ALL="C", LANGUAGE="C")
             process = subprocess.Popen(["xterm", "-geometry", "100x24", "-e", sys.executable,
                                         str(repo / "tests/native_terminal.py"), "--outer", str(root)], env=env)
@@ -101,6 +127,10 @@ def main():
                     keyboard.key(chord)
                     spoken(expected, start)
 
+                def select_rate():
+                    keyboard.key("Insert+Right", "Insert+Right", "Insert+Right")
+                    action("Insert+space", "speech rate")
+
                 def remote(text):
                     with socket.socket(socket.AF_UNIX) as connection:
                         connection.settimeout(3)
@@ -110,6 +140,8 @@ def main():
                         return connection.recv(4096).decode().strip()
 
                 wait_for(lambda: (root / "remote.sock").exists(), "remote ready")
+                spoken("QUIT NINJAM", 0)  # Wait for the reader, not just Popen/socket creation.
+                select_rate()
                 action("Insert+Up", "10")
                 action("Insert+a", "Application Default")
                 action("Down", "NetworkManager")
@@ -120,6 +152,7 @@ def main():
                 action("Down", "Ninjam")
                 action("Return", "Master unmuted")
                 original = (root / "settings.toml").read_bytes()
+                select_rate()
                 action("Insert+Up", "20")
                 action("Insert+ctrl+s", "Ninjam application settings saved")
                 profile = root / "applications" / "ninjam.toml"
@@ -141,25 +174,91 @@ def main():
                 action("Insert+2", "Master Volume and pan")
                 action("Insert+3", "120.0BPM")
                 action("Insert+a", "Application Ninjam")
-                action("Down", "Default")
+                action("d", "Default")
                 action("Return", "Default settings restored")
                 action("Insert+space", "10")
                 action("Insert+a", "Application Default")
                 action("Down", "NetworkManager")
                 action("Down", "Ninjam")
                 action("Return", "Master Volume and pan")
+                select_rate()
                 action("Insert+space", "20")
                 action("q", "Default settings restored")
                 action("Insert+ctrl+s", "Settings saved")
                 saved = tomllib.loads((root / "settings.toml").read_text())
                 assert saved["presentation"]["speech"]["rate"] == 10, saved
                 assert (root / "input").read_bytes() in (b"\x1b[Cq", b"\x1bOCq"), (root / "input").read_bytes()
+
+                # Create and activate a custom profile through the actual menu.
+                # Regions may overlap editing cells after review or resizing;
+                # direct navigation/deletion must remain audible there.
+                action("v", "abc")
+                currentLine = "Insert+i" if layout == "laptop" else "KP_Up"
+                lineStart = "Insert+Shift_L+j" if layout == "laptop" else "Insert+KP_Left"
+                action(currentLine, "abc")
+                keyboard.key(lineStart, "Insert+x")
+                action("Insert+b", "Live region 1 set")
+                action("Insert+a", "Application Default")
+                action("Tab", "New profile")
+                action("Return", "Profile name")
+                keyboard.key("v", "i", "m")
+                action("Return", "Application profile vim created")
+                vimProfile = root / "applications" / "vim.toml"
+                savedRegions = tomllib.loads(vimProfile.read_text())["reading_regions"]
+                assert savedRegions["live"]["1"]["top"] == 1, savedRegions
+                assert savedRegions["live"]["1"]["to_line_end"], savedRegions
+                action("Return", "vim application override selected")
+                action("Insert+1", "abc")
+                action("Left", "c")
+                action("Up", "first line")
+                action("Down", "abc")
+                action("BackSpace", "b")
+                action("Delete", "c")
+                action("Insert+1", "a")
+                action("Insert+ctrl+s", "vim application settings saved")
+                assert tomllib.loads(vimProfile.read_text())["reading_regions"] == savedRegions
+                action("Insert+a", "Application vim")
+                keyboard.key("d")
+                action("Return", "Default settings restored")
+                action("Insert+1", "Live region 1 not set")
+                action("Insert+Shift_L+b", "No reading regions set")
+                action("Left", "a")
                 keyboard.key("Insert+q")
                 wait_for(lambda: (root / "finished").exists(), "reader exit")
                 finished = json.loads((root / "finished").read_text())
                 assert finished == {"status": 0, "restored": True, "flagsRestored": True}, finished
+
+                # Start a completely new reader against the same settings.
+                # Saved regions stay inactive until Vim is selected again.
+                process.terminate()
+                process.wait(timeout=3)
+                for name in ("started", "finished"):
+                    (root / name).unlink()
+                start = len(server.events)
+                process = subprocess.Popen(["xterm", "-geometry", "100x24", "-e", sys.executable,
+                                            str(repo / "tests/native_terminal.py"), "--outer", str(root)], env=env)
+                wait_for(lambda: (root / "started").exists(), "restarted reader")
+                state = json.loads((root / "started").read_text())
+                subprocess.run(["xdotool", "windowfocus", "--sync", str(state["window"])], check=True)
+                spoken("QUIT NINJAM", start)
+                action("Insert+1", "Live region 1 not set")
+                action("v", "abc")
+                action("Insert+a", "Application Default")
+                action("v", "vim")
+                action("Return", "vim application override selected")
+                action("Insert+1", "abc")
+                action("Insert+ctrl+b", "Live regions cleared")
+                action("Insert+ctrl+s", "vim application settings saved")
+                assert "reading_regions" not in tomllib.loads(vimProfile.read_text())
+                assert remote("COMMAND APPLICATION default") == ""
+                assert remote("COMMAND APPLICATION vim") == ""
+                action("Insert+1", "Live region 1 not set")
+                keyboard.key("Insert+q")
+                wait_for(lambda: (root / "finished").exists(), "restarted reader exit")
+                finished = json.loads((root / "finished").read_text())
+                assert finished == {"status": 0, "restored": True, "flagsRestored": True}, finished
                 assert not server.errors, server.errors
-                print(f"PASS: {layout} application menu, cancellation, semantic navigation/chat, region reads, application saves/reloads and default restoration")
+                print(f"PASS: {layout} application menu, navigation/chat, profile regions saved at creation, arrows/deletion, Default clearing, restart reload and saved clearing")
             except BaseException:
                 print("SSIP events:", server.events[-25:], file=sys.stderr)
                 for name in ("reader-errors", "timing.log"):

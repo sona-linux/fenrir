@@ -418,9 +418,21 @@ func TestOverrideRestoresUserRegionsAndPreservesRawReview(t *testing.T) {
 	if !strings.Contains(voice.messages[len(voice.messages)-1], "[ ]mute") {
 		t.Fatal("raw screen replaced", voice.messages)
 	}
-	a.selectOverride("default")
+	a.restoreOverride(func() {})
 	if after := a.engine.Command(command.ReadLiveRegion1).Text; after != before {
 		t.Fatal("user region lost", before, after)
+	}
+	if err := a.engine.SetWindow(0, 0, 1, 1); err != nil {
+		t.Fatal(err)
+	}
+	a.engine.RestoreSession(a.engine.CaptureSession(), 2)
+	a.selectOverride("default")
+	if after := a.engine.Command(command.ListReadingRegions).Text; after != "No reading regions set" {
+		t.Fatal("explicit Default retained reading regions", after)
+	}
+	overrideRead(t, a, overrideScreen(2, "ninjam"))
+	if after := a.engine.Command(command.ReadLiveRegion1).Text; after != before {
+		t.Fatal("Default cleared another terminal's region", after)
 	}
 }
 

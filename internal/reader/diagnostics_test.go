@@ -77,7 +77,7 @@ func TestReaderDiagnosticsCursorAndStatusWithoutText(t *testing.T) {
 	checkUpdateRecord(t, log, map[string]string{
 		"cursor": "[0,1]", "previous_cursor": "[0,0]", "mode": `"cursor"`,
 		"text_rows": "[2]", "text_cells": "1", "messages": "2", "message_lengths": "[1,14]",
-		"path": `"screen-changes"`, "review": "false", "cursor_echo": "true",
+		"path": `"cursor-feedback"`, "review": "false", "cursor_echo": "true",
 	})
 	log.Reset()
 	level.Set(slog.LevelInfo)

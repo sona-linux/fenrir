@@ -137,7 +137,7 @@ func TestSaveApplicationProfileDifferencesAndMerge(t *testing.T) {
 	current := base
 	current.Presentation.Speech.Rate = base.Presentation.Speech.Rate + 10
 	current.Keyboard.Devices = []string{"/dev/input/event9"} // Not an application setting.
-	if err := SaveApplicationProfile(path, base, current, false); err != nil {
+	if err := SaveApplicationProfile(path, base, current, false, nil); err != nil {
 		t.Fatal(err)
 	}
 	data, _ := os.ReadFile(path)
@@ -148,7 +148,7 @@ func TestSaveApplicationProfileDifferencesAndMerge(t *testing.T) {
 	// and adds the newly changed echo.
 	current = base
 	current.Keyboard.WordEcho = !base.Keyboard.WordEcho
-	if err := SaveApplicationProfile(path, base, current, true); err != nil {
+	if err := SaveApplicationProfile(path, base, current, true, nil); err != nil {
 		t.Fatal(err)
 	}
 	doc, err := OpenApplicationDocument(path, base)
@@ -211,12 +211,12 @@ func TestSaveApplicationProfileMergesSpeechSelectionTogether(t *testing.T) {
 	current := base
 	current.Presentation.Speech.Module = "old-module"
 	current.Presentation.Speech.Voice = "Old voice"
-	if err := SaveApplicationProfile(path, base, current, false); err != nil {
+	if err := SaveApplicationProfile(path, base, current, false, nil); err != nil {
 		t.Fatal(err)
 	}
 	current = base
 	current.Presentation.Speech.Module = "new-module"
-	if err := SaveApplicationProfile(path, base, current, true); err != nil {
+	if err := SaveApplicationProfile(path, base, current, true, nil); err != nil {
 		t.Fatal(err)
 	}
 	doc, err := OpenApplicationDocument(path, base)
@@ -234,7 +234,7 @@ func TestCreateApplicationProfileNeverOverwritesExisting(t *testing.T) {
 	if err := os.WriteFile(path, original, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if err := SaveApplicationProfile(path, Defaults(), Defaults(), false); !os.IsExist(err) {
+	if err := SaveApplicationProfile(path, Defaults(), Defaults(), false, nil); !os.IsExist(err) {
 		t.Fatal("creation did not report an existing profile", err)
 	}
 	data, err := os.ReadFile(path)

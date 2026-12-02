@@ -250,8 +250,8 @@ search. Unmatched characters announce No matches and leave the last
 matching search intact.
 
 Start the application normally, then select its override. This menu does
-not launch programs. Choose Default to restore the settings and reading
-regions that were in effect before the override. Overrides are never
+not launch programs. Choose Default to restore ordinary settings and clear
+the current terminal's reading window and live regions. Overrides are never
 selected automatically or remembered across restarts.
 
 To launch a program with its override, select its name in this list,
@@ -318,14 +318,29 @@ and press Enter or activate Create. Names are saved in lower case and
 may contain letters, numbers, dot, plus, underscore, and hyphen. The
 menu returns with the new profile selected.
 
-A new profile saves only the application settings that differ from your
-saved ordinary settings. If nothing differs, it is created empty and
-inherits everything until you update it.
+A new profile saves the current terminal's reading window and numbered
+live regions when you confirm its name. It also saves application settings
+that differ from your saved ordinary settings. If there are no regions or
+customized settings, it is created empty and inherits ordinary settings
+until you update it.
 
 Update profile adds the current differences to the selected profile.
 Settings already in the profile are kept unless you have changed them
 again. Saving while the profile is active, with Fenrir+F or
 Fenrir+Control+S, also updates it.
+
+Saving or updating the active profile records its current reading window
+and live regions, including cleared slots. Clearing regions and then saving
+removes them from that profile. When updating a profile that is not active,
+current regions replace its saved regions if any are set; otherwise its
+saved regions are kept. Ordinary settings saves do not save regions.
+
+Saved regions load when you select the profile, including after restarting
+Fenrir or importing profiles. They keep their fixed row and column
+coordinates; regions outside a smaller screen are clipped, and a single-mark
+region still extends to the end of its line as the width changes. If a
+status bar moves to another row after resizing, redefine its region and
+save the profile again.
 
 Delete profile asks for confirmation; No has focus first. Deleting the
 active profile restores Default first. Built-in applications cannot be
@@ -398,8 +413,9 @@ region reads:
   Fenrir+3   Connection, tempo, and interval position
 
 Fenrir+Shift+B lists these application assignments. Existing user
-regions are preserved and restored when the override ends. Review, Read
-Screen, and copying continue to expose the actual terminal text,
+regions are preserved and restored when the override ends automatically.
+Selecting Default explicitly clears them. Review, Read Screen, and copying
+continue to expose the actual terminal text,
 including its literal X marks. Chat history is baselined on activation,
 resize, buffer changes, and history paging to avoid announcing old
 messages as new. Messages that appear and disappear between screen
@@ -433,7 +449,8 @@ These explicit reads include their region names. Names are supported by
 the shared application-region API, so other overrides can use them as
 needed. Fenrir+Shift+B lists the assignments. Slots 7 through 10 remain
 available for manual regions. Existing user regions are preserved while
-the override is active and restored when it ends, as with Ninjam.
+the override is active and restored when it ends automatically, as with
+Ninjam. Selecting Default explicitly clears them.
 
 Directions give cell offsets, for example “bat, north 2, east 3.”
 Descriptions use only displayed symbols; they do not reveal hidden
@@ -583,10 +600,15 @@ copies the selected emoji to Fenrir’s clipboard. Escape closes the menu.
 
 Reading windows and live regions
 
-Reading regions belong to the current terminal and last for the reader
-session. A reading window restricts automatic reading to a rectangle.
+Reading regions belong to the current terminal. They last for the reader
+session unless you save them in an application profile. A reading window
+restricts automatic reading to a rectangle.
 Live regions exclude changing areas from automatic speech while allowing
-explicit reading and progress monitoring.
+explicit reading and progress monitoring. Arrow-key navigation and
+confirmed Backspace/Delete feedback remain available inside live regions.
+Typed-character and word echo remain filtered there. Selecting Default
+clears the current terminal's regions without deleting the profile's saved
+definitions.
 
 Outside table mode, place two marks with Fenrir+X to define opposite
 corners. Press Fenrir+Keypad Slash on desktop or Fenrir+Control+8 on

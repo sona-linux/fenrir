@@ -223,6 +223,9 @@ func (a *application) saveMenuSettings(doc *config.Document, draft config.Settin
 	speechApplied := a.settings.speechAvailable && (sameDevice || profileSelected) && !sameSpeechSelection(draftSpeech, liveSpeech)
 	// The menu preview may already be speaking with this selection.
 	previewed := a.preview.active && sameSpeechSelection(a.preview.selection, draftSpeech)
+	if selected := a.overrideCurrent; selected != nil {
+		doc.ReadingRegions = a.engine.CaptureReadingRegions(selected.terminal)
+	}
 	if !a.saver.start(a.ctx, draft, func() error {
 		var prepared speech.Transport
 		if speechApplied && !previewed {

@@ -52,11 +52,13 @@ func (a *application) settingsPath() string {
 func (a *application) startSettingsSave(path string, settings config.Settings) bool {
 	if selected := a.overrideCurrent; selected != nil {
 		base := selected.base
+		regions := a.engine.CaptureReadingRegions(selected.terminal)
 		return a.saver.start(a.ctx, settings, func() error {
 			doc, err := config.OpenApplicationDocument(path, base)
 			if err != nil {
 				return err
 			}
+			doc.ReadingRegions = regions
 			return doc.Save(settings)
 		})
 	}
@@ -210,6 +212,8 @@ func (a *application) selectOverrideResult(id string, done func(string)) {
 			delete(a.overrides, terminal)
 		}
 		if id == "default" {
+			a.engine.ClearSessionRegions(terminal)
+			a.readingRegionsChanged()
 			a.voice.Say(i18n.T("Default settings restored"))
 			done("")
 			return
@@ -304,7 +308,8 @@ func (a *application) observeOverride(next screen.Snapshot) (applicationoverride
 				a.settings.remoteRevision = 0
 				*a.quick = *newQuickSettings(settings.Presentation.Speech.Driver)
 				a.configureReader()
-				a.engine.ClearSessionRegions(next.Terminal)
+				// Coordinates were validated when the profile was loaded.
+				_ = a.engine.RestoreReadingRegions(next.Terminal, selected.profile.ReadingRegions)
 				selected.initialized, selected.recognized = true, true
 				a.overrideCurrent = selected
 			}

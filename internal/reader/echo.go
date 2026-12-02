@@ -139,21 +139,33 @@ func allSpaces(cells []rune) bool {
 	return true
 }
 
-// Deletion echo uses only text verified against the previous screen. Like
-// typing echo, it remains available with autoread/cursor/character echo off,
-// but never exposes text excluded by a live region.
-func (r *Reader) deletionEcho(deleted []rune, next screen.Snapshot) []presentation.Message {
-	var allowed []rune
-	for index, char := range deleted {
-		if r.regionState().allows(next.X+index, next.Y, next.Cols, false, true) {
-			allowed = append(allowed, char)
-		}
+// Deletion echo uses only text verified against the previous screen after a
+// deletion key. Passive-reading filters must not silence direct editing.
+func deletionEcho(deleted []rune) []presentation.Message {
+	if len(deleted) == 1 {
+		return []presentation.Message{presentation.CharacterMessage(deleted[0])}
 	}
-	if len(allowed) == 1 {
-		return []presentation.Message{presentation.CharacterMessage(allowed[0])}
+	if len(deleted) > 1 {
+		return []presentation.Message{{Text: string(deleted)}}
 	}
-	if len(allowed) > 1 {
-		return []presentation.Message{{Text: string(allowed)}}
+	return nil
+}
+
+// directCursorFeedback reads unchanged text reached by recent application
+// input, even if a live region masks it from passive reading. Other rows may
+// redraw a ruler at the same time. The reading window still applies.
+func (r *Reader) directCursorFeedback(previous, next screen.Snapshot) []presentation.Message {
+	if r.applicationInputAt.IsZero() || time.Since(r.applicationInputAt) >= 300*time.Millisecond ||
+		!r.regionState().allows(next.X, next.Y, next.Cols, true, false) ||
+		!slices.Equal(previous.Line(next.Y), next.Line(next.Y)) {
+		return nil
+	}
+	next = r.regionState().filteredSnapshot(next, true, false)
+	if previous.Y != next.Y {
+		return []presentation.Message{presentation.LineMessage(next, next.Y)}
+	}
+	if previous.X != next.X {
+		return []presentation.Message{presentation.CharacterMessage(next.Line(next.Y)[next.X])}
 	}
 	return nil
 }

@@ -125,7 +125,7 @@ func TestApplicationsMenuUpdateMergesAndProtectsBuiltins(t *testing.T) {
 	path := filepath.Join(filepath.Dir(a.options.ConfigPath), "applications", "irssi.toml")
 	current := a.settings.resetBase
 	current.Presentation.Speech.Rate = mainRate + 5
-	if err := config.SaveApplicationProfile(path, a.settings.resetBase, current, false); err != nil {
+	if err := config.SaveApplicationProfile(path, a.settings.resetBase, current, false, nil); err != nil {
 		t.Fatal(err)
 	}
 	a.openApplications()
@@ -164,7 +164,7 @@ func TestRemoteAndAliasSelectCustomProfile(t *testing.T) {
 		t.Fatal("missing profile accepted", got)
 	}
 	path := filepath.Join(filepath.Dir(a.options.ConfigPath), "applications", "mutt.toml")
-	if err := config.SaveApplicationProfile(path, a.settings.resetBase, a.settings.resetBase, false); err != nil {
+	if err := config.SaveApplicationProfile(path, a.settings.resetBase, a.settings.resetBase, false, nil); err != nil {
 		t.Fatal(err)
 	}
 	if got := runtimeRequest(a, "COMMAND APPLICATION unknown"); !strings.Contains(got, "mutt") {
@@ -185,7 +185,7 @@ func TestUpdateActiveProfileCanRestoreOrdinaryValue(t *testing.T) {
 	current := base
 	current.Presentation.Speech.Rate += 10
 	path := a.applicationProfilePath("mutt")
-	if err := config.SaveApplicationProfile(path, base, current, false); err != nil {
+	if err := config.SaveApplicationProfile(path, base, current, false, nil); err != nil {
 		t.Fatal(err)
 	}
 	a.selectOverride("mutt")

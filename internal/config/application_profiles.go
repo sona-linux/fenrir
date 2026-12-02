@@ -15,6 +15,7 @@ import (
 	"strings"
 	"syscall"
 
+	"git.stormux.org/storm/fenrir/internal/screen"
 	"github.com/pelletier/go-toml/v2"
 )
 
@@ -82,7 +83,9 @@ func ListCustomApplications(dir string) ([]string, error) {
 // differs from base. With merge, settings already in the profile are kept
 // unless current also differs from base for that setting. Without merge, it
 // creates a new profile and refuses to overwrite any existing file.
-func SaveApplicationProfile(path string, base, current Settings, merge bool) error {
+// Regions replace the saved coordinates when provided. A merged update without
+// regions preserves the selected profile's existing coordinates.
+func SaveApplicationProfile(path string, base, current Settings, merge bool, regions *screen.ReadingRegions) error {
 	doc := &Document{Settings: base, path: path, applicationBase: &base, applicationFields: make(map[string]bool)}
 	if merge {
 		var err error
@@ -102,6 +105,9 @@ func SaveApplicationProfile(path string, base, current Settings, merge bool) err
 				currentValue.Set(settingValue(reflect.ValueOf(doc.Settings), field))
 			}
 		}
+	}
+	if !merge || regions != nil {
+		doc.ReadingRegions = regions
 	}
 	if err := current.Validate(); err != nil {
 		return err

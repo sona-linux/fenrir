@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"strings"
 
+	"git.stormux.org/storm/fenrir/internal/screen"
 	"github.com/pelletier/go-toml/v2"
 )
 
@@ -55,6 +56,23 @@ func parseApplicationDocument(path string, data []byte, base Settings) (*Documen
 	if err := toml.Unmarshal(data, &fields); err != nil {
 		return nil, err
 	}
+	if regions, exists := fields["reading_regions"]; exists {
+		encoded, err := toml.Marshal(map[string]any{"reading_regions": regions})
+		if err != nil {
+			return nil, err
+		}
+		var metadata struct {
+			ReadingRegions screen.ReadingRegions `toml:"reading_regions"`
+		}
+		if err := toml.NewDecoder(bytes.NewReader(encoded)).DisallowUnknownFields().Decode(&metadata); err != nil {
+			return nil, err
+		}
+		if err := metadata.ReadingRegions.Validate(); err != nil {
+			return nil, err
+		}
+		doc.ReadingRegions = &metadata.ReadingRegions
+		delete(fields, "reading_regions")
+	}
 	var collect func(map[string]any, string) error
 	collect = func(fields map[string]any, prefix string) error {
 		for name, value := range fields {
@@ -75,7 +93,11 @@ func parseApplicationDocument(path string, data []byte, base Settings) (*Documen
 	if err := collect(fields, ""); err != nil {
 		return nil, err
 	}
-	if err := toml.NewDecoder(bytes.NewReader(data)).DisallowUnknownFields().Decode(&doc.Settings); err != nil {
+	settingsData, err := toml.Marshal(fields)
+	if err != nil {
+		return nil, err
+	}
+	if err := toml.NewDecoder(bytes.NewReader(settingsData)).DisallowUnknownFields().Decode(&doc.Settings); err != nil {
 		return nil, err
 	}
 	if err := doc.Settings.Validate(); err != nil {
@@ -103,6 +125,12 @@ func (d *Document) saveApplication(settings Settings) error {
 
 func (d *Document) applicationData(settings Settings) ([]byte, error) {
 	fields := make(map[string]any)
+	if err := d.ReadingRegions.Validate(); err != nil {
+		return nil, err
+	}
+	if d.ReadingRegions != nil {
+		fields["reading_regions"] = d.ReadingRegions
+	}
 	selectionChanged := false
 	for _, path := range []string{"presentation.speech.module", "presentation.speech.language", "presentation.speech.voice"} {
 		selectionChanged = selectionChanged || d.applicationFields[path] || !reflect.DeepEqual(settingValue(reflect.ValueOf(settings), path).Interface(), settingValue(reflect.ValueOf(*d.applicationBase), path).Interface())

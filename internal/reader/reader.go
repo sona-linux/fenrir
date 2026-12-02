@@ -19,6 +19,7 @@
 package reader
 
 import (
+	"slices"
 	"strconv"
 	"time"
 
@@ -172,6 +173,7 @@ func (r *Reader) UpdateApplication(next screen.Snapshot, frame applicationoverri
 			typingNext = inputSnapshot(typingNext, *frame.Input)
 		}
 	}
+	cursorInput := r.inputCount == 0
 	if echo, matched := r.typingEcho(typingPrevious, typingNext); matched {
 		r.progress.Reset()
 		if !frame.OwnsPresentation && r.progressEnabled && regions.hasLive() {
@@ -197,18 +199,24 @@ func (r *Reader) UpdateApplication(next screen.Snapshot, frame applicationoverri
 		}
 		r.progress.Update(regions.progressSnapshot(previous), regions.progressSnapshot(next), deletionRow)
 	}
+	if len(deleted) > 0 {
+		path = "deletion-echo"
+		if !r.automatic || frame.OwnsPresentation {
+			return deletionEcho(deleted)
+		}
+		// Read other output once, without diffing the edited row as passive
+		// output or losing deletion feedback to a simultaneous status redraw.
+		before := regions.filteredSnapshot(previous, true, true)
+		after := r.AutomaticSnapshot()
+		before.Cells = slices.Clone(before.Cells)
+		copy(before.Line(next.Y), after.Line(next.Y))
+		return append(changes(before, after, false), deletionEcho(deleted)...)
+	}
 	if !r.automatic {
 		path = "automatic-disabled"
-		if len(deleted) > 0 {
-			path = "deletion-echo"
-			return r.deletionEcho(deleted, next)
-		}
 		return nil
 	}
 	if frame.OwnsPresentation {
-		if len(deleted) > 0 {
-			return r.deletionEcho(deleted, next)
-		}
 		if frame.InputCursor && frame.Input != nil && r.cursorEcho && !r.review.Active() &&
 			!r.applicationInputAt.IsZero() && time.Since(r.applicationInputAt) < 300*time.Millisecond &&
 			frame.Input.Contains(previous.X, previous.Y, next.Cols) && frame.Input.Contains(next.X, next.Y, next.Cols) &&
@@ -223,6 +231,12 @@ func (r *Reader) UpdateApplication(next screen.Snapshot, frame applicationoverri
 		if output := highlights(readingPrevious, readingNext); len(output) > 0 {
 			path = "highlight"
 			return output
+		}
+	}
+	if cursorInput && r.trackingMode == "cursor" && r.cursorEcho && !r.review.Active() {
+		if feedback := r.directCursorFeedback(previous, next); len(feedback) > 0 {
+			path = "cursor-feedback"
+			return append(changes(readingPrevious, readingNext, false), feedback...)
 		}
 	}
 	return changes(readingPrevious, readingNext, r.trackingMode == "cursor" && r.cursorEcho && !r.review.Active() && regions.allows(next.X, next.Y, next.Cols, true, true))

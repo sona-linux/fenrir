@@ -28,6 +28,7 @@ import (
 	"strings"
 	"syscall"
 
+	"git.stormux.org/storm/fenrir/internal/screen"
 	"github.com/pelletier/go-toml/v2"
 	"github.com/pelletier/go-toml/v2/unstable"
 )
@@ -36,6 +37,7 @@ import (
 // is metadata, not a UI tab. Omitted tables follow in schema order.
 type Document struct {
 	Settings          Settings
+	ReadingRegions    *screen.ReadingRegions // Application-profile metadata, outside the settings UI.
 	Order             []string
 	path              string
 	original          []byte

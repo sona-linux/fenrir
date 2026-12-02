@@ -349,8 +349,8 @@ matching search intact.
 .PP
 Start the application normally, then select its override.
 This menu does not launch programs.
-Choose \f[B]Default\f[R] to restore the settings and reading regions
-that were in effect before the override.
+Choose \f[B]Default\f[R] to restore ordinary settings and clear the
+current terminal's reading window and live regions.
 Overrides are never selected automatically or remembered across
 restarts.
 .PP
@@ -437,10 +437,12 @@ Names are saved in lower case and may contain letters, numbers, dot,
 plus, underscore, and hyphen.
 The menu returns with the new profile selected.
 .PP
-A new profile saves only the application settings that differ from your
-saved ordinary settings.
-If nothing differs, it is created empty and inherits everything until
-you update it.
+A new profile saves the current terminal's reading window and numbered
+live regions when you confirm its name.
+It also saves application settings that differ from your saved ordinary
+settings.
+If there are no regions or customized settings, it is created empty and
+inherits ordinary settings until you update it.
 .PP
 \f[B]Update profile\f[R] adds the current differences to the selected
 profile.
@@ -448,6 +450,21 @@ Settings already in the profile are kept unless you have changed them
 again.
 Saving while the profile is active, with \f[B]Fenrir+F\f[R] or
 \f[B]Fenrir+Control+S\f[R], also updates it.
+.PP
+Saving or updating the active profile records its current reading window
+and live regions, including cleared slots.
+Clearing regions and then saving removes them from that profile.
+When updating a profile that is not active, current regions replace its
+saved regions if any are set; otherwise its saved regions are kept.
+Ordinary settings saves do not save regions.
+.PP
+Saved regions load when you select the profile, including after restarting
+Fenrir or importing profiles.
+They keep their fixed row and column coordinates; regions outside a smaller
+screen are clipped, and a single-mark region still extends to the end of
+its line as the width changes.
+If a status bar moves to another row after resizing, redefine its region
+and save the profile again.
 .PP
 \f[B]Delete profile\f[R] asks for confirmation; \f[B]No\f[R] has focus
 first.
@@ -542,7 +559,9 @@ activation
 .RE
 .PP
 Fenrir+Shift+B lists these application assignments.
-Existing user regions are preserved and restored when the override ends.
+Existing user regions are preserved and restored when the override ends
+automatically.
+Selecting Default explicitly clears them.
 Review, Read Screen, and copying continue to expose the actual terminal
 text, including its literal \f[CR]X\f[R] marks.
 Chat history is baselined on activation, resize, buffer changes, and
@@ -609,7 +628,8 @@ overrides can use them as needed.
 \f[B]Fenrir+Shift+B\f[R] lists the assignments.
 Slots 7 through 10 remain available for manual regions.
 Existing user regions are preserved while the override is active and
-restored when it ends, as with Ninjam.
+restored when it ends automatically, as with Ninjam.
+Selecting Default explicitly clears them.
 .PP
 Directions give cell offsets, for example \(lqbat, north 2, east 3.\(rq
 Descriptions use only displayed symbols; they do not reveal hidden
@@ -824,11 +844,17 @@ clears the filter.
 Enter copies the selected emoji to Fenrir\(cqs clipboard.
 Escape closes the menu.
 .SS Reading windows and live regions
-Reading regions belong to the current terminal and last for the reader
-session.
+Reading regions belong to the current terminal.
+They last for the reader session unless you save them in an application
+profile.
 A reading window restricts automatic reading to a rectangle.
 Live regions exclude changing areas from automatic speech while allowing
 explicit reading and progress monitoring.
+Arrow-key navigation and confirmed Backspace/Delete feedback remain
+available inside live regions.
+Typed-character and word echo remain filtered there.
+Selecting Default clears the current terminal's regions without deleting
+the profile's saved definitions.
 .PP
 Outside table mode, place two marks with \f[B]Fenrir+X\f[R] to define
 opposite corners.

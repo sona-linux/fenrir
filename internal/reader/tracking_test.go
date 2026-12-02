@@ -44,6 +44,13 @@ func TestCursorNavigationWithStatusChanges(t *testing.T) {
 	if r.review.Active() {
 		t.Fatal("message navigation retained detached review")
 	}
+	horizontal := fixture("Message one", "Message two", "3/2 messages")
+	horizontal.Y, horizontal.X = 1, 1
+	r.NoteInput(true, false, false)
+	want = []presentation.Message{presentation.CharacterMessage('3'), presentation.CharacterMessage('e')}
+	if got := r.Update(horizontal); !reflect.DeepEqual(got, want) {
+		t.Fatal("status line hid horizontal navigation", got)
+	}
 	// Cursor feedback disabled still leaves incoming text available.
 	r.Configure(true, false)
 	if got := r.Update(before); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('1')}) {

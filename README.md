@@ -268,9 +268,11 @@ ordinary settings save directory. For example, Ninjam uses
 `applications/ninjam.toml`. Only customized values are stored; other values
 inherit ordinary settings. Returning to a shell prompt or selecting Default
 restores your ordinary settings, including previous unsaved adjustments.
-**New profile** in the Applications menu saves current settings under a
-program name, and `sudo fenrir -i USER` copies a user's profiles to console
-Fenrir.
+**New profile** in the Applications menu saves current settings, the reading
+window, and live regions under a program name. Saving an active profile also
+saves changes to its regions, including clearing them. Selecting Default clears
+the current terminal's regions. `sudo fenrir -i USER` copies a user's profiles,
+including their regions, to console Fenrir.
 See [application overrides](docs/user.md#application-overrides) for details and
 Ninjam's temporary region shortcuts. In the laptop layout, reading the current
 attributes now uses **Fenrir+Shift+A**.

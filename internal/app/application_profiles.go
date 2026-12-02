@@ -217,6 +217,7 @@ func (a *application) writeProfile(id string, merge bool, done func()) {
 	}
 	path := a.applicationProfilePath(id)
 	base, current := a.profileSettings()
+	regions := a.engine.CaptureReadingRegions(a.lastTerminal)
 	active := a.overrideCurrent
 	if active != nil && active.id != id {
 		active = nil
@@ -230,9 +231,10 @@ func (a *application) writeProfile(id string, merge bool, done func()) {
 			if err != nil {
 				return err
 			}
+			doc.ReadingRegions = regions
 			return doc.Save(current)
 		}
-		return config.SaveApplicationProfile(path, base, current, merge)
+		return config.SaveApplicationProfile(path, base, current, merge, regions)
 	}, func(err error, menuOpen bool) {
 		if err != nil {
 			a.voice.Say(i18n.Format("Could not save application profile: {0}", err.Error()))
