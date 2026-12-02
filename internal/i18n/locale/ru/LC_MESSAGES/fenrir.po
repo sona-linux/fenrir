@@ -153,15 +153,31 @@ msgstr "Апостроф"
 msgid "Apple"
 msgstr "Яблоко"
 
-#: internal/app/application_overrides.go:366
+#: internal/app/application_profiles.go:118
 msgid "Application"
 msgstr "Приложение"
 
-#: internal/app/application_overrides.go:398
+#: internal/app/application_profiles.go:150
 msgid "Application alias copied to clipboard"
 msgstr "Псевдоним приложения скопирован в буфер обмена"
 
-#: internal/app/application_overrides.go:365
+#: internal/app/application_profiles.go:191
+msgid "Application profile {0} already exists; use Update profile"
+msgstr "Профиль приложения {0} уже существует; используйте Обновить профиль"
+
+#: internal/app/application_profiles.go:195
+msgid "Application profile {0} created"
+msgstr "Профиль приложения {0} создан"
+
+#: internal/app/application_profiles.go:316
+msgid "Application profile {0} deleted"
+msgstr "Профиль приложения {0} удалён"
+
+#: internal/app/application_profiles.go:207
+msgid "Application profile {0} updated"
+msgstr "Профиль приложения {0} обновлён"
+
+#: internal/app/application_profiles.go:117
 msgid "Applications"
 msgstr "Приложения"
 
@@ -406,6 +422,10 @@ msgstr "Просмотр уведомлений со временем получ
 msgid "Bug"
 msgstr "Гусеница"
 
+#: internal/app/application_profiles.go:264
+msgid "Built-in applications cannot be deleted"
+msgstr "Встроенные приложения нельзя удалить"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Bunny"
 msgstr "Кролик"
@@ -446,7 +466,8 @@ msgstr "Фотоаппарат со вспышкой"
 msgid "Canada"
 msgstr "Канада"
 
-#: internal/app/application_overrides.go:368
+#: internal/app/application_profiles.go:123
+#: internal/app/application_profiles.go:171
 #: internal/preferences/settings.go:105 internal/preferences/settings.go:98
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
@@ -608,7 +629,7 @@ msgstr "Чокающиеся бокалы"
 msgid "Clipboard"
 msgstr "Буфер обмена"
 
-#: internal/app/application.go:169 internal/app/application.go:172
+#: internal/app/application.go:170 internal/app/application.go:173
 #: internal/app/clipboard.go:226 internal/app/clipboard.go:382
 msgid "Clipboard import failed"
 msgstr "Не удалось импортировать буфер обмена"
@@ -645,7 +666,7 @@ msgstr "Коктейль"
 msgid "Coconut"
 msgstr "Кокос"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:32
 msgid "Codex"
 msgstr "Codex"
 
@@ -714,6 +735,10 @@ msgstr "Компьютерная мышь"
 msgid "Confetti ball"
 msgstr "Шар с конфетти"
 
+#: internal/app/application_profiles.go:271
+msgid "Confirm"
+msgstr "Подтверждение"
+
 #: internal/applicationoverrides/ninjam/ninjam.go:159
 msgid "Connection, tempo and interval"
 msgstr "Соединение, темп и интервал"
@@ -738,7 +763,7 @@ msgstr "Круто"
 msgid "Copied"
 msgstr "Скопировано"
 
-#: internal/app/application_overrides.go:367
+#: internal/app/application_profiles.go:122
 msgid "Copy alias to clipboard"
 msgstr "Копировать псевдоним в буфер обмена"
 
@@ -758,17 +783,23 @@ msgstr "Кукуруза"
 msgid "Could not check spelling: {0}"
 msgstr "Не удалось проверить правописание: {0}"
 
+#: internal/app/application_profiles.go:313
+msgid "Could not delete application profile: {0}"
+msgstr "Не удалось удалить профиль приложения: {0}"
+
 #: internal/app/fenrir_menu.go:185 internal/app/voice_profiles.go:68
 msgid "Could not edit voice profiles: {0}"
 msgstr "Не удалось изменить голосовые профили: {0}"
 
-#: internal/app/application_overrides.go:319
-#: internal/app/application_overrides.go:86
+#: internal/app/application_overrides.go:318
+#: internal/app/application_overrides.go:83
 msgid "Could not load application settings: {0}"
 msgstr "Не удалось загрузить настройки приложения: {0}"
 
-#: internal/app/application_overrides.go:371
-#: internal/app/application_overrides.go:375
+#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:127
+#: internal/app/application_profiles.go:174
+#: internal/app/application_profiles.go:276
 msgid "Could not open Applications: {0}"
 msgstr "Не удалось открыть меню приложений: {0}"
 
@@ -790,10 +821,14 @@ msgstr "Не удалось открыть уведомления: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Не удалось открыть меню проверки правописания: {0}"
 
-#: internal/app/application_overrides.go:172
-#: internal/app/application_overrides.go:337
+#: internal/app/application_overrides.go:169
+#: internal/app/application_overrides.go:336
 msgid "Could not restore application settings: {0}"
 msgstr "Не удалось восстановить настройки приложения: {0}"
+
+#: internal/app/application_profiles.go:238
+msgid "Could not save application profile: {0}"
+msgstr "Не удалось сохранить профиль приложения: {0}"
 
 #: internal/app/spellcheck_menu.go:156
 msgid "Could not save exceptions: {0}"
@@ -823,6 +858,10 @@ msgstr "Голова коровы"
 #: screenreader-common/emoji/catalog.go
 msgid "Cowboy hat face"
 msgstr "Лицо в ковбойской шляпе"
+
+#: internal/app/application_profiles.go:170
+msgid "Create"
+msgstr "Создать"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Cricket"
@@ -900,17 +939,21 @@ msgstr "Формат даты"
 msgid "Deer"
 msgstr "Олень"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:86
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Default"
 msgstr "По умолчанию"
 
-#: internal/app/application_overrides.go:394
+#: internal/app/application_profiles.go:146
 msgid "Default has no application alias"
 msgstr "Для настроек по умолчанию нет псевдонима приложения"
 
-#: internal/app/application_overrides.go:216
-#: internal/app/application_overrides.go:280
+#: internal/app/application_profiles.go:203
+msgid "Default has no application profile"
+msgstr "У варианта По умолчанию нет профиля приложения"
+
+#: internal/app/application_overrides.go:213
+#: internal/app/application_overrides.go:279
 msgid "Default settings restored"
 msgstr "Настройки по умолчанию восстановлены"
 
@@ -922,9 +965,17 @@ msgstr "Задать клавиши прерывания речи"
 msgid "Defined interruption keys"
 msgstr "Заданные клавиши прерывания речи"
 
+#: internal/app/application_profiles.go:271
+msgid "Delete application profile {0}?"
+msgstr "Удалить профиль приложения {0}?"
+
 #: internal/applicationoverrides/ninjam/ninjam.go:279
 msgid "Delete channel"
 msgstr "Удалить канал"
+
+#: internal/app/application_profiles.go:121
+msgid "Delete profile"
+msgstr "Удалить профиль"
 
 #: screenreader-common/internalui
 msgid "Deleted {0}"
@@ -1557,6 +1608,10 @@ msgstr "Внутренний интерфейс"
 msgid "Interval position {0} of {1}"
 msgstr "Позиция интервала {0} из {1}"
 
+#: internal/app/application_profiles.go:187
+msgid "Invalid profile name: {0}"
+msgstr "Недопустимое имя профиля: {0}"
+
 #: screenreader-common/internalui
 msgid "Invalid text"
 msgstr "Недопустимый текст"
@@ -1993,7 +2048,7 @@ msgstr "Очкарик"
 msgid "Netherlands"
 msgstr "Нидерланды"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:26
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
@@ -2001,11 +2056,19 @@ msgstr "NetworkManager"
 msgid "New Moon"
 msgstr "Новолуние"
 
+#: internal/app/application_profiles.go:168
+msgid "New application profile"
+msgstr "Новый профиль приложения"
+
 #: internal/applicationoverrides/ninjam/ninjam.go:282
 msgid "New channel"
 msgstr "Новый канал"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:119
+msgid "New profile"
+msgstr "Новый профиль"
+
+#: internal/app/application_profiles.go:28
 msgid "Ninjam"
 msgstr "Ninjam"
 
@@ -2020,6 +2083,10 @@ msgid ""
 msgstr ""
 "Области Ninjam: 1 последнее сообщение чата; 2 выбранный канал или элемент "
 "управления; 3 соединение, темп и интервал"
+
+#: internal/app/application_profiles.go:272
+msgid "No"
+msgstr "Нет"
 
 #: internal/applicationoverrides/codex/codex.go:139
 msgid "No Codex message received"
@@ -2436,6 +2503,14 @@ msgstr "Print Screen"
 msgid "Printer"
 msgstr "Принтер"
 
+#: internal/app/application_profiles.go:168
+msgid "Profile"
+msgstr "Профиль"
+
+#: internal/app/application_profiles.go:169
+msgid "Profile name"
+msgstr "Имя профиля"
+
 #: internal/app/commands.go:173
 msgid "Progress monitoring disabled"
 msgstr "Отслеживание хода выполнения отключено"
@@ -2692,7 +2767,7 @@ msgstr "Рокерский жест"
 msgid "Rocket"
 msgstr "Ракета"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:30
 msgid "Rogue"
 msgstr "Rogue"
 
@@ -2880,8 +2955,12 @@ msgstr "Задать динамическую область по одной и�
 msgid "Set window begin and end marks"
 msgstr "Установка начала и конца окна"
 
-#: internal/app/application_overrides.go:183
-#: internal/app/application_overrides.go:356 internal/app/commands.go:124
+#: internal/app/application_overrides.go:180
+#: internal/app/application_overrides.go:355
+#: internal/app/application_profiles.go:165
+#: internal/app/application_profiles.go:215
+#: internal/app/application_profiles.go:268
+#: internal/app/application_profiles.go:293 internal/app/commands.go:124
 msgid "Settings are busy"
 msgstr "Настройки заняты"
 
@@ -3422,6 +3501,10 @@ msgstr "Не видно"
 msgid "Up Arrow"
 msgstr "Стрелка вверх"
 
+#: internal/app/application_profiles.go:120
+msgid "Update profile"
+msgstr "Обновить профиль"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Upside Down Face"
 msgstr "Вверх тормашками"
@@ -3623,6 +3706,10 @@ msgstr "Зевающее лицо"
 #: screenreader-common/emoji/catalog.go
 msgid "Yellow heart"
 msgstr "Жёлтое сердце"
+
+#: internal/app/application_profiles.go:273
+msgid "Yes"
+msgstr "Да"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Zany Face"
@@ -4558,7 +4645,7 @@ msgstr "подмигивание"
 msgid "{0} added to dictionary"
 msgstr "{0} добавлено в словарь"
 
-#: internal/app/application_overrides.go:242
+#: internal/app/application_overrides.go:241
 msgid "{0} application override selected"
 msgstr "Выбраны настройки приложения {0}"
 

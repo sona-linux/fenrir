@@ -145,15 +145,31 @@ msgstr ""
 msgid "Apple"
 msgstr ""
 
-#: internal/app/application_overrides.go:366
+#: internal/app/application_profiles.go:118
 msgid "Application"
 msgstr ""
 
-#: internal/app/application_overrides.go:398
+#: internal/app/application_profiles.go:150
 msgid "Application alias copied to clipboard"
 msgstr ""
 
-#: internal/app/application_overrides.go:365
+#: internal/app/application_profiles.go:191
+msgid "Application profile {0} already exists; use Update profile"
+msgstr ""
+
+#: internal/app/application_profiles.go:195
+msgid "Application profile {0} created"
+msgstr ""
+
+#: internal/app/application_profiles.go:316
+msgid "Application profile {0} deleted"
+msgstr ""
+
+#: internal/app/application_profiles.go:207
+msgid "Application profile {0} updated"
+msgstr ""
+
+#: internal/app/application_profiles.go:117
 msgid "Applications"
 msgstr ""
 
@@ -397,6 +413,10 @@ msgstr ""
 msgid "Bug"
 msgstr ""
 
+#: internal/app/application_profiles.go:264
+msgid "Built-in applications cannot be deleted"
+msgstr ""
+
 #: screenreader-common/emoji/catalog.go
 msgid "Bunny"
 msgstr ""
@@ -437,7 +457,7 @@ msgstr ""
 msgid "Canada"
 msgstr ""
 
-#: internal/app/application_overrides.go:368 internal/preferences/settings.go:105 internal/preferences/settings.go:98 screenreader-common/voiceprofiles/editor.go
+#: internal/app/application_profiles.go:123 internal/app/application_profiles.go:171 internal/preferences/settings.go:105 internal/preferences/settings.go:98 screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr ""
 
@@ -597,7 +617,7 @@ msgstr ""
 msgid "Clipboard"
 msgstr ""
 
-#: internal/app/application.go:169 internal/app/application.go:172 internal/app/clipboard.go:226 internal/app/clipboard.go:382
+#: internal/app/application.go:170 internal/app/application.go:173 internal/app/clipboard.go:226 internal/app/clipboard.go:382
 msgid "Clipboard import failed"
 msgstr ""
 
@@ -633,7 +653,7 @@ msgstr ""
 msgid "Coconut"
 msgstr ""
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:32
 msgid "Codex"
 msgstr ""
 
@@ -701,6 +721,10 @@ msgstr ""
 msgid "Confetti ball"
 msgstr ""
 
+#: internal/app/application_profiles.go:271
+msgid "Confirm"
+msgstr ""
+
 #: internal/applicationoverrides/ninjam/ninjam.go:159
 msgid "Connection, tempo and interval"
 msgstr ""
@@ -725,7 +749,7 @@ msgstr ""
 msgid "Copied"
 msgstr ""
 
-#: internal/app/application_overrides.go:367
+#: internal/app/application_profiles.go:122
 msgid "Copy alias to clipboard"
 msgstr ""
 
@@ -745,15 +769,19 @@ msgstr ""
 msgid "Could not check spelling: {0}"
 msgstr ""
 
+#: internal/app/application_profiles.go:313
+msgid "Could not delete application profile: {0}"
+msgstr ""
+
 #: internal/app/fenrir_menu.go:185 internal/app/voice_profiles.go:68
 msgid "Could not edit voice profiles: {0}"
 msgstr ""
 
-#: internal/app/application_overrides.go:319 internal/app/application_overrides.go:86
+#: internal/app/application_overrides.go:318 internal/app/application_overrides.go:83
 msgid "Could not load application settings: {0}"
 msgstr ""
 
-#: internal/app/application_overrides.go:371 internal/app/application_overrides.go:375
+#: internal/app/application_overrides.go:359 internal/app/application_profiles.go:127 internal/app/application_profiles.go:174 internal/app/application_profiles.go:276
 msgid "Could not open Applications: {0}"
 msgstr ""
 
@@ -773,8 +801,12 @@ msgstr ""
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr ""
 
-#: internal/app/application_overrides.go:172 internal/app/application_overrides.go:337
+#: internal/app/application_overrides.go:169 internal/app/application_overrides.go:336
 msgid "Could not restore application settings: {0}"
+msgstr ""
+
+#: internal/app/application_profiles.go:238
+msgid "Could not save application profile: {0}"
 msgstr ""
 
 #: internal/app/spellcheck_menu.go:156
@@ -803,6 +835,10 @@ msgstr ""
 
 #: screenreader-common/emoji/catalog.go
 msgid "Cowboy hat face"
+msgstr ""
+
+#: internal/app/application_profiles.go:170
+msgid "Create"
 msgstr ""
 
 #: screenreader-common/emoji/catalog.go
@@ -881,15 +917,19 @@ msgstr ""
 msgid "Deer"
 msgstr ""
 
-#: internal/app/application_overrides.go:359 screenreader-common/voiceprofiles/editor.go
+#: internal/app/application_profiles.go:86 screenreader-common/voiceprofiles/editor.go
 msgid "Default"
 msgstr ""
 
-#: internal/app/application_overrides.go:394
+#: internal/app/application_profiles.go:146
 msgid "Default has no application alias"
 msgstr ""
 
-#: internal/app/application_overrides.go:216 internal/app/application_overrides.go:280
+#: internal/app/application_profiles.go:203
+msgid "Default has no application profile"
+msgstr ""
+
+#: internal/app/application_overrides.go:213 internal/app/application_overrides.go:279
 msgid "Default settings restored"
 msgstr ""
 
@@ -901,8 +941,16 @@ msgstr ""
 msgid "Defined interruption keys"
 msgstr ""
 
+#: internal/app/application_profiles.go:271
+msgid "Delete application profile {0}?"
+msgstr ""
+
 #: internal/applicationoverrides/ninjam/ninjam.go:279
 msgid "Delete channel"
+msgstr ""
+
+#: internal/app/application_profiles.go:121
+msgid "Delete profile"
 msgstr ""
 
 #: screenreader-common/internalui
@@ -1525,6 +1573,10 @@ msgstr ""
 msgid "Interval position {0} of {1}"
 msgstr ""
 
+#: internal/app/application_profiles.go:187
+msgid "Invalid profile name: {0}"
+msgstr ""
+
 #: screenreader-common/internalui
 msgid "Invalid text"
 msgstr ""
@@ -1957,7 +2009,7 @@ msgstr ""
 msgid "Netherlands"
 msgstr ""
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:26
 msgid "NetworkManager"
 msgstr ""
 
@@ -1965,11 +2017,19 @@ msgstr ""
 msgid "New Moon"
 msgstr ""
 
+#: internal/app/application_profiles.go:168
+msgid "New application profile"
+msgstr ""
+
 #: internal/applicationoverrides/ninjam/ninjam.go:282
 msgid "New channel"
 msgstr ""
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:119
+msgid "New profile"
+msgstr ""
+
+#: internal/app/application_profiles.go:28
 msgid "Ninjam"
 msgstr ""
 
@@ -1979,6 +2039,10 @@ msgstr ""
 
 #: internal/applicationoverrides/ninjam/ninjam.go:65
 msgid "Ninjam regions: 1 latest chat message; 2 selected channel or control; 3 connection, tempo and interval"
+msgstr ""
+
+#: internal/app/application_profiles.go:272
+msgid "No"
 msgstr ""
 
 #: internal/applicationoverrides/codex/codex.go:139
@@ -2385,6 +2449,14 @@ msgstr ""
 msgid "Printer"
 msgstr ""
 
+#: internal/app/application_profiles.go:168
+msgid "Profile"
+msgstr ""
+
+#: internal/app/application_profiles.go:169
+msgid "Profile name"
+msgstr ""
+
 #: internal/app/commands.go:173
 msgid "Progress monitoring disabled"
 msgstr ""
@@ -2641,7 +2713,7 @@ msgstr ""
 msgid "Rocket"
 msgstr ""
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:30
 msgid "Rogue"
 msgstr ""
 
@@ -2829,7 +2901,7 @@ msgstr ""
 msgid "Set window begin and end marks"
 msgstr ""
 
-#: internal/app/application_overrides.go:183 internal/app/application_overrides.go:356 internal/app/commands.go:124
+#: internal/app/application_overrides.go:180 internal/app/application_overrides.go:355 internal/app/application_profiles.go:165 internal/app/application_profiles.go:215 internal/app/application_profiles.go:268 internal/app/application_profiles.go:293 internal/app/commands.go:124
 msgid "Settings are busy"
 msgstr ""
 
@@ -3361,6 +3433,10 @@ msgstr ""
 msgid "Up Arrow"
 msgstr ""
 
+#: internal/app/application_profiles.go:120
+msgid "Update profile"
+msgstr ""
+
 #: screenreader-common/emoji/catalog.go
 msgid "Upside Down Face"
 msgstr ""
@@ -3555,6 +3631,10 @@ msgstr ""
 
 #: screenreader-common/emoji/catalog.go
 msgid "Yellow heart"
+msgstr ""
+
+#: internal/app/application_profiles.go:273
+msgid "Yes"
 msgstr ""
 
 #: screenreader-common/emoji/catalog.go
@@ -4437,7 +4517,7 @@ msgstr ""
 msgid "{0} added to dictionary"
 msgstr ""
 
-#: internal/app/application_overrides.go:242
+#: internal/app/application_overrides.go:241
 msgid "{0} application override selected"
 msgstr ""
 

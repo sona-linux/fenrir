@@ -80,6 +80,7 @@ type application struct {
 	overrideCurrent                                          *applicationOverride
 	overrideFailed                                           *applicationOverride
 	overrideTransition, overrideRestoreFailed, overrideDirty bool
+	profileBusy                                              bool
 }
 
 func newApplication(ctx context.Context, source Source, keyboards Keyboards, voice Speaker, options RunOptions) (*application, error) {

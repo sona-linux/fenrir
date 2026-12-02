@@ -162,7 +162,7 @@ func (a *application) applyQuickSettings() {
 }
 
 func (a *application) openSettings() {
-	if a.saver.busy || a.speechPending {
+	if a.saver.busy || a.speechPending || a.profileBusy {
 		a.ui.failed("Could not open Fenrir Menu: {0}", fmt.Errorf("settings save in progress"))
 		return
 	}
@@ -173,7 +173,7 @@ func (a *application) openSettings() {
 		a.ui.speechOverride = &selected
 	}
 	if selected := a.overrideCurrent; selected != nil {
-		a.ui.openApplicationSettings(a.settingsToSave(), selected.path, selected.base, i18n.T(selected.adapter.Name()))
+		a.ui.openApplicationSettings(a.settingsToSave(), selected.path, selected.base, overrideName(selected.adapter))
 		return
 	}
 	if a.quick.changed {

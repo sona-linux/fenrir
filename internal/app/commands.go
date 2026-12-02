@@ -120,7 +120,7 @@ func (a *application) announceLock(change input.LockChange) {
 }
 
 func (a *application) handleCommand(id command.ID) {
-	if a.overrideTransition && id != "" && id != command.Quit && id != command.Mute {
+	if (a.overrideTransition || a.profileBusy) && id != "" && id != command.Quit && id != command.Mute {
 		a.voice.Say(i18n.T("Settings are busy"))
 		return
 	}
@@ -147,7 +147,7 @@ func (a *application) handleCommand(id command.ID) {
 		text, _ := datetime.FormatDate(a.settings.live.Presentation.DateTime.DateFormat, time.Now())
 		a.present(text, "")
 	case command.Quit:
-		if a.saver.busy {
+		if a.saver.busy || a.profileBusy {
 			a.quitAfterSave = true
 		} else {
 			a.quitting = true

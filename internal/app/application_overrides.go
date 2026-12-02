@@ -5,21 +5,18 @@ package app
 
 import (
 	"maps"
-	"path/filepath"
-	"slices"
 
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides"
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides/codex"
+	"git.stormux.org/storm/fenrir/internal/applicationoverrides/custom"
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides/networkmanager"
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides/ninjam"
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides/rogue"
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/i18n"
-	"git.stormux.org/storm/fenrir/internal/presentation"
 	"git.stormux.org/storm/fenrir/internal/prompt"
 	"git.stormux.org/storm/fenrir/internal/reader"
 	"git.stormux.org/storm/fenrir/internal/screen"
-	"git.stormux.org/storm/screenreader-common/internalui"
 )
 
 type overrideSnapshot struct {
@@ -42,7 +39,7 @@ type applicationOverride struct {
 }
 
 func (a *application) savesUnavailable() bool {
-	return a.overrideTransition || a.overrideRestoreFailed || a.overrideFailed != nil || (a.overrideCurrent != nil && (!a.overrideCurrent.recognized || a.overrideCurrent.path == ""))
+	return a.profileBusy || a.overrideTransition || a.overrideRestoreFailed || a.overrideFailed != nil || (a.overrideCurrent != nil && (!a.overrideCurrent.recognized || a.overrideCurrent.path == ""))
 }
 
 func (a *application) settingsPath() string {
@@ -179,7 +176,7 @@ func (a *application) restoreOverrideResult(done func(error)) bool {
 }
 
 func (a *application) selectOverride(id string) {
-	if a.saver.busy || a.speechPending || a.overrideTransition {
+	if a.saver.busy || a.speechPending || a.overrideTransition || a.profileBusy {
 		a.voice.Say(i18n.T("Settings are busy"))
 		return
 	}
@@ -228,18 +225,20 @@ func (a *application) selectOverrideResult(id string, done func(string)) {
 		case "rogue":
 			adapter = &rogue.Adapter{}
 		default:
-			return
+			if !a.customApplicationExists(id) {
+				done("Application profile not found: " + id)
+				return
+			}
+			adapter = &custom.Adapter{ID: id}
 		}
 		if a.overrides == nil {
 			a.overrides = make(map[int]*applicationOverride)
 		}
 		selected := &applicationOverride{id: id, terminal: terminal, adapter: adapter}
-		if a.options.ConfigPath != "" {
-			selected.path = filepath.Join(filepath.Dir(a.options.ConfigPath), "applications", id+".toml")
-		}
+		selected.path = a.applicationProfilePath(id)
 		selected.shell.Observe(a.lastSnapshot)
 		a.overrides[terminal] = selected
-		a.voice.Say(i18n.Format("{0} application override selected", i18n.T(adapter.Name())))
+		a.voice.Say(i18n.Format("{0} application override selected", overrideName(adapter)))
 		done("")
 	})
 }
@@ -247,7 +246,7 @@ func (a *application) selectOverrideResult(id string, done func(string)) {
 // Called before reader.Update so exit detection and restored settings affect
 // the first shell snapshot, rather than interpreting it with the old adapter.
 func (a *application) observeOverride(next screen.Snapshot) (applicationoverrides.Frame, bool) {
-	if a.overrideTransition || (a.saver.busy && len(a.overrides) != 0) {
+	if a.profileBusy || a.overrideTransition || (a.saver.busy && len(a.overrides) != 0) {
 		return applicationoverrides.Frame{}, false
 	}
 	if a.overrideRestoreFailed {
@@ -352,52 +351,17 @@ func (a *application) observeOverride(next screen.Snapshot) (applicationoverride
 }
 
 func (a *application) openApplications() {
-	if a.saver.busy || a.speechPending || a.overrideTransition {
+	if a.saver.busy || a.speechPending || a.overrideTransition || a.profileBusy {
 		a.voice.Say(i18n.T("Settings are busy"))
-		return
-	}
-	items := []string{i18n.T("Default"), i18n.T("NetworkManager"), i18n.T("Ninjam"), i18n.T("Rogue"), i18n.T("Codex")}
-	ids := []string{"default", "networkmanager", "ninjam", "rogue", "codex"}
-	position := 0
-	if selected := a.overrides[a.lastTerminal]; selected != nil {
-		position = slices.Index(ids, selected.id)
-	}
-	session, err := newInternalUISession(internalui.Form{Type: internalui.TabForm, Title: "Applications", Tabs: []internalui.Tab{{ID: "applications", Label: "Applications", Controls: []internalui.Control{
-		{ID: "application", Label: "Application", Kind: internalui.List, Items: items, Selected: position, Action: "activate"},
-		{ID: "copy_alias", Label: "Copy alias to clipboard", Kind: internalui.Button, Action: "copy_alias"},
-		{ID: "cancel", Label: "Cancel", Kind: internalui.Button, Action: "cancel"},
-	}}}})
-	if err != nil {
-		a.ui.failed("Could not open Applications: {0}", err)
 		return
 	}
 	if _, err := a.ui.begin("Applications"); err != nil {
 		a.ui.failed("Could not open Applications: {0}", err)
 		return
 	}
-	session.Handle(internalui.Key{Name: "tab"}) // Start on the list, not its tab strip.
-	a.ui.session = session
-	a.ui.action = func(action string, session *internalui.Session) {
-		if action == "cancel" {
-			a.ui.close()
-			return
-		}
-		if action == "activate" {
-			selected := session.Values()["applications.application"].Selected
-			a.ui.close()
-			a.selectOverride(ids[selected])
-		}
-		if action == "copy_alias" {
-			selected := session.Values()["applications.application"].Selected
-			text := applicationAlias(ids[selected], a.settings.live.Remote.SocketFile)
-			if text == "" {
-				a.voice.Say(i18n.T("Default has no application alias"))
-				return
-			}
-			if a.clipboards.add(text, true) {
-				a.present(i18n.T("Application alias copied to clipboard"), presentation.CopyToClipboard)
-			}
-		}
+	selected := ""
+	if current := a.overrides[a.lastTerminal]; current != nil {
+		selected = current.id
 	}
-	a.voice.Say(session.Open())
+	a.showApplications(selected)
 }

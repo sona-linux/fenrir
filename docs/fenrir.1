@@ -334,8 +334,8 @@ Press \f[B]Fenrir+A\f[R] to open \f[B]Applications\f[R].
 Up and Down select an item; Enter activates it and closes the menu.
 Escape or the Cancel button closes the menu without changing the
 selection.
-Tab and Shift+Tab move between the list, Copy alias to clipboard,
-Cancel, and the tab selector.
+Tab and Shift+Tab move between the list, New profile, Update profile,
+Delete profile, Copy alias to clipboard, Cancel, and the tab selector.
 The active override is initially selected.
 .PP
 Type the start of a name to jump to it: \f[B]n\f[R] selects
@@ -351,8 +351,8 @@ Start the application normally, then select its override.
 This menu does not launch programs.
 Choose \f[B]Default\f[R] to restore the settings and reading regions
 that were in effect before the override.
-Overrides are built into Fenrir and are never selected automatically or
-remembered across restarts.
+Overrides are never selected automatically or remembered across
+restarts.
 .PP
 To launch a program with its override, select its name in this list,
 then Tab to \f[B]Copy alias to clipboard\f[R] and press Enter.
@@ -424,6 +424,64 @@ restoration.
 A malformed profile or unavailable voice leaves ordinary settings in
 effect and reports an error.
 Select the application again after correcting the file.
+.SS Your own application profiles
+The list also includes profiles you create, after the built\-in
+applications.
+To create one, adjust settings for the program, for example with the
+quick settings keys.
+Then press \f[B]Fenrir+A\f[R], Tab to \f[B]New profile\f[R], and press
+Enter.
+Type the program\(cqs command name, such as \f[CR]mutt\f[R], and press
+Enter or activate \f[B]Create\f[R].
+Names are saved in lower case and may contain letters, numbers, dot,
+plus, underscore, and hyphen.
+The menu returns with the new profile selected.
+.PP
+A new profile saves only the application settings that differ from your
+saved ordinary settings.
+If nothing differs, it is created empty and inherits everything until
+you update it.
+.PP
+\f[B]Update profile\f[R] adds the current differences to the selected
+profile.
+Settings already in the profile are kept unless you have changed them
+again.
+Saving while the profile is active, with \f[B]Fenrir+F\f[R] or
+\f[B]Fenrir+Control+S\f[R], also updates it.
+.PP
+\f[B]Delete profile\f[R] asks for confirmation; \f[B]No\f[R] has focus
+first.
+Deleting the active profile restores Default first.
+Built\-in applications cannot be deleted.
+To reset a built\-in application, delete its file as described above.
+.PP
+Your own profiles do not detect the program on screen.
+They apply as soon as they are selected and end at the next fresh shell
+prompt, like the built\-in overrides.
+Select one just before starting the program, or copy its alias: the
+alias for \f[CR]mutt\f[R] runs \f[CR]mutt\f[R].
+.SS Copying profiles to console Fenrir
+Profiles made in \f[CR]fenrir \-x\f[R] are saved in your home directory,
+while console Fenrir running as root uses
+\f[CR]/etc/fenrirscreenreader/settings/applications/\f[R].
+To copy your profiles, run:
+.IP
+.EX
+sudo fenrir \-i USERNAME
+.EE
+.PP
+\f[CR]\-\-import\-applications USERNAME\f[R] is the long form.
+Fenrir copies valid profiles from that user\(cqs
+\f[CR]\(ti/.local/share/stormux/fenrirscreenreader/settings/applications/\f[R]
+into the applications directory beside the settings it loads, then exits
+without opening devices.
+Profiles that already exist there are skipped and listed, so your
+console changes are never overwritten.
+Delete one first to replace it.
+Invalid files are listed by name and skipped.
+If the user has no profiles, Fenrir reports the directory it checked.
+A running Fenrir sees imported profiles the next time you open
+\f[B]Fenrir+A\f[R].
 .PP
 For example, a rate\-only profile contains current TOML setting names,
 with no top\-level \f[CR]version\f[R] field:
@@ -1146,6 +1204,12 @@ opening devices
 \f[B]\f[CB]\-\-write\-config PATH\f[B]\f[R]
 .RS 2
 \f[B]Purpose:\f[R] Write effective settings to a file and exit
+.RE
+.IP \(bu 2
+\f[B]\f[CB]\-i USER\f[B]\f[R], \f[B]\f[CB]\-\-import\-applications USER\f[B]\f[R]
+.RS 2
+\f[B]Purpose:\f[R] Copy USER\(cqs application profiles into this
+settings directory and exit
 .RE
 .IP \(bu 2
 \f[B]\f[CB]\-\-speech\-driver ID\f[B]\f[R]

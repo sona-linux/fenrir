@@ -15,7 +15,8 @@ See the [user manual](docs/user.md) for detailed usage documentation.
 - Desktop and laptop keyboard layouts, with an interactive tutorial.
 - A keyboard-operated settings menu and quick settings shortcuts.
 - Temporary built-in application overrides for Ninjam, NetworkManager's nmtui,
-  classic Rogue, and Codex CLI (with an optional event bridge).
+  classic Rogue, and Codex CLI (with an optional event bridge), plus your own
+  application profiles created from the Applications menu.
 - Speech Dispatcher and hardware speech synthesizer support.
 - Sound icons, progress tones, and indentation and text attribute feedback.
 - Multiple clipboards, optional persistent history, and X clipboard synchronization.
@@ -267,6 +268,9 @@ ordinary settings save directory. For example, Ninjam uses
 `applications/ninjam.toml`. Only customized values are stored; other values
 inherit ordinary settings. Returning to a shell prompt or selecting Default
 restores your ordinary settings, including previous unsaved adjustments.
+**New profile** in the Applications menu saves current settings under a
+program name, and `sudo fenrir -i USER` copies a user's profiles to console
+Fenrir.
 See [application overrides](docs/user.md#application-overrides) for details and
 Ninjam's temporary region shortcuts. In the laptop layout, reading the current
 attributes now uses **Fenrir+Shift+A**.

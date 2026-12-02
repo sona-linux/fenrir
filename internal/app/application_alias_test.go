@@ -131,16 +131,23 @@ func TestApplicationsMenuCopiesAliasWithoutSelecting(t *testing.T) {
 	a, voice := persistenceApplication(t, true)
 	overrideRead(t, a, overrideScreen(1, "ninjam"))
 	a.openApplications()
-	a.ui.handle(internalui.Key{Name: "tab"})
+	// New, Update and Delete profile precede the copy button.
+	for range 4 {
+		a.ui.handle(internalui.Key{Name: "tab"})
+	}
 	a.ui.handle(internalui.Key{Name: "enter"})
 	if got := voice.messages[len(voice.messages)-1]; got != "Default has no application alias" {
 		t.Fatal(got)
 	}
-	a.ui.handle(internalui.Key{Name: "tab", Shift: true})
+	for range 4 {
+		a.ui.handle(internalui.Key{Name: "tab", Shift: true})
+	}
 	// Use the list's prefix search, then Tab to the copy button.
 	a.ui.handle(internalui.Key{Text: "n"})
 	a.ui.handle(internalui.Key{Text: "i"})
-	a.ui.handle(internalui.Key{Name: "tab"})
+	for range 4 {
+		a.ui.handle(internalui.Key{Name: "tab"})
+	}
 	a.ui.handle(internalui.Key{Name: "enter"})
 	if !a.ui.active || len(a.overrides) != 0 {
 		t.Fatal("copy closed menu or selected an override")

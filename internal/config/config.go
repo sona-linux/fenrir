@@ -353,6 +353,17 @@ func saveData(path string, data []byte) error {
 }
 
 func saveDataWithPermissions(path string, data []byte, fileMode, dirMode os.FileMode) error {
+	return publishData(path, data, fileMode, dirMode, os.Rename)
+}
+
+// saveNewData publishes a complete private file without replacing an existing
+// destination, including one created concurrently. The temporary file is on
+// the same filesystem, so linking it is an atomic exclusive create.
+func saveNewData(path string, data []byte) error {
+	return publishData(path, data, 0600, 0700, os.Link)
+}
+
+func publishData(path string, data []byte, fileMode, dirMode os.FileMode, publish func(string, string) error) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, dirMode); err != nil {
 		return err
@@ -361,7 +372,7 @@ func saveDataWithPermissions(path string, data []byte, fileMode, dirMode os.File
 	if err != nil {
 		return err
 	}
-	// After a successful rename the temporary name no longer exists.
+	// A rename consumes the temporary name; a link leaves it to be removed.
 	defer func() { _ = os.Remove(file.Name()) }()
 	if _, err := file.Write(data); err != nil {
 		file.Close()
@@ -380,5 +391,5 @@ func saveDataWithPermissions(path string, data []byte, fileMode, dirMode os.File
 	if err := file.Close(); err != nil {
 		return err
 	}
-	return os.Rename(file.Name(), path)
+	return publish(file.Name(), path)
 }

@@ -255,8 +255,9 @@ func TestApplicationsMenuActivatesOnlyOnEnterAndReleasesCapture(t *testing.T) {
 	if a.ui.session.Values()["applications.application"].Selected != 2 {
 		t.Fatal("active item not selected")
 	}
-	a.ui.handle(internalui.Key{Name: "tab"})
-	a.ui.handle(internalui.Key{Name: "tab"}) // Skip Copy alias to reach Cancel.
+	for range 5 { // Skip the profile buttons and Copy alias to reach Cancel.
+		a.ui.handle(internalui.Key{Name: "tab"})
+	}
 	a.ui.handle(internalui.Key{Name: "enter"})
 	if a.ui.active || a.overrides[1] == nil {
 		t.Fatal("Cancel button changed selection")

@@ -29,6 +29,7 @@ import (
 	"os/user"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -71,6 +72,10 @@ func runWithReady(args []string, stdout, stderr io.Writer, ready func() error) i
 	rate := flags.Int("speech-rate", config.Defaults().Presentation.Speech.Rate, "Speech Dispatcher rate (-100 to 100)")
 	module := flags.String("speech-module", "", "Speech Dispatcher output module (empty uses server default)")
 	debugFile := flags.String("debug-file", "", "append timing and reader-decision diagnostics without text or key values")
+	var importUser string
+	const importUsage = "import USER's application profiles into this settings directory and exit (existing profiles are skipped)"
+	flags.StringVar(&importUser, "import-applications", "", importUsage)
+	flags.StringVar(&importUser, "i", "", "shorthand for --import-applications")
 	var devices []string
 	flags.Func("input-device", "keyboard event path; repeat to select devices (default: discover keyboards)", func(value string) error {
 		if value == "" {
@@ -102,6 +107,16 @@ func runWithReady(args []string, stdout, stderr io.Writer, ready func() error) i
 		fmt.Fprintln(stdout, "fenrir", version.Label())
 		return 0
 	}
+	importRequested := false
+	flags.Visit(func(option *flag.Flag) {
+		if option.Name == "i" || option.Name == "import-applications" {
+			importRequested = true
+		}
+	})
+	if importRequested && strings.TrimSpace(importUser) == "" {
+		fmt.Fprintln(stderr, "fenrir: import applications: a user name is required")
+		return 2
+	}
 	if err := initializeHome(); err != nil {
 		fmt.Fprintln(stderr, "fenrir: settings:", err)
 		return 2
@@ -110,6 +125,9 @@ func runWithReady(args []string, stdout, stderr io.Writer, ready func() error) i
 	if err != nil {
 		fmt.Fprintln(stderr, "fenrir: settings:", path, err)
 		return 2
+	}
+	if importUser != "" {
+		return importApplications(importUser, path, stdout, stderr)
 	}
 	if *writeConfig != "" {
 		if err := config.Save(*writeConfig, settings); err != nil {
@@ -272,4 +290,46 @@ func initializeHome() error {
 		return fmt.Errorf("effective user home is not an absolute path: %q", account.HomeDir)
 	}
 	return os.Setenv("HOME", account.HomeDir)
+}
+
+// importApplications copies another account's application profiles, e.g.
+// from a user's fenrir -x into root console Fenrir with sudo fenrir -i USER.
+func importApplications(name, settingsPath string, stdout, stderr io.Writer) int {
+	account, err := user.Lookup(name)
+	if err != nil {
+		fmt.Fprintln(stderr, "fenrir: import applications:", err)
+		return 2
+	}
+	uid, err := strconv.Atoi(account.Uid)
+	if err != nil || !filepath.IsAbs(account.HomeDir) {
+		fmt.Fprintln(stderr, "fenrir: import applications: invalid account", name)
+		return 2
+	}
+	source := config.ApplicationsDir(config.Paths(account.HomeDir, uid)[0])
+	destination := config.ApplicationsDir(settingsPath)
+	if filepath.Clean(source) == filepath.Clean(destination) {
+		fmt.Fprintln(stderr, "fenrir: import applications: source and destination are the same:", source)
+		return 2
+	}
+	result, err := config.ImportApplications(source, destination)
+	if errors.Is(err, os.ErrNotExist) || err == nil && len(result.Imported)+len(result.Skipped)+len(result.Invalid) == 0 {
+		fmt.Fprintln(stdout, "No application profiles found in", source)
+		return 0
+	}
+	for _, line := range []struct {
+		label string
+		ids   []string
+	}{{"Imported:", result.Imported}, {"Skipped (already exists):", result.Skipped}, {"Invalid:", result.Invalid}} {
+		if len(line.ids) != 0 {
+			fmt.Fprintln(stdout, line.label, strings.Join(line.ids, ", "))
+		}
+	}
+	if err != nil {
+		fmt.Fprintln(stderr, "fenrir: import applications:", err)
+		return 1
+	}
+	if len(result.Imported) != 0 {
+		fmt.Fprintln(stdout, "Profiles saved to", destination)
+	}
+	return 0
 }

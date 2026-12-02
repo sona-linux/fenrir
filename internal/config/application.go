@@ -37,14 +37,20 @@ func ApplicationSetting(path string) bool {
 // OpenApplicationDocument overlays a sparse, current-schema profile on the
 // application's inherited settings. Missing files inherit everything.
 func OpenApplicationDocument(path string, base Settings) (*Document, error) {
-	doc := &Document{Settings: base, path: path, applicationBase: &base, applicationFields: make(map[string]bool)}
 	data, err := readDocument(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return doc, nil
+		return &Document{Settings: base, path: path, applicationBase: &base, applicationFields: make(map[string]bool)}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
+	return parseApplicationDocument(path, data, base)
+}
+
+// parseApplicationDocument strictly decodes profile data already read by the
+// caller, which may have used a confined directory handle.
+func parseApplicationDocument(path string, data []byte, base Settings) (*Document, error) {
+	doc := &Document{Settings: base, path: path, applicationBase: &base, applicationFields: make(map[string]bool)}
 	var fields map[string]any
 	if err := toml.Unmarshal(data, &fields); err != nil {
 		return nil, err
@@ -88,6 +94,14 @@ func (d *Document) ApplyApplication(base Settings) Settings {
 }
 
 func (d *Document) saveApplication(settings Settings) error {
+	data, err := d.applicationData(settings)
+	if err != nil {
+		return err
+	}
+	return saveData(d.path, data)
+}
+
+func (d *Document) applicationData(settings Settings) ([]byte, error) {
 	fields := make(map[string]any)
 	selectionChanged := false
 	for _, path := range []string{"presentation.speech.module", "presentation.speech.language", "presentation.speech.voice"} {
@@ -118,11 +132,7 @@ func (d *Document) saveApplication(settings Settings) error {
 		}
 	}
 	visit(reflect.ValueOf(settings), reflect.ValueOf(*d.applicationBase), "")
-	data, err := toml.Marshal(fields)
-	if err != nil {
-		return err
-	}
-	return saveData(d.path, data)
+	return toml.Marshal(fields)
 }
 
 // ApplyApplicationSettings copies the supported live settings only. Inherited

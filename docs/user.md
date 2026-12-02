@@ -228,8 +228,8 @@ from saved startup preferences.
 Press **Fenrir+A** to open **Applications**. Up and Down select an item; Enter
 activates it and closes the menu. Escape or the Cancel button closes the menu
 without changing the selection. Tab and Shift+Tab move between the list,
-Copy alias to clipboard, Cancel, and the tab selector. The active override is
-initially selected.
+New profile, Update profile, Delete profile, Copy alias to clipboard, Cancel,
+and the tab selector. The active override is initially selected.
 
 Type the start of a name to jump to it: **n** selects NetworkManager, then **i**
 selects Ninjam. Searching ignores letter case and does not activate the item.
@@ -239,8 +239,8 @@ characters announce **No matches** and leave the last matching search intact.
 
 Start the application normally, then select its override. This menu does not
 launch programs. Choose **Default** to restore the settings and reading regions
-that were in effect before the override. Overrides are built into Fenrir and
-are never selected automatically or remembered across restarts.
+that were in effect before the override. Overrides are never selected
+automatically or remembered across restarts.
 
 To launch a program with its override, select its name in this list, then Tab
 to **Copy alias to clipboard** and press Enter. This copies a Bash alias into
@@ -290,6 +290,53 @@ and `screen#ignore_screen` are unavailable while an application is active.
 Saving is blocked during context transitions or failed voice restoration.
 A malformed profile or unavailable voice leaves ordinary settings in effect
 and reports an error. Select the application again after correcting the file.
+
+### Your own application profiles
+
+The list also includes profiles you create, after the built-in applications.
+To create one, adjust settings for the program, for example with the quick
+settings keys. Then press **Fenrir+A**, Tab to **New profile**, and press Enter.
+Type the program's command name, such as `mutt`, and press Enter or activate
+**Create**. Names are saved in lower case and may contain letters, numbers,
+dot, plus, underscore, and hyphen. The menu returns with the new profile
+selected.
+
+A new profile saves only the application settings that differ from your saved
+ordinary settings. If nothing differs, it is created empty and inherits
+everything until you update it.
+
+**Update profile** adds the current differences to the selected profile.
+Settings already in the profile are kept unless you have changed them again.
+Saving while the profile is active, with **Fenrir+F** or
+**Fenrir+Control+S**, also updates it.
+
+**Delete profile** asks for confirmation; **No** has focus first. Deleting the
+active profile restores Default first. Built-in applications cannot be deleted.
+To reset a built-in application, delete its file as described above.
+
+Your own profiles do not detect the program on screen. They apply as soon as
+they are selected and end at the next fresh shell prompt, like the built-in
+overrides. Select one just before starting the program, or copy its alias:
+the alias for `mutt` runs `mutt`.
+
+### Copying profiles to console Fenrir
+
+Profiles made in `fenrir -x` are saved in your home directory, while console
+Fenrir running as root uses `/etc/fenrirscreenreader/settings/applications/`.
+To copy your profiles, run:
+
+```sh
+sudo fenrir -i USERNAME
+```
+
+`--import-applications USERNAME` is the long form. Fenrir copies valid profiles
+from that user's `~/.local/share/stormux/fenrirscreenreader/settings/applications/`
+into the applications directory beside the settings it loads, then exits without
+opening devices. Profiles that already exist there are skipped and listed, so
+your console changes are never overwritten. Delete one first to replace it.
+Invalid files are listed by name and skipped. If the user has no profiles,
+Fenrir reports the directory it checked. A running Fenrir sees imported
+profiles the next time you open **Fenrir+A**.
 
 For example, a rate-only profile contains current TOML setting names, with
 no top-level `version` field:
@@ -771,6 +818,7 @@ Fenrir runs as `fenrir [options]`. Use `--help` for the built-in reference.
 | `--punctuation-profile NAME_OR_PATH` | Select a punctuation profile |
 | `--check-config` | Validate settings, layout, and punctuation without opening devices |
 | `--write-config PATH` | Write effective settings to a file and exit |
+| `-i USER`, `--import-applications USER` | Copy USER's application profiles into this settings directory and exit |
 | `--speech-driver ID` | Override the configured speech driver |
 | `--speech-rate NUMBER` | Override rate, from -100 to 100 |
 | `--speech-module NAME` | Select a Speech Dispatcher module |
