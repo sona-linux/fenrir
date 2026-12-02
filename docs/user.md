@@ -160,6 +160,16 @@ same three choices with the same keys:
 Fenrir commands and keys pressed in the Fenrir Menu always interrupt speech.
 
 Character echo, word echo, and cursor echo can be configured separately.
+With automatic reading and cursor echo enabled in cursor tracking mode,
+bare Up and Down read the whole recalled command when the application replaces
+text on the same cursor row. Similar commands are read in full even if only one
+character differs. Recognized, unchanged shell prompts are omitted; unfamiliar
+prompts remain part of the line so command text is not accidentally discarded.
+Returning to an empty command is announced as **blank**. Ordinary vertical
+navigation, application overrides, and reading-region filters retain their
+usual behavior. Wrapped commands that move the cursor to another row use
+ordinary screen reading.
+
 Punctuation levels are `none`, `some`, `most`, and `all`. At `some` and `most`,
 punctuation inside words, URLs, email addresses, and filenames is also named,
 without adding sentence pauses.

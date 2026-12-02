@@ -156,7 +156,8 @@ text-selection mark instead.
 
 Speech and automatic reading
 
-- Control interrupts speech.
+- Control interrupts speech. By default, so does any other key except
+  Shift, Alt, Super and AltGr pressed by themselves.
 - Fenrir+F4 toggles mute.
 - Keypad Enter on desktop temporarily silences speech. Speech can return
   on the next keypress or a newly recognized prompt or completion.
@@ -164,7 +165,34 @@ Speech and automatic reading
   automatic reading of new text.
 - Fenrir+Backspace passes the next key through to the application.
 
+The Keys that interrupt speech setting in the Keyboard tab of the Fenrir
+Menu chooses which keys typed into applications stop speech. Cthulhu
+offers the same three choices with the same keys:
+
+- All keys interrupt, the default.
+- Control, Enter, Space, Escape, and arrow keys. Both Control keys and
+  keypad Enter count; letters, Tab and Shift let speech continue.
+- Define interruption keys. Activate Record interruption keys, then
+  press each key to record it, including Tab, Enter, Space and Escape.
+  Press and release a modifier by itself to record it. Control+Enter
+  finishes and Control+Escape cancels; recording replaces the previous
+  keys. The Defined interruption keys list shows the result. Press OK to
+  save.
+
+Fenrir commands and keys pressed in the Fenrir Menu always interrupt
+speech.
+
 Character echo, word echo, and cursor echo can be configured separately.
+With automatic reading and cursor echo enabled in cursor tracking mode,
+bare Up and Down read the whole recalled command when the application
+replaces text on the same cursor row. Similar commands are read in full
+even if only one character differs. Recognized, unchanged shell prompts
+are omitted; unfamiliar prompts remain part of the line so command text
+is not accidentally discarded. Returning to an empty command is
+announced as blank. Ordinary vertical navigation, application overrides,
+and reading-region filters retain their usual behavior. Wrapped commands
+that move the cursor to another row use ordinary screen reading.
+
 Punctuation levels are none, some, most, and all. At some and most,
 punctuation inside words, URLs, email addresses, and filenames is also
 named, without adding sentence pauses. Apostrophes within words and
@@ -250,9 +278,9 @@ search. Unmatched characters announce No matches and leave the last
 matching search intact.
 
 Start the application normally, then select its override. This menu does
-not launch programs. Choose Default to restore ordinary settings and clear
-the current terminal's reading window and live regions. Overrides are never
-selected automatically or remembered across restarts.
+not launch programs. Choose Default to restore ordinary settings and
+clear the current terminal’s reading window and live regions. Overrides
+are never selected automatically or remembered across restarts.
 
 To launch a program with its override, select its name in this list,
 then Tab to Copy alias to clipboard and press Enter. This copies a Bash
@@ -318,11 +346,11 @@ and press Enter or activate Create. Names are saved in lower case and
 may contain letters, numbers, dot, plus, underscore, and hyphen. The
 menu returns with the new profile selected.
 
-A new profile saves the current terminal's reading window and numbered
-live regions when you confirm its name. It also saves application settings
-that differ from your saved ordinary settings. If there are no regions or
-customized settings, it is created empty and inherits ordinary settings
-until you update it.
+A new profile saves the current terminal’s reading window and numbered
+live regions when you confirm its name. It also saves application
+settings that differ from your saved ordinary settings. If there are no
+regions or customized settings, it is created empty and inherits
+ordinary settings until you update it.
 
 Update profile adds the current differences to the selected profile.
 Settings already in the profile are kept unless you have changed them
@@ -330,17 +358,18 @@ again. Saving while the profile is active, with Fenrir+F or
 Fenrir+Control+S, also updates it.
 
 Saving or updating the active profile records its current reading window
-and live regions, including cleared slots. Clearing regions and then saving
-removes them from that profile. When updating a profile that is not active,
-current regions replace its saved regions if any are set; otherwise its
-saved regions are kept. Ordinary settings saves do not save regions.
+and live regions, including cleared slots. Clearing regions and then
+saving removes them from that profile. When updating a profile that is
+not active, current regions replace its saved regions if any are set;
+otherwise its saved regions are kept. Ordinary settings saves do not
+save regions.
 
-Saved regions load when you select the profile, including after restarting
-Fenrir or importing profiles. They keep their fixed row and column
-coordinates; regions outside a smaller screen are clipped, and a single-mark
-region still extends to the end of its line as the width changes. If a
-status bar moves to another row after resizing, redefine its region and
-save the profile again.
+Saved regions load when you select the profile, including after
+restarting Fenrir or importing profiles. They keep their fixed row and
+column coordinates; regions outside a smaller screen are clipped, and a
+single-mark region still extends to the end of its line as the width
+changes. If a status bar moves to another row after resizing, redefine
+its region and save the profile again.
 
 Delete profile asks for confirmation; No has focus first. Deleting the
 active profile restores Default first. Built-in applications cannot be
@@ -414,12 +443,12 @@ region reads:
 
 Fenrir+Shift+B lists these application assignments. Existing user
 regions are preserved and restored when the override ends automatically.
-Selecting Default explicitly clears them. Review, Read Screen, and copying
-continue to expose the actual terminal text,
-including its literal X marks. Chat history is baselined on activation,
-resize, buffer changes, and history paging to avoid announcing old
-messages as new. Messages that appear and disappear between screen
-captures cannot be recovered reliably.
+Selecting Default explicitly clears them. Review, Read Screen, and
+copying continue to expose the actual terminal text, including its
+literal X marks. Chat history is baselined on activation, resize, buffer
+changes, and history paging to avoid announcing old messages as new.
+Messages that appear and disappear between screen captures cannot be
+recovered reliably.
 
 The laptop shortcut for reading attributes is Fenrir+Shift+A; Fenrir+A
 opens Applications in both layouts.
@@ -602,13 +631,12 @@ Reading windows and live regions
 
 Reading regions belong to the current terminal. They last for the reader
 session unless you save them in an application profile. A reading window
-restricts automatic reading to a rectangle.
-Live regions exclude changing areas from automatic speech while allowing
-explicit reading and progress monitoring. Arrow-key navigation and
-confirmed Backspace/Delete feedback remain available inside live regions.
-Typed-character and word echo remain filtered there. Selecting Default
-clears the current terminal's regions without deleting the profile's saved
-definitions.
+restricts automatic reading to a rectangle. Live regions exclude
+changing areas from automatic speech while allowing explicit reading and
+progress monitoring. Arrow-key navigation and confirmed Backspace/Delete
+feedback remain available inside live regions. Typed-character and word
+echo remain filtered there. Selecting Default clears the current
+terminal’s regions without deleting the profile’s saved definitions.
 
 Outside table mode, place two marks with Fenrir+X to define opposite
 corners. Press Fenrir+Keypad Slash on desktop or Fenrir+Control+8 on

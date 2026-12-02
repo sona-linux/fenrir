@@ -75,6 +75,7 @@ type Decision struct {
 	Interrupt      bool
 	Keypress       bool // a fresh physical press, excluding repeats and state repair
 	Deletion       bool // forwarded Backspace/Delete, including repeats
+	History        bool // forwarded bare Up/Down, including repeats
 	Typing         bool // forwarded text key or repeat; the screen supplies its actual text
 	WordBoundary   bool // a forwarded Space, rather than cursor navigation
 	Command        command.ID
@@ -214,7 +215,7 @@ func (r *Router) key(device int, key uint16, value int32, numLock, syncEvent, re
 		}
 		if state.forwarded {
 			typing := !syncEvent && r.typingKey(key, numLock)
-			return Decision{Code: key, Forward: true, Deletion: !syncEvent && deletionKey(key, numLock), Typing: typing, WordBoundary: typing && key == KeySpace, Interrupt: !syncEvent && !pureModifier(key)}
+			return Decision{Code: key, Forward: true, Deletion: !syncEvent && deletionKey(key, numLock), History: !syncEvent && r.historyKey(key), Typing: typing, WordBoundary: typing && key == KeySpace, Interrupt: !syncEvent && !pureModifier(key)}
 		}
 		commandID := state.commandID
 		if value == 2 && repeatable(commandID) && !syncEvent {
@@ -281,7 +282,21 @@ func (r *Router) key(device int, key uint16, value int32, numLock, syncEvent, re
 		return Decision{Forward: forwarded}
 	}
 	typing := forwarded && r.typingKey(key, numLock)
-	return Decision{Code: key, Keypress: true, Deletion: forwarded && deletionKey(key, numLock), Typing: typing, WordBoundary: typing && key == KeySpace, Forward: forwarded, Command: commandID, Interrupt: commandID != "" || forwarded && (!pureModifier(key) || key == KeyCtrl || key == KeyRightCtrl)}
+	return Decision{Code: key, Keypress: true, Deletion: forwarded && deletionKey(key, numLock), History: forwarded && r.historyKey(key), Typing: typing, WordBoundary: typing && key == KeySpace, Forward: forwarded, Command: commandID, Interrupt: commandID != "" || forwarded && (!pureModifier(key) || key == KeyCtrl || key == KeyRightCtrl)}
+}
+
+func (r *Router) historyKey(key uint16) bool {
+	if key != KeyUp && key != KeyDown {
+		return false
+	}
+	for _, held := range r.keys {
+		for code := range held {
+			if code != key {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 func (r *Router) typingKey(key uint16, numLock bool) bool {

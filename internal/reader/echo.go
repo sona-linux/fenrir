@@ -35,6 +35,7 @@ const echoWindow = 500 * time.Millisecond
 // NoteInput associates direct application input with cursor movement and echo.
 // It never speaks raw keys: password fields without screen echo stay silent.
 func (r *Reader) NoteInput(forwarded, typing, wordBoundary bool) {
+	r.historyInput = false
 	r.progressDeletionAt = time.Time{}
 	r.applicationInputAt = time.Time{}
 	if forwarded {

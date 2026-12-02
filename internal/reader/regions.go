@@ -175,6 +175,7 @@ func (s *terminalRegions) progressSnapshot(snapshot screen.Snapshot) screen.Snap
 }
 
 func (r *Reader) resetRegionFeedback() {
+	r.historyInput = false
 	r.regionRevision++
 	r.progress.Reset()
 	r.inputCount, r.inputBoundary = 0, false

@@ -54,6 +54,7 @@ func (r *Reader) CaptureTerminalSession(terminal int) SessionState {
 }
 
 func (r *Reader) RestoreSession(state SessionState, terminal int) {
+	r.historyInput = false
 	r.automatic = state.automatic
 	r.ConfigureTracking(state.mode)
 	r.attributeConfigured, r.attributeMode, r.attributeResumeMode = state.attributeConfigured, state.attributeMode, state.attributeResumeMode

@@ -44,7 +44,7 @@ func (a *application) handleInput(decision input.Decision) {
 		return
 	}
 	diagnostic.Record("input decision", "command", decision.Command, "forward", decision.Forward,
-		"interrupt", decision.Interrupt, "keypress", decision.Keypress, "typing", decision.Typing, "deletion", decision.Deletion,
+		"interrupt", decision.Interrupt, "keypress", decision.Keypress, "typing", decision.Typing, "deletion", decision.Deletion, "history", decision.History,
 		"ui_active", a.ui.active)
 	interruptSpeech := a.interruptsSpeech(decision)
 	if !decision.Interrupt && interruptSpeech {
@@ -66,6 +66,9 @@ func (a *application) handleInput(decision input.Decision) {
 			a.voice.Interrupt()
 		}
 		a.engine.NoteInput(decision.Forward && !a.ui.active, decision.Typing, decision.WordBoundary)
+		if decision.Forward && decision.History && !a.ui.active {
+			a.engine.NoteHistory()
+		}
 		if decision.Forward && decision.Deletion && !a.ui.active {
 			a.engine.NoteDeletion()
 		}
