@@ -30,8 +30,9 @@ Build requirements:
 - Linux. The build script obtains the Go version required by [go.mod](go.mod)
   if a suitable version is not installed.
 - A C compiler and `pkg-config`.
-- Development headers and libraries for libevdev, X11, libvterm, and ALSA.
-  Their pkg-config names are `libevdev`, `x11`, `vterm`, and `alsa`.
+- Development headers and libraries for libevdev, X11, and ALSA.
+  Their pkg-config names are `libevdev`, `x11`, and `alsa`.
+- libvterm development headers (`vterm.h`).
 
 Runtime requirements depend on the features you use:
 
@@ -39,6 +40,8 @@ Runtime requirements depend on the features you use:
 - PulseAudio or PipeWire's PulseAudio service for the default sound driver;
   ALSA output is also available.
 - Enchant 2 and a dictionary for your language for spell checking.
+- libvterm (`libvterm.so.0`) for X11 terminal mode (`-x`). Console mode does
+  not load or require it. Its development headers are still needed to build.
 - `xclip` for X clipboard synchronization.
 - libusb 1.0 for native DECtalk USB speech, or access to the configured serial
   device for a serial synthesizer.

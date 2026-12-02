@@ -36,9 +36,22 @@ type Emulator struct {
 	rows, cols int
 }
 
+func loadVTerm() error {
+	switch C.terminal_vterm_load() {
+	case 1:
+		return fmt.Errorf("X11 terminal mode (-x) requires libvterm.so.0; the library could not be loaded")
+	case 2:
+		return fmt.Errorf("X11 terminal mode (-x) requires a compatible libvterm.so.0; required symbols are missing")
+	}
+	return nil
+}
+
 func newEmulator(rows, cols int) (*Emulator, error) {
 	if !validSize(rows, cols) {
 		return nil, fmt.Errorf("unsupported terminal geometry %dx%d", cols, rows)
+	}
+	if err := loadVTerm(); err != nil {
+		return nil, err
 	}
 	vt := C.terminal_vterm(C.int(rows), C.int(cols))
 	if vt == nil {
@@ -53,15 +66,15 @@ func (e *Emulator) feed(bytes []byte) {
 	if len(bytes) == 0 {
 		return
 	}
-	C.vterm_input_write(e.native, (*C.char)(unsafe.Pointer(&bytes[0])), C.size_t(len(bytes)))
+	C.terminal_vterm_input(e.native, (*C.char)(unsafe.Pointer(&bytes[0])), C.size_t(len(bytes)))
 	// The outer terminal answers queries. Discard duplicate emulator replies.
 	var discard [4096]byte
-	for C.vterm_output_read(e.native, (*C.char)(unsafe.Pointer(&discard[0])), C.size_t(len(discard))) > 0 {
+	for C.terminal_vterm_output(e.native, (*C.char)(unsafe.Pointer(&discard[0])), C.size_t(len(discard))) > 0 {
 	}
 }
 
 func (e *Emulator) resize(rows, cols int) {
-	C.vterm_set_size(e.native, C.int(rows), C.int(cols))
+	C.terminal_vterm_resize(e.native, C.int(rows), C.int(cols))
 	e.rows, e.cols = rows, cols
 }
 

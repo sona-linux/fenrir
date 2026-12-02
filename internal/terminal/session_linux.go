@@ -23,8 +23,8 @@
 package terminal
 
 /*
-#cgo pkg-config: x11 vterm
-#cgo LDFLAGS: -lutil
+#cgo pkg-config: x11
+#cgo LDFLAGS: -lutil -ldl -pthread
 #include "native.h"
 */
 import "C"
@@ -103,6 +103,9 @@ func validSize(rows, cols int) bool {
 // the launching terminal; guessing the currently focused window risks grabbing
 // an unrelated application. There is no console-device or privilege access.
 func Open(inputFile, outputFile *os.File, router input.Router) (*Session, error) {
+	if err := loadVTerm(); err != nil {
+		return nil, err
+	}
 	window, err := strconv.ParseUint(os.Getenv("WINDOWID"), 0, 32)
 	if err != nil || window == 0 {
 		return nil, fmt.Errorf("-x requires a valid WINDOWID from the launching X11 terminal")
