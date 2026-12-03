@@ -112,6 +112,13 @@ func changesExceptRow(previous, next screen.Snapshot, cursorEcho bool, excludedR
 		}
 		inserted := after[start:endAfter]
 		if len(inserted) != 0 && strings.TrimSpace(string(inserted)) != "" {
+			// A replaced output row is a complete message, not an edit at
+			// the application cursor. Diffing it can omit a player's name
+			// or a shared ending. Keep cursor-line edits and output that
+			// only adds text incremental, including streamed output.
+			if row != previous.Y && row != next.Y && strings.TrimSpace(string(before[start:endBefore])) != "" {
+				return []presentation.Message{{Text: next.Text(row)}}
+			}
 			if len(inserted) == 1 {
 				return []presentation.Message{presentation.CharacterMessage(inserted[0])}
 			}

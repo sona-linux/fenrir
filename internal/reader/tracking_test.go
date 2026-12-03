@@ -37,7 +37,7 @@ func TestCursorNavigationWithStatusChanges(t *testing.T) {
 	after := fixture("Message one", "Message two", "2/2 messages")
 	after.Y = 1
 	r.NoteInput(true, false, false)
-	want := []presentation.Message{presentation.CharacterMessage('2'), {Text: "Message two"}}
+	want := []presentation.Message{{Text: "2/2 messages"}, {Text: "Message two"}}
 	if got := r.Update(after); !reflect.DeepEqual(got, want) {
 		t.Fatal("status line hid focused message", got)
 	}
@@ -47,13 +47,13 @@ func TestCursorNavigationWithStatusChanges(t *testing.T) {
 	horizontal := fixture("Message one", "Message two", "3/2 messages")
 	horizontal.Y, horizontal.X = 1, 1
 	r.NoteInput(true, false, false)
-	want = []presentation.Message{presentation.CharacterMessage('3'), presentation.CharacterMessage('e')}
+	want = []presentation.Message{{Text: "3/2 messages"}, presentation.CharacterMessage('e')}
 	if got := r.Update(horizontal); !reflect.DeepEqual(got, want) {
 		t.Fatal("status line hid horizontal navigation", got)
 	}
 	// Cursor feedback disabled still leaves incoming text available.
 	r.Configure(true, false)
-	if got := r.Update(before); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('1')}) {
+	if got := r.Update(before); !reflect.DeepEqual(got, []presentation.Message{{Text: "1/2 messages"}}) {
 		t.Fatal("cursor setting suppressed status output", got)
 	}
 	// New command output commonly leaves the cursor on an unchanged blank row.

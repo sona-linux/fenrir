@@ -188,7 +188,7 @@ func TestReadingWindowAndLiveRegionComposeWithoutRestrictingReview(t *testing.T)
 	}
 	next = fixture("changed outer", "IN qbc NEW", "IN XYZ NEW")
 	next.X, next.Y = r.screen.X, r.screen.Y
-	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('q')}) {
+	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{{Text: "   qbc"}}) {
 		t.Fatal("inside window did not speak", got)
 	}
 	regionCommand(t, r, command.ClearWindow, "Window Mode off for terminal 2")
