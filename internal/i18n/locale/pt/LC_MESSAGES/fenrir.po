@@ -102,7 +102,7 @@ msgstr "Monstro alienígena"
 msgid "All"
 msgstr "Todos"
 
-#: internal/reader/regions.go:203
+#: internal/reader/regions.go:243
 msgid "All 10 live regions are set"
 msgstr "Todas as 10 regiões dinâmicas estão definidas"
 
@@ -170,7 +170,7 @@ msgstr "O perfil de aplicação {0} já existe; use Atualizar perfil"
 msgid "Application profile {0} created"
 msgstr "Perfil de aplicação {0} criado"
 
-#: internal/app/application_profiles.go:316
+#: internal/app/application_profiles.go:318
 msgid "Application profile {0} deleted"
 msgstr "Perfil de aplicação {0} excluído"
 
@@ -423,7 +423,7 @@ msgstr "Explorar notificações com as horas de receção"
 msgid "Bug"
 msgstr "Inseto"
 
-#: internal/app/application_profiles.go:264
+#: internal/app/application_profiles.go:266
 msgid "Built-in applications cannot be deleted"
 msgstr "Aplicações integradas não podem ser excluídas"
 
@@ -494,11 +494,11 @@ msgstr "Canoa"
 msgid "Caps Lock"
 msgstr "Caps Lock"
 
-#: internal/app/commands.go:102
+#: internal/app/commands.go:105
 msgid "Caps Lock off"
 msgstr "Caps Lock desativado"
 
-#: internal/app/commands.go:104
+#: internal/app/commands.go:107
 msgid "Caps Lock on"
 msgstr "Caps Lock ativado"
 
@@ -736,7 +736,7 @@ msgstr "Mouse de computador"
 msgid "Confetti ball"
 msgstr "Bola de confete"
 
-#: internal/app/application_profiles.go:271
+#: internal/app/application_profiles.go:273
 msgid "Confirm"
 msgstr "Confirmar"
 
@@ -784,7 +784,7 @@ msgstr "Milho"
 msgid "Could not check spelling: {0}"
 msgstr "Não foi possível verificar a ortografia: {0}"
 
-#: internal/app/application_profiles.go:313
+#: internal/app/application_profiles.go:315
 msgid "Could not delete application profile: {0}"
 msgstr "Não foi possível excluir o perfil de aplicação: {0}"
 
@@ -792,15 +792,15 @@ msgstr "Não foi possível excluir o perfil de aplicação: {0}"
 msgid "Could not edit voice profiles: {0}"
 msgstr "Não foi possível editar os perfis de voz: {0}"
 
-#: internal/app/application_overrides.go:318
-#: internal/app/application_overrides.go:83
+#: internal/app/application_overrides.go:323
+#: internal/app/application_overrides.go:85
 msgid "Could not load application settings: {0}"
 msgstr "Não foi possível carregar as configurações do aplicativo: {0}"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_overrides.go:364
 #: internal/app/application_profiles.go:127
 #: internal/app/application_profiles.go:174
-#: internal/app/application_profiles.go:276
+#: internal/app/application_profiles.go:278
 msgid "Could not open Applications: {0}"
 msgstr "Não foi possível abrir Aplicativos: {0}"
 
@@ -822,12 +822,12 @@ msgstr "Não foi possível abrir as notificações: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Não foi possível abrir o menu de ortografia: {0}"
 
-#: internal/app/application_overrides.go:169
-#: internal/app/application_overrides.go:336
+#: internal/app/application_overrides.go:171
+#: internal/app/application_overrides.go:341
 msgid "Could not restore application settings: {0}"
 msgstr "Não foi possível restaurar as configurações do aplicativo: {0}"
 
-#: internal/app/application_profiles.go:238
+#: internal/app/application_profiles.go:240
 msgid "Could not save application profile: {0}"
 msgstr "Não foi possível salvar o perfil de aplicação: {0}"
 
@@ -836,7 +836,7 @@ msgid "Could not save exceptions: {0}"
 msgstr "Não foi possível salvar as exceções: {0}"
 
 #: internal/app/fenrir_menu.go:272 internal/app/fenrir_menu.go:278
-#: internal/app/runtime_settings.go:209 internal/app/runtime_settings.go:249
+#: internal/app/runtime_settings.go:209 internal/app/runtime_settings.go:252
 msgid "Could not save settings: {0}"
 msgstr "Não foi possível salvar as configurações: {0}"
 
@@ -953,8 +953,8 @@ msgstr "Padrão não tem um alias de aplicação"
 msgid "Default has no application profile"
 msgstr "Padrão não tem perfil de aplicação"
 
-#: internal/app/application_overrides.go:213
-#: internal/app/application_overrides.go:279
+#: internal/app/application_overrides.go:217
+#: internal/app/application_overrides.go:283
 msgid "Default settings restored"
 msgstr "Configurações padrão restauradas"
 
@@ -966,7 +966,7 @@ msgstr "Definir teclas de interrupção"
 msgid "Defined interruption keys"
 msgstr "Teclas de interrupção definidas"
 
-#: internal/app/application_profiles.go:271
+#: internal/app/application_profiles.go:273
 msgid "Delete application profile {0}?"
 msgstr "Excluir o perfil de aplicação {0}?"
 
@@ -1235,7 +1235,7 @@ msgstr "Menu do Fenrir"
 msgid "Fenrir keys"
 msgstr "Teclas do Fenrir"
 
-#: internal/app/commands.go:142
+#: internal/app/commands.go:145
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr "Leitor de tela Fenrir versão {0}-{1}"
 
@@ -1332,7 +1332,7 @@ msgstr "Pegadas"
 msgid "Fortune Cookie"
 msgstr "Biscoito da sorte"
 
-#: internal/app/commands.go:187
+#: internal/app/commands.go:190
 msgid "Forward next keypress"
 msgstr "Avançar próxima tecla pressionada"
 
@@ -1800,28 +1800,28 @@ msgstr "Rosto de leão"
 msgid "List reading regions"
 msgstr "Listar regiões de leitura"
 
-#: internal/reader/regions.go:185
+#: internal/reader/regions.go:225
 msgid "Live region {0} cleared"
 msgstr "Região dinâmica {0} limpa"
 
-#: internal/reader/regions.go:181
+#: internal/reader/regions.go:221
 msgid "Live region {0} not set"
 msgstr "Região dinâmica {0} não definida"
 
-#: internal/reader/regions.go:189
+#: internal/reader/regions.go:229
 msgid "Live region {0} outside screen"
 msgstr "Região dinâmica {0} fora da tela"
 
-#: internal/reader/regions.go:209
+#: internal/reader/regions.go:249
 msgid "Live region {0} set"
 msgstr "Região dinâmica {0} definida"
 
 #: internal/applicationoverrides/rogue/rogue.go:62
-#: internal/reader/regions.go:245
+#: internal/reader/regions.go:285
 msgid "Live region {0}: {1}"
 msgstr "Região dinâmica {0}: {1}"
 
-#: internal/reader/regions.go:232
+#: internal/reader/regions.go:272
 msgid "Live regions cleared"
 msgstr "Regiões dinâmicas limpas"
 
@@ -2091,7 +2091,7 @@ msgstr ""
 "Regiões do Ninjam: 1 última mensagem do chat; 2 canal ou controle "
 "selecionado; 3 conexão, andamento e intervalo"
 
-#: internal/app/application_profiles.go:272
+#: internal/app/application_profiles.go:274
 msgid "No"
 msgstr "Não"
 
@@ -2115,7 +2115,7 @@ msgstr "Nenhum resultado"
 msgid "No notifications"
 msgstr "Sem notificações"
 
-#: internal/reader/regions.go:251
+#: internal/reader/regions.go:291
 msgid "No reading regions set"
 msgstr "Nenhuma região de leitura definida"
 
@@ -2152,7 +2152,7 @@ msgstr "Sem fome"
 msgid "Not in Review Mode"
 msgstr "Fora do modo de revisão"
 
-#: internal/reader/regions.go:222
+#: internal/reader/regions.go:262
 msgid "Not in window Mode"
 msgstr "Não no Modo de Janela"
 
@@ -2165,11 +2165,11 @@ msgstr "Notificações"
 msgid "Num Lock"
 msgstr "Num Lock"
 
-#: internal/app/commands.go:107
+#: internal/app/commands.go:110
 msgid "Num Lock off"
 msgstr "Num Lock desativado"
 
-#: internal/app/commands.go:109
+#: internal/app/commands.go:112
 msgid "Num Lock on"
 msgstr "Num Lock ativado"
 
@@ -2273,7 +2273,7 @@ msgstr "Barril de óleo"
 msgid "Oncoming Bus"
 msgstr "Ônibus se aproximando"
 
-#: internal/app/clipboard.go:277 internal/reader/regions.go:197
+#: internal/app/clipboard.go:277 internal/reader/regions.go:237
 msgid "One or two marks are needed"
 msgstr "São necessárias uma ou duas marcas"
 
@@ -2519,11 +2519,11 @@ msgstr "Perfil"
 msgid "Profile name"
 msgstr "Nome do perfil"
 
-#: internal/app/commands.go:173
+#: internal/app/commands.go:176
 msgid "Progress monitoring disabled"
 msgstr "Monitoramento de progresso desativado"
 
-#: internal/app/commands.go:171
+#: internal/app/commands.go:174
 msgid "Progress monitoring enabled"
 msgstr "Monitoramento de progresso ativado"
 
@@ -2647,11 +2647,11 @@ msgstr "Ler palavra com erro ortográfico"
 msgid "Reading"
 msgstr "Leitura"
 
-#: internal/reader/regions.go:236
+#: internal/reader/regions.go:276
 msgid "Reading regions cleared"
 msgstr "Regiões de leitura limpas"
 
-#: internal/reader/regions.go:241
+#: internal/reader/regions.go:281
 msgid "Reading window: {0}"
 msgstr "Janela de leitura: {0}"
 
@@ -2875,7 +2875,7 @@ msgstr "Escorpião"
 msgid "Screaming"
 msgstr "Gritando"
 
-#: internal/app/commands.go:198 internal/app/scripts.go
+#: internal/app/commands.go:201 internal/app/scripts.go
 msgid "Script failed"
 msgstr "O script falhou"
 
@@ -2903,11 +2903,11 @@ msgstr "Pergaminho"
 msgid "Scroll Lock"
 msgstr "Scroll Lock"
 
-#: internal/app/commands.go:112
+#: internal/app/commands.go:115
 msgid "Scroll Lock off"
 msgstr "Scroll Lock desativado"
 
-#: internal/app/commands.go:114
+#: internal/app/commands.go:117
 msgid "Scroll Lock on"
 msgstr "Scroll Lock ativado"
 
@@ -2959,16 +2959,16 @@ msgstr "Cão de serviço"
 msgid "Set a live region from one or two marks"
 msgstr "Definir uma região dinâmica a partir de uma ou duas marcas"
 
-#: internal/reader/regions.go:213
+#: internal/reader/regions.go:253
 msgid "Set window begin and end marks"
 msgstr "Definir marcas de início e fim da janela"
 
-#: internal/app/application_overrides.go:180
-#: internal/app/application_overrides.go:355
+#: internal/app/application_overrides.go:182
+#: internal/app/application_overrides.go:360
 #: internal/app/application_profiles.go:165
 #: internal/app/application_profiles.go:215
-#: internal/app/application_profiles.go:268
-#: internal/app/application_profiles.go:293 internal/app/commands.go:124
+#: internal/app/application_profiles.go:270
+#: internal/app/application_profiles.go:295 internal/app/commands.go:127
 msgid "Settings are busy"
 msgstr "As configurações estão ocupadas"
 
@@ -3675,11 +3675,11 @@ msgstr "Flor murcha"
 msgid "Wind Face"
 msgstr "Rosto de vento"
 
-#: internal/reader/regions.go:225
+#: internal/reader/regions.go:265
 msgid "Window Mode off for terminal {0}"
 msgstr "Modo de janela desativado para o terminal {0}"
 
-#: internal/reader/regions.go:219
+#: internal/reader/regions.go:259
 msgid "Window Mode on for terminal {0}"
 msgstr "Modo de janela ativado para o terminal {0}"
 
@@ -3715,7 +3715,7 @@ msgstr "Cara bocejando"
 msgid "Yellow heart"
 msgstr "Coração amarelo"
 
-#: internal/app/application_profiles.go:273
+#: internal/app/application_profiles.go:275
 msgid "Yes"
 msgstr "Sim"
 
@@ -3774,11 +3774,11 @@ msgstr "seta para a direita"
 msgid "at"
 msgstr "arroba"
 
-#: internal/reader/reader.go:259
+#: internal/reader/reader.go:286
 msgid "autoread disabled"
 msgstr "leitura automática desativada"
 
-#: internal/reader/reader.go:257
+#: internal/reader/reader.go:284
 msgid "autoread enabled"
 msgstr "leitura automática ativada"
 
@@ -3814,10 +3814,11 @@ msgid "black"
 msgstr "preto"
 
 #: internal/app/clipboard.go:289 internal/presentation/text.go:35
-#: internal/reader/regions.go:191 internal/review/line_start.go:31
-#: internal/review/screen_range.go:39 internal/review/spelling.go:44
-#: internal/review/table.go:119 internal/review/table.go:202
-#: internal/review/vertical_character.go:31 internal/review/word.go:64
+#: internal/reader/history.go:50 internal/reader/regions.go:231
+#: internal/review/line_start.go:31 internal/review/screen_range.go:39
+#: internal/review/spelling.go:44 internal/review/table.go:119
+#: internal/review/table.go:202 internal/review/vertical_character.go:31
+#: internal/review/word.go:64
 msgid "blank"
 msgstr "em branco"
 
@@ -3929,7 +3930,7 @@ msgstr "linha atual"
 msgid "current word."
 msgstr "palavra atual."
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:252
+#: internal/config/definitions.go:231 internal/reader/reader.go:279
 msgid "cursor tracking"
 msgstr "rastreamento do cursor"
 
@@ -4130,7 +4131,7 @@ msgstr "linha de cabeçalho definida"
 msgid "heart"
 msgstr "coração"
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:249
+#: internal/config/definitions.go:231 internal/reader/reader.go:276
 msgid "highlight tracking"
 msgstr "rastreamento em destaque"
 
@@ -4318,7 +4319,7 @@ msgstr "sem cursor de revisão"
 msgid "no table data"
 msgstr "sem dados de tabela"
 
-#: internal/reader/regions.go:173 internal/review/review.go:140
+#: internal/reader/regions.go:213 internal/review/review.go:140
 msgid "no text console"
 msgstr "nenhum console de texto"
 
@@ -4446,11 +4447,11 @@ msgstr "fecha colchetes"
 msgid "right paren"
 msgstr "fecha parênteses"
 
-#: internal/reader/regions.go:259
+#: internal/reader/regions.go:299
 msgid "row {0}, column {1} to end of line"
 msgstr "linha {0}, coluna {1} até o fim da linha"
 
-#: internal/reader/regions.go:261
+#: internal/reader/regions.go:301
 msgid "row {0}, column {1} to row {2}, column {3}"
 msgstr "linha {0}, coluna {1} até a linha {2}, coluna {3}"
 
@@ -4458,7 +4459,7 @@ msgstr "linha {0}, coluna {1} até a linha {2}, coluna {3}"
 msgid "screen is empty"
 msgstr "a tela está vazia"
 
-#: internal/reader/reader.go:158
+#: internal/reader/reader.go:164
 msgid "screen {0}"
 msgstr "tela {0}"
 
@@ -4546,7 +4547,7 @@ msgstr "fala"
 msgid "speech and beeps"
 msgstr "fala e sinais sonoros"
 
-#: internal/app/commands.go:75 internal/app/feedback.go:45
+#: internal/app/commands.go:78 internal/app/feedback.go:45
 msgid "speech enabled"
 msgstr "fala ativada"
 
@@ -4562,7 +4563,7 @@ msgstr "tom da fala"
 msgid "speech rate"
 msgstr "velocidade da fala"
 
-#: internal/app/commands.go:182
+#: internal/app/commands.go:185
 msgid "speech temporary disabled"
 msgstr "fala temporariamente desativada"
 
@@ -4603,7 +4604,7 @@ msgstr "surpreso"
 msgid "tab"
 msgstr "tabulação"
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:246
+#: internal/config/definitions.go:231 internal/reader/reader.go:273
 msgid "table mode"
 msgstr "modo de tabela"
 
@@ -4629,7 +4630,7 @@ msgid "unavailable"
 msgstr "indisponível"
 
 #: internal/app/tutorial.go:107 internal/app/tutorial.go:161
-#: internal/reader/reader.go:261 internal/review/review.go:145
+#: internal/reader/reader.go:288 internal/review/review.go:145
 msgid "unbound"
 msgstr "sem atalho"
 
@@ -4661,7 +4662,7 @@ msgstr "piscadela"
 msgid "{0} added to dictionary"
 msgstr "{0} adicionado ao dicionário"
 
-#: internal/app/application_overrides.go:241
+#: internal/app/application_overrides.go:245
 msgid "{0} application override selected"
 msgstr "Configurações do aplicativo {0} selecionadas"
 

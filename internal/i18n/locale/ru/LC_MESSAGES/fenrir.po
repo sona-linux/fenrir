@@ -101,7 +101,7 @@ msgstr "Инопланетное чудовище"
 msgid "All"
 msgstr "Все"
 
-#: internal/reader/regions.go:203
+#: internal/reader/regions.go:243
 msgid "All 10 live regions are set"
 msgstr "Все 10 динамических областей заданы"
 
@@ -169,7 +169,7 @@ msgstr "Профиль приложения {0} уже существует; и�
 msgid "Application profile {0} created"
 msgstr "Профиль приложения {0} создан"
 
-#: internal/app/application_profiles.go:316
+#: internal/app/application_profiles.go:318
 msgid "Application profile {0} deleted"
 msgstr "Профиль приложения {0} удалён"
 
@@ -422,7 +422,7 @@ msgstr "Просмотр уведомлений со временем получ
 msgid "Bug"
 msgstr "Гусеница"
 
-#: internal/app/application_profiles.go:264
+#: internal/app/application_profiles.go:266
 msgid "Built-in applications cannot be deleted"
 msgstr "Встроенные приложения нельзя удалить"
 
@@ -493,11 +493,11 @@ msgstr "Каноэ"
 msgid "Caps Lock"
 msgstr "Caps Lock"
 
-#: internal/app/commands.go:102
+#: internal/app/commands.go:105
 msgid "Caps Lock off"
 msgstr "Caps Lock выключен"
 
-#: internal/app/commands.go:104
+#: internal/app/commands.go:107
 msgid "Caps Lock on"
 msgstr "Caps Lock включён"
 
@@ -735,7 +735,7 @@ msgstr "Компьютерная мышь"
 msgid "Confetti ball"
 msgstr "Шар с конфетти"
 
-#: internal/app/application_profiles.go:271
+#: internal/app/application_profiles.go:273
 msgid "Confirm"
 msgstr "Подтверждение"
 
@@ -783,7 +783,7 @@ msgstr "Кукуруза"
 msgid "Could not check spelling: {0}"
 msgstr "Не удалось проверить правописание: {0}"
 
-#: internal/app/application_profiles.go:313
+#: internal/app/application_profiles.go:315
 msgid "Could not delete application profile: {0}"
 msgstr "Не удалось удалить профиль приложения: {0}"
 
@@ -791,15 +791,15 @@ msgstr "Не удалось удалить профиль приложения: 
 msgid "Could not edit voice profiles: {0}"
 msgstr "Не удалось изменить голосовые профили: {0}"
 
-#: internal/app/application_overrides.go:318
-#: internal/app/application_overrides.go:83
+#: internal/app/application_overrides.go:323
+#: internal/app/application_overrides.go:85
 msgid "Could not load application settings: {0}"
 msgstr "Не удалось загрузить настройки приложения: {0}"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_overrides.go:364
 #: internal/app/application_profiles.go:127
 #: internal/app/application_profiles.go:174
-#: internal/app/application_profiles.go:276
+#: internal/app/application_profiles.go:278
 msgid "Could not open Applications: {0}"
 msgstr "Не удалось открыть меню приложений: {0}"
 
@@ -821,12 +821,12 @@ msgstr "Не удалось открыть уведомления: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Не удалось открыть меню проверки правописания: {0}"
 
-#: internal/app/application_overrides.go:169
-#: internal/app/application_overrides.go:336
+#: internal/app/application_overrides.go:171
+#: internal/app/application_overrides.go:341
 msgid "Could not restore application settings: {0}"
 msgstr "Не удалось восстановить настройки приложения: {0}"
 
-#: internal/app/application_profiles.go:238
+#: internal/app/application_profiles.go:240
 msgid "Could not save application profile: {0}"
 msgstr "Не удалось сохранить профиль приложения: {0}"
 
@@ -835,7 +835,7 @@ msgid "Could not save exceptions: {0}"
 msgstr "Не удалось сохранить исключения: {0}"
 
 #: internal/app/fenrir_menu.go:272 internal/app/fenrir_menu.go:278
-#: internal/app/runtime_settings.go:209 internal/app/runtime_settings.go:249
+#: internal/app/runtime_settings.go:209 internal/app/runtime_settings.go:252
 msgid "Could not save settings: {0}"
 msgstr "Не удалось сохранить настройки: {0}"
 
@@ -952,8 +952,8 @@ msgstr "Для настроек по умолчанию нет псевдони�
 msgid "Default has no application profile"
 msgstr "У варианта По умолчанию нет профиля приложения"
 
-#: internal/app/application_overrides.go:213
-#: internal/app/application_overrides.go:279
+#: internal/app/application_overrides.go:217
+#: internal/app/application_overrides.go:283
 msgid "Default settings restored"
 msgstr "Настройки по умолчанию восстановлены"
 
@@ -965,7 +965,7 @@ msgstr "Задать клавиши прерывания речи"
 msgid "Defined interruption keys"
 msgstr "Заданные клавиши прерывания речи"
 
-#: internal/app/application_profiles.go:271
+#: internal/app/application_profiles.go:273
 msgid "Delete application profile {0}?"
 msgstr "Удалить профиль приложения {0}?"
 
@@ -1231,7 +1231,7 @@ msgstr "Меню Fenrir"
 msgid "Fenrir keys"
 msgstr "Клавиши Fenrir"
 
-#: internal/app/commands.go:142
+#: internal/app/commands.go:145
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr "Программа экранного доступа Fenrir, версия {0}-{1}"
 
@@ -1328,7 +1328,7 @@ msgstr "Следы"
 msgid "Fortune Cookie"
 msgstr "Печенье с предсказанием"
 
-#: internal/app/commands.go:187
+#: internal/app/commands.go:190
 msgid "Forward next keypress"
 msgstr "Переслать следующую клавишу."
 
@@ -1796,28 +1796,28 @@ msgstr "Морда льва"
 msgid "List reading regions"
 msgstr "Перечислить области чтения"
 
-#: internal/reader/regions.go:185
+#: internal/reader/regions.go:225
 msgid "Live region {0} cleared"
 msgstr "Динамическая область {0} очищена"
 
-#: internal/reader/regions.go:181
+#: internal/reader/regions.go:221
 msgid "Live region {0} not set"
 msgstr "Динамическая область {0} не задана"
 
-#: internal/reader/regions.go:189
+#: internal/reader/regions.go:229
 msgid "Live region {0} outside screen"
 msgstr "Динамическая область {0} за пределами экрана"
 
-#: internal/reader/regions.go:209
+#: internal/reader/regions.go:249
 msgid "Live region {0} set"
 msgstr "Динамическая область {0} задана"
 
 #: internal/applicationoverrides/rogue/rogue.go:62
-#: internal/reader/regions.go:245
+#: internal/reader/regions.go:285
 msgid "Live region {0}: {1}"
 msgstr "Динамическая область {0}: {1}"
 
-#: internal/reader/regions.go:232
+#: internal/reader/regions.go:272
 msgid "Live regions cleared"
 msgstr "Динамические области очищены"
 
@@ -2084,7 +2084,7 @@ msgstr ""
 "Области Ninjam: 1 последнее сообщение чата; 2 выбранный канал или элемент "
 "управления; 3 соединение, темп и интервал"
 
-#: internal/app/application_profiles.go:272
+#: internal/app/application_profiles.go:274
 msgid "No"
 msgstr "Нет"
 
@@ -2108,7 +2108,7 @@ msgstr "Совпадений нет"
 msgid "No notifications"
 msgstr "Нет уведомлений"
 
-#: internal/reader/regions.go:251
+#: internal/reader/regions.go:291
 msgid "No reading regions set"
 msgstr "Области чтения не заданы"
 
@@ -2144,7 +2144,7 @@ msgstr "Не голоден"
 msgid "Not in Review Mode"
 msgstr "Нет в режиме просмотра."
 
-#: internal/reader/regions.go:222
+#: internal/reader/regions.go:262
 msgid "Not in window Mode"
 msgstr "Не в режиме окна."
 
@@ -2157,11 +2157,11 @@ msgstr "Уведомления"
 msgid "Num Lock"
 msgstr "Num Lock"
 
-#: internal/app/commands.go:107
+#: internal/app/commands.go:110
 msgid "Num Lock off"
 msgstr "Num Lock выключен"
 
-#: internal/app/commands.go:109
+#: internal/app/commands.go:112
 msgid "Num Lock on"
 msgstr "Num Lock включён"
 
@@ -2265,7 +2265,7 @@ msgstr "Бочка"
 msgid "Oncoming Bus"
 msgstr "Автобус спереди"
 
-#: internal/app/clipboard.go:277 internal/reader/regions.go:197
+#: internal/app/clipboard.go:277 internal/reader/regions.go:237
 msgid "One or two marks are needed"
 msgstr "Необходимы одна или две ментки."
 
@@ -2511,11 +2511,11 @@ msgstr "Профиль"
 msgid "Profile name"
 msgstr "Имя профиля"
 
-#: internal/app/commands.go:173
+#: internal/app/commands.go:176
 msgid "Progress monitoring disabled"
 msgstr "Отслеживание хода выполнения отключено"
 
-#: internal/app/commands.go:171
+#: internal/app/commands.go:174
 msgid "Progress monitoring enabled"
 msgstr "Отслеживание хода выполнения включено"
 
@@ -2639,11 +2639,11 @@ msgstr "Читать слово с ошибкой"
 msgid "Reading"
 msgstr "Чтение"
 
-#: internal/reader/regions.go:236
+#: internal/reader/regions.go:276
 msgid "Reading regions cleared"
 msgstr "Области чтения очищены"
 
-#: internal/reader/regions.go:241
+#: internal/reader/regions.go:281
 msgid "Reading window: {0}"
 msgstr "Окно чтения: {0}"
 
@@ -2867,7 +2867,7 @@ msgstr "Скорпион"
 msgid "Screaming"
 msgstr "Крик"
 
-#: internal/app/commands.go:198 internal/app/scripts.go
+#: internal/app/commands.go:201 internal/app/scripts.go
 msgid "Script failed"
 msgstr "Ошибка сценария"
 
@@ -2895,11 +2895,11 @@ msgstr "Свиток"
 msgid "Scroll Lock"
 msgstr "Scroll Lock"
 
-#: internal/app/commands.go:112
+#: internal/app/commands.go:115
 msgid "Scroll Lock off"
 msgstr "Scroll Lock выключен"
 
-#: internal/app/commands.go:114
+#: internal/app/commands.go:117
 msgid "Scroll Lock on"
 msgstr "Scroll Lock включён"
 
@@ -2951,16 +2951,16 @@ msgstr "Служебная собака"
 msgid "Set a live region from one or two marks"
 msgstr "Задать динамическую область по одной или двум меткам"
 
-#: internal/reader/regions.go:213
+#: internal/reader/regions.go:253
 msgid "Set window begin and end marks"
 msgstr "Установка начала и конца окна"
 
-#: internal/app/application_overrides.go:180
-#: internal/app/application_overrides.go:355
+#: internal/app/application_overrides.go:182
+#: internal/app/application_overrides.go:360
 #: internal/app/application_profiles.go:165
 #: internal/app/application_profiles.go:215
-#: internal/app/application_profiles.go:268
-#: internal/app/application_profiles.go:293 internal/app/commands.go:124
+#: internal/app/application_profiles.go:270
+#: internal/app/application_profiles.go:295 internal/app/commands.go:127
 msgid "Settings are busy"
 msgstr "Настройки заняты"
 
@@ -3667,11 +3667,11 @@ msgstr "Увядший цветок"
 msgid "Wind Face"
 msgstr "Дует ветер"
 
-#: internal/reader/regions.go:225
+#: internal/reader/regions.go:265
 msgid "Window Mode off for terminal {0}"
 msgstr "Оконный режим выключен для терминала {0}"
 
-#: internal/reader/regions.go:219
+#: internal/reader/regions.go:259
 msgid "Window Mode on for terminal {0}"
 msgstr "Оконный режим включён для терминала {0}"
 
@@ -3707,7 +3707,7 @@ msgstr "Зевающее лицо"
 msgid "Yellow heart"
 msgstr "Жёлтое сердце"
 
-#: internal/app/application_profiles.go:273
+#: internal/app/application_profiles.go:275
 msgid "Yes"
 msgstr "Да"
 
@@ -3766,11 +3766,11 @@ msgstr "стрелка вправо"
 msgid "at"
 msgstr "собака"
 
-#: internal/reader/reader.go:259
+#: internal/reader/reader.go:286
 msgid "autoread disabled"
 msgstr "Автоматическое чтение нового текста выключено"
 
-#: internal/reader/reader.go:257
+#: internal/reader/reader.go:284
 msgid "autoread enabled"
 msgstr "Автоматическое чтение нового текста включено"
 
@@ -3806,10 +3806,11 @@ msgid "black"
 msgstr "черный"
 
 #: internal/app/clipboard.go:289 internal/presentation/text.go:35
-#: internal/reader/regions.go:191 internal/review/line_start.go:31
-#: internal/review/screen_range.go:39 internal/review/spelling.go:44
-#: internal/review/table.go:119 internal/review/table.go:202
-#: internal/review/vertical_character.go:31 internal/review/word.go:64
+#: internal/reader/history.go:50 internal/reader/regions.go:231
+#: internal/review/line_start.go:31 internal/review/screen_range.go:39
+#: internal/review/spelling.go:44 internal/review/table.go:119
+#: internal/review/table.go:202 internal/review/vertical_character.go:31
+#: internal/review/word.go:64
 msgid "blank"
 msgstr "пусто"
 
@@ -3920,7 +3921,7 @@ msgstr "Текущая строка."
 msgid "current word."
 msgstr "Текущее слово."
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:252
+#: internal/config/definitions.go:231 internal/reader/reader.go:279
 msgid "cursor tracking"
 msgstr "Отслеживание курсора"
 
@@ -4119,7 +4120,7 @@ msgstr "строка заголовков задана"
 msgid "heart"
 msgstr "сердце"
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:249
+#: internal/config/definitions.go:231 internal/reader/reader.go:276
 msgid "highlight tracking"
 msgstr "Отслеживание выделения"
 
@@ -4303,7 +4304,7 @@ msgstr "Нет курсора просмотра"
 msgid "no table data"
 msgstr "нет данных таблицы"
 
-#: internal/reader/regions.go:173 internal/review/review.go:140
+#: internal/reader/regions.go:213 internal/review/review.go:140
 msgid "no text console"
 msgstr "нет текстовой консоли"
 
@@ -4430,11 +4431,11 @@ msgstr "правая квадратная скобка"
 msgid "right paren"
 msgstr "правая круглая скобка"
 
-#: internal/reader/regions.go:259
+#: internal/reader/regions.go:299
 msgid "row {0}, column {1} to end of line"
 msgstr "строка {0}, столбец {1} до конца строки"
 
-#: internal/reader/regions.go:261
+#: internal/reader/regions.go:301
 msgid "row {0}, column {1} to row {2}, column {3}"
 msgstr "от строки {0}, столбца {1} до строки {2}, столбца {3}"
 
@@ -4442,7 +4443,7 @@ msgstr "от строки {0}, столбца {1} до строки {2}, сто�
 msgid "screen is empty"
 msgstr "Экран пустой."
 
-#: internal/reader/reader.go:158
+#: internal/reader/reader.go:164
 msgid "screen {0}"
 msgstr "Экран {0}"
 
@@ -4530,7 +4531,7 @@ msgstr "речь"
 msgid "speech and beeps"
 msgstr "речь и звуковые сигналы"
 
-#: internal/app/commands.go:75 internal/app/feedback.go:45
+#: internal/app/commands.go:78 internal/app/feedback.go:45
 msgid "speech enabled"
 msgstr "Речь включена"
 
@@ -4546,7 +4547,7 @@ msgstr "высота голоса"
 msgid "speech rate"
 msgstr "скорость речи"
 
-#: internal/app/commands.go:182
+#: internal/app/commands.go:185
 msgid "speech temporary disabled"
 msgstr "Речь временно отключена"
 
@@ -4587,7 +4588,7 @@ msgstr "удивление"
 msgid "tab"
 msgstr "табуляция"
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:246
+#: internal/config/definitions.go:231 internal/reader/reader.go:273
 msgid "table mode"
 msgstr "режим таблицы"
 
@@ -4613,7 +4614,7 @@ msgid "unavailable"
 msgstr "недоступно"
 
 #: internal/app/tutorial.go:107 internal/app/tutorial.go:161
-#: internal/reader/reader.go:261 internal/review/review.go:145
+#: internal/reader/reader.go:288 internal/review/review.go:145
 msgid "unbound"
 msgstr "не назначено"
 
@@ -4645,7 +4646,7 @@ msgstr "подмигивание"
 msgid "{0} added to dictionary"
 msgstr "{0} добавлено в словарь"
 
-#: internal/app/application_overrides.go:241
+#: internal/app/application_overrides.go:245
 msgid "{0} application override selected"
 msgstr "Выбраны настройки приложения {0}"
 
