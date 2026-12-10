@@ -29,8 +29,8 @@ func TestProgressDefaultsAndPersistence(t *testing.T) {
 			t.Fatal(version, settings, err)
 		}
 	}
-	settings, err := Decode([]byte("version=3\n[presentation.progress]\nenabled=false\n"))
-	if err != nil || settings.Presentation.Progress.Enabled {
+	settings, err := Decode([]byte("version=3\n[presentation.progress]\nenabled=false\nonly_when_speech_off=true\n"))
+	if err != nil || settings.Presentation.Progress.Enabled || !settings.Presentation.Progress.OnlyWhenSpeechOff {
 		t.Fatal(settings, err)
 	}
 	path := filepath.Join(t.TempDir(), "settings.toml")
@@ -38,7 +38,7 @@ func TestProgressDefaultsAndPersistence(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, _, err := Load(path, nil)
-	if err != nil || got.Presentation.Progress.Enabled {
+	if err != nil || got.Presentation.Progress.Enabled || !got.Presentation.Progress.OnlyWhenSpeechOff {
 		t.Fatal(got, err)
 	}
 }

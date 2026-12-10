@@ -33,9 +33,13 @@ pitch = 0
 volume = 100
 
 # Tone feedback is independent of speech and automatic reading.
-# Toggle with NumLock-off KP+ (desktop) or Fenrir+Shift+P (laptop).
+# Cycle on, speech off only, and off with NumLock-off KP+ (desktop) or
+# Fenrir+Shift+P (laptop). With only_when_speech_off, tones play only while
+# speech is muted or temporarily disabled; any key that restores speech
+# stops them.
 [presentation.progress]
 enabled = true
+only_when_speech_off = false
 
 # Select presets with current examples in Presentation > Time and date.
 [presentation.time_and_date]

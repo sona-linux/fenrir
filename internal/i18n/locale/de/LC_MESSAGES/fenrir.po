@@ -155,32 +155,32 @@ msgstr "Apostroph"
 msgid "Apple"
 msgstr "Apfel"
 
-#: internal/app/application_profiles.go:118
+#: internal/app/application_profiles.go:116
 msgid "Application"
 msgstr "Anwendung"
 
-#: internal/app/application_profiles.go:150
+#: internal/app/application_profiles.go:148
 msgid "Application alias copied to clipboard"
 msgstr "Anwendungsalias in die Zwischenablage kopiert"
 
-#: internal/app/application_profiles.go:191
+#: internal/app/application_profiles.go:189
 msgid "Application profile {0} already exists; use Update profile"
 msgstr ""
 "Anwendungsprofil {0} existiert bereits; verwenden Sie Profil aktualisieren"
 
-#: internal/app/application_profiles.go:195
+#: internal/app/application_profiles.go:193
 msgid "Application profile {0} created"
 msgstr "Anwendungsprofil {0} erstellt"
 
-#: internal/app/application_profiles.go:318
+#: internal/app/application_profiles.go:316
 msgid "Application profile {0} deleted"
 msgstr "Anwendungsprofil {0} gelöscht"
 
-#: internal/app/application_profiles.go:207
+#: internal/app/application_profiles.go:205
 msgid "Application profile {0} updated"
 msgstr "Anwendungsprofil {0} aktualisiert"
 
-#: internal/app/application_profiles.go:117
+#: internal/app/application_profiles.go:115
 msgid "Applications"
 msgstr "Anwendungen"
 
@@ -197,11 +197,11 @@ msgstr "Rüstung"
 msgid "Astronaut"
 msgstr "Astronaut"
 
-#: internal/config/config.go:168
+#: internal/config/config.go:171
 msgid "Attribute format"
 msgstr "Attributformat"
 
-#: internal/config/config.go:167
+#: internal/config/config.go:170
 msgid "Attributes"
 msgstr "Attribute"
 
@@ -213,11 +213,11 @@ msgstr "Australien"
 msgid "Auto Rickshaw"
 msgstr "Autorikscha"
 
-#: internal/config/config.go:158
+#: internal/config/config.go:161
 msgid "Automatic reading"
 msgstr "Automatisches Lesen"
 
-#: internal/config/config.go:169
+#: internal/config/config.go:172
 msgid "Automatic spell checking"
 msgstr "Automatische Rechtschreibprüfung"
 
@@ -301,7 +301,7 @@ msgstr "Fledermaus"
 msgid "Battery"
 msgstr "Batterie"
 
-#: internal/config/config.go:137 screenreader-common/voiceprofiles/editor.go
+#: internal/config/config.go:140 screenreader-common/voiceprofiles/editor.go
 msgid "Baud rate"
 msgstr "Baudrate"
 
@@ -321,7 +321,7 @@ msgstr "Biber"
 msgid "Bee"
 msgstr "Biene"
 
-#: internal/config/config.go:164
+#: internal/config/config.go:167
 msgid "Beep for capital letters"
 msgstr "Signalton bei Großbuchstaben"
 
@@ -425,7 +425,7 @@ msgstr "Benachrichtigungen mit ihren Empfangszeiten durchsehen"
 msgid "Bug"
 msgstr "Raupe"
 
-#: internal/app/application_profiles.go:266
+#: internal/app/application_profiles.go:264
 msgid "Built-in applications cannot be deleted"
 msgstr "Integrierte Anwendungen können nicht gelöscht werden"
 
@@ -469,8 +469,8 @@ msgstr "Fotoapparat mit blitz"
 msgid "Canada"
 msgstr "Kanada"
 
-#: internal/app/application_profiles.go:123
-#: internal/app/application_profiles.go:171
+#: internal/app/application_profiles.go:121
+#: internal/app/application_profiles.go:169
 #: internal/preferences/settings.go:105 internal/preferences/settings.go:98
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
@@ -520,7 +520,7 @@ msgstr "Ketten"
 msgid "Channel name {0}"
 msgstr "Kanalname {0}"
 
-#: internal/config/config.go:150
+#: internal/config/config.go:153
 msgid "Character echo"
 msgstr "Zeichenansage"
 
@@ -633,7 +633,7 @@ msgid "Clipboard"
 msgstr "Zwischenablage"
 
 #: internal/app/application.go:170 internal/app/application.go:173
-#: internal/app/clipboard.go:226 internal/app/clipboard.go:382
+#: internal/app/clipboard.go:227 internal/app/clipboard.go:383
 msgid "Clipboard import failed"
 msgstr "Import aus der Zwischenablage fehlgeschlagen"
 
@@ -669,42 +669,6 @@ msgstr "Cocktailglas"
 msgid "Coconut"
 msgstr "Kokosnuss"
 
-#: internal/app/application_profiles.go:32
-msgid "Codex"
-msgstr "Codex"
-
-#: internal/applicationoverrides/codex/codex.go:164
-msgid "Codex bridge error"
-msgstr "Fehler der Codex-Brücke"
-
-#: internal/applicationoverrides/codex/codex.go:160
-msgid "Codex finished"
-msgstr "Codex fertig"
-
-#: internal/applicationoverrides/codex/codex.go:162
-msgid "Codex interrupted"
-msgstr "Codex unterbrochen"
-
-#: internal/applicationoverrides/codex/codex.go:152
-msgid "Codex ready"
-msgstr "Codex bereit"
-
-#: internal/applicationoverrides/codex/codex.go:146
-msgid "Codex regions: 1 to 9 recent messages, newest first; 0 status"
-msgstr "Codex-Bereiche: 1 bis 9 letzte Nachrichten, neueste zuerst; 0 Status"
-
-#: internal/applicationoverrides/codex/codex.go:158
-msgid "Codex waiting for an answer"
-msgstr "Codex wartet auf eine Antwort"
-
-#: internal/applicationoverrides/codex/codex.go:156
-msgid "Codex waiting for approval"
-msgstr "Codex wartet auf Genehmigung"
-
-#: internal/applicationoverrides/codex/codex.go:154
-msgid "Codex working"
-msgstr "Codex arbeitet"
-
 #: screenreader-common/emoji/catalog.go
 msgid "Coffee"
 msgstr "Kaffee"
@@ -737,7 +701,7 @@ msgstr "Computermaus"
 msgid "Confetti ball"
 msgstr "Konfettiball"
 
-#: internal/app/application_profiles.go:273
+#: internal/app/application_profiles.go:271
 msgid "Confirm"
 msgstr "Bestätigen"
 
@@ -765,7 +729,7 @@ msgstr "Cool"
 msgid "Copied"
 msgstr "Kopiert"
 
-#: internal/app/application_profiles.go:122
+#: internal/app/application_profiles.go:120
 msgid "Copy alias to clipboard"
 msgstr "Alias in die Zwischenablage kopieren"
 
@@ -785,7 +749,7 @@ msgstr "Mais"
 msgid "Could not check spelling: {0}"
 msgstr "Rechtschreibung konnte nicht geprüft werden: {0}"
 
-#: internal/app/application_profiles.go:315
+#: internal/app/application_profiles.go:313
 msgid "Could not delete application profile: {0}"
 msgstr "Anwendungsprofil konnte nicht gelöscht werden: {0}"
 
@@ -793,15 +757,15 @@ msgstr "Anwendungsprofil konnte nicht gelöscht werden: {0}"
 msgid "Could not edit voice profiles: {0}"
 msgstr "Stimmprofile konnten nicht bearbeitet werden: {0}"
 
-#: internal/app/application_overrides.go:323
-#: internal/app/application_overrides.go:85
+#: internal/app/application_overrides.go:320
+#: internal/app/application_overrides.go:84
 msgid "Could not load application settings: {0}"
 msgstr "Anwendungseinstellungen konnten nicht geladen werden: {0}"
 
-#: internal/app/application_overrides.go:364
-#: internal/app/application_profiles.go:127
-#: internal/app/application_profiles.go:174
-#: internal/app/application_profiles.go:278
+#: internal/app/application_overrides.go:361
+#: internal/app/application_profiles.go:125
+#: internal/app/application_profiles.go:172
+#: internal/app/application_profiles.go:276
 msgid "Could not open Applications: {0}"
 msgstr "Anwendungen konnten nicht geöffnet werden: {0}"
 
@@ -823,12 +787,12 @@ msgstr "Benachrichtigungen konnten nicht geöffnet werden: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Rechtschreibmenü konnte nicht geöffnet werden: {0}"
 
-#: internal/app/application_overrides.go:171
-#: internal/app/application_overrides.go:341
+#: internal/app/application_overrides.go:170
+#: internal/app/application_overrides.go:338
 msgid "Could not restore application settings: {0}"
 msgstr "Anwendungseinstellungen konnten nicht wiederhergestellt werden: {0}"
 
-#: internal/app/application_profiles.go:240
+#: internal/app/application_profiles.go:238
 msgid "Could not save application profile: {0}"
 msgstr "Anwendungsprofil konnte nicht gespeichert werden: {0}"
 
@@ -861,7 +825,7 @@ msgstr "Kuhgesicht"
 msgid "Cowboy hat face"
 msgstr "Cowboyhut-Gesicht"
 
-#: internal/app/application_profiles.go:170
+#: internal/app/application_profiles.go:168
 msgid "Create"
 msgstr "Erstellen"
 
@@ -909,7 +873,7 @@ msgstr "Curlingstein"
 msgid "Curry Rice"
 msgstr "Reis mit curry"
 
-#: internal/config/config.go:159
+#: internal/config/config.go:162
 msgid "Cursor echo"
 msgstr "Cursoransage"
 
@@ -924,6 +888,10 @@ msgstr "Benutzerdefiniert"
 #: internal/app/internal_ui.go:232
 msgid "Cut"
 msgstr "Ausgeschnitten"
+
+#: internal/command/descriptions.go:70
+msgid "Cycle progress bar tones: on, only when speech is off, off"
+msgstr "Fortschrittstöne durchschalten: ein, nur ohne Sprachausgabe, aus"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Dagger"
@@ -941,21 +909,21 @@ msgstr "Datumsformat"
 msgid "Deer"
 msgstr "Hirsch"
 
-#: internal/app/application_profiles.go:86
+#: internal/app/application_profiles.go:84
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Default"
 msgstr "Standard"
 
-#: internal/app/application_profiles.go:146
+#: internal/app/application_profiles.go:144
 msgid "Default has no application alias"
 msgstr "Standard hat keinen Anwendungsalias"
 
-#: internal/app/application_profiles.go:203
+#: internal/app/application_profiles.go:201
 msgid "Default has no application profile"
 msgstr "Standard hat kein Anwendungsprofil"
 
-#: internal/app/application_overrides.go:217
-#: internal/app/application_overrides.go:283
+#: internal/app/application_overrides.go:216
+#: internal/app/application_overrides.go:280
 msgid "Default settings restored"
 msgstr "Standardeinstellungen wiederhergestellt"
 
@@ -967,7 +935,7 @@ msgstr "Unterbrechungstasten festlegen"
 msgid "Defined interruption keys"
 msgstr "Festgelegte Unterbrechungstasten"
 
-#: internal/app/application_profiles.go:273
+#: internal/app/application_profiles.go:271
 msgid "Delete application profile {0}?"
 msgstr "Anwendungsprofil {0} löschen?"
 
@@ -975,7 +943,7 @@ msgstr "Anwendungsprofil {0} löschen?"
 msgid "Delete channel"
 msgstr "Kanal löschen"
 
-#: internal/app/application_profiles.go:121
+#: internal/app/application_profiles.go:119
 msgid "Delete profile"
 msgstr "Profil löschen"
 
@@ -995,7 +963,7 @@ msgstr "Desktop"
 msgid "Desktop computer"
 msgstr "Desktop-Computer"
 
-#: internal/config/config.go:147
+#: internal/config/config.go:150
 msgid "Devices"
 msgstr "Geräte"
 
@@ -1055,7 +1023,7 @@ msgstr "Drache"
 msgid "Dragon Face"
 msgstr "Drachengesicht"
 
-#: internal/config/config.go:129 internal/config/config.go:135
+#: internal/config/config.go:132 internal/config/config.go:138
 msgid "Driver"
 msgstr "Treiber"
 
@@ -1091,7 +1059,7 @@ msgstr "Adler"
 msgid "Ear"
 msgstr "Ohr"
 
-#: internal/config/config.go:152
+#: internal/config/config.go:155
 msgid "Echo on CapsLock"
 msgstr "Zeichenansage bei Feststelltaste"
 
@@ -1127,7 +1095,7 @@ msgstr "Emoji"
 msgid "Emoji Menu"
 msgstr "Emoji-Menü"
 
-#: internal/config/config.go:173
+#: internal/config/config.go:176
 msgid "Emoticons"
 msgstr "Emoticons"
 
@@ -1238,7 +1206,7 @@ msgstr "Fenrir-Tasten"
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr "Fenrir-Bildschirmleser Version {0}-{1}"
 
-#: internal/app/clipboard.go:385
+#: internal/app/clipboard.go:386
 msgid "File does not exist"
 msgstr "Datei existiert nicht"
 
@@ -1270,7 +1238,7 @@ msgstr "Feuerwerkskörper"
 msgid "Fireworks"
 msgstr "Feuerwerk"
 
-#: internal/app/clipboard.go:331
+#: internal/app/clipboard.go:332
 msgid "First clipboard "
 msgstr "Erste Zwischenablage "
 
@@ -1331,7 +1299,7 @@ msgstr "Fußabdrücke"
 msgid "Fortune Cookie"
 msgstr "Glückskeks"
 
-#: internal/app/commands.go:190
+#: internal/app/commands.go:202
 msgid "Forward next keypress"
 msgstr "Nächste Taste durchreichen"
 
@@ -1575,11 +1543,11 @@ msgstr "Eishockey"
 msgid "Imp"
 msgstr "Kobold"
 
-#: internal/app/clipboard.go:420
+#: internal/app/clipboard.go:421
 msgid "Import to Clipboard"
 msgstr "In Zwischenablage importieren"
 
-#: internal/config/config.go:166
+#: internal/config/config.go:169
 msgid "Indentation"
 msgstr "Einrückung"
 
@@ -1611,7 +1579,7 @@ msgstr "Interne Benutzeroberfläche"
 msgid "Interval position {0} of {1}"
 msgstr "Intervallposition {0} von {1}"
 
-#: internal/app/application_profiles.go:187
+#: internal/app/application_profiles.go:185
 msgid "Invalid profile name: {0}"
 msgstr "Ungültiger Profilname: {0}"
 
@@ -1715,7 +1683,7 @@ msgstr "Sprache"
 msgid "Laptop"
 msgstr "Laptop"
 
-#: internal/app/clipboard.go:334
+#: internal/app/clipboard.go:335
 msgid "Last clipboard "
 msgstr "Letzte Zwischenablage "
 
@@ -1731,7 +1699,7 @@ msgstr "Letzte Nachricht"
 msgid "Laughing"
 msgstr "Lachend"
 
-#: internal/config/config.go:149
+#: internal/config/config.go:152
 msgid "Layout"
 msgstr "Tastaturbelegung"
 
@@ -1928,7 +1896,7 @@ msgstr "Kleinbus"
 msgid "Minus"
 msgstr "Minus"
 
-#: internal/config/config.go:172
+#: internal/config/config.go:175
 msgid "Misspelling sound"
 msgstr "Signalton bei Rechtschreibfehlern"
 
@@ -2057,7 +2025,7 @@ msgstr "NetworkManager"
 msgid "New Moon"
 msgstr "Neumond"
 
-#: internal/app/application_profiles.go:168
+#: internal/app/application_profiles.go:166
 msgid "New application profile"
 msgstr "Neues Anwendungsprofil"
 
@@ -2065,7 +2033,7 @@ msgstr "Neues Anwendungsprofil"
 msgid "New channel"
 msgstr "Neuer Kanal"
 
-#: internal/app/application_profiles.go:119
+#: internal/app/application_profiles.go:117
 msgid "New profile"
 msgstr "Neues Profil"
 
@@ -2085,13 +2053,9 @@ msgstr ""
 "Ninjam-Bereiche: 1 letzte Chatnachricht; 2 ausgewählter Kanal oder "
 "Bedienelement; 3 Verbindung, Tempo und Intervall"
 
-#: internal/app/application_profiles.go:274
+#: internal/app/application_profiles.go:272
 msgid "No"
 msgstr "Nein"
-
-#: internal/applicationoverrides/codex/codex.go:139
-msgid "No Codex message received"
-msgstr "Keine Codex-Nachricht empfangen"
 
 #: internal/applicationoverrides/ninjam/ninjam.go:79
 msgid "No chat message received"
@@ -2117,7 +2081,7 @@ msgstr "Keine Lesebereiche festgelegt"
 msgid "No remote users"
 msgstr "Keine entfernten Benutzer"
 
-#: internal/app/clipboard.go:424
+#: internal/app/clipboard.go:425
 msgid "No text found in clipboard or no accessible display"
 msgstr "Kein Text in der Zwischenablage oder kein zugängliches Display"
 
@@ -2266,7 +2230,7 @@ msgstr "Ölfass"
 msgid "Oncoming Bus"
 msgstr "Bus von vorne"
 
-#: internal/app/clipboard.go:277 internal/reader/regions.go:237
+#: internal/app/clipboard.go:278 internal/reader/regions.go:237
 msgid "One or two marks are needed"
 msgstr "Eine oder zwei Markierungen werden benötigt"
 
@@ -2410,7 +2374,7 @@ msgstr "Ananas"
 msgid "Pink Heart"
 msgstr "Pinkes herz"
 
-#: internal/config/config.go:142 screenreader-common/voiceprofiles/editor.go
+#: internal/config/config.go:145 screenreader-common/voiceprofiles/editor.go
 msgid "Pitch"
 msgstr "Tonhöhe"
 
@@ -2507,31 +2471,35 @@ msgstr "Druck"
 msgid "Printer"
 msgstr "Drucker"
 
-#: internal/app/application_profiles.go:168
+#: internal/app/application_profiles.go:166
 msgid "Profile"
 msgstr "Profil"
 
-#: internal/app/application_profiles.go:169
+#: internal/app/application_profiles.go:167
 msgid "Profile name"
 msgstr "Profilname"
 
-#: internal/app/commands.go:176
+#: internal/app/commands.go:184
 msgid "Progress monitoring disabled"
 msgstr "Fortschrittsüberwachung deaktiviert"
 
-#: internal/app/commands.go:174
+#: internal/app/commands.go:188
 msgid "Progress monitoring enabled"
 msgstr "Fortschrittsüberwachung aktiviert"
+
+#: internal/app/commands.go:186
+msgid "Progress monitoring only when speech is off"
+msgstr "Fortschrittsüberwachung nur bei ausgeschalteter Sprachausgabe"
 
 #: internal/sound/drivers.go:39
 msgid "PulseAudio"
 msgstr "PulseAudio"
 
-#: internal/config/config.go:162
+#: internal/config/config.go:165
 msgid "Punctuation level"
 msgstr "Satzzeichenstufe"
 
-#: internal/config/config.go:161
+#: internal/config/config.go:164
 msgid "Punctuation profile"
 msgstr "Satzzeichenprofil"
 
@@ -2563,7 +2531,7 @@ msgstr "Eisenbahnwagen"
 msgid "Rainbow"
 msgstr "Regenbogen"
 
-#: internal/config/config.go:163
+#: internal/config/config.go:166
 msgid "Raise pitch for capital letters"
 msgstr "Tonhöhe bei Großbuchstaben anheben"
 
@@ -2587,7 +2555,7 @@ msgstr "Widder"
 msgid "Rat"
 msgstr "Ratte"
 
-#: internal/config/config.go:141 screenreader-common/voiceprofiles/editor.go
+#: internal/config/config.go:144 screenreader-common/voiceprofiles/editor.go
 msgid "Rate"
 msgstr "Geschwindigkeit"
 
@@ -2635,7 +2603,7 @@ msgstr "Live-Bereich 8 lesen"
 msgid "Read live region 9"
 msgstr "Live-Bereich 9 lesen"
 
-#: internal/config/config.go:170
+#: internal/config/config.go:173
 msgid "Read misspelled word"
 msgstr "Falsch geschriebenes Wort vorlesen"
 
@@ -2684,7 +2652,7 @@ msgstr "Entfernt {0}, Kanal {1}"
 msgid "Remove Voice Profile"
 msgstr "Stimmprofil entfernen"
 
-#: internal/app/clipboard.go:272
+#: internal/app/clipboard.go:273
 msgid "Remove marks"
 msgstr "Marken entfernen"
 
@@ -2700,11 +2668,11 @@ msgstr "Kanal umbenennen"
 msgid "Repeat the most recent notification"
 msgstr "Die letzte Benachrichtigung wiederholen"
 
-#: internal/config/config.go:174
+#: internal/config/config.go:177
 msgid "Repeated symbols"
 msgstr "Wiederholte Symbole"
 
-#: internal/config/config.go:175
+#: internal/config/config.go:178
 msgid "Repeated symbols minimum length"
 msgstr "Mindestanzahl wiederholter Symbole"
 
@@ -2852,11 +2820,11 @@ msgstr "Essen genießend"
 msgid "Saxophone"
 msgstr "Saxofon"
 
-#: internal/config/config.go:165
+#: internal/config/config.go:168
 msgid "Say “cap” before capital letters"
 msgstr "„Groß“ vor Großbuchstaben ansagen"
 
-#: internal/config/config.go:171
+#: internal/config/config.go:174
 msgid "Say “misspelled”"
 msgstr "„Falsch geschrieben“ ansagen"
 
@@ -2872,7 +2840,7 @@ msgstr "Skorpion"
 msgid "Screaming"
 msgstr "Schreiend"
 
-#: internal/app/commands.go:201 internal/app/scripts.go
+#: internal/app/commands.go:213 internal/app/scripts.go
 msgid "Script failed"
 msgstr "Skript fehlgeschlagen"
 
@@ -2924,7 +2892,7 @@ msgstr "Spross"
 msgid "Select a temporary application override"
 msgstr "Temporäre Anwendungseinstellungen auswählen"
 
-#: internal/config/config.go:130
+#: internal/config/config.go:133
 msgid "Select sound theme"
 msgstr "Klangthema auswählen"
 
@@ -2944,7 +2912,7 @@ msgstr "Semikolon"
 msgid "Serial device"
 msgstr "Serielles Gerät"
 
-#: internal/config/config.go:136
+#: internal/config/config.go:139
 msgid "Serial port"
 msgstr "Serielle Schnittstelle"
 
@@ -2960,12 +2928,12 @@ msgstr "Live-Bereich aus einer oder zwei Markierungen festlegen"
 msgid "Set window begin and end marks"
 msgstr "Setze Fensteranfangs- und -endmarken"
 
-#: internal/app/application_overrides.go:182
-#: internal/app/application_overrides.go:360
-#: internal/app/application_profiles.go:165
-#: internal/app/application_profiles.go:215
-#: internal/app/application_profiles.go:270
-#: internal/app/application_profiles.go:295 internal/app/commands.go:127
+#: internal/app/application_overrides.go:181
+#: internal/app/application_overrides.go:357
+#: internal/app/application_profiles.go:163
+#: internal/app/application_profiles.go:213
+#: internal/app/application_profiles.go:268
+#: internal/app/application_profiles.go:293 internal/app/commands.go:127
 msgid "Settings are busy"
 msgstr "Einstellungen sind beschäftigt"
 
@@ -3109,7 +3077,7 @@ msgstr "Socken"
 msgid "Sound"
 msgstr "Klang"
 
-#: internal/config/config.go:127
+#: internal/config/config.go:130
 msgid "Sound enabled"
 msgstr "Klang aktiviert"
 
@@ -3145,15 +3113,15 @@ msgstr "Sprache"
 msgid "Speech Dispatcher"
 msgstr "Speech Dispatcher"
 
-#: internal/config/config.go:138
+#: internal/config/config.go:141
 msgid "Speech Dispatcher module"
 msgstr "Speech-Dispatcher-Modul"
 
-#: internal/config/config.go:134
+#: internal/config/config.go:137
 msgid "Speech enabled"
 msgstr "Sprachausgabe aktiviert"
 
-#: internal/config/config.go:139
+#: internal/config/config.go:142
 msgid "Speech language"
 msgstr "Ausgabesprache"
 
@@ -3161,7 +3129,7 @@ msgstr "Ausgabesprache"
 msgid "Speech restored"
 msgstr "Sprachausgabe wiederhergestellt"
 
-#: internal/config/config.go:140
+#: internal/config/config.go:143
 msgid "Speech voice"
 msgstr "Stimme"
 
@@ -3377,10 +3345,6 @@ msgstr "Uhrzeit und Datum"
 msgid "Time format"
 msgstr "Zeitformat"
 
-#: internal/command/descriptions.go:70
-msgid "Toggle progress bar monitoring with ascending tones"
-msgstr "Fortschrittsüberwachung mit ansteigenden Tönen umschalten"
-
 #: screenreader-common/emoji/catalog.go
 msgid "Tomato"
 msgstr "Tomate"
@@ -3397,7 +3361,7 @@ msgstr "Oben"
 msgid "Tornado"
 msgstr "Wirbelsturm"
 
-#: internal/config/config.go:160
+#: internal/config/config.go:163
 msgid "Tracking mode"
 msgstr "Verfolgungsmodus"
 
@@ -3506,7 +3470,7 @@ msgstr "Nicht sichtbar"
 msgid "Up Arrow"
 msgstr "Pfeil auf"
 
-#: internal/app/application_profiles.go:120
+#: internal/app/application_profiles.go:118
 msgid "Update profile"
 msgstr "Profil aktualisieren"
 
@@ -3579,7 +3543,7 @@ msgstr ""
 msgid "Volleyball"
 msgstr "Volleyball"
 
-#: internal/config/config.go:128 internal/config/config.go:143
+#: internal/config/config.go:131 internal/config/config.go:146
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Volume"
 msgstr "Lautstärke"
@@ -3599,10 +3563,6 @@ msgstr "Was zum Teufel?"
 #: screenreader-common/emoji/catalog.go
 msgid "Waffle"
 msgstr "Waffel"
-
-#: internal/applicationoverrides/codex/codex.go:149
-msgid "Waiting for Codex bridge"
-msgstr "Warten auf die Codex-Brücke"
 
 #: internal/applicationoverrides/rogue/rogue.go:258
 msgid "Wall"
@@ -3700,7 +3660,7 @@ msgstr "Wolf"
 msgid "Word"
 msgstr "Wort"
 
-#: internal/config/config.go:151
+#: internal/config/config.go:154
 msgid "Word echo"
 msgstr "Wortansage"
 
@@ -3712,7 +3672,7 @@ msgstr "Gähnendes Gesicht"
 msgid "Yellow heart"
 msgstr "Gelbes Herz"
 
-#: internal/app/application_profiles.go:275
+#: internal/app/application_profiles.go:273
 msgid "Yes"
 msgstr "Ja"
 
@@ -3771,11 +3731,11 @@ msgstr "Pfeil rechts"
 msgid "at"
 msgstr "At-Zeichen"
 
-#: internal/reader/reader.go:286
+#: internal/reader/reader.go:277
 msgid "autoread disabled"
 msgstr "Automatisches Vorlesen ausgeschaltet"
 
-#: internal/reader/reader.go:284
+#: internal/reader/reader.go:275
 msgid "autoread enabled"
 msgstr "Automatisches Vorlesen eingeschaltet"
 
@@ -3810,7 +3770,7 @@ msgstr "breites Grinsen"
 msgid "black"
 msgstr "schwarz"
 
-#: internal/app/clipboard.go:289 internal/presentation/text.go:35
+#: internal/app/clipboard.go:290 internal/presentation/text.go:35
 #: internal/reader/history.go:50 internal/reader/regions.go:231
 #: internal/review/line_start.go:31 internal/review/screen_range.go:39
 #: internal/review/spelling.go:44 internal/review/table.go:119
@@ -3843,7 +3803,7 @@ msgstr "braun/gelb"
 msgid "bugged"
 msgstr "verärgert"
 
-#: internal/app/clipboard.go:101 internal/app/review_spelling.go:27
+#: internal/app/clipboard.go:102 internal/app/review_spelling.go:27
 msgid "cap"
 msgstr "groß"
 
@@ -3868,15 +3828,15 @@ msgstr "aktiviert"
 msgid "clears the currently selected clipboard"
 msgstr "Löscht die momentan gewählte Zwischenablage"
 
-#: internal/app/clipboard.go:307
+#: internal/app/clipboard.go:308
 msgid "clipboard cleared"
 msgstr "Zwischenablage gelöscht"
 
-#: internal/app/clipboard.go:310 internal/app/clipboard.go:345
+#: internal/app/clipboard.go:311 internal/app/clipboard.go:346
 msgid "clipboard empty"
 msgstr "Zwischenablage ist leer"
 
-#: internal/app/clipboard.go:403
+#: internal/app/clipboard.go:404
 msgid "clipboard exported to file"
 msgstr "Zwischenablage in Datei exportiert"
 
@@ -3926,7 +3886,7 @@ msgstr "Aktuelle Zeile"
 msgid "current word."
 msgstr "Aktuelles Wort."
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:279
+#: internal/config/definitions.go:231 internal/reader/reader.go:270
 msgid "cursor tracking"
 msgstr "Cursor-Verfolgung"
 
@@ -4026,11 +3986,11 @@ msgstr "Verlässt die Bildschirmdarstellung"
 msgid "export the current fenrir clipboard to a file"
 msgstr "Aktuelle Fenrir-Zwischenablage in Datei exportieren"
 
-#: internal/app/clipboard.go:399
+#: internal/app/clipboard.go:400
 msgid "exported to the X session."
 msgstr "In die X-Sitzung exportiert."
 
-#: internal/app/clipboard.go:380
+#: internal/app/clipboard.go:381
 msgid "failed to export to X clipboard. No available display found."
 msgstr ""
 "Export in die X-Zwischenablage fehlgeschlagen. Kein verfügbares Display "
@@ -4127,7 +4087,7 @@ msgstr "Kopfzeile festgelegt"
 msgid "heart"
 msgstr "Herz"
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:276
+#: internal/config/definitions.go:231 internal/reader/reader.go:267
 msgid "highlight tracking"
 msgstr "Hervorhebungen verfolgen"
 
@@ -4335,7 +4295,7 @@ msgstr "Übertragung aus"
 msgid "number"
 msgstr "Nummer"
 
-#: internal/app/clipboard.go:352 internal/app/clipboard.go:407
+#: internal/app/clipboard.go:353 internal/app/clipboard.go:408
 msgid "paste clipboard"
 msgstr "Zwischenablage einfügen"
 
@@ -4352,7 +4312,7 @@ msgstr "Prozent"
 msgid "places marks to select text to copy to the clipboard"
 msgstr "Setzt Marken zum Auswählen und Kopieren von Text in die Zwischenablage"
 
-#: internal/app/clipboard.go:279
+#: internal/app/clipboard.go:280
 msgid "please set begin and endmark"
 msgstr "Bitte zuerst Start- und Endmarke setzen"
 
@@ -4450,7 +4410,7 @@ msgstr "Zeile {0}, Spalte {1} bis Zeile {2}, Spalte {3}"
 msgid "screen is empty"
 msgstr "Bildschirm ist leer"
 
-#: internal/reader/reader.go:164
+#: internal/reader/reader.go:161
 msgid "screen {0}"
 msgstr "Bildschirm {0}"
 
@@ -4543,27 +4503,27 @@ msgstr "Sprache und Signaltöne"
 msgid "speech enabled"
 msgstr "Sprachausgabe eingeschaltet"
 
-#: internal/config/config.go:139
+#: internal/config/config.go:142
 msgid "speech language"
 msgstr "Ausgabesprache"
 
-#: internal/config/config.go:142
+#: internal/config/config.go:145
 msgid "speech pitch"
 msgstr "Tonhöhe"
 
-#: internal/config/config.go:141
+#: internal/config/config.go:144
 msgid "speech rate"
 msgstr "Sprechgeschwindigkeit"
 
-#: internal/app/commands.go:185
+#: internal/app/commands.go:197
 msgid "speech temporary disabled"
 msgstr "Sprachausgabe vorübergehend ausgeschaltet"
 
-#: internal/config/config.go:140
+#: internal/config/config.go:143
 msgid "speech voice"
 msgstr "Stimme"
 
-#: internal/config/config.go:143
+#: internal/config/config.go:146
 msgid "speech volume"
 msgstr "Sprachlautstärke"
 
@@ -4596,7 +4556,7 @@ msgstr "überrascht"
 msgid "tab"
 msgstr "Tabulator"
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:273
+#: internal/config/definitions.go:231 internal/reader/reader.go:264
 msgid "table mode"
 msgstr "Tabellenmodus"
 
@@ -4622,7 +4582,7 @@ msgid "unavailable"
 msgstr "nicht verfügbar"
 
 #: internal/app/tutorial.go:107 internal/app/tutorial.go:161
-#: internal/reader/reader.go:288 internal/review/review.go:145
+#: internal/reader/reader.go:279 internal/review/review.go:145
 msgid "unbound"
 msgstr "unbelegt"
 
@@ -4654,7 +4614,7 @@ msgstr "Zwinkern"
 msgid "{0} added to dictionary"
 msgstr "{0} zum Wörterbuch hinzugefügt"
 
-#: internal/app/application_overrides.go:245
+#: internal/app/application_overrides.go:242
 msgid "{0} application override selected"
 msgstr "Anwendungseinstellungen für {0} ausgewählt"
 
@@ -4781,6 +4741,9 @@ msgstr ""
 #: internal/app/tutorial.go internal/app/tutorial.go:66
 msgid "{} times "
 msgstr "{} mal "
+
+#~ msgid "Toggle progress bar monitoring with ascending tones"
+#~ msgstr "Fortschrittsüberwachung mit ansteigenden Tönen umschalten"
 
 #~ msgid "selected"
 #~ msgstr "ausgewählt"

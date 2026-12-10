@@ -256,8 +256,8 @@ To launch a program with its override, select its name in this list, then Tab
 to **Copy alias to clipboard** and press Enter. This copies a Bash alias into
 Fenrir's clipboard without selecting the override or closing the menu. Paste it
 into your Bash configuration, such as `~/.bashrc`, and load that configuration
-in a new shell. The aliases use the executable names `cninjam`, `nmtui`, `rogue`,
-and `codex`; Default has no alias. Existing aliases with those names are replaced
+in a new shell. The aliases use the executable names `cninjam`, `nmtui`, and
+`rogue`; Default has no alias. Existing aliases with those names are replaced
 when you load the definition.
 
 The alias requests the override through `socat`, then launches the real program
@@ -281,8 +281,7 @@ directory. For example:
 - Personal settings: `~/.local/share/stormux/fenrirscreenreader/settings/applications/ninjam.toml`.
 - With `--config /path/settings.toml`: `/path/applications/ninjam.toml`.
 
-NetworkManager uses `networkmanager.toml`; Rogue uses `rogue.toml`; Codex uses
-`codex.toml`. The directory
+NetworkManager uses `networkmanager.toml`; Rogue uses `rogue.toml`. The directory
 and file are created on the first successful save. Files contain only customized
 settings; omitted values inherit ordinary settings followed by the built-in
 application defaults.
@@ -456,78 +455,6 @@ touching the active reader:
 FENRIR_ROGUE_TEST_BINARY=/usr/bin/rogue go test ./internal/terminal -run TestRogueLiveOverride -v
 ```
 
-### Codex CLI
-
-The **Codex** override replaces automatic terminal diffs with completed assistant
-messages. It suppresses tool output, streaming fragments, and redraws. Manual
-screen review remains available, and typing echo is limited to the composer.
-Messages are retained in memory even while speech is muted or automatic reading
-is disabled. Existing lifecycle alerts remain separate from reply reading.
-Left/Right navigation retains character feedback inside the composer. While
-Codex is working, the existing activity tone sounds once every four seconds without
-requiring redraws. It stops for approval/question waits and completion, respects
-the sound and progress toggles, and remains independent of speech mute.
-
-| Shortcut | Codex information |
-| --- | --- |
-| Fenrir+1 through Fenrir+9 | Recent completed assistant messages, newest first |
-| Fenrir+0 | Working, ready, waiting for approval or an answer, finished, or interrupted |
-
-Select **Codex** with **Fenrir+A**, type **c**, then Enter. Select **Default**
-to leave the override. Without its bridge, the override suppresses automatic
-screen changes and the status shortcut says **Waiting for Codex bridge**.
-
-The optional bridge requires Python 3 and Fenrir remote command control enabled.
-Merge a command hook invoking `python3 /absolute/path/to/fenrir/tools/codex_bridge.py`
-into each of these events in `~/.codex/hooks.json`: `SessionStart`,
-`UserPromptSubmit`, `PermissionRequest`, `PostToolUse`, `Stop`, `Interrupt`, and
-`SessionEnd`. For example, one event entry is:
-
-```json
-{
-  "hooks": {
-    "SessionStart": [{"hooks": [{"type": "command", "command": "python3 /absolute/path/to/fenrir/tools/codex_bridge.py", "timeout": 3}]}]
-  }
-}
-```
-
-Preserve existing hooks. Review and trust the added hooks through Codex's `/hooks`
-interface; restart or resume Codex if required by the installed version. Starting
-or resuming a conversation starts a detached bridge follower; submitting a prompt
-also restarts it if necessary. The bridge never speaks or answers approvals.
-
-The follower reads only the transcript path supplied by that conversation's hook
-and verifies its session identifier. It accepts completed assistant events, never
-tool results, reasoning, or streamed deltas. It keeps the nine latest replies in
-memory and writes only status, conversation identifiers, and lock files to a
-private runtime directory. Switching conversations replaces the terminal binding;
-packets from an older conversation cannot overwrite the new history. Existing
-history is loaded silently on attachment or bridge restart. Long replies are
-transported in chunks and announced only after assembly; the current per-message
-limit is 1 MiB. The worker stops when Codex exits or a `SessionEnd` hook runs.
-
-X11 routing requires the same `WINDOWID` as the Fenrir instance; Linux console
-routing uses Codex's controlling VT and the reader's existing authorization.
-Other windows and consoles do not receive the replies. This local bridge does
-not forward SSH audio or attach a remote Codex server to a local terminal.
-
-The transcript parser was checked against Codex CLI 0.165.0. It uses Codex's local
-completed-event records, rather than a public subscription API; a changed record
-format may require an update. Status comes from hooks and recorded turn events,
-not the terminal's animated activity label. Check **Fenrir+0** after resuming.
-
-For a private protocol and keyboard test without live speech or Codex requests:
-
-```bash
-go build -o fenrir ./cmd/fenrir
-python3 -m unittest discover -s tests -p test_codex_bridge.py
-xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 tests/native_codex.py
-```
-
-Real acceptance still needs a Codex reply spoken once after completion, working
-status on demand, history review, composer typing, approval/question handling,
-and returning to ordinary reading after choosing Default or exiting Codex.
-
 ## Clipboard
 
 Use review navigation to place two marks around text with **Fenrir+X**, then
@@ -634,10 +561,14 @@ Personal themes are searched under `~/.local/stormux/fenrir/sounds/` before
 bundled and system themes. A theme contains WAV files and `soundicons.toml`.
 
 Progress tones are controlled separately from speech and automatic reading.
-Press **Keypad Plus** on desktop or **Fenrir+Shift+P** on laptop to toggle them.
-Fenrir recognizes percentages, fractions, progress bars, and activity indicators;
-tones rise with progress. Startup behavior is set by
-`presentation.progress.enabled`.
+Press **Keypad Plus** on desktop or **Fenrir+Shift+P** on laptop to cycle
+them through on, only when speech is off, and off. In the "only when speech is
+off" mode, tones play while speech is muted or temporarily disabled and stop as
+soon as speech returns, such as at the next keypress after temporarily
+disabling speech. Fenrir recognizes percentages, fractions, progress bars, and
+activity indicators; tones rise with progress. Startup behavior is set by
+`presentation.progress.enabled` and
+`presentation.progress.only_when_speech_off`.
 
 ## Configuration files
 
@@ -803,7 +734,7 @@ Other supported operations include:
 - `command clipboard TEXT`: add text to the clipboard.
 - `command exportclipboard`: export the selected clipboard.
 - `command application ID`: select `default`, `networkmanager`, `ninjam`,
-  `rogue`, or `codex` for this reader's active terminal, like Fenrir+A.
+  or `rogue` for this reader's active terminal, like Fenrir+A.
   This requires command remote control. An empty reply means selection
   succeeded; invalid IDs, busy settings, and restoration failures return an
   error. Application recognition and profile loading happen later, when the

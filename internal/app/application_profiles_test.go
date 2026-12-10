@@ -67,7 +67,7 @@ func TestApplicationsMenuCreatesSelectsAndDeletesCustomProfile(t *testing.T) {
 	if err != nil || doc.Settings.Presentation.Speech.Rate != mainRate+20 {
 		t.Fatal("profile not saved", err)
 	}
-	if !a.ui.active || a.ui.session.Values()["applications.application"].Selected != 5 {
+	if !a.ui.active || a.ui.session.Values()["applications.application"].Selected != 1+len(config.BuiltinApplications) {
 		t.Fatal("menu did not return with the new profile selected")
 	}
 	// Creating the same name again is refused without overwriting.
@@ -96,7 +96,7 @@ func TestApplicationsMenuCreatesSelectsAndDeletesCustomProfile(t *testing.T) {
 
 	// Deleting the active profile restores Default first.
 	a.openApplications()
-	if a.ui.session.Values()["applications.application"].Selected != 5 {
+	if a.ui.session.Values()["applications.application"].Selected != 1+len(config.BuiltinApplications) {
 		t.Fatal("active custom profile not selected")
 	}
 	pressKeys(a, "tab", 3) // Delete profile

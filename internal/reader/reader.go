@@ -53,8 +53,6 @@ type Reader struct {
 	inputAt                                  time.Time
 	applicationInputAt                       time.Time
 	historyInput                             bool
-	applicationActivity                      bool
-	applicationActivityAt                    time.Time
 	attributeConfigured, attributeResumeMode string
 	attributeMode, attributeFormat           string
 	lastAttribute                            screen.Attribute
@@ -98,7 +96,6 @@ func (r *Reader) UpdateApplication(next screen.Snapshot, frame applicationoverri
 	r.completedWords = nil
 	previous := r.screen
 	history := !frame.OwnsPresentation && r.historyChanged(previous, next)
-	r.applicationActivity = next.Active && frame.Recognized && frame.OwnsPresentation && frame.Activity && r.progressEnabled
 	// Python runs cursor-change commands only after recent direct application
 	// input (300 ms). Reader commands and passive output must preserve review.
 	if !r.keepReviewOnCursorChange && r.review.Active() && !r.applicationInputAt.IsZero() && time.Since(r.applicationInputAt) < 300*time.Millisecond &&
@@ -222,12 +219,6 @@ func (r *Reader) UpdateApplication(next screen.Snapshot, frame applicationoverri
 		return nil
 	}
 	if frame.OwnsPresentation {
-		if frame.InputCursor && frame.Input != nil && r.cursorEcho && !r.review.Active() &&
-			!r.applicationInputAt.IsZero() && time.Since(r.applicationInputAt) < 300*time.Millisecond &&
-			frame.Input.Contains(previous.X, previous.Y, next.Cols) && frame.Input.Contains(next.X, next.Y, next.Cols) &&
-			regions.allows(next.X, next.Y, next.Cols, true, true) {
-			return inputCursorFeedback(typingPrevious, typingNext)
-		}
 		return nil
 	}
 	readingPrevious := regions.filteredSnapshot(previous, true, true)

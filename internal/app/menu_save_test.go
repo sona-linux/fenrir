@@ -117,7 +117,7 @@ func TestMenuCommitPreservesNewerOverridesAndCoordinatesSaves(t *testing.T) {
 		}
 		// Returning rate to its old value still counts as a later adjustment.
 		a.settingsSaveResult(err)
-		if a.settings.live.Presentation.Speech.Rate != 24 || a.settings.live.Presentation.Speech.Pitch != 60 || !a.settings.live.Keyboard.WordEcho || a.settings.live.Presentation.Progress.Enabled == a.settings.resetBase.Presentation.Progress.Enabled || !a.muted || a.engine.AutomaticReading() || !a.quick.changed {
+		if a.settings.live.Presentation.Speech.Rate != 24 || a.settings.live.Presentation.Speech.Pitch != 60 || !a.settings.live.Keyboard.WordEcho || a.settings.live.Presentation.Progress == a.settings.resetBase.Presentation.Progress || !a.muted || a.engine.AutomaticReading() || !a.quick.changed {
 			t.Fatal("menu completion overwrote a later/session change", a.settings.live)
 		}
 		if a.settings.saveDraft.Presentation.Speech.Rate != 24 || a.settings.saveDraft.Presentation.Speech.Pitch != 60 || !a.settings.saveDraft.Keyboard.WordEcho || a.settings.resetBase.Presentation.Speech.Rate != 25 {

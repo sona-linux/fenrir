@@ -121,6 +121,9 @@ type Clipboard struct {
 
 type Progress struct {
 	Enabled bool `toml:"enabled"`
+	// OnlyWhenSpeechOff limits tones to while speech is muted or temporarily
+	// silenced. Enabled remains the master switch.
+	OnlyWhenSpeechOff bool `toml:"only_when_speech_off"`
 }
 
 type Sound struct {

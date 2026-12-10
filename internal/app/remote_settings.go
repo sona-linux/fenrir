@@ -188,12 +188,6 @@ func (a *application) remoteRequest(request control.Request) {
 	} else {
 		section, text, _ := strings.Cut(request.Text, " ")
 		switch strings.ToUpper(section) {
-		case "APPLICATION":
-			if !a.settings.live.Remote.EnableCommandRemote {
-				response = "Command remote control is disabled"
-			} else {
-				response = a.codexEvent(text)
-			}
 		case "COMMAND":
 			if !a.settings.live.Remote.EnableCommandRemote {
 				response = "Command remote control is disabled"
@@ -260,14 +254,7 @@ func (a *application) remoteRequest(request control.Request) {
 
 func remoteReply(reply chan string, response string) {
 	if response != "" {
-		// An opt-in bridge may be attached while its override is unselected,
-		// loading, or on another VT. Its normal retry must not fill the log.
-		switch response {
-		case "Codex override is not selected", "Codex override is loading", "Codex event belongs to another terminal":
-			slog.Debug("application event deferred", "reason", response, "at", time.Now())
-		default:
-			slog.Warn("remote request rejected", "error", response, "at", time.Now())
-		}
+		slog.Warn("remote request rejected", "error", response, "at", time.Now())
 	}
 	select {
 	case reply <- response:

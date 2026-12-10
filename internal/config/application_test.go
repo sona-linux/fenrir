@@ -123,7 +123,7 @@ func TestValidApplicationName(t *testing.T) {
 			t.Fatal(name, got, err)
 		}
 	}
-	for _, name := range []string{"", "default", "Codex", "../x", ".hidden", "a b", "a/b", strings.Repeat("a", 65)} {
+	for _, name := range []string{"", "default", "Ninjam", "../x", ".hidden", "a b", "a/b", strings.Repeat("a", 65)} {
 		if _, err := ValidApplicationName(name); err == nil {
 			t.Fatal("accepted", name)
 		}
@@ -136,6 +136,7 @@ func TestSaveApplicationProfileDifferencesAndMerge(t *testing.T) {
 	base := Defaults()
 	current := base
 	current.Presentation.Speech.Rate = base.Presentation.Speech.Rate + 10
+	current.Presentation.Progress.OnlyWhenSpeechOff = true
 	current.Keyboard.Devices = []string{"/dev/input/event9"} // Not an application setting.
 	if err := SaveApplicationProfile(path, base, current, false, nil); err != nil {
 		t.Fatal(err)
@@ -152,7 +153,7 @@ func TestSaveApplicationProfileDifferencesAndMerge(t *testing.T) {
 		t.Fatal(err)
 	}
 	doc, err := OpenApplicationDocument(path, base)
-	if err != nil || doc.Settings.Presentation.Speech.Rate != base.Presentation.Speech.Rate+10 || doc.Settings.Keyboard.WordEcho == base.Keyboard.WordEcho {
+	if err != nil || doc.Settings.Presentation.Speech.Rate != base.Presentation.Speech.Rate+10 || doc.Settings.Keyboard.WordEcho == base.Keyboard.WordEcho || !doc.Settings.Presentation.Progress.OnlyWhenSpeechOff {
 		t.Fatal(doc.Settings.Presentation.Speech, err)
 	}
 	ids, err := ListCustomApplications(dir)
@@ -172,19 +173,19 @@ func TestImportApplicationsConfinedValidatedAndSkipsExisting(t *testing.T) {
 		}
 	}
 	write(source, "mutt.toml", "[presentation.speech]\nrate = 20\n")
-	write(source, "codex.toml", "[keyboard]\nword_echo = true\n")
+	write(source, "ninjam.toml", "[keyboard]\nword_echo = true\n")
 	write(source, "broken.toml", "root:x:0:0:secret\n")
 	write(source, "notes.txt", "ignored")
 	write(outside, "secret.toml", "[presentation.speech]\nrate = 33\n")
 	if err := os.Symlink(filepath.Join(outside, "secret.toml"), filepath.Join(source, "escape.toml")); err != nil {
 		t.Fatal(err)
 	}
-	write(destination, "codex.toml", "[keyboard]\nword_echo = false\n")
+	write(destination, "ninjam.toml", "[keyboard]\nword_echo = false\n")
 	result, err := ImportApplications(source, destination)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Join(result.Imported, ",") != "mutt" || strings.Join(result.Skipped, ",") != "codex" || len(result.Invalid) != 2 {
+	if strings.Join(result.Imported, ",") != "mutt" || strings.Join(result.Skipped, ",") != "ninjam" || len(result.Invalid) != 2 {
 		t.Fatalf("%+v", result)
 	}
 	for _, invalid := range result.Invalid {
@@ -195,7 +196,7 @@ func TestImportApplicationsConfinedValidatedAndSkipsExisting(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(destination, "escape.toml")); err == nil {
 		t.Fatal("symlink outside the source was imported")
 	}
-	data, _ := os.ReadFile(filepath.Join(destination, "codex.toml"))
+	data, _ := os.ReadFile(filepath.Join(destination, "ninjam.toml"))
 	if !strings.Contains(string(data), "false") {
 		t.Fatal("existing profile overwritten")
 	}

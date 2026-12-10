@@ -21,7 +21,7 @@ func TestApplicationAliasesShellCheck(t *testing.T) {
 	if err != nil {
 		t.Skip("shellcheck unavailable")
 	}
-	for _, id := range []string{"networkmanager", "ninjam", "rogue", "codex"} {
+	for _, id := range []string{"networkmanager", "ninjam", "rogue"} {
 		process := exec.Command(path, "-s", "bash", "-")
 		process.Stdin = strings.NewReader(applicationAlias(id, "") + "\n")
 		if output, err := process.CombinedOutput(); err != nil {

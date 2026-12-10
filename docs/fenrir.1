@@ -397,8 +397,7 @@ the override or closing the menu.
 Paste it into your Bash configuration, such as \f[CR]\(ti/.bashrc\f[R],
 and load that configuration in a new shell.
 The aliases use the executable names \f[CR]cninjam\f[R],
-\f[CR]nmtui\f[R], \f[CR]rogue\f[R], and \f[CR]codex\f[R]; Default has no
-alias.
+\f[CR]nmtui\f[R], and \f[CR]rogue\f[R]; Default has no alias.
 Existing aliases with those names are replaced when you load the
 definition.
 .PP
@@ -436,7 +435,7 @@ With \f[CR]\-\-config /path/settings.toml\f[R]:
 \f[CR]/path/applications/ninjam.toml\f[R].
 .PP
 NetworkManager uses \f[CR]networkmanager.toml\f[R]; Rogue uses
-\f[CR]rogue.toml\f[R]; Codex uses \f[CR]codex.toml\f[R].
+\f[CR]rogue.toml\f[R].
 The directory and file are created on the first successful save.
 Files contain only customized settings; omitted values inherit ordinary
 settings followed by the built\-in application defaults.
@@ -686,104 +685,6 @@ without touching the active reader:
 .EX
 FENRIR_ROGUE_TEST_BINARY=/usr/bin/rogue go test ./internal/terminal \-run TestRogueLiveOverride \-v
 .EE
-.SS Codex CLI
-The \f[B]Codex\f[R] override replaces automatic terminal diffs with
-completed assistant messages.
-It suppresses tool output, streaming fragments, and redraws.
-Manual screen review remains available, and typing echo is limited to
-the composer.
-Messages are retained in memory even while speech is muted or automatic
-reading is disabled.
-Existing lifecycle alerts remain separate from reply reading.
-Left/Right navigation retains character feedback inside the composer.
-While Codex is working, the existing activity tone sounds once every
-four seconds without requiring redraws.
-It stops for approval/question waits and completion, respects the sound
-and progress toggles, and remains independent of speech mute.
-.IP \(bu 2
-\f[B]Fenrir+1 through Fenrir+9\f[R]
-.RS 2
-\f[B]Codex information:\f[R] Recent completed assistant messages, newest
-first
-.RE
-.IP \(bu 2
-\f[B]Fenrir+0\f[R]
-.RS 2
-\f[B]Codex information:\f[R] Working, ready, waiting for approval or an
-answer, finished, or interrupted
-.RE
-.PP
-Select \f[B]Codex\f[R] with \f[B]Fenrir+A\f[R], type \f[B]c\f[R], then
-Enter.
-Select \f[B]Default\f[R] to leave the override.
-Without its bridge, the override suppresses automatic screen changes and
-the status shortcut says \f[B]Waiting for Codex bridge\f[R].
-.PP
-The optional bridge requires Python 3 and Fenrir remote command control
-enabled.
-Merge a command hook invoking
-\f[CR]python3 /absolute/path/to/fenrir/tools/codex_bridge.py\f[R] into
-each of these events in \f[CR]\(ti/.codex/hooks.json\f[R]:
-\f[CR]SessionStart\f[R], \f[CR]UserPromptSubmit\f[R],
-\f[CR]PermissionRequest\f[R], \f[CR]PostToolUse\f[R], \f[CR]Stop\f[R],
-\f[CR]Interrupt\f[R], and \f[CR]SessionEnd\f[R].
-For example, one event entry is:
-.IP
-.EX
-{
-  \(dqhooks\(dq: {
-    \(dqSessionStart\(dq: [{\(dqhooks\(dq: [{\(dqtype\(dq: \(dqcommand\(dq, \(dqcommand\(dq: \(dqpython3 /absolute/path/to/fenrir/tools/codex_bridge.py\(dq, \(dqtimeout\(dq: 3}]}]
-  }
-}
-.EE
-.PP
-Preserve existing hooks.
-Review and trust the added hooks through Codex\(cqs \f[CR]/hooks\f[R]
-interface; restart or resume Codex if required by the installed version.
-Starting or resuming a conversation starts a detached bridge follower;
-submitting a prompt also restarts it if necessary.
-The bridge never speaks or answers approvals.
-.PP
-The follower reads only the transcript path supplied by that
-conversation\(cqs hook and verifies its session identifier.
-It accepts completed assistant events, never tool results, reasoning, or
-streamed deltas.
-It keeps the nine latest replies in memory and writes only status,
-conversation identifiers, and lock files to a private runtime directory.
-Switching conversations replaces the terminal binding; packets from an
-older conversation cannot overwrite the new history.
-Existing history is loaded silently on attachment or bridge restart.
-Long replies are transported in chunks and announced only after
-assembly; the current per\-message limit is 1 MiB.
-The worker stops when Codex exits or a \f[CR]SessionEnd\f[R] hook runs.
-.PP
-X11 routing requires the same \f[CR]WINDOWID\f[R] as the Fenrir
-instance; Linux console routing uses Codex\(cqs controlling VT and the
-reader\(cqs existing authorization.
-Other windows and consoles do not receive the replies.
-This local bridge does not forward SSH audio or attach a remote Codex
-server to a local terminal.
-.PP
-The transcript parser was checked against Codex CLI 0.165.0.
-It uses Codex\(cqs local completed\-event records, rather than a public
-subscription API; a changed record format may require an update.
-Status comes from hooks and recorded turn events, not the terminal\(cqs
-animated activity label.
-Check \f[B]Fenrir+0\f[R] after resuming.
-.PP
-For a private protocol and keyboard test without live speech or Codex
-requests:
-.IP
-.EX
-go build \-o fenrir ./cmd/fenrir
-python3 \-m unittest discover \-s tests \-p test_codex_bridge.py
-xvfb\-run \-a env FENRIR_PRIVATE_X11=1 python3 tests/native_codex.py
-.EE
-.PP
-Real acceptance still needs a Codex reply spoken once after completion,
-working status on demand, history review, composer typing,
-approval/question handling, and returning to ordinary reading after
-choosing Default or exiting Codex.
 .SS Clipboard
 Use review navigation to place two marks around text with
 \f[B]Fenrir+X\f[R], then press \f[B]Fenrir+C\f[R] to copy it.
@@ -963,10 +864,14 @@ A theme contains WAV files and \f[CR]soundicons.toml\f[R].
 Progress tones are controlled separately from speech and automatic
 reading.
 Press \f[B]Keypad Plus\f[R] on desktop or \f[B]Fenrir+Shift+P\f[R] on
-laptop to toggle them.
+laptop to cycle them through on, only when speech is off, and off.
+In the \(lqonly when speech is off\(rq mode, tones play while speech is
+muted or temporarily disabled and stop as soon as speech returns, such
+as at the next keypress after temporarily disabling speech.
 Fenrir recognizes percentages, fractions, progress bars, and activity
 indicators; tones rise with progress.
-Startup behavior is set by \f[CR]presentation.progress.enabled\f[R].
+Startup behavior is set by \f[CR]presentation.progress.enabled\f[R] and
+\f[CR]presentation.progress.only_when_speech_off\f[R].
 .SS Configuration files
 Settings are TOML.
 The annotated settings.toml lists all available options.
@@ -1175,8 +1080,8 @@ Other supported operations include:
 \f[CR]command exportclipboard\f[R]: export the selected clipboard.
 .IP \(bu 2
 \f[CR]command application ID\f[R]: select \f[CR]default\f[R],
-\f[CR]networkmanager\f[R], \f[CR]ninjam\f[R], \f[CR]rogue\f[R], or
-\f[CR]codex\f[R] for this reader\(cqs active terminal, like Fenrir+A.
+\f[CR]networkmanager\f[R], \f[CR]ninjam\f[R], or \f[CR]rogue\f[R] for
+this reader\(cqs active terminal, like Fenrir+A.
 This requires command remote control.
 An empty reply means selection succeeded; invalid IDs, busy settings,
 and restoration failures return an error.

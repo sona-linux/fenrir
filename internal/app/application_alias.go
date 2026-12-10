@@ -25,7 +25,7 @@ func applicationAlias(id, socketPath string) string {
 	case "default", "":
 		return ""
 	default:
-		// Rogue, Codex and user profiles are named after their programs.
+		// Rogue and user profiles are named after their programs.
 		program = id
 	}
 	if socketPath == "" {

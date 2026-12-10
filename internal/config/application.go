@@ -20,7 +20,7 @@ import (
 func ApplicationSetting(path string) bool {
 	switch path {
 	case "presentation.speech.enabled", "presentation.speech.rate", "presentation.speech.pitch", "presentation.speech.volume", "presentation.speech.module", "presentation.speech.language", "presentation.speech.voice",
-		"presentation.sound.enabled", "presentation.sound.volume", "presentation.progress.enabled",
+		"presentation.sound.enabled", "presentation.sound.volume", "presentation.progress.enabled", "presentation.progress.only_when_speech_off",
 		"presentation.time_and_date.time_format", "presentation.time_and_date.date_format",
 		"keyboard.character_echo", "keyboard.word_echo", "keyboard.echo_on_capslock":
 		return true

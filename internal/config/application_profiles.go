@@ -21,7 +21,7 @@ import (
 
 // BuiltinApplications are the overrides with dedicated adapters. Their profile
 // files live beside user-created profiles but cannot be created or deleted.
-var BuiltinApplications = []string{"networkmanager", "ninjam", "rogue", "codex"}
+var BuiltinApplications = []string{"networkmanager", "ninjam", "rogue"}
 
 // maxApplicationProfileSize bounds imported profiles, which hold only a few
 // dozen scalar settings.

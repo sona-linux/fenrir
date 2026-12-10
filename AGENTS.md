@@ -19,8 +19,11 @@ remote control. Go tests live beside their packages as `*_test.go`.
 
 `config/` holds TOML settings, keyboard layouts, punctuation profiles, and sound
 assets. `internal/i18n/locale/` holds translations. `docs/` contains manuals;
-`tools/` contains maintenance utilities. `src/fenrirscreenreader/` retains Python
-sources, while `tests/` includes Python unit, integration, and native fixtures.
+`tools/` contains maintenance utilities. `tests/` holds Python drivers and C
+helpers for native integration checks against the built Go binary.
+
+The Python reader is deprecated and kept only in git history for reference. Do
+not port changes to it or restore its sources.
 
 Reader-independent Go code shared with Cthulhu lives in
 `git.stormux.org/storm/screenreader-common`; check it before duplicating pure

@@ -166,14 +166,26 @@ func (a *application) handleCommand(id command.ID) {
 	case command.SaveSettings:
 		a.saveSettings()
 	case command.ProgressMonitor:
+		// Cycle on, speech off only, then off.
 		a.quick.markChanged("presentation.progress.enabled")
-		a.settings.live.Presentation.Progress.Enabled = !a.settings.live.Presentation.Progress.Enabled
-		a.settings.saveDraft.Presentation.Progress = a.settings.live.Presentation.Progress
-		a.engine.ConfigureProgress(a.settings.live.Presentation.Progress.Enabled)
-		if a.settings.live.Presentation.Progress.Enabled {
-			a.voice.Say(i18n.T("Progress monitoring enabled"))
-		} else {
+		progress := &a.settings.live.Presentation.Progress
+		switch {
+		case !progress.Enabled:
+			progress.Enabled, progress.OnlyWhenSpeechOff = true, false
+		case !progress.OnlyWhenSpeechOff:
+			progress.OnlyWhenSpeechOff = true
+		default:
+			progress.Enabled, progress.OnlyWhenSpeechOff = false, false
+		}
+		a.settings.saveDraft.Presentation.Progress = *progress
+		a.engine.ConfigureProgress(progress.Enabled)
+		switch {
+		case !progress.Enabled:
 			a.voice.Say(i18n.T("Progress monitoring disabled"))
+		case progress.OnlyWhenSpeechOff:
+			a.voice.Say(i18n.T("Progress monitoring only when speech is off"))
+		default:
+			a.voice.Say(i18n.T("Progress monitoring enabled"))
 		}
 	case command.Mute:
 		// This toggle lasts only for this session, including when settings

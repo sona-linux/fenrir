@@ -7,7 +7,6 @@ import (
 	"maps"
 
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides"
-	"git.stormux.org/storm/fenrir/internal/applicationoverrides/codex"
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides/custom"
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides/networkmanager"
 	"git.stormux.org/storm/fenrir/internal/applicationoverrides/ninjam"
@@ -220,8 +219,6 @@ func (a *application) selectOverrideResult(id string, done func(string)) {
 		}
 		var adapter applicationoverrides.Adapter
 		switch id {
-		case "codex":
-			adapter = &codex.Adapter{}
 		case "ninjam":
 			adapter = &ninjam.Adapter{}
 		case "networkmanager":
@@ -268,7 +265,7 @@ func (a *application) observeOverride(next screen.Snapshot) (applicationoverride
 	frame := selected.adapter.Observe(next)
 	freshShell := selected.shell.Observe(next)
 	// A fresh shell prompt ends the override even if an adapter still recognizes
-	// stale application content or its bridge has not reported closure yet.
+	// stale application content remains on screen.
 	selected.exitPending = selected.exitPending || freshShell
 	if !frame.Recognized || selected.exitPending {
 		selected.recognized = false

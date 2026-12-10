@@ -28,8 +28,6 @@ func builtinApplicationLabel(id string) string {
 		return i18n.T("Ninjam")
 	case "rogue":
 		return i18n.T("Rogue")
-	case "codex":
-		return i18n.T("Codex")
 	}
 	return id
 }

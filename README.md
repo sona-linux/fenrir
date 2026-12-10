@@ -15,8 +15,8 @@ See the [user manual](docs/user.md) for detailed usage documentation.
 - Desktop and laptop keyboard layouts, with an interactive tutorial.
 - A keyboard-operated settings menu and quick settings shortcuts.
 - Temporary built-in application overrides for Ninjam, NetworkManager's nmtui,
-  classic Rogue, and Codex CLI (with an optional event bridge), plus your own
-  application profiles created from the Applications menu.
+  and classic Rogue, plus your own application profiles created from the
+  Applications menu.
 - Speech Dispatcher and hardware speech synthesizer support.
 - Sound icons, progress tones, and indentation and text attribute feedback.
 - Multiple clipboards, optional persistent history, and X clipboard synchronization.
@@ -200,7 +200,7 @@ also require NumLock off.
 | Read screen | Fenrir+Keypad 5 | Fenrir+Shift+K |
 | Follow application cursor | Fenrir+Keypad Period | Fenrir+Slash |
 | Cycle tracking mode | Fenrir+Keypad Asterisk | Fenrir+Y |
-| Toggle progress tones | Keypad Plus | Fenrir+Shift+P |
+| Cycle progress tones: on, only when speech is off, off | Keypad Plus | Fenrir+Shift+P |
 
 Shortcuts shared by both layouts:
 
@@ -386,7 +386,7 @@ their current attachment; other long-running notifiers must keep their terminal
 identity current. Both `say` and `notify` use these routing rules.
 
 `command application ID` selects an override for the reader's active terminal,
-like Fenrir+A. IDs are `default`, `networkmanager`, `ninjam`, `rogue`, and `codex`.
+like Fenrir+A. IDs are `default`, `networkmanager`, `ninjam`, and `rogue`.
 In Fenrir+A, select an application and Tab to **Copy alias to clipboard** to
 copy a Bash alias that selects its override before launching the program.
 The program still launches if Fenrir or `socat` is unavailable.
@@ -424,7 +424,6 @@ Run the Go tests from the checkout root:
 
 ```bash
 GOWORK=off go test -race ./... -count=1
-python3 -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
 Build a fresh binary before running the private X11 integration checks:
@@ -515,7 +514,7 @@ The Default choice remains available even when no named profiles are saved.
 Removing a preset leaves the configured primary voice in place. Application
 settings do not edit the global preset catalog.
 
-Profiles and their editor are shared through `screenreader-common v0.10.0`,
+Profiles and their editor are shared through `screenreader-common v0.11.0`,
 pinned for standalone builds. A sibling Go workspace can use local shared-module
 changes during development.
 

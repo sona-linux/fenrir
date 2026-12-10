@@ -67,7 +67,7 @@ var descriptions = map[ID]string{
 	SaveSettings:          "Saves your current Fenrir settings so they are the default.",
 	Mute:                  "enables or disables speech",
 	TempDisableSpeech:     "disables speech until next keypress",
-	ProgressMonitor:       "Toggle progress bar monitoring with ascending tones",
+	ProgressMonitor:       "Cycle progress bar tones: on, only when speech is off, off",
 	AutoRead:              "enables or disables automatic reading of new text as it appears",
 	ToggleTracking:        "enables or disables tracking of highlighted text",
 	PassNext:              "sends the following keypress to the terminal or application",

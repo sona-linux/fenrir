@@ -83,8 +83,14 @@ func (a *application) playProgress() {
 		}
 	}
 	if !a.ui.active && a.settings.live.Presentation.Sound.Enabled && a.cues != nil {
+		// Detection keeps running while speech is on so tones resume at the
+		// current value once speech is silenced.
+		speechOn := !a.muted && !a.temporarySilence
+		if a.settings.live.Presentation.Progress.OnlyWhenSpeechOff && speechOn {
+			a.cues.ClearProgress()
+		}
 		if value, ok := a.engine.NextProgress(time.Now()); ok {
-			if a.cues.PlayProgress(value) {
+			if (!a.settings.live.Presentation.Progress.OnlyWhenSpeechOff || !speechOn) && a.cues.PlayProgress(value) {
 				diagnostic.Record("progress tone", "percentage", value)
 			}
 		}
