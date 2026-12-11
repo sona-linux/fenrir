@@ -124,10 +124,12 @@ func TestBareKeypadEnterIsConsumed(t *testing.T) {
 	if got := router.Key(0, KeyKPEnter, 1, true, false); !got.Forward || got.Command != "" {
 		t.Fatal("NumLock-on keypad Enter was consumed", got)
 	}
-	router.Reset()
-	router.Key(0, KeyInsert, 1, false, false)
-	if got := router.Key(0, KeyKPEnter, 1, false, false); got.Command != command.AutoRead || got.Forward {
-		t.Fatal("Fenrir+keypad Enter lost automatic-reading toggle", got)
+	for _, modifier := range []uint16{KeyInsert, KeyKP0} {
+		router.Reset()
+		router.Key(0, modifier, 1, false, false)
+		if got := router.Key(0, KeyKPEnter, 1, false, false); got.Command != command.AutoRead || got.Forward {
+			t.Fatal("Fenrir+keypad Enter lost automatic-reading toggle", modifier, got)
+		}
 	}
 }
 

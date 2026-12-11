@@ -609,12 +609,12 @@ soundicons.toml.
 Progress tones are controlled separately from speech and automatic
 reading. Press Keypad Plus on desktop or Fenrir+Shift+P on laptop to
 cycle them through on, only when speech is off, and off. In the “only
-when speech is off” mode, tones play while speech is muted or
-temporarily disabled and stop as soon as speech returns, such as at the
-next keypress after temporarily disabling speech. Fenrir recognizes
-percentages, fractions, progress bars, and activity indicators; tones
-rise with progress. Startup behavior is set by
-presentation.progress.enabled and
+when speech is off” mode, tones play while speech is muted, temporarily
+disabled, or automatic reading is off (Fenrir+Keypad Enter on desktop or
+Fenrir+Shift+Enter on laptop). They stop when automatic reading and
+speech are both enabled again. Fenrir recognizes percentages, fractions,
+progress bars, and activity indicators; tones rise with progress.
+Startup behavior is set by presentation.progress.enabled and
 presentation.progress.only_when_speech_off.
 
 Configuration files

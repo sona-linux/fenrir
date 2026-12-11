@@ -31,12 +31,12 @@ import (
 )
 
 func TestSharedLoopProgressSoundGatesAndToggle(t *testing.T) {
-	for _, mode := range []string{"enabled", "sound off", "progress off", "toggle speech off only", "toggle off", "toggle on", "muted", "automatic off", "menu", "speech off only", "speech off only muted", "speech off only temporary"} {
+	for _, mode := range []string{"enabled", "sound off", "progress off", "toggle speech off only", "toggle off", "toggle on", "muted", "automatic off", "menu", "speech off only", "speech off only muted", "speech off only temporary", "speech off only automatic off", "speech off only toggle automatic off"} {
 		t.Run(mode, func(t *testing.T) {
 			settings := config.Defaults()
 			settings.Presentation.Sound.Enabled = mode != "sound off"
 			settings.Presentation.Progress.Enabled = mode != "progress off" && mode != "toggle on"
-			settings.Reading.Automatic = mode != "automatic off"
+			settings.Reading.Automatic = mode != "automatic off" && mode != "speech off only automatic off"
 			settings.Presentation.Progress.OnlyWhenSpeechOff = mode == "toggle off" || strings.HasPrefix(mode, "speech off only")
 			source := &fakeSource{snapshot: screen.Snapshot{Terminal: 1, Active: true, Rows: 1, Cols: 20, Cells: []rune("Download 20%        ")}, events: make(chan error, 1)}
 			keys := &fakeKeys{events: make(chan error, 1)}
@@ -58,6 +58,8 @@ func TestSharedLoopProgressSoundGatesAndToggle(t *testing.T) {
 						handle(input.Decision{Command: command.Mute, Interrupt: true})
 					case "speech off only temporary":
 						handle(input.Decision{Command: command.TempDisableSpeech, Interrupt: true})
+					case "speech off only toggle automatic off":
+						handle(input.Decision{Command: command.AutoRead, Interrupt: true})
 					case "menu":
 						handle(input.Decision{Command: command.FenrirMenu, Interrupt: true})
 					}
@@ -284,15 +286,18 @@ func TestBackspaceThroughSharedRouterDoesNotBeep(t *testing.T) {
 }
 
 func TestSpeechOffOnlyProgressStopsWhenSpeechReturns(t *testing.T) {
-	for _, restore := range []string{"unmute", "keypress"} {
+	for _, restore := range []string{"unmute", "keypress", "automatic reading"} {
 		t.Run(restore, func(t *testing.T) {
 			a, _ := persistenceApplication(t, true)
 			sounds := &progressResetSounds{}
 			a.cues = sounds
 			a.settings.live.Presentation.Progress.OnlyWhenSpeechOff = true
-			if restore == "unmute" {
+			switch restore {
+			case "unmute":
 				a.handleInput(input.Decision{Command: command.Mute, Interrupt: true})
-			} else {
+			case "automatic reading":
+				a.handleInput(input.Decision{Command: command.AutoRead, Interrupt: true})
+			default:
 				a.handleInput(input.Decision{Command: command.TempDisableSpeech, Interrupt: true})
 			}
 			overrideRead(t, a, overrideScreen(1, "Download 20%"))
@@ -302,9 +307,12 @@ func TestSpeechOffOnlyProgressStopsWhenSpeechReturns(t *testing.T) {
 				t.Fatal("silent speech did not allow progress", sounds.progress)
 			}
 			clears := sounds.clears
-			if restore == "unmute" {
+			switch restore {
+			case "unmute":
 				a.handleInput(input.Decision{Command: command.Mute, Interrupt: true})
-			} else {
+			case "automatic reading":
+				a.handleInput(input.Decision{Command: command.AutoRead, Interrupt: true})
+			default:
 				a.handleInput(input.Decision{Keypress: true})
 			}
 			a.playProgress()
