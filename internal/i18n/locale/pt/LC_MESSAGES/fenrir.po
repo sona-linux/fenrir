@@ -106,6 +106,10 @@ msgstr "Todos"
 msgid "All 10 live regions are set"
 msgstr "Todas as 10 regiões dinâmicas estão definidas"
 
+#: screenreader-common/internalui
+msgid "All files"
+msgstr "Todos os arquivos"
+
 #: screenreader-common/interruption
 msgid "All keys interrupt"
 msgstr "Todas as teclas interrompem"
@@ -1230,6 +1234,10 @@ msgstr "Arquivo não encontrado"
 msgid "Files"
 msgstr "Arquivos"
 
+#: screenreader-common/internalui
+msgid "Files of type"
+msgstr "Arquivos do tipo"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Film Projector"
 msgstr "Projetor de filmes"
@@ -2097,6 +2105,10 @@ msgstr "Não"
 #: internal/applicationoverrides/ninjam/ninjam.go:79
 msgid "No chat message received"
 msgstr "Nenhuma mensagem de chat recebida"
+
+#: screenreader-common/internalui
+msgid "No files of this type"
+msgstr "Nenhum arquivo deste tipo"
 
 #: screenreader-common/interruption
 msgid "No keys defined"
