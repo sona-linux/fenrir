@@ -26,14 +26,12 @@ package console
 #include <sys/ioctl.h>
 #include <errno.h>
 
-static int ui_key_text(int fd, unsigned int code, int shift, int altgr) {
+static int ui_key_text(int fd, unsigned int code, int shift, int altgr, int caps) {
     if (code >= NR_KEYS) return 0;
-    unsigned char leds = 0;
-    if (ioctl(fd, KDGKBLED, &leds) < 0) return -errno;
     struct kbentry entry = {.kb_table = (shift ? 1 << KG_SHIFT : 0) |
         (altgr ? 1 << KG_ALTGR : 0), .kb_index = code};
     if (ioctl(fd, KDGKBENT, &entry) < 0) return -errno;
-    if (KTYP(entry.kb_value) == KT_LETTER && (leds & LED_CAP)) {
+    if (KTYP(entry.kb_value) == KT_LETTER && caps) {
         entry.kb_table ^= 1 << KG_SHIFT;
         if (ioctl(fd, KDGKBENT, &entry) < 0) return -errno;
     }
@@ -42,6 +40,12 @@ static int ui_key_text(int fd, unsigned int code, int shift, int altgr) {
     // The console encodes Unicode keysyms by inverting their high nibble.
     if (KTYP(value) >= 0x10) return value ^ 0xf000;
     return 0; // Compose/dead-key sequences are not text by themselves.
+}
+
+static int ui_caps_lock(int fd) {
+    unsigned char leds = 0;
+    if (ioctl(fd, KDGKBLED, &leds) < 0) return -errno;
+    return (leds & LED_CAP) != 0;
 }
 */
 import "C"
@@ -89,8 +93,18 @@ func (k *Keyboards) Capture(enabled bool) (result error) {
 }
 
 func (k *Keyboards) uiText(code uint16, decision input.Decision) error {
-	if decision.UI == nil || decision.UI.Name != "" || k.uiMap == nil {
+	if decision.UI == nil || k.uiMap == nil {
 		return nil
+	}
+	// Named keys (including editor Enter) also carry the lock state.
+	// A failed query must not interfere with named key navigation.
+	caps := C.ui_caps_lock(C.int(k.uiMap.Fd()))
+	decision.UI.CapsLock = caps == 1
+	if decision.UI.Name != "" {
+		return nil
+	}
+	if caps < 0 {
+		return syscall.Errno(-caps)
 	}
 	shift, altGr := C.int(0), C.int(0)
 	if decision.UI.Shift {
@@ -99,7 +113,7 @@ func (k *Keyboards) uiText(code uint16, decision input.Decision) error {
 	if decision.UI.AltGr {
 		altGr = 1
 	}
-	value := int(C.ui_key_text(C.int(k.uiMap.Fd()), C.uint(code), shift, altGr))
+	value := int(C.ui_key_text(C.int(k.uiMap.Fd()), C.uint(code), shift, altGr, caps))
 	if value < 0 {
 		return syscall.Errno(-value)
 	}

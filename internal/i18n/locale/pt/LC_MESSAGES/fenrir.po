@@ -470,9 +470,13 @@ msgstr "Canadá"
 #: internal/app/application_profiles.go:121
 #: internal/app/application_profiles.go:169
 #: internal/preferences/settings.go:105 internal/preferences/settings.go:98
-#: screenreader-common/voiceprofiles/editor.go
+#: screenreader-common/internalui screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr "Cancelar"
+
+#: screenreader-common/internalui
+msgid "Cancelled"
+msgstr "Cancelado"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Candle"
@@ -558,6 +562,10 @@ msgstr "Esquilo"
 msgid "Chocolate Bar"
 msgstr "Chocolate"
 
+#: screenreader-common/internalui
+msgid "Choose a file first"
+msgstr "Escolha primeiro um arquivo"
+
 #: internal/app/quick_settings.go:216
 msgid "Choose a saved voice profile"
 msgstr "Escolher um perfil de voz salvo"
@@ -630,7 +638,7 @@ msgstr "Taças brindando"
 msgid "Clipboard"
 msgstr "Área de transferência"
 
-#: internal/app/application.go:170 internal/app/application.go:173
+#: internal/app/application.go:171 internal/app/application.go:174
 #: internal/app/clipboard.go:227 internal/app/clipboard.go:383
 msgid "Clipboard import failed"
 msgstr "Falha ao importar a área de transferência"
@@ -639,7 +647,7 @@ msgstr "Falha ao importar a área de transferência"
 msgid "Clipboard sync"
 msgstr "Sincronização da área de transferência"
 
-#: internal/app/internal_ui.go:221
+#: internal/app/internal_ui.go:226
 msgid "Clipboard text unavailable"
 msgstr "Texto da área de transferência indisponível"
 
@@ -723,7 +731,7 @@ msgstr "Biscoito"
 msgid "Cool"
 msgstr "Legal"
 
-#: internal/app/internal_ui.go:229
+#: internal/app/internal_ui.go:234
 msgid "Copied"
 msgstr "Copiado"
 
@@ -735,7 +743,7 @@ msgstr "Copiar alias para a área de transferência"
 msgid "Copy and cut are unavailable for password fields"
 msgstr "Copiar e recortar não estão disponíveis em campos de senha"
 
-#: internal/app/internal_ui.go:227
+#: internal/app/internal_ui.go:232
 msgid "Copy failed"
 msgstr "Falha ao copiar"
 
@@ -883,7 +891,7 @@ msgstr "Pudim"
 msgid "Custom"
 msgstr "Personalizado"
 
-#: internal/app/internal_ui.go:232
+#: internal/app/internal_ui.go:237
 msgid "Cut"
 msgstr "Recortado"
 
@@ -1210,6 +1218,18 @@ msgstr "Leitor de tela Fenrir versão {0}-{1}"
 msgid "File does not exist"
 msgstr "O arquivo não existe"
 
+#: screenreader-common/internalui
+msgid "File name or path"
+msgstr "Nome ou caminho do arquivo"
+
+#: screenreader-common/internalui
+msgid "File not found"
+msgstr "Arquivo não encontrado"
+
+#: screenreader-common/internalui
+msgid "Files"
+msgstr "Arquivos"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Film Projector"
 msgstr "Projetor de filmes"
@@ -1277,6 +1297,14 @@ msgstr "Disco voador"
 #: screenreader-common/emoji/catalog.go
 msgid "Folded hands"
 msgstr "Mãos juntas"
+
+#: screenreader-common/internalui
+msgid "Folder is empty"
+msgstr "A pasta está vazia"
+
+#: screenreader-common/internalui
+msgid "Folder unavailable"
+msgstr "Pasta indisponível"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Fondue"
@@ -1570,6 +1598,10 @@ msgstr "Insert"
 #: screenreader-common/internalui
 msgid "Inserted {0}"
 msgstr "Inserido: {0}"
+
+#: screenreader-common/internalui
+msgid "Inserted {0} lines"
+msgstr "{0} linhas inseridas"
 
 #: internal/config/config.go:63
 msgid "Internal UI"
@@ -2078,6 +2110,10 @@ msgstr "Nenhum resultado"
 msgid "No notifications"
 msgstr "Sem notificações"
 
+#: screenreader-common/internalui
+msgid "No parent folder"
+msgstr "Não há pasta superior"
+
 #: internal/reader/regions.go:291
 msgid "No reading regions set"
 msgstr "Nenhuma região de leitura definida"
@@ -2244,6 +2280,10 @@ msgstr "São necessárias uma ou duas marcas"
 msgid "Only single-line text is accepted"
 msgstr "Apenas texto de uma linha é aceito"
 
+#: screenreader-common/internalui
+msgid "Open"
+msgstr "Abrir"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Optical disk"
 msgstr "Disco óptico"
@@ -2291,6 +2331,10 @@ msgstr "Panquecas"
 #: screenreader-common/emoji/catalog.go
 msgid "Panda"
 msgstr "Rosto de panda"
+
+#: screenreader-common/internalui
+msgid "Parent folder"
+msgstr "Pasta superior"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Parrot"
@@ -2983,6 +3027,10 @@ msgstr "Sacolas de compras"
 msgid "Shopping Cart"
 msgstr "Carrinho de compras"
 
+#: screenreader-common/internalui
+msgid "Show hidden files"
+msgstr "Mostrar arquivos ocultos"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Skateboard"
 msgstr "Skate"
@@ -3427,6 +3475,10 @@ msgstr "Desativar o modo de janela"
 msgid "Turtle"
 msgstr "Tartaruga"
 
+#: screenreader-common/internalui
+msgid "Type a file name first"
+msgstr "Digite primeiro um nome de arquivo"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Ukraine"
 msgstr "Ucrânia"
@@ -3777,7 +3829,7 @@ msgstr "preto"
 #: internal/review/line_start.go:31 internal/review/screen_range.go:39
 #: internal/review/spelling.go:44 internal/review/table.go:119
 #: internal/review/table.go:202 internal/review/vertical_character.go:31
-#: internal/review/word.go:64
+#: internal/review/word.go:64 screenreader-common/internalui
 msgid "blank"
 msgstr "em branco"
 
@@ -4263,6 +4315,10 @@ msgstr "silenciado"
 msgid "neutral"
 msgstr "neutro"
 
+#: screenreader-common/internalui
+msgid "newline"
+msgstr "nova linha"
+
 #: internal/command/descriptions.go internal/command/descriptions.go:28
 #: internal/command/descriptions.go:29
 msgid "no description available"
@@ -4285,6 +4341,10 @@ msgstr "nenhum console de texto"
 #: internal/config/definitions.go:212 internal/punctuation/profile.go
 msgid "none"
 msgstr "nenhum"
+
+#: screenreader-common/internalui
+msgid "none chosen"
+msgstr "nenhum selecionado"
 
 #: internal/applicationoverrides/rogue/rogue.go:235
 msgid "north {0}"
@@ -4559,7 +4619,7 @@ msgstr "tachado"
 msgid "surprised"
 msgstr "surpreso"
 
-#: internal/presentation/text.go
+#: internal/presentation/text.go screenreader-common/internalui
 msgid "tab"
 msgstr "tabulação"
 
@@ -4641,7 +4701,7 @@ msgstr "{0} botão"
 msgid "{0} characters"
 msgstr "{0} caracteres"
 
-#: internal/app/internal_ui.go:146
+#: internal/app/internal_ui.go:148
 msgid "{0} closed"
 msgstr "{0} fechado"
 
@@ -4654,6 +4714,10 @@ msgid "{0} entry {1}"
 msgstr "{0} campo de texto {1}"
 
 #: screenreader-common/internalui
+msgid "{0} file {1}"
+msgstr "{0} arquivo {1}"
+
+#: screenreader-common/internalui
 msgid "{0} grid. {1}"
 msgstr "{0} grade. {1}"
 
@@ -4664,6 +4728,10 @@ msgstr "{0} já está no dicionário"
 #: screenreader-common/internalui
 msgid "{0} is required"
 msgstr "{0} é obrigatório"
+
+#: screenreader-common/internalui
+msgid "{0} multiline entry {1}"
+msgstr "{0} campo de edição multilinha {1}"
 
 #: screenreader-common/quicksettings/menu.go
 msgid "{0} not available"
@@ -4694,12 +4762,28 @@ msgid "{0} {1}"
 msgstr "{0} {1}"
 
 #: screenreader-common/internalui
+msgid "{0}, 1 item"
+msgstr "{0}, 1 item"
+
+#: screenreader-common/internalui
 msgid "{0}, button"
 msgstr "{0}, botão"
 
 #: screenreader-common/internalui
 msgid "{0}, edit: {1}"
 msgstr "{0}, campo de texto: {1}"
+
+#: screenreader-common/internalui
+msgid "{0}, file: {1}"
+msgstr "{0}, arquivo: {1}"
+
+#: screenreader-common/internalui
+msgid "{0}, folder"
+msgstr "{0}, pasta"
+
+#: screenreader-common/internalui
+msgid "{0}, multiline edit: {1}"
+msgstr "{0}, edição multilinha: {1}"
 
 #: screenreader-common/internalui
 msgid "{0}, password edit, {1}"
@@ -4718,6 +4802,10 @@ msgid "{0}, {1}"
 msgstr "{0}, {1}"
 
 #: screenreader-common/internalui
+msgid "{0}, {1} items"
+msgstr "{0}, {1} itens"
+
+#: screenreader-common/internalui
 msgid "{0}. row {1}, column {2}"
 msgstr "{0}. linha {1}, coluna {2}"
 
@@ -4726,8 +4814,16 @@ msgid "{0}. row {1}, column {2}. {3} of {4}"
 msgstr "{0}. linha {1}, coluna {2}. {3} de {4}"
 
 #: screenreader-common/internalui
+msgid "{0}. {1}"
+msgstr "{0}. {1}"
+
+#: screenreader-common/internalui
 msgid "{0}. {1} of {2}"
 msgstr "{0}. {1} de {2}"
+
+#: screenreader-common/internalui
+msgid "{0}: choose a file"
+msgstr "{0}: escolher um arquivo"
 
 #: internal/applicationoverrides/override.go:30
 msgid "{0}: {1}"

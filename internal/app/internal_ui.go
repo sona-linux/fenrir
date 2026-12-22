@@ -23,6 +23,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"git.stormux.org/storm/fenrir/internal/config"
 	"git.stormux.org/storm/fenrir/internal/i18n"
@@ -34,36 +35,37 @@ import (
 // changes run on the app loop; workers return generation-tagged presentation.
 // Admitted settings writes complete through the application save coordinator.
 type internalUI struct {
-	profileSequence uint64
-	readClipboard   func() (string, bool)
-	writeClipboard  func(string) bool
-	catalog         func(preferences.Discovery)
-	ctx             context.Context
-	keys            Keyboards
-	voice           Speaker
-	active          bool
-	tutorial        *tutorialMode
-	recording       *interruptionRecording
-	name            string
-	generation      uint64
-	session         *internalui.Session
-	action          func(string, *internalui.Session)
-	updates         chan uiUpdate
-	saveSettings    func(*config.Document, config.Settings, func(error)) bool
-	discoverChoices func(config.Settings) preferences.Discovery
-	changed         func(*internalui.Session)
-	returnToParent  func()
-	onClosed        func()
-	gridSettings    func() config.InternalUI
-	previewSpelling func(config.Reading)
-	previewSpeech   func(config.Speech)
-	restoreSpeech   func()
-	deferSpeech     func(string) bool
-	speechOverride  *config.Speech
-	testSpeech      func(context.Context, config.Speech, config.Speech) error
-	cancelTest      context.CancelFunc
-	testDone        <-chan struct{}
-	testWorkers     sync.WaitGroup
+	profileSequence  uint64
+	readClipboard    func() (string, bool)
+	writeClipboard   func(string) bool
+	catalog          func(preferences.Discovery)
+	ctx              context.Context
+	keys             Keyboards
+	voice            Speaker
+	active           bool
+	tutorial         *tutorialMode
+	recording        *interruptionRecording
+	name             string
+	generation       uint64
+	session          *internalui.Session
+	action           func(string, *internalui.Session)
+	updates          chan uiUpdate
+	saveSettings     func(*config.Document, config.Settings, func(error)) bool
+	discoverChoices  func(config.Settings) preferences.Discovery
+	changed          func(*internalui.Session)
+	returnToParent   func()
+	onClosed         func()
+	gridSettings     func() config.InternalUI
+	keyboardSettings func() config.Keyboard // Typing echo for entries.
+	previewSpelling  func(config.Reading)
+	previewSpeech    func(config.Speech)
+	restoreSpeech    func()
+	deferSpeech      func(string) bool
+	speechOverride   *config.Speech
+	testSpeech       func(context.Context, config.Speech, config.Speech) error
+	cancelTest       context.CancelFunc
+	testDone         <-chan struct{}
+	testWorkers      sync.WaitGroup
 }
 
 type uiUpdate struct {
@@ -194,10 +196,13 @@ func (ui *internalUI) configureSession(session *internalui.Session) {
 		settings := ui.gridSettings()
 		session.ConfigureGrid(settings.AnnounceGridCoordinates, settings.AnnounceItemPosition)
 	}
+	if ui.keyboardSettings != nil {
+		session.SetEcho(typingEcho(ui.keyboardSettings()))
+	}
 }
 
 func (ui *internalUI) handle(key internalui.Key) {
-	if key.Name == "escape" {
+	if key.Name == "escape" && (ui.session == nil || !ui.session.FileBrowserOpen()) {
 		if ui.returnToParent != nil {
 			ui.returnToParent()
 			return
@@ -254,4 +259,14 @@ func (ui *internalUI) handle(key internalui.Key) {
 
 func (ui *internalUI) failed(message string, err error) {
 	ui.voice.Say(i18n.Format(message, err.Error()))
+}
+
+// typingEcho applies Fenrir's character, word and Caps Lock echo to reader
+// form entries. The input layer reports Caps Lock on each form key.
+func typingEcho(keyboard config.Keyboard) internalui.Echo {
+	echo := internalui.Echo{Word: keyboard.WordEcho, WordEchoOnSpace: true, CapsLock: keyboard.EchoOnCapsLock}
+	if keyboard.CharacterEcho {
+		echo.Character = func(r rune) bool { return !unicode.IsSpace(r) } // Like terminal character echo.
+	}
+	return echo
 }

@@ -107,6 +107,7 @@ func newApplication(ctx context.Context, source Source, keyboards Keyboards, voi
 	a.voice.settings, a.voice.play = &a.settings.live, a.play
 	a.ui = newInternalUi(ctx, keyboards, a.voice)
 	a.ui.gridSettings = func() config.InternalUI { return a.settings.live.InternalUI }
+	a.ui.keyboardSettings = func() config.Keyboard { return a.settings.live.Keyboard }
 	a.ui.previewSpelling = a.previewSpelling
 	a.ui.previewSpeech, a.ui.restoreSpeech = a.previewMenuSpeech, a.restoreSpeechPreview
 	a.ui.deferSpeech = a.deferPreviewSpeech

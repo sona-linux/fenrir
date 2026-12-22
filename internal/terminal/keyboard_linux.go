@@ -254,6 +254,7 @@ func (k *Keyboard) Poll(active, numLock bool, handle func(input.Decision)) error
 			}
 		}
 		if decision.UI != nil {
+			decision.UI.CapsLock = bits&input.LockCaps != 0
 			decision.UI.Text = C.GoStringN(&event.text[0], event.length)
 			// Control+A arrives as a control character from XLookupString.
 			if decision.UI.Ctrl && event.symbol >= 'a' && event.symbol <= 'z' {

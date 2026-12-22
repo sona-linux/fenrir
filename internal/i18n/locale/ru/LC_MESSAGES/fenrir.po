@@ -469,9 +469,13 @@ msgstr "Канада"
 #: internal/app/application_profiles.go:121
 #: internal/app/application_profiles.go:169
 #: internal/preferences/settings.go:105 internal/preferences/settings.go:98
-#: screenreader-common/voiceprofiles/editor.go
+#: screenreader-common/internalui screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr "Отмена"
+
+#: screenreader-common/internalui
+msgid "Cancelled"
+msgstr "Отменено"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Candle"
@@ -557,6 +561,10 @@ msgstr "Бурундук"
 msgid "Chocolate Bar"
 msgstr "Шоколад"
 
+#: screenreader-common/internalui
+msgid "Choose a file first"
+msgstr "Сначала выберите файл"
+
 #: internal/app/quick_settings.go:216
 msgid "Choose a saved voice profile"
 msgstr "Выберите сохранённый голосовой профиль"
@@ -629,7 +637,7 @@ msgstr "Чокающиеся бокалы"
 msgid "Clipboard"
 msgstr "Буфер обмена"
 
-#: internal/app/application.go:170 internal/app/application.go:173
+#: internal/app/application.go:171 internal/app/application.go:174
 #: internal/app/clipboard.go:227 internal/app/clipboard.go:383
 msgid "Clipboard import failed"
 msgstr "Не удалось импортировать буфер обмена"
@@ -638,7 +646,7 @@ msgstr "Не удалось импортировать буфер обмена"
 msgid "Clipboard sync"
 msgstr "Синхронизация буфера обмена"
 
-#: internal/app/internal_ui.go:221
+#: internal/app/internal_ui.go:226
 msgid "Clipboard text unavailable"
 msgstr "Текст буфера обмена недоступен"
 
@@ -722,7 +730,7 @@ msgstr "Печенье"
 msgid "Cool"
 msgstr "Круто"
 
-#: internal/app/internal_ui.go:229
+#: internal/app/internal_ui.go:234
 msgid "Copied"
 msgstr "Скопировано"
 
@@ -734,7 +742,7 @@ msgstr "Копировать псевдоним в буфер обмена"
 msgid "Copy and cut are unavailable for password fields"
 msgstr "Копирование и вырезание недоступны в полях пароля"
 
-#: internal/app/internal_ui.go:227
+#: internal/app/internal_ui.go:232
 msgid "Copy failed"
 msgstr "Не удалось скопировать"
 
@@ -882,7 +890,7 @@ msgstr "Пудинг"
 msgid "Custom"
 msgstr "Пользовательский"
 
-#: internal/app/internal_ui.go:232
+#: internal/app/internal_ui.go:237
 msgid "Cut"
 msgstr "Вырезано"
 
@@ -1206,6 +1214,18 @@ msgstr "Программа экранного доступа Fenrir, верси�
 msgid "File does not exist"
 msgstr "Файл не существует."
 
+#: screenreader-common/internalui
+msgid "File name or path"
+msgstr "Имя файла или путь"
+
+#: screenreader-common/internalui
+msgid "File not found"
+msgstr "Файл не найден"
+
+#: screenreader-common/internalui
+msgid "Files"
+msgstr "Файлы"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Film Projector"
 msgstr "Кинопроектор"
@@ -1273,6 +1293,14 @@ msgstr "Летающий диск"
 #: screenreader-common/emoji/catalog.go
 msgid "Folded hands"
 msgstr "Сложенные ладони"
+
+#: screenreader-common/internalui
+msgid "Folder is empty"
+msgstr "Папка пуста"
+
+#: screenreader-common/internalui
+msgid "Folder unavailable"
+msgstr "Папка недоступна"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Fondue"
@@ -1566,6 +1594,10 @@ msgstr "Insert"
 #: screenreader-common/internalui
 msgid "Inserted {0}"
 msgstr "Вставлено: {0}"
+
+#: screenreader-common/internalui
+msgid "Inserted {0} lines"
+msgstr "Вставлено строк: {0}"
 
 #: internal/config/config.go:63
 msgid "Internal UI"
@@ -2071,6 +2103,10 @@ msgstr "Совпадений нет"
 msgid "No notifications"
 msgstr "Нет уведомлений"
 
+#: screenreader-common/internalui
+msgid "No parent folder"
+msgstr "Нет родительской папки"
+
 #: internal/reader/regions.go:291
 msgid "No reading regions set"
 msgstr "Области чтения не заданы"
@@ -2236,6 +2272,10 @@ msgstr "Необходимы одна или две ментки."
 msgid "Only single-line text is accepted"
 msgstr "Допускается только однострочный текст"
 
+#: screenreader-common/internalui
+msgid "Open"
+msgstr "Открыть"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Optical disk"
 msgstr "Оптический диск"
@@ -2283,6 +2323,10 @@ msgstr "Блины"
 #: screenreader-common/emoji/catalog.go
 msgid "Panda"
 msgstr "Морда панды"
+
+#: screenreader-common/internalui
+msgid "Parent folder"
+msgstr "Родительская папка"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Parrot"
@@ -2975,6 +3019,10 @@ msgstr "Пакеты"
 msgid "Shopping Cart"
 msgstr "Тележка для покупок"
 
+#: screenreader-common/internalui
+msgid "Show hidden files"
+msgstr "Показывать скрытые файлы"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Skateboard"
 msgstr "Скейтборд"
@@ -3419,6 +3467,10 @@ msgstr "Выключить оконный режим"
 msgid "Turtle"
 msgstr "Черепаха"
 
+#: screenreader-common/internalui
+msgid "Type a file name first"
+msgstr "Сначала введите имя файла"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Ukraine"
 msgstr "Украина"
@@ -3769,7 +3821,7 @@ msgstr "черный"
 #: internal/review/line_start.go:31 internal/review/screen_range.go:39
 #: internal/review/spelling.go:44 internal/review/table.go:119
 #: internal/review/table.go:202 internal/review/vertical_character.go:31
-#: internal/review/word.go:64
+#: internal/review/word.go:64 screenreader-common/internalui
 msgid "blank"
 msgstr "пусто"
 
@@ -4248,6 +4300,10 @@ msgstr "звук выключен"
 msgid "neutral"
 msgstr "нейтральное лицо"
 
+#: screenreader-common/internalui
+msgid "newline"
+msgstr "новая строка"
+
 #: internal/command/descriptions.go internal/command/descriptions.go:28
 #: internal/command/descriptions.go:29
 msgid "no description available"
@@ -4270,6 +4326,10 @@ msgstr "нет текстовой консоли"
 #: internal/config/definitions.go:212 internal/punctuation/profile.go
 msgid "none"
 msgstr "нет"
+
+#: screenreader-common/internalui
+msgid "none chosen"
+msgstr "не выбран"
 
 #: internal/applicationoverrides/rogue/rogue.go:235
 msgid "north {0}"
@@ -4543,7 +4603,7 @@ msgstr "Зачеркнутый"
 msgid "surprised"
 msgstr "удивление"
 
-#: internal/presentation/text.go
+#: internal/presentation/text.go screenreader-common/internalui
 msgid "tab"
 msgstr "табуляция"
 
@@ -4625,7 +4685,7 @@ msgstr "{0}, кнопка"
 msgid "{0} characters"
 msgstr "Символов: {0}"
 
-#: internal/app/internal_ui.go:146
+#: internal/app/internal_ui.go:148
 msgid "{0} closed"
 msgstr "{0} закрыто"
 
@@ -4638,6 +4698,10 @@ msgid "{0} entry {1}"
 msgstr "{0}, поле ввода {1}"
 
 #: screenreader-common/internalui
+msgid "{0} file {1}"
+msgstr "{0} файл {1}"
+
+#: screenreader-common/internalui
 msgid "{0} grid. {1}"
 msgstr "{0}, сетка. {1}"
 
@@ -4648,6 +4712,10 @@ msgstr "{0} уже находится в словаре"
 #: screenreader-common/internalui
 msgid "{0} is required"
 msgstr "Поле «{0}» обязательно"
+
+#: screenreader-common/internalui
+msgid "{0} multiline entry {1}"
+msgstr "{0} многострочное поле ввода {1}"
 
 #: screenreader-common/quicksettings/menu.go
 msgid "{0} not available"
@@ -4678,12 +4746,28 @@ msgid "{0} {1}"
 msgstr "{0} {1}"
 
 #: screenreader-common/internalui
+msgid "{0}, 1 item"
+msgstr "{0}, 1 элемент"
+
+#: screenreader-common/internalui
 msgid "{0}, button"
 msgstr "{0}, кнопка"
 
 #: screenreader-common/internalui
 msgid "{0}, edit: {1}"
 msgstr "{0}, поле ввода: {1}"
+
+#: screenreader-common/internalui
+msgid "{0}, file: {1}"
+msgstr "{0}, файл: {1}"
+
+#: screenreader-common/internalui
+msgid "{0}, folder"
+msgstr "{0}, папка"
+
+#: screenreader-common/internalui
+msgid "{0}, multiline edit: {1}"
+msgstr "{0}, многострочное поле редактирования: {1}"
 
 #: screenreader-common/internalui
 msgid "{0}, password edit, {1}"
@@ -4702,6 +4786,10 @@ msgid "{0}, {1}"
 msgstr "{0}, {1}"
 
 #: screenreader-common/internalui
+msgid "{0}, {1} items"
+msgstr "{0}, элементов: {1}"
+
+#: screenreader-common/internalui
 msgid "{0}. row {1}, column {2}"
 msgstr "{0}. строка {1}, столбец {2}"
 
@@ -4710,8 +4798,16 @@ msgid "{0}. row {1}, column {2}. {3} of {4}"
 msgstr "{0}. строка {1}, столбец {2}. {3} из {4}"
 
 #: screenreader-common/internalui
+msgid "{0}. {1}"
+msgstr "{0}. {1}"
+
+#: screenreader-common/internalui
 msgid "{0}. {1} of {2}"
 msgstr "{0}. {1} из {2}"
+
+#: screenreader-common/internalui
+msgid "{0}: choose a file"
+msgstr "{0}: выберите файл"
 
 #: internal/applicationoverrides/override.go:30
 msgid "{0}: {1}"
