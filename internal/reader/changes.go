@@ -79,10 +79,20 @@ func changesExceptRow(previous, next screen.Snapshot, cursorEcho bool, excludedR
 	}
 	scrollStart, scrollEnd := 0, 0
 	if len(changedRows) > 1 {
-		scrollStart, scrollEnd = screen.ScrolledOverlap(previous, next)
-		kept := changedRows[:0]
-		for _, row := range changedRows {
-			if row < scrollStart || row >= scrollEnd {
+		var shift int
+		scrollStart, scrollEnd, shift = screen.ScrolledOverlap(previous, next)
+		// A new line can repeat the text its row already held. The row looks
+		// unchanged, but its old text is now in the overlap, so read it. A
+		// cursor inside the overlap means an edit, such as deleting a line
+		// above an editor's identical filler rows, rather than new output.
+		editing := next.Y >= scrollStart && next.Y < scrollEnd
+		var kept []int
+		for row := range next.Rows {
+			if row >= scrollStart && row < scrollEnd {
+				continue
+			}
+			repeated := !editing && row >= max(scrollEnd, scrollStart+shift) && row < scrollEnd+shift
+			if repeated || !slices.Equal(previous.Line(row), next.Line(row)) {
 				kept = append(kept, row)
 			}
 		}

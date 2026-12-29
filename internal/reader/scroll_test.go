@@ -44,3 +44,43 @@ func TestScrollInsideFixedStatusAndInputRows(t *testing.T) {
 		})
 	}
 }
+
+// A repeated message lands on a row that already held the same text, so the
+// row itself is unchanged even though the message is new.
+func TestRepeatedMessagesInsideFixedRows(t *testing.T) {
+	const repeated = "Jeremiah is typing"
+	message := presentation.Message{Text: repeated}
+	screens := [][]string{
+		{"channel", "one", "two", "three", "four", "status", "> "},
+		{"channel", "two", "three", "four", repeated, "status", "> "},
+		{"channel", "three", "four", repeated, repeated, "status", "> "},
+		{"channel", "four", repeated, repeated, repeated, "status", "> "},
+		{"channel", repeated, repeated, repeated, repeated, "status", "> "},
+	}
+	for index := 1; index < len(screens); index++ {
+		before, after := fixture(screens[index-1]...), fixture(screens[index]...)
+		before.Y, after.Y = 6, 6
+		if got := changes(before, after, true); !reflect.DeepEqual(got, []presentation.Message{message}) {
+			t.Errorf("message %d: got %v, want one %q", index, got, repeated)
+		}
+	}
+	for _, testCase := range []struct {
+		name          string
+		before, after []string
+		cursor        int
+		want          []presentation.Message
+	}{
+		{"batch", []string{"channel", "one", "two", "three", repeated, repeated, "status"}, []string{"channel", repeated, repeated, repeated, repeated, repeated, "status"}, 6, []presentation.Message{message, message, message}},
+		{"batch ending in a repeat", []string{"channel", "one", "two", "three", repeated, "status"}, []string{"channel", "three", repeated, "hello", repeated, "status"}, 5, []presentation.Message{{Text: "hello"}, message}},
+		{"status text is not repeated", []string{"channel", "one", "two", "three", "status"}, []string{"channel", "two", "three", "new", "status"}, 4, []presentation.Message{{Text: "new"}}},
+		{"deleted editor line", []string{"one", "two", "three", "~", "~", "status"}, []string{"two", "three", "~", "~", "~", "status"}, 0, nil},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			before, after := fixture(testCase.before...), fixture(testCase.after...)
+			before.Y, after.Y = testCase.cursor, testCase.cursor
+			if got := changes(before, after, true); !reflect.DeepEqual(got, testCase.want) {
+				t.Fatalf("got %v, want %v", got, testCase.want)
+			}
+		})
+	}
+}
