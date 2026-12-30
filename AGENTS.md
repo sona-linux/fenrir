@@ -9,6 +9,15 @@ or a systemd user manager. Use init-independent Linux interfaces and detect the
 capabilities actually available. Fenrir must work on non-systemd distributions,
 including Artix.
 
+## CRITICAL: Act on Key Down
+
+Commands act and speak when a key goes down, not when it comes up. Waiting for
+release makes the reader feel slow even when it is fast. Act on key up only when
+there is no other way, or when the feature itself is about the release, such as
+a modifier tapped alone. If a side effect must wait for held keys, such as input
+sent to an application, speak on key down and let only that side effect wait.
+Say why in a comment wherever code waits for a release.
+
 ## Project Structure & Module Organization
 
 Fenrir is a Linux console screen reader with an X11 terminal mode. This checkout
