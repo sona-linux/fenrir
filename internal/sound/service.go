@@ -30,28 +30,28 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/jfreymuth/pulse"
-
 	"git.stormux.org/storm/fenrir/internal/presentation"
 )
+
+var errSoundFinished = errors.New("final sound cue submitted")
 
 type Service struct {
 	clips            map[presentation.Cue]*clip
 	pending          atomic.Pointer[clip]
 	notification     atomic.Pointer[clip]
-	draining         *notificationPlayback // audio callback owns this boundary
+	draining         *notificationPlayback // playback worker owns this boundary
 	tones            [101]*clip
 	indentationTones [101]*clip
 	progress         atomic.Pointer[clip]
 	cancelProgress   atomic.Bool
-	progressing      bool // audio callback owns this flag
+	progressing      bool // playback worker owns this flag
 	startup          atomic.Pointer[clip]
 	closed           atomic.Bool
 	finishing        atomic.Bool
-	volume           atomic.Uint32 // float32 bits shared with the audio callback
-	current          *clip         // audio callback owns current and offset
+	volume           atomic.Uint32 // float32 bits shared with the playback worker
+	current          *clip         // playback worker owns current and offset
 	offset           int
-	starting         bool // audio callback keeps the startup cue through its last sample
+	starting         bool // playback worker keeps the startup cue through its last sample
 	closeBackend     func()
 	drainBackend     func(context.Context) error
 	errors           chan error
@@ -91,7 +91,7 @@ func (s *Service) SetVolume(volume float64) {
 // Server returns PulseAudio protocol addresses in connection order. The bundled
 // PipeWire helper exposes /tmp/pulse.sock for console clients; system-wide
 // PulseAudio services can expose /run/pulse/native.
-// The client library tries each address, including after authentication errors.
+// The PulseAudio driver tries each address, including after authentication errors.
 func Server(explicit, sudoUID string) string {
 	if explicit != "" {
 		return explicit
@@ -166,7 +166,7 @@ func (s *Service) readSamples(samples []float32) (int, error) {
 	if s.current != nil && s.offset == len(s.current.samples) && s.current.finished != nil {
 		close(s.current.finished)
 		s.current = nil
-		return 0, pulse.EndOfData
+		return 0, errSoundFinished
 	}
 	return s.copySamples(samples)
 }
@@ -190,10 +190,35 @@ func (s *Service) copySamples(samples []float32) (int, error) {
 	return len(samples), nil
 }
 
+func (s *Service) startPlayback(closeBackend func(), run func() error, name string) {
+	drained := make(chan error, 1)
+	s.closeBackend = closeBackend
+	s.drainBackend = func(ctx context.Context) error {
+		select {
+		case err := <-drained:
+			return err
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-s.done:
+			return nil
+		}
+	}
+	s.workers.Go(func() {
+		err := run()
+		drained <- err
+		if err != nil && !s.closed.Load() {
+			select {
+			case s.errors <- fmt.Errorf("%s: %w", name, err):
+			default:
+			}
+		}
+	})
+}
+
 // Finish is called after input/review admission stops and keyboards are
 // released. Wait for the final cue's samples to be submitted, then drain the
 // server before Close destroys the stream. Waiting is bounded by the clip's
-// duration plus one second even when callbacks stop arriving.
+// duration plus one second even when the backend stops requesting samples.
 func (s *Service) Finish(ctx context.Context) error {
 	if s == nil || s.closed.Load() || s.finishing.Swap(true) {
 		return nil

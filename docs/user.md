@@ -538,8 +538,10 @@ from Fenrir's sound cues. For an X11 terminal session, run `./fenrir -x` as
 your regular user. With sudo, Fenrir uses `SUDO_UID` to locate the invoking
 user's PulseAudio socket. The default sound driver tries the user session,
 then `/tmp/pulse.sock`, then `/run/pulse/native`. Set `PULSE_SERVER` to select
-an explicit server; the sound driver does not read PulseAudio's `client.conf`.
-The sound service must already be running and accessible to the reader.
+an explicit server. libpulse reads its usual client configuration, including
+authentication settings. Fenrir supplies the server addresses and disables
+daemon autospawn. The sound service must already be running and accessible
+to the reader.
 See [Speech synthesizers](#speech-synthesizers) for Speech Dispatcher addresses
 and autostart behavior.
 

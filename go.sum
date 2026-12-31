@@ -1,7 +1,5 @@
 git.stormux.org/storm/screenreader-common v0.13.0 h1:fwB9DaO2xKE1d3CejNbt5Mdf1+IApFF5lzhYZkK/ego=
 git.stormux.org/storm/screenreader-common v0.13.0/go.mod h1:2LW1ooP+4sYH2ewpgutyUIzJPy2IlgfYFxNPS2L3Ul4=
-github.com/jfreymuth/pulse v0.1.3 h1:bc5TdxiB8E+2INnFjFWWgyfgXtz2IyNNNCX+Wt/ZD14=
-github.com/jfreymuth/pulse v0.1.3/go.mod h1:cpYspI6YljhkUf1WLXLLDmeaaPFc3CnGLjDZf9dZ4no=
 github.com/leonelquinteros/gotext v1.8.0 h1:wwpxINWmWq3JN3WFI9BoSupBFrvAqxZTtf3qppijYkU=
 github.com/leonelquinteros/gotext v1.8.0/go.mod h1:Wqke380+8unZq2F4oTmmqmbUY9zWQMzwImdC34XOAo8=
 github.com/pelletier/go-toml/v2 v2.4.3 h1:GTRvJQutkOSftxIFD5xw9aepkYNuPWmVJpffdDPYVpY=

@@ -31,9 +31,12 @@ Build requirements:
 - Linux. The build script obtains the Go version required by [go.mod](go.mod)
   if a suitable version is not installed.
 - A C compiler and `pkg-config`.
-- Development headers and libraries for libevdev, X11, and ALSA.
-  Their pkg-config names are `libevdev`, `x11`, and `alsa`.
+- Development headers and libraries for libevdev, X11, ALSA, and libpulse.
+  Their pkg-config names are `libevdev`, `x11`, `alsa`, and `libpulse`.
+  Debian provides the PulseAudio client headers in `libpulse-dev`.
 - libvterm development headers (`vterm.h`).
+
+The binary links to the PulseAudio client library (`libpulse.so.0`).
 
 Runtime requirements depend on the features you use:
 
@@ -147,8 +150,9 @@ systems that need root audio access.
 The default sound driver tries the user session first, then `/tmp/pulse.sock`
 created by the PipeWire configuration script, then the system-wide
 PulseAudio-compatible socket at `/run/pulse/native`. Set `PULSE_SERVER` to select
-a different socket or server explicitly. The sound driver does not read
-PulseAudio's `client.conf`.
+a different socket or server explicitly. libpulse reads its usual client
+configuration, including authentication settings. Fenrir supplies the server
+addresses and disables daemon autospawn.
 Speech output uses Speech Dispatcher's own audio configuration.
 
 Fenrir retries temporary speech initialization failures for up to 20 seconds
