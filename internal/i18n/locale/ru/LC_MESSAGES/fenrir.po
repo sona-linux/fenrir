@@ -4414,14 +4414,14 @@ msgstr "кавычки"
 #: internal/command/descriptions.go:48
 msgid ""
 "read line to cursor pos, use review cursor if you are in review mode, "
-"otherwhise use text cursor"
+"otherwise use text cursor"
 msgstr ""
 "прочитать строку до курсора; в режиме обзора использовать курсор обзора, "
 "иначе текстовый курсор"
 
 #: internal/command/descriptions.go:49
 msgid ""
-"read to end of line, use review cursor if you are in review mode, otherwhise "
+"read to end of line, use review cursor if you are in review mode, otherwise "
 "use text cursor"
 msgstr ""
 "Чтение до конца строки, используйте курсор обзора, если вы находитесь в "

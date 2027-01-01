@@ -287,7 +287,7 @@ fi
 
 # If there were no errors tell user to restart, else warn them errors happened.
 if [ "$CONFIG_SUCCESS" = true ]; then
-    echo "Configuration created successfully, please restart both Pipewire-pulseaudio and Wireplumber or your system, for changes to take affect."
+    echo "Configuration created successfully, please restart both Pipewire-pulseaudio and Wireplumber or your system, for changes to take effect."
     exit 0
 else
     echo "Errors were encountered whilst writing the configuration, please correct them manually."

@@ -4422,14 +4422,14 @@ msgstr "Anführungszeichen"
 #: internal/command/descriptions.go:48
 msgid ""
 "read line to cursor pos, use review cursor if you are in review mode, "
-"otherwhise use text cursor"
+"otherwise use text cursor"
 msgstr ""
 "Zeile bis zum Cursor lesen, im Lesemodus den Lesecursor verwenden, sonst den "
 "Textcursor"
 
 #: internal/command/descriptions.go:49
 msgid ""
-"read to end of line, use review cursor if you are in review mode, otherwhise "
+"read to end of line, use review cursor if you are in review mode, otherwise "
 "use text cursor"
 msgstr ""
 "Liest bis zum Ende der Zeile. Verwendet den Bildschirm-Cursor im Bildschirm-"

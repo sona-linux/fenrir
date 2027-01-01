@@ -279,7 +279,7 @@ the current terminal's regions. `sudo fenrir -i USER` copies a user's profiles,
 including their regions, to console Fenrir.
 See [application overrides](docs/user.md#application-overrides) for details and
 Ninjam's temporary region shortcuts. In the laptop layout, reading the current
-attributes now uses **Fenrir+Shift+A**.
+attributes uses **Fenrir+Shift+A**.
 
 ### Configuration files
 
@@ -390,7 +390,8 @@ their current attachment; other long-running notifiers must keep their terminal
 identity current. Both `say` and `notify` use these routing rules.
 
 `command application ID` selects an override for the reader's active terminal,
-like Fenrir+A. IDs are `default`, `networkmanager`, `ninjam`, and `rogue`.
+like Fenrir+A. IDs are `default`, `networkmanager`, `ninjam`, `rogue`, and the
+names of your own profiles.
 In Fenrir+A, select an application and Tab to **Copy alias to clipboard** to
 copy a Bash alias that selects its override before launching the program.
 The program still launches if Fenrir or `socat` is unavailable.
@@ -439,8 +440,29 @@ export FENRIR_TEST_BINARY=/tmp/fenrir-test
 xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_terminal.py
 xvfb-run -a env FENRIR_PRIVATE_X11=1 FENRIR_LOCKS_TEST_ONLY=1 python3 -B tests/native_terminal.py
 xvfb-run -a env FENRIR_PRIVATE_X11=1 FENRIR_CAPS_TEST_ONLY=1 python3 -B tests/native_terminal.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 FENRIR_MODIFIERS_TEST_ONLY=1 python3 -B tests/native_terminal.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 FENRIR_CAPTURE_TEST_ONLY=1 python3 -B tests/native_terminal.py
 xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_hardware_settings.py
 xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_hardware_speech.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_sound.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_dialogs.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_history.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_application_overrides.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_clipboard.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_shared_clipboard.py
+python3 -B tests/native_notification_sound.py
+```
+
+`native_clipboard.py` needs `xclip`, and `native_notification_sound.py` needs the
+PipeWire tools. `tests/progress_demo.py` prints sample progress output for
+listening to progress tones in a running Fenrir.
+
+Two checks use installed programs. The first reads a made-up mailbox in `mutt`; the
+second opens `nmtui`, moves through its main menu and exits without changing anything:
+
+```bash
+FENRIR_MUTT_TEST=1 go test ./internal/terminal -run '^TestMuttCursorNavigation$' -count=1 -v
+FENRIR_APPLICATION_OVERRIDE_NATIVE=1 go test ./internal/terminal -run '^TestNetworkManagerOverrideNative$' -count=1 -v
 ```
 
 Run these native checks sequentially so separate `xvfb-run` launches cannot
@@ -518,8 +540,8 @@ The Default choice remains available even when no named profiles are saved.
 Removing a preset leaves the configured primary voice in place. Application
 settings do not edit the global preset catalog.
 
-Profiles and their editor are shared through `screenreader-common v0.12.0`,
-pinned for standalone builds. A sibling Go workspace can use local shared-module
+Profiles and their editor are shared through `screenreader-common`; `go.mod` pins
+the version used for standalone builds. A sibling Go workspace can use local shared-module
 changes during development.
 
 Run `go test ./...` and `go test -race ./internal/config ./internal/preferences

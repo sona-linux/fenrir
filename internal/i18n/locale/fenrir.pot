@@ -4302,11 +4302,11 @@ msgid "quote"
 msgstr ""
 
 #: internal/command/descriptions.go:48
-msgid "read line to cursor pos, use review cursor if you are in review mode, otherwhise use text cursor"
+msgid "read line to cursor pos, use review cursor if you are in review mode, otherwise use text cursor"
 msgstr ""
 
 #: internal/command/descriptions.go:49
-msgid "read to end of line, use review cursor if you are in review mode, otherwhise use text cursor"
+msgid "read to end of line, use review cursor if you are in review mode, otherwise use text cursor"
 msgstr ""
 
 #: internal/command/descriptions.go:42

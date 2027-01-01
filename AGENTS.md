@@ -36,8 +36,11 @@ not port changes to it or restore its sources.
 
 Reader-independent Go code shared with Cthulhu lives in
 `git.stormux.org/storm/screenreader-common`; check it before duplicating pure
-data or behavior. The emoji catalog is shared there. Keep Fenrir's picker form,
-console/X11 input, clipboard action, and translations here. For shared changes,
+data or behavior. It holds the emoji catalog, form toolkit, quick settings, voice
+profiles, Speech Dispatcher client, interruption keys, date/time formats,
+phonetic alphabet, tones, hardware synthesizer support, and translation tools.
+Keep Fenrir's picker form, console/X11 input, clipboard action, and translations
+here. For shared changes,
 test the common package, tag a version, and update the pinned module in
 `go.mod`; keep local `go.work` or `replace` paths out of commits. New shared
 labels also require `go run ./tools/translations update` and `check`.
@@ -45,7 +48,7 @@ labels also require `go run ./tools/translations update` and `check`.
 ## Build, Test, and Development Commands
 
 Use Linux, Go 1.27.2 or newer, a C compiler, and `pkg-config`, with development
-libraries for libevdev, X11, libvterm, and ALSA. See `README.md` for runtime dependencies.
+libraries for libevdev, X11, libvterm, ALSA, and libpulse. See `README.md` for runtime dependencies.
 
 - `go build -o fenrir ./cmd/fenrir`: build the executable beside its resources.
 - `./fenrir --config config/settings/settings.toml --check-config`: validate settings without opening devices.

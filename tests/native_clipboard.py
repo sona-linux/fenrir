@@ -22,7 +22,7 @@ def main():
     if not os.environ.get("DISPLAY") or os.environ.get("FENRIR_PRIVATE_X11") != "1":
         raise SystemExit("Run this fixture under xvfb-run with FENRIR_PRIVATE_X11=1")
     repo = Path(__file__).resolve().parents[1]
-    binary = str(repo / "fenrir")
+    binary = os.environ.get("FENRIR_TEST_BINARY", str(repo / "fenrir"))
     terminalScript = str(repo / "tests/native_terminal.py")
     processes = []
 

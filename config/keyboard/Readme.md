@@ -5,7 +5,8 @@ Both Linux console and X11 terminal modes use the TOML layouts in this directory
 - [desktop.toml](desktop.toml): numeric keypad review, with NumLock off.
 - [laptop.toml](laptop.toml): review chords on the main keyboard.
 
-The Fenrir key is Insert, Super/Windows, or keypad 0 with NumLock off.
+The Fenrir key is Insert, keypad 0 with NumLock off, or Super/Windows on desktop
+and Caps Lock on laptop.
 
 ## Selecting and customizing a layout
 
@@ -69,7 +70,7 @@ Validate a custom layout without opening devices:
 | Read screen | Fenrir+Keypad 5 | Fenrir+Shift+K |
 | Follow cursor | Fenrir+Keypad Period | Fenrir+Slash |
 | Cycle cursor / table / highlight tracking | Fenrir+Keypad Asterisk | Fenrir+Y |
-| Toggle progress tones | Keypad Plus | Fenrir+Shift+P |
+| Cycle progress tones | Keypad Plus | Fenrir+Shift+P |
 | Set reading window; double press to clear | Fenrir+Keypad Slash | Fenrir+Control+8 |
 
 Both layouts use **Fenrir+F** for settings, **Fenrir+H** or **Fenrir+F1** for

@@ -88,6 +88,13 @@ application cursor movement or a screen change also leaves review.
 | Character above / below | Fenrir+Control+Keypad 8 / 2 | Fenrir+Control+I / Comma |
 | Follow cursor | Fenrir+Keypad Period | Fenrir+Slash |
 | Review position | Keypad Period | Fenrir+Shift+Period |
+| First / last character on screen | Fenrir+Control+Keypad 1 / 3 | Fenrir+Control+M / Period |
+| Cursor line / column number | Fenrir+Control+Keypad 7 / 9 | Fenrir+Control+Shift+U / O |
+| Read line up to / from cursor | Fenrir+Control+Keypad 4 / 6 | Fenrir+Control+Shift+J / L |
+| Attributes at cursor | Keypad Minus | Fenrir+Shift+A |
+
+**Fenrir+Keypad Minus** turns attribute feedback on or off for the session in
+both layouts.
 
 Press the current-line or current-word shortcut twice quickly to spell the
 text, or three times for phonetic reading. Press the current-character shortcut
@@ -138,10 +145,11 @@ Outside table mode, Fenrir+X places a text-selection mark instead.
 - **Control** interrupts speech. By default, so does any other key except
   Shift, Alt, Super and AltGr pressed by themselves.
 - **Fenrir+F4** toggles mute.
-- **Keypad Enter** on desktop temporarily silences speech. Speech can return on
-  the next keypress or a newly recognized prompt or completion.
-- **Fenrir+Keypad Enter** on desktop, or **Fenrir+Enter** on laptop, toggles
-  automatic reading of new text.
+- **Keypad Enter** on desktop, or **Fenrir+Enter** on laptop, temporarily
+  silences speech. Speech can return on the next keypress or a newly recognized
+  prompt or completion.
+- **Fenrir+Keypad Enter** on desktop, or **Fenrir+Shift+Enter** on laptop,
+  toggles automatic reading of new text.
 - **Fenrir+Backspace** passes the next key through to the application.
 
 The **Keys that interrupt speech** setting in the Keyboard tab of the Fenrir
@@ -465,7 +473,7 @@ press **Fenrir+C** to copy it. In table mode Fenrir+X sets headers instead.
 | Fenrir+Shift+X | Read marked text |
 | Fenrir+Control+Shift+X | Remove marks |
 | Fenrir+C | Copy marked text |
-| Fenrir+Control+C | Copy last presented text |
+| Fenrir+Control+C (laptop: Fenrir+Control+U) | Copy last presented text |
 | Fenrir+Shift+C | Read selected clipboard |
 | Fenrir+Control+Shift+C | Clear selected clipboard |
 | Fenrir+Home / End | First / last clipboard |
@@ -624,10 +632,10 @@ When opening speech, Fenrir first tries the selected server. If its socket is
 missing or refuses connections, Fenrir requests `speech-dispatcher --spawn`
 and briefly retries. The daemon's configuration controls whether spawning is
 allowed. `SPEECHD_CMD` can select another executable. Autostart is limited to
-Unix sockets and local loopback TCP servers. When sudo changes the account,
-start Speech Dispatcher as the invoking user first; Fenrir will not launch a
-root-owned daemon for that user. Settings discovery never starts a daemon or
-interrupts the active speaking client.
+Unix sockets and local loopback TCP servers. With sudo, Fenrir starts a missing
+local daemon as the invoking user, never as root; see
+[audio startup and recovery](audio-recovery.md). Settings discovery never starts
+a daemon or interrupts the active speaking client.
 
 Hardware driver IDs are `dectalk`, `dectalk-usb`, `litetalk`, `doubletalk`, and
 `tripletalk`. Serial drivers require `presentation.speech.hardware_device`,
@@ -737,7 +745,8 @@ Other supported operations include:
 - `command clipboard TEXT`: add text to the clipboard.
 - `command exportclipboard`: export the selected clipboard.
 - `command application ID`: select `default`, `networkmanager`, `ninjam`,
-  or `rogue` for this reader's active terminal, like Fenrir+A.
+  `rogue`, or the name of one of your own profiles for this reader's active
+  terminal, like Fenrir+A.
   This requires command remote control. An empty reply means selection
   succeeded; invalid IDs, busy settings, and restoration failures return an
   error. Application recognition and profile loading happen later, when the

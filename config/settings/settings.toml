@@ -113,7 +113,7 @@ indentation = "none"
 attributes = "none"
 attribute_format = "Background fenrirBGColor,Foreground fenrirFGColor,fenrirUnderline,fenrirBold,fenrirBlink, Font fenrirFont,Fontsize fenrirFontSize"
 
-# File-only prompt customization, applied at launch. See docs/prompt-silence.md.
+# Extra prompts that end temporary speech silence; file-only, applied at launch.
 # Built-in shell/password/confirmation and Worked-for completion detection stays active.
 [prompt]
 exact_matches = []

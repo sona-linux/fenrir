@@ -102,8 +102,8 @@ def main():
                             assert "sound unavailable or incomplete" not in errors, errors
                         else:
                             assert "sound unavailable or incomplete" in errors, errors
-                        assert 'SET SELF CLIENT_NAME "fenrir:fenrir:main"' in server.settings, server.settings
-                        assert 'SET SELF CLIENT_NAME "fenrir:fenrir:control"' in server.settings, server.settings
+                        assert 'SET SELF CLIENT_NAME fenrir:fenrir:main' in server.settings, server.settings
+                        assert 'SET SELF CLIENT_NAME fenrir:fenrir:cancel' in server.settings, server.settings
                         assert not server.errors, server.errors
                         print(f"PASS: {layout}/{scenario}: audio loading, theme selection/save, review, typing and clean shutdown", flush=True)
                     finally:

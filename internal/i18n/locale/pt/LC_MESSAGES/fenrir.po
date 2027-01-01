@@ -4430,14 +4430,14 @@ msgstr "aspas"
 #: internal/command/descriptions.go:48
 msgid ""
 "read line to cursor pos, use review cursor if you are in review mode, "
-"otherwhise use text cursor"
+"otherwise use text cursor"
 msgstr ""
 "ler a linha até o cursor; usar o cursor de revisão no modo de revisão e o "
 "cursor de texto nos demais casos"
 
 #: internal/command/descriptions.go:49
 msgid ""
-"read to end of line, use review cursor if you are in review mode, otherwhise "
+"read to end of line, use review cursor if you are in review mode, otherwise "
 "use text cursor"
 msgstr ""
 "ler até o final da linha, use o cursor de revisão se você estiver no modo de "

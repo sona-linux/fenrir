@@ -423,11 +423,11 @@ def main():
             def recorded():
                 return (root / "input").read_bytes() if (root / "input").exists() else b""
 
-            def focus_menu(label):
+            def focus_menu(label, chord="Tab"):
                 # Follow announced controls as settings are added or reordered.
                 for _ in range(64):
                     before = len(server.events)
-                    key("Tab")
+                    key(chord)
                     text = wait_for(lambda: next((item for item in reversed(server.events[before:])
                                                  if item != "CANCEL"), None), "next menu control")
                     if text == label:
@@ -461,11 +461,13 @@ def main():
                     key("Tab")
                     spoken(expected, start)
                 key("space", "Tab", "space")  # Script Caps Lock and Super on.
+                focus_menu("OK button")
                 start = len(server.events)
-                key("Tab", "Tab", "Return")
+                key("Return")
                 spoken("cannot be both a Fenrir key and a script key", start)
                 assert (root / "settings.toml").read_bytes() == originalSettings
-                key("Shift_L+Tab", "Shift_L+Tab", "space")  # Remove Script Super.
+                focus_menu("Super checked", "Shift_L+Tab")
+                key("space")  # Remove Script Super.
                 keyboard.grab_key(window, "Super_L")
                 start = len(server.events)
                 save_menu()
@@ -1076,7 +1078,7 @@ def main():
                 restart(layoutMode)
                 spoken("prompt", start)
                 start = len(server.events)
-                key("Insert+KP_Enter" if layoutMode == "fixture" else "Insert+Return")
+                key("Insert+KP_Enter" if layoutMode == "fixture" else "Insert+Shift_L+Return")
                 spoken("autoread disabled", start)
                 start = len(server.events)
                 key("Insert+ctrl+s")
@@ -1162,7 +1164,7 @@ def main():
                     start = len(server.events)
                     key(chord)
                     spoken("Speech Dispatcher module default", start)
-                for expected in (["Progress monitoring disabled", "Progress monitoring enabled"] if layoutMode == "fixture" else []):
+                for expected in (["Progress monitoring only when speech is off", "Progress monitoring disabled", "Progress monitoring enabled"] if layoutMode == "fixture" else []):
                     # Ordinary bare KP+ must acquire the X11 grab itself.
                     start = len(server.events)
                     key("KP_Add")
@@ -1388,7 +1390,7 @@ def main():
                 spoken("Unbound actions", start)
                 start = len(server.events)
                 key("Down")
-                spoken("Shortcuts unbound" if layoutMode == "laptop" else "Unbound actions", start)
+                spoken("Unbound actions", start)  # This layout binds every command.
                 start = len(server.events)
                 key("Right", "Down")
                 spoken("Plugins", start)

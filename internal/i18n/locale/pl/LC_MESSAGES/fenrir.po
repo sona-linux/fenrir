@@ -4421,14 +4421,14 @@ msgstr "cudzysłów"
 #: internal/command/descriptions.go:48
 msgid ""
 "read line to cursor pos, use review cursor if you are in review mode, "
-"otherwhise use text cursor"
+"otherwise use text cursor"
 msgstr ""
 "czytaj wiersz do kursora; w trybie przeglądu użyj kursora przeglądu, w "
 "pozostałych przypadkach kursora tekstowego"
 
 #: internal/command/descriptions.go:49
 msgid ""
-"read to end of line, use review cursor if you are in review mode, otherwhise "
+"read to end of line, use review cursor if you are in review mode, otherwise "
 "use text cursor"
 msgstr ""
 "Czyta tekst do końca linii. Używa kursora przeglądu (jeśli w trybie "
