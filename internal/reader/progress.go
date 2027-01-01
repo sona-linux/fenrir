@@ -32,24 +32,9 @@ func (r *Reader) ConfigureProgress(enabled bool) {
 	}
 	r.progressEnabled = enabled
 }
-func (r *Reader) NextProgress(now time.Time) (float64, bool) {
-	if r.applicationActivity && r.progressEnabled {
-		// Use the existing spinner's fixed pitch, once every four seconds. This reports
-		// activity, not a guessed completion percentage, and needs no repaint.
-		if !r.applicationInputAt.IsZero() && now.Sub(r.applicationInputAt) < 300*time.Millisecond ||
-			!r.applicationActivityAt.IsZero() && now.Sub(r.applicationActivityAt) < 4*time.Second {
-			return 0, false
-		}
-		r.applicationActivityAt = now
-		return 50, true
-	}
-	return r.progress.Next(now)
-}
-func (r *Reader) ResetProgress() { r.progress.Reset(); r.applicationActivity = false }
-
-func (r *Reader) ProgressActive() bool {
-	return r.applicationActivity && r.progressEnabled || r.progress.Active()
-}
+func (r *Reader) NextProgress(now time.Time) (float64, bool) { return r.progress.Next(now) }
+func (r *Reader) ResetProgress()                             { r.progress.Reset() }
+func (r *Reader) ProgressActive() bool                       { return r.progress.Active() }
 
 func (r *Reader) NoteDeletion() { r.progressDeletionAt = time.Now() }
 

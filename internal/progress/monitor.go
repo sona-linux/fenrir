@@ -80,7 +80,7 @@ func (m *Monitor) Update(previous, next screen.Snapshot, editingRow int) {
 	changedCount = len(changedRows)
 	scrollStart, scrollEnd := 0, 0
 	if len(changedRows) > 1 {
-		scrollStart, scrollEnd = screen.ScrolledOverlap(previous, next)
+		scrollStart, scrollEnd, _ = screen.ScrolledOverlap(previous, next)
 	}
 	var lines []string
 	length := 0

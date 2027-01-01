@@ -104,9 +104,21 @@ msgstr "Potwór z kosmosu"
 msgid "All"
 msgstr "Wszystkie"
 
-#: internal/reader/regions.go:203
+#: internal/reader/regions.go:243
 msgid "All 10 live regions are set"
 msgstr "Ustawiono wszystkie 10 obszarów dynamicznych"
+
+#: screenreader-common/internalui
+msgid "All files"
+msgstr "Wszystkie pliki"
+
+#: screenreader-common/interruption
+msgid "All keys interrupt"
+msgstr "Wszystkie klawisze przerywają"
+
+#: screenreader-common/interruption
+msgid "AltGr"
+msgstr "AltGr"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Ambulance"
@@ -128,11 +140,11 @@ msgstr "Kotwica"
 msgid "Angry"
 msgstr "Złość"
 
-#: internal/config/config.go:52
+#: internal/config/config.go:53
 msgid "Announce grid row and column"
 msgstr "Ogłaszaj wiersz i kolumnę siatki"
 
-#: internal/config/config.go:53
+#: internal/config/config.go:54
 msgid "Announce item position"
 msgstr "Ogłaszaj pozycję elementu"
 
@@ -140,19 +152,39 @@ msgstr "Ogłaszaj pozycję elementu"
 msgid "Ant"
 msgstr "mrówka"
 
+#: screenreader-common/interruption
+msgid "Apostrophe"
+msgstr "Apostrof"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Apple"
 msgstr "Jabłko"
 
-#: internal/app/application_overrides.go:366
+#: internal/app/application_profiles.go:116
 msgid "Application"
 msgstr "Aplikacja"
 
-#: internal/app/application_overrides.go:398
+#: internal/app/application_profiles.go:148
 msgid "Application alias copied to clipboard"
 msgstr "Alias aplikacji skopiowany do schowka"
 
-#: internal/app/application_overrides.go:365
+#: internal/app/application_profiles.go:189
+msgid "Application profile {0} already exists; use Update profile"
+msgstr "Profil aplikacji {0} już istnieje; użyj Aktualizuj profil"
+
+#: internal/app/application_profiles.go:193
+msgid "Application profile {0} created"
+msgstr "Utworzono profil aplikacji {0}"
+
+#: internal/app/application_profiles.go:316
+msgid "Application profile {0} deleted"
+msgstr "Usunięto profil aplikacji {0}"
+
+#: internal/app/application_profiles.go:205
+msgid "Application profile {0} updated"
+msgstr "Zaktualizowano profil aplikacji {0}"
+
+#: internal/app/application_profiles.go:115
 msgid "Applications"
 msgstr "Aplikacje"
 
@@ -169,11 +201,11 @@ msgstr "Pancerz"
 msgid "Astronaut"
 msgstr "Astronauta"
 
-#: internal/config/config.go:164
+#: internal/config/config.go:171
 msgid "Attribute format"
 msgstr "Format atrybutów"
 
-#: internal/config/config.go:163
+#: internal/config/config.go:170
 msgid "Attributes"
 msgstr "Atrybuty"
 
@@ -185,11 +217,11 @@ msgstr "Australia"
 msgid "Auto Rickshaw"
 msgstr "autoriksza"
 
-#: internal/config/config.go:154
+#: internal/config/config.go:161
 msgid "Automatic reading"
 msgstr "Automatyczne czytanie"
 
-#: internal/config/config.go:165
+#: internal/config/config.go:172
 msgid "Automatic spell checking"
 msgstr "Automatyczne sprawdzanie pisowni"
 
@@ -220,6 +252,14 @@ msgstr "palec w lewo"
 #: screenreader-common/emoji/catalog.go
 msgid "Backhand Index Pointing Right"
 msgstr "dłoń z palcem wskazującym w prawo"
+
+#: screenreader-common/interruption
+msgid "Backslash"
+msgstr "Ukośnik wsteczny"
+
+#: screenreader-common/interruption
+msgid "Backspace"
+msgstr "Backspace"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Badger"
@@ -265,7 +305,7 @@ msgstr "Nietoperz"
 msgid "Battery"
 msgstr "bateria"
 
-#: internal/config/config.go:136 screenreader-common/voiceprofiles/editor.go
+#: internal/config/config.go:140 screenreader-common/voiceprofiles/editor.go
 msgid "Baud rate"
 msgstr "Szybkość transmisji"
 
@@ -285,7 +325,7 @@ msgstr "bóbr"
 msgid "Bee"
 msgstr "Pszczoła"
 
-#: internal/config/config.go:160
+#: internal/config/config.go:167
 msgid "Beep for capital letters"
 msgstr "Sygnał dla wielkich liter"
 
@@ -389,6 +429,10 @@ msgstr "Przeglądaj powiadomienia z godzinami ich otrzymania"
 msgid "Bug"
 msgstr "gąsienica"
 
+#: internal/app/application_profiles.go:264
+msgid "Built-in applications cannot be deleted"
+msgstr "Nie można usunąć wbudowanych aplikacji"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Bunny"
 msgstr "Królik"
@@ -429,11 +473,16 @@ msgstr "aparat fotograficzny z lampą błyskową"
 msgid "Canada"
 msgstr "Kanada"
 
-#: internal/app/application_overrides.go:368
-#: internal/preferences/settings.go:104 internal/preferences/settings.go:97
-#: screenreader-common/voiceprofiles/editor.go
+#: internal/app/application_profiles.go:121
+#: internal/app/application_profiles.go:169
+#: internal/preferences/settings.go:105 internal/preferences/settings.go:98
+#: screenreader-common/internalui screenreader-common/voiceprofiles/editor.go
 msgid "Cancel"
 msgstr "Anuluj"
+
+#: screenreader-common/internalui
+msgid "Cancelled"
+msgstr "Anulowano"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Candle"
@@ -451,9 +500,17 @@ msgstr "jedzenie w puszce"
 msgid "Canoe"
 msgstr "kajak"
 
-#: internal/preferences/modifiers.go:21
+#: internal/preferences/modifiers.go:21 screenreader-common/interruption
 msgid "Caps Lock"
 msgstr "Caps Lock"
+
+#: internal/app/commands.go:105
+msgid "Caps Lock off"
+msgstr "Caps Lock wyłączony"
+
+#: internal/app/commands.go:107
+msgid "Caps Lock on"
+msgstr "Caps Lock włączony"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Carrot"
@@ -471,7 +528,7 @@ msgstr "Łańcuchy"
 msgid "Channel name {0}"
 msgstr "Nazwa kanału {0}"
 
-#: internal/config/config.go:149
+#: internal/config/config.go:153
 msgid "Character echo"
 msgstr "Echo znaków"
 
@@ -510,6 +567,10 @@ msgstr "pręgowiec"
 #: screenreader-common/emoji/catalog.go
 msgid "Chocolate Bar"
 msgstr "tabliczka czekolady"
+
+#: screenreader-common/internalui
+msgid "Choose a file first"
+msgstr "Najpierw wybierz plik"
 
 #: internal/app/quick_settings.go:216
 msgid "Choose a saved voice profile"
@@ -579,20 +640,20 @@ msgstr "Wyczyść obszar dynamiczny 9"
 msgid "Clinking Glasses"
 msgstr "stukające się kieliszki"
 
-#: internal/config/config.go:65
+#: internal/config/config.go:66
 msgid "Clipboard"
 msgstr "Schowek"
 
-#: internal/app/application.go:169 internal/app/application.go:172
-#: internal/app/clipboard.go:226 internal/app/clipboard.go:382
+#: internal/app/application.go:171 internal/app/application.go:174
+#: internal/app/clipboard.go:227 internal/app/clipboard.go:383
 msgid "Clipboard import failed"
 msgstr "Importowanie schowka nie powiodło się"
 
-#: internal/config/config.go:114
+#: internal/config/config.go:115
 msgid "Clipboard sync"
 msgstr "Synchronizacja schowka"
 
-#: internal/app/internal_ui.go:219
+#: internal/app/internal_ui.go:226
 msgid "Clipboard text unavailable"
 msgstr "Tekst schowka niedostępny"
 
@@ -620,43 +681,6 @@ msgstr "kieliszek z koktajlem"
 msgid "Coconut"
 msgstr "Orzech kokosowy"
 
-#: internal/app/application_overrides.go:359
-msgid "Codex"
-msgstr "Codex"
-
-#: internal/applicationoverrides/codex/codex.go:164
-msgid "Codex bridge error"
-msgstr "Błąd mostu Codex"
-
-#: internal/applicationoverrides/codex/codex.go:160
-msgid "Codex finished"
-msgstr "Codex zakończył pracę"
-
-#: internal/applicationoverrides/codex/codex.go:162
-msgid "Codex interrupted"
-msgstr "Codex przerwany"
-
-#: internal/applicationoverrides/codex/codex.go:152
-msgid "Codex ready"
-msgstr "Codex gotowy"
-
-#: internal/applicationoverrides/codex/codex.go:146
-msgid "Codex regions: 1 to 9 recent messages, newest first; 0 status"
-msgstr ""
-"Obszary Codex: od 1 do 9 ostatnie wiadomości, najnowsze najpierw; 0 stan"
-
-#: internal/applicationoverrides/codex/codex.go:158
-msgid "Codex waiting for an answer"
-msgstr "Codex czeka na odpowiedź"
-
-#: internal/applicationoverrides/codex/codex.go:156
-msgid "Codex waiting for approval"
-msgstr "Codex czeka na zatwierdzenie"
-
-#: internal/applicationoverrides/codex/codex.go:154
-msgid "Codex working"
-msgstr "Codex pracuje"
-
 #: screenreader-common/emoji/catalog.go
 msgid "Coffee"
 msgstr "Kawa"
@@ -673,6 +697,10 @@ msgstr "Numer kolumny kursora"
 msgid "Comet"
 msgstr "kometa"
 
+#: screenreader-common/interruption
+msgid "Comma"
+msgstr "Przecinek"
+
 #: internal/preferences/modifiers.go:102 internal/preferences/modifiers.go:67
 msgid "Compose"
 msgstr "Compose"
@@ -685,6 +713,10 @@ msgstr "Mysz komputerowa"
 msgid "Confetti ball"
 msgstr "Kula konfetti"
 
+#: internal/app/application_profiles.go:271
+msgid "Confirm"
+msgstr "Potwierdź"
+
 #: internal/applicationoverrides/ninjam/ninjam.go:159
 msgid "Connection, tempo and interval"
 msgstr "Połączenie, tempo i interwał"
@@ -692,6 +724,10 @@ msgstr "Połączenie, tempo i interwał"
 #: screenreader-common/emoji/catalog.go
 msgid "Construction"
 msgstr "prace drogowe"
+
+#: screenreader-common/interruption
+msgid "Control, Enter, Space, Escape, and arrow keys"
+msgstr "Control, Enter, Spacja, Escape i klawisze strzałek"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Cookie"
@@ -701,11 +737,11 @@ msgstr "ciastko"
 msgid "Cool"
 msgstr "Wyluzowanie"
 
-#: internal/app/internal_ui.go:227
+#: internal/app/internal_ui.go:234
 msgid "Copied"
 msgstr "Skopiowano"
 
-#: internal/app/application_overrides.go:367
+#: internal/app/application_profiles.go:120
 msgid "Copy alias to clipboard"
 msgstr "Kopiuj alias do schowka"
 
@@ -713,7 +749,7 @@ msgstr "Kopiuj alias do schowka"
 msgid "Copy and cut are unavailable for password fields"
 msgstr "Kopiowanie i wycinanie są niedostępne w polach hasła"
 
-#: internal/app/internal_ui.go:225
+#: internal/app/internal_ui.go:232
 msgid "Copy failed"
 msgstr "Kopiowanie nie powiodło się"
 
@@ -725,17 +761,23 @@ msgstr "Kukurydza"
 msgid "Could not check spelling: {0}"
 msgstr "Nie można sprawdzić pisowni: {0}"
 
-#: internal/app/fenrir_menu.go:182 internal/app/voice_profiles.go:68
+#: internal/app/application_profiles.go:313
+msgid "Could not delete application profile: {0}"
+msgstr "Nie można usunąć profilu aplikacji: {0}"
+
+#: internal/app/fenrir_menu.go:185 internal/app/voice_profiles.go:68
 msgid "Could not edit voice profiles: {0}"
 msgstr "Nie można edytować profili głosu: {0}"
 
-#: internal/app/application_overrides.go:319
-#: internal/app/application_overrides.go:86
+#: internal/app/application_overrides.go:320
+#: internal/app/application_overrides.go:84
 msgid "Could not load application settings: {0}"
 msgstr "Nie można wczytać ustawień aplikacji: {0}"
 
-#: internal/app/application_overrides.go:371
-#: internal/app/application_overrides.go:375
+#: internal/app/application_overrides.go:361
+#: internal/app/application_profiles.go:125
+#: internal/app/application_profiles.go:172
+#: internal/app/application_profiles.go:276
 msgid "Could not open Applications: {0}"
 msgstr "Nie można otworzyć menu aplikacji: {0}"
 
@@ -743,9 +785,9 @@ msgstr "Nie można otworzyć menu aplikacji: {0}"
 msgid "Could not open Emoji Menu: {0}"
 msgstr "Nie można otworzyć menu emoji: {0}"
 
-#: internal/app/fenrir_menu.go:102 internal/app/fenrir_menu.go:191
+#: internal/app/fenrir_menu.go:102 internal/app/fenrir_menu.go:194
 #: internal/app/fenrir_menu.go:41 internal/app/fenrir_menu.go:79
-#: internal/app/runtime_settings.go:165
+#: internal/app/runtime_settings.go:166
 msgid "Could not open Fenrir Menu: {0}"
 msgstr "Nie można otworzyć menu Fenrira: {0}"
 
@@ -757,17 +799,21 @@ msgstr "Nie można otworzyć powiadomień: {0}"
 msgid "Could not open Spellcheck Menu: {0}"
 msgstr "Nie można otworzyć menu sprawdzania pisowni: {0}"
 
-#: internal/app/application_overrides.go:172
-#: internal/app/application_overrides.go:337
+#: internal/app/application_overrides.go:170
+#: internal/app/application_overrides.go:338
 msgid "Could not restore application settings: {0}"
 msgstr "Nie można przywrócić ustawień aplikacji: {0}"
+
+#: internal/app/application_profiles.go:238
+msgid "Could not save application profile: {0}"
+msgstr "Nie można zapisać profilu aplikacji: {0}"
 
 #: internal/app/spellcheck_menu.go:156
 msgid "Could not save exceptions: {0}"
 msgstr "Nie można zapisać wyjątków: {0}"
 
-#: internal/app/fenrir_menu.go:265 internal/app/fenrir_menu.go:271
-#: internal/app/runtime_settings.go:208 internal/app/runtime_settings.go:248
+#: internal/app/fenrir_menu.go:272 internal/app/fenrir_menu.go:278
+#: internal/app/runtime_settings.go:209 internal/app/runtime_settings.go:252
 msgid "Could not save settings: {0}"
 msgstr "Nie można zapisać ustawień: {0}"
 
@@ -790,6 +836,10 @@ msgstr "Twarz krowy"
 #: screenreader-common/emoji/catalog.go
 msgid "Cowboy hat face"
 msgstr "Twarz w kapeluszu kowbojskim"
+
+#: internal/app/application_profiles.go:168
+msgid "Create"
+msgstr "Utwórz"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Cricket"
@@ -835,7 +885,7 @@ msgstr "kamień do curlingu"
 msgid "Curry Rice"
 msgstr "ryż curry"
 
-#: internal/config/config.go:155
+#: internal/config/config.go:162
 msgid "Cursor echo"
 msgstr "Echo kursora"
 
@@ -847,9 +897,14 @@ msgstr "deser typu krem angielski"
 msgid "Custom"
 msgstr "Niestandardowy"
 
-#: internal/app/internal_ui.go:230
+#: internal/app/internal_ui.go:237
 msgid "Cut"
 msgstr "Wycięto"
+
+#: internal/command/descriptions.go:70
+msgid "Cycle progress bar tones: on, only when speech is off, off"
+msgstr ""
+"Przełącz tony postępu: włączone, tylko przy wyłączonej mowie, wyłączone"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Dagger"
@@ -859,7 +914,7 @@ msgstr "Sztylet"
 msgid "Dango"
 msgstr "dango"
 
-#: internal/config/config.go:110
+#: internal/config/config.go:111
 msgid "Date format"
 msgstr "Format daty"
 
@@ -867,23 +922,43 @@ msgstr "Format daty"
 msgid "Deer"
 msgstr "Jeleń"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:84
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Default"
 msgstr "Domyślne"
 
-#: internal/app/application_overrides.go:394
+#: internal/app/application_profiles.go:144
 msgid "Default has no application alias"
 msgstr "Ustawienia domyślne nie mają aliasu aplikacji"
+
+#: internal/app/application_profiles.go:201
+msgid "Default has no application profile"
+msgstr "Domyślne nie ma profilu aplikacji"
 
 #: internal/app/application_overrides.go:216
 #: internal/app/application_overrides.go:280
 msgid "Default settings restored"
 msgstr "Przywrócono ustawienia domyślne"
 
+#: screenreader-common/interruption
+msgid "Define interruption keys"
+msgstr "Zdefiniuj klawisze przerywania"
+
+#: internal/preferences/interruption.go:51
+msgid "Defined interruption keys"
+msgstr "Zdefiniowane klawisze przerywania"
+
+#: internal/app/application_profiles.go:271
+msgid "Delete application profile {0}?"
+msgstr "Usunąć profil aplikacji {0}?"
+
 #: internal/applicationoverrides/ninjam/ninjam.go:279
 msgid "Delete channel"
 msgstr "Usuń kanał"
+
+#: internal/app/application_profiles.go:119
+msgid "Delete profile"
+msgstr "Usuń profil"
 
 #: screenreader-common/internalui
 msgid "Deleted {0}"
@@ -901,7 +976,7 @@ msgstr "Komputer stacjonarny"
 msgid "Desktop computer"
 msgstr "Komputer stacjonarny"
 
-#: internal/config/config.go:146
+#: internal/config/config.go:150
 msgid "Devices"
 msgstr "Urządzenia"
 
@@ -949,6 +1024,10 @@ msgstr "Drzwi"
 msgid "Dove"
 msgstr "gołąb"
 
+#: screenreader-common/interruption
+msgid "Down Arrow"
+msgstr "Strzałka w dół"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Dragon"
 msgstr "smok"
@@ -957,7 +1036,7 @@ msgstr "smok"
 msgid "Dragon Face"
 msgstr "głowa smoka"
 
-#: internal/config/config.go:128 internal/config/config.go:134
+#: internal/config/config.go:132 internal/config/config.go:138
 msgid "Driver"
 msgstr "Sterownik"
 
@@ -993,7 +1072,7 @@ msgstr "orzeł"
 msgid "Ear"
 msgstr "ucho"
 
-#: internal/config/config.go:151
+#: internal/config/config.go:155
 msgid "Echo on CapsLock"
 msgstr "Echo przy CapsLock"
 
@@ -1029,17 +1108,21 @@ msgstr "Emoji"
 msgid "Emoji Menu"
 msgstr "Menu emoji"
 
-#: internal/config/config.go:169
+#: internal/config/config.go:176
 msgid "Emoticons"
 msgstr "Emotikony"
 
-#: internal/config/config.go:115
+#: internal/config/config.go:116
 msgid "Enable Persistent Clipboard"
 msgstr "Włącz trwały schowek"
 
 #: screenreader-common/internalui
 msgid "End of text"
 msgstr "Koniec tekstu"
+
+#: screenreader-common/interruption
+msgid "Enter"
+msgstr "Enter"
 
 #: internal/app/tutorial.go:21
 msgid ""
@@ -1054,6 +1137,10 @@ msgstr ""
 "lewo i w prawo przełączaj między aktywnymi działaniami, nieprzypisanymi "
 "działaniami i wtyczkami. Naciśnij spację, aby powtórzyć bieżącą pozycję. Aby "
 "wyjść, naciśnij Fenrir+F1 lub Escape. Aktywne działania."
+
+#: screenreader-common/interruption
+msgid "Equals"
+msgstr "Znak równości"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Evergreen Tree"
@@ -1108,7 +1195,7 @@ msgstr "twarz wystawiająca język"
 msgid "Face with symbols"
 msgstr "Twarz z symbolami"
 
-#: internal/app/quick_settings.go:352 internal/app/runtime_settings.go:191
+#: internal/app/quick_settings.go:352 internal/app/runtime_settings.go:192
 msgid "Failed to save settings."
 msgstr "Nie udało się zapisać ustawień."
 
@@ -1128,13 +1215,29 @@ msgstr "Menu Fenrira"
 msgid "Fenrir keys"
 msgstr "Klawisze Fenrira"
 
-#: internal/app/commands.go:103
+#: internal/app/commands.go:145
 msgid "Fenrir screen reader version {0}-{1}"
 msgstr "Czytnik ekranu Fenrir, wersja {0}-{1}"
 
-#: internal/app/clipboard.go:385
+#: internal/app/clipboard.go:386
 msgid "File does not exist"
 msgstr "Plik nie istnieje."
+
+#: screenreader-common/internalui
+msgid "File name or path"
+msgstr "Nazwa pliku lub ścieżka"
+
+#: screenreader-common/internalui
+msgid "File not found"
+msgstr "Nie znaleziono pliku"
+
+#: screenreader-common/internalui
+msgid "Files"
+msgstr "Pliki"
+
+#: screenreader-common/internalui
+msgid "Files of type"
+msgstr "Pliki typu"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Film Projector"
@@ -1164,7 +1267,7 @@ msgstr "Petarda"
 msgid "Fireworks"
 msgstr "Fajerwerki"
 
-#: internal/app/clipboard.go:331
+#: internal/app/clipboard.go:332
 msgid "First clipboard "
 msgstr "Pierwszy showek "
 
@@ -1204,6 +1307,14 @@ msgstr "Frisbee"
 msgid "Folded hands"
 msgstr "Złożone dłonie"
 
+#: screenreader-common/internalui
+msgid "Folder is empty"
+msgstr "Folder jest pusty"
+
+#: screenreader-common/internalui
+msgid "Folder unavailable"
+msgstr "Folder niedostępny"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Fondue"
 msgstr "fondue"
@@ -1225,7 +1336,7 @@ msgstr "ślady stóp"
 msgid "Fortune Cookie"
 msgstr "ciastko z wróżbą"
 
-#: internal/app/commands.go:148
+#: internal/app/commands.go:202
 msgid "Forward next keypress"
 msgstr "Przepuść następny klawisz"
 
@@ -1312,6 +1423,10 @@ msgstr "goryl"
 #: screenreader-common/emoji/catalog.go
 msgid "Grapes"
 msgstr "Winogrona"
+
+#: screenreader-common/interruption
+msgid "Grave"
+msgstr "Akcent słaby"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Greece"
@@ -1429,7 +1544,7 @@ msgstr "but turystyczny"
 msgid "Hippopotamus"
 msgstr "hipopotam"
 
-#: internal/config/config.go:117
+#: internal/config/config.go:118
 msgid "History items"
 msgstr "Elementy historii"
 
@@ -1465,11 +1580,11 @@ msgstr "Hokej na lodzie"
 msgid "Imp"
 msgstr "Diabełek"
 
-#: internal/app/clipboard.go:420
+#: internal/app/clipboard.go:421
 msgid "Import to Clipboard"
 msgstr "Importuj do schowka"
 
-#: internal/config/config.go:162
+#: internal/config/config.go:169
 msgid "Indentation"
 msgstr "Wcięcia"
 
@@ -1493,13 +1608,21 @@ msgstr "Insert"
 msgid "Inserted {0}"
 msgstr "Wstawiono: {0}"
 
-#: internal/config/config.go:62
+#: screenreader-common/internalui
+msgid "Inserted {0} lines"
+msgstr "Liczba wstawionych wierszy: {0}"
+
+#: internal/config/config.go:63
 msgid "Internal UI"
 msgstr "Interfejs wewnętrzny"
 
 #: internal/applicationoverrides/ninjam/ninjam.go:155
 msgid "Interval position {0} of {1}"
 msgstr "Pozycja interwału {0} z {1}"
+
+#: internal/app/application_profiles.go:185
+msgid "Invalid profile name: {0}"
+msgstr "Nieprawidłowa nazwa profilu: {0}"
 
 #: screenreader-common/internalui
 msgid "Invalid text"
@@ -1533,13 +1656,17 @@ msgstr "dżinsy"
 msgid "Kangaroo"
 msgstr "kangur"
 
-#: internal/config/config.go:60 screenreader-common/emoji/catalog.go
+#: internal/config/config.go:61 screenreader-common/emoji/catalog.go
 msgid "Keyboard"
 msgstr "Klawiatura"
 
 #: internal/preferences/modifiers.go:19
 msgid "Keypad Insert"
 msgstr "Insert na klawiaturze numerycznej"
+
+#: internal/preferences/interruption.go:40
+msgid "Keys that interrupt speech"
+msgstr "Klawisze przerywające mowę"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Kick Scooter"
@@ -1597,7 +1724,7 @@ msgstr "Język"
 msgid "Laptop"
 msgstr "Laptop"
 
-#: internal/app/clipboard.go:334
+#: internal/app/clipboard.go:335
 msgid "Last clipboard "
 msgstr "Ostatni showek "
 
@@ -1613,13 +1740,41 @@ msgstr "Ostatni komunikat"
 msgid "Laughing"
 msgstr "Śmiech"
 
-#: internal/config/config.go:148
+#: internal/config/config.go:152
 msgid "Layout"
 msgstr "Układ klawiatury"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Leaf Fluttering In Wind"
 msgstr "liście na wietrze"
+
+#: screenreader-common/interruption
+msgid "Left Alt"
+msgstr "Lewy Alt"
+
+#: screenreader-common/interruption
+msgid "Left Arrow"
+msgstr "Strzałka w lewo"
+
+#: screenreader-common/interruption
+msgid "Left Bracket"
+msgstr "Lewy nawias kwadratowy"
+
+#: screenreader-common/interruption
+msgid "Left Control"
+msgstr "Lewy Control"
+
+#: screenreader-common/interruption
+msgid "Left Meta"
+msgstr "Lewy Meta"
+
+#: screenreader-common/interruption
+msgid "Left Shift"
+msgstr "Lewy Shift"
+
+#: screenreader-common/interruption
+msgid "Left Super"
+msgstr "Lewy Super"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Leg"
@@ -1653,28 +1808,28 @@ msgstr "głowa lwa"
 msgid "List reading regions"
 msgstr "Wyświetl obszary czytania"
 
-#: internal/reader/regions.go:185
+#: internal/reader/regions.go:225
 msgid "Live region {0} cleared"
 msgstr "Wyczyszczono obszar dynamiczny {0}"
 
-#: internal/reader/regions.go:181
+#: internal/reader/regions.go:221
 msgid "Live region {0} not set"
 msgstr "Obszar dynamiczny {0} nie jest ustawiony"
 
-#: internal/reader/regions.go:189
+#: internal/reader/regions.go:229
 msgid "Live region {0} outside screen"
 msgstr "Obszar dynamiczny {0} poza ekranem"
 
-#: internal/reader/regions.go:209
+#: internal/reader/regions.go:249
 msgid "Live region {0} set"
 msgstr "Ustawiono obszar dynamiczny {0}"
 
 #: internal/applicationoverrides/rogue/rogue.go:62
-#: internal/reader/regions.go:245
+#: internal/reader/regions.go:285
 msgid "Live region {0}: {1}"
 msgstr "Obszar dynamiczny {0}: {1}"
 
-#: internal/reader/regions.go:232
+#: internal/reader/regions.go:272
 msgid "Live regions cleared"
 msgstr "Wyczyszczono obszary dynamiczne"
 
@@ -1750,6 +1905,10 @@ msgstr "Topniejąca twarz"
 msgid "Mending heart"
 msgstr "Leczące serce"
 
+#: screenreader-common/interruption
+msgid "Menu"
+msgstr "Menu"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Merperson"
 msgstr "syrena"
@@ -1774,7 +1933,11 @@ msgstr "mikrofon"
 msgid "Minibus"
 msgstr "minibus"
 
-#: internal/config/config.go:168
+#: screenreader-common/interruption
+msgid "Minus"
+msgstr "Minus"
+
+#: internal/config/config.go:175
 msgid "Misspelling sound"
 msgstr "Dźwięk błędu pisowni"
 
@@ -1898,7 +2061,7 @@ msgstr "kujon"
 msgid "Netherlands"
 msgstr "Holandia"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:26
 msgid "NetworkManager"
 msgstr "NetworkManager"
 
@@ -1906,11 +2069,19 @@ msgstr "NetworkManager"
 msgid "New Moon"
 msgstr "nów"
 
+#: internal/app/application_profiles.go:166
+msgid "New application profile"
+msgstr "Nowy profil aplikacji"
+
 #: internal/applicationoverrides/ninjam/ninjam.go:282
 msgid "New channel"
 msgstr "Nowy kanał"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:117
+msgid "New profile"
+msgstr "Nowy profil"
+
+#: internal/app/application_profiles.go:28
 msgid "Ninjam"
 msgstr "Ninjam"
 
@@ -1926,13 +2097,21 @@ msgstr ""
 "Regiony Ninjam: 1 ostatnia wiadomość czatu; 2 wybrany kanał lub element "
 "sterujący; 3 połączenie, tempo i interwał"
 
-#: internal/applicationoverrides/codex/codex.go:139
-msgid "No Codex message received"
-msgstr "Nie otrzymano wiadomości od Codex"
+#: internal/app/application_profiles.go:272
+msgid "No"
+msgstr "Nie"
 
 #: internal/applicationoverrides/ninjam/ninjam.go:79
 msgid "No chat message received"
 msgstr "Nie odebrano wiadomości czatu"
+
+#: screenreader-common/internalui
+msgid "No files of this type"
+msgstr "Brak plików tego typu"
+
+#: screenreader-common/interruption
+msgid "No keys defined"
+msgstr "Nie zdefiniowano klawiszy"
 
 #: screenreader-common/internalui
 msgid "No matches"
@@ -1942,7 +2121,11 @@ msgstr "Brak dopasowań"
 msgid "No notifications"
 msgstr "Brak powiadomień"
 
-#: internal/reader/regions.go:251
+#: screenreader-common/internalui
+msgid "No parent folder"
+msgstr "Brak folderu nadrzędnego"
+
+#: internal/reader/regions.go:291
 msgid "No reading regions set"
 msgstr "Nie ustawiono obszarów czytania"
 
@@ -1950,7 +2133,7 @@ msgstr "Nie ustawiono obszarów czytania"
 msgid "No remote users"
 msgstr "Brak użytkowników zdalnych"
 
-#: internal/app/clipboard.go:424
+#: internal/app/clipboard.go:425
 msgid "No text found in clipboard or no accessible display"
 msgstr "Brak tekstu w schowku lub dostępnego ekranu"
 
@@ -1978,7 +2161,7 @@ msgstr "Brak głodu"
 msgid "Not in Review Mode"
 msgstr "Poza trybem przeglądu"
 
-#: internal/reader/regions.go:222
+#: internal/reader/regions.go:262
 msgid "Not in window Mode"
 msgstr "Nie znajdujesz się w trybie okna."
 
@@ -1987,7 +2170,87 @@ msgstr "Nie znajdujesz się w trybie okna."
 msgid "Notifications"
 msgstr "Powiadomienia"
 
-#: internal/preferences/settings.go:103 internal/preferences/settings.go:97
+#: screenreader-common/interruption
+msgid "Num Lock"
+msgstr "Num Lock"
+
+#: internal/app/commands.go:110
+msgid "Num Lock off"
+msgstr "Num Lock wyłączony"
+
+#: internal/app/commands.go:112
+msgid "Num Lock on"
+msgstr "Num Lock włączony"
+
+#: screenreader-common/interruption
+msgid "Numpad 5"
+msgstr "5 na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Delete"
+msgstr "Delete na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Down"
+msgstr "Strzałka w dół na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad End"
+msgstr "End na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Enter"
+msgstr "Enter na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Home"
+msgstr "Home na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Insert"
+msgstr "Insert na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Left"
+msgstr "Strzałka w lewo na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Minus"
+msgstr "Minus na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Page Down"
+msgstr "Page Down na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Page Up"
+msgstr "Page Up na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Plus"
+msgstr "Plus na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Right"
+msgstr "Strzałka w prawo na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Slash"
+msgstr "Ukośnik na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Space"
+msgstr "Spacja na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Star"
+msgstr "Gwiazdka na klawiaturze numerycznej"
+
+#: screenreader-common/interruption
+msgid "Numpad Up"
+msgstr "Strzałka w górę na klawiaturze numerycznej"
+
+#: internal/preferences/settings.go:104 internal/preferences/settings.go:98
 msgid "OK"
 msgstr "OK"
 
@@ -2019,13 +2282,17 @@ msgstr "beczka oleju"
 msgid "Oncoming Bus"
 msgstr "nadjeżdżający autobus"
 
-#: internal/app/clipboard.go:277 internal/reader/regions.go:197
+#: internal/app/clipboard.go:278 internal/reader/regions.go:237
 msgid "One or two marks are needed"
 msgstr "Potrzebny jest jeden lub dwa znaczniki"
 
 #: screenreader-common/internalui
 msgid "Only single-line text is accepted"
 msgstr "Dozwolony jest tylko tekst jednowierszowy"
+
+#: screenreader-common/internalui
+msgid "Open"
+msgstr "Otwórz"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Optical disk"
@@ -2055,6 +2322,14 @@ msgstr "wół"
 msgid "Oyster"
 msgstr "ostryga"
 
+#: screenreader-common/interruption
+msgid "Page Down"
+msgstr "Page Down"
+
+#: screenreader-common/interruption
+msgid "Page Up"
+msgstr "Page Up"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Palm Tree"
 msgstr "palma"
@@ -2066,6 +2341,10 @@ msgstr "Naleśniki"
 #: screenreader-common/emoji/catalog.go
 msgid "Panda"
 msgstr "głowa pandy"
+
+#: screenreader-common/internalui
+msgid "Parent folder"
+msgstr "Folder nadrzędny"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Parrot"
@@ -2106,6 +2385,10 @@ msgstr "Gruszka"
 #: screenreader-common/emoji/catalog.go
 msgid "People"
 msgstr "Ludzie"
+
+#: screenreader-common/interruption
+msgid "Period"
+msgstr "Kropka"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Person Golfing"
@@ -2151,7 +2434,7 @@ msgstr "Ananas"
 msgid "Pink Heart"
 msgstr "różowe serce"
 
-#: internal/config/config.go:141 screenreader-common/voiceprofiles/editor.go
+#: internal/config/config.go:145 screenreader-common/voiceprofiles/editor.go
 msgid "Pitch"
 msgstr "Wysokość głosu"
 
@@ -2211,7 +2494,7 @@ msgstr "Mikstura"
 msgid "Present the version of Fenrir currently in use."
 msgstr "Odczytaj używaną wersję Fenrira."
 
-#: internal/config/config.go:59
+#: internal/config/config.go:60
 msgid "Presentation"
 msgstr "Prezentacja"
 
@@ -2220,31 +2503,60 @@ msgid ""
 "Presents the currently selected text that will be copied to the clipboard"
 msgstr "Odczytuje zaznaczony tekst, który zostanie skopiowany do schowka"
 
+#: screenreader-common/interruption
+msgid ""
+"Press each key that should interrupt speech. Tab, Enter, Space, and Escape "
+"can be recorded. Press and release a modifier by itself to record it. "
+"Control+Enter finishes; Control+Escape cancels. Recording replaces the "
+"previous keys. Up to 64 keys can be recorded."
+msgstr ""
+"Naciśnij każdy klawisz, który ma przerywać mowę. Można zarejestrować Tab, "
+"Enter, Spację i Escape. Aby zarejestrować modyfikator, naciśnij i zwolnij go "
+"osobno. Control+Enter kończy rejestrowanie; Control+Escape anuluje. "
+"Rejestrowanie zastępuje poprzednie klawisze. Można zarejestrować do 64 "
+"klawiszy."
+
 #: screenreader-common/emoji/catalog.go
 msgid "Pretzel"
 msgstr "precel"
+
+#: screenreader-common/interruption
+msgid "Print Screen"
+msgstr "Print Screen"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Printer"
 msgstr "Drukarka"
 
-#: internal/app/commands.go:134
+#: internal/app/application_profiles.go:166
+msgid "Profile"
+msgstr "Profil"
+
+#: internal/app/application_profiles.go:167
+msgid "Profile name"
+msgstr "Nazwa profilu"
+
+#: internal/app/commands.go:184
 msgid "Progress monitoring disabled"
 msgstr "Monitorowanie postępu wyłączone"
 
-#: internal/app/commands.go:132
+#: internal/app/commands.go:188
 msgid "Progress monitoring enabled"
 msgstr "Monitorowanie postępu włączone"
+
+#: internal/app/commands.go:186
+msgid "Progress monitoring only when speech is off"
+msgstr "Monitorowanie postępu tylko przy wyłączonej mowie"
 
 #: internal/sound/drivers.go:39
 msgid "PulseAudio"
 msgstr "PulseAudio"
 
-#: internal/config/config.go:158
+#: internal/config/config.go:165
 msgid "Punctuation level"
 msgstr "Poziom interpunkcji"
 
-#: internal/config/config.go:157
+#: internal/config/config.go:164
 msgid "Punctuation profile"
 msgstr "Profil interpunkcji"
 
@@ -2276,7 +2588,7 @@ msgstr "wagon kolejowy"
 msgid "Rainbow"
 msgstr "Tęcza"
 
-#: internal/config/config.go:159
+#: internal/config/config.go:166
 msgid "Raise pitch for capital letters"
 msgstr "Podnieś wysokość głosu dla wielkich liter"
 
@@ -2300,7 +2612,7 @@ msgstr "biały baran"
 msgid "Rat"
 msgstr "szczur"
 
-#: internal/config/config.go:140 screenreader-common/voiceprofiles/editor.go
+#: internal/config/config.go:144 screenreader-common/voiceprofiles/editor.go
 msgid "Rate"
 msgstr "Szybkość"
 
@@ -2348,19 +2660,19 @@ msgstr "Czytaj obszar dynamiczny 8"
 msgid "Read live region 9"
 msgstr "Czytaj obszar dynamiczny 9"
 
-#: internal/config/config.go:166
+#: internal/config/config.go:173
 msgid "Read misspelled word"
 msgstr "Czytaj błędnie napisane słowo"
 
-#: internal/config/config.go:61
+#: internal/config/config.go:62
 msgid "Reading"
 msgstr "Czytanie"
 
-#: internal/reader/regions.go:236
+#: internal/reader/regions.go:276
 msgid "Reading regions cleared"
 msgstr "Wyczyszczono obszary czytania"
 
-#: internal/reader/regions.go:241
+#: internal/reader/regions.go:281
 msgid "Reading window: {0}"
 msgstr "Okno czytania: {0}"
 
@@ -2372,6 +2684,23 @@ msgstr "Odczytuje atrybuty bieżącej pozycji kursora"
 msgid "Reads from the top of the screen to the cursor position"
 msgstr "Czyta od góry ekranu do pozycji kursora."
 
+#: screenreader-common/interruption
+msgid "Record at least one key, then press Control+Enter."
+msgstr ""
+"Zarejestruj co najmniej jeden klawisz, a następnie naciśnij Control+Enter."
+
+#: internal/preferences/interruption.go:50
+msgid "Record interruption keys"
+msgstr "Zarejestruj klawisze przerywania"
+
+#: internal/app/interruption_keys.go:80
+msgid "Recording cancelled"
+msgstr "Rejestrowanie anulowane"
+
+#: internal/app/interruption_keys.go:88
+msgid "Recording finished"
+msgstr "Rejestrowanie zakończone"
+
 #: internal/applicationoverrides/ninjam/ninjam.go:244
 msgid "Remote {0}, channel {1}"
 msgstr "Zdalny użytkownik {0}, kanał {1}"
@@ -2380,7 +2709,7 @@ msgstr "Zdalny użytkownik {0}, kanał {1}"
 msgid "Remove Voice Profile"
 msgstr "Usuń profil głosu"
 
-#: internal/app/clipboard.go:272
+#: internal/app/clipboard.go:273
 msgid "Remove marks"
 msgstr "Usuń znaczniki"
 
@@ -2396,11 +2725,11 @@ msgstr "Zmień nazwę kanału"
 msgid "Repeat the most recent notification"
 msgstr "Powtórz ostatnie powiadomienie"
 
-#: internal/config/config.go:170
+#: internal/config/config.go:177
 msgid "Repeated symbols"
 msgstr "Powtarzane symbole"
 
-#: internal/config/config.go:171
+#: internal/config/config.go:178
 msgid "Repeated symbols minimum length"
 msgstr "Minimalna liczba powtarzanych symboli"
 
@@ -2419,6 +2748,34 @@ msgstr "kulka ryżowa"
 #: screenreader-common/emoji/catalog.go
 msgid "Rice Cracker"
 msgstr "krakers ryżowy"
+
+#: screenreader-common/interruption
+msgid "Right Alt"
+msgstr "Prawy Alt"
+
+#: screenreader-common/interruption
+msgid "Right Arrow"
+msgstr "Strzałka w prawo"
+
+#: screenreader-common/interruption
+msgid "Right Bracket"
+msgstr "Prawy nawias kwadratowy"
+
+#: screenreader-common/interruption
+msgid "Right Control"
+msgstr "Prawy Control"
+
+#: screenreader-common/interruption
+msgid "Right Meta"
+msgstr "Prawy Meta"
+
+#: screenreader-common/interruption
+msgid "Right Shift"
+msgstr "Prawy Shift"
+
+#: screenreader-common/interruption
+msgid "Right Super"
+msgstr "Prawy Super"
 
 #: internal/applicationoverrides/rogue/rogue.go:286
 msgid "Ring"
@@ -2440,7 +2797,7 @@ msgstr "Gest rockowy"
 msgid "Rocket"
 msgstr "Rakieta"
 
-#: internal/app/application_overrides.go:359
+#: internal/app/application_profiles.go:30
 msgid "Rogue"
 msgstr "Rogue"
 
@@ -2504,7 +2861,7 @@ msgstr "Święty Mikołaj"
 msgid "Save Voice Profile"
 msgstr "Zapisz profil głosu"
 
-#: internal/app/runtime_settings.go:187 internal/app/runtime_settings.go:204
+#: internal/app/runtime_settings.go:188 internal/app/runtime_settings.go:205
 msgid "Save unavailable."
 msgstr "Zapisywanie niedostępne."
 
@@ -2520,11 +2877,11 @@ msgstr "Delektowanie się jedzeniem"
 msgid "Saxophone"
 msgstr "saksofon"
 
-#: internal/config/config.go:161
+#: internal/config/config.go:168
 msgid "Say “cap” before capital letters"
 msgstr "Mów „duża” przed wielkimi literami"
 
-#: internal/config/config.go:167
+#: internal/config/config.go:174
 msgid "Say “misspelled”"
 msgstr "Mów „błędna pisownia”"
 
@@ -2540,7 +2897,7 @@ msgstr "brązowy skorpion"
 msgid "Screaming"
 msgstr "Krzyk"
 
-#: internal/app/commands.go:159 internal/app/scripts.go
+#: internal/app/commands.go:213 internal/app/scripts.go
 msgid "Script failed"
 msgstr "Skrypt nie powiódł się"
 
@@ -2564,6 +2921,18 @@ msgstr "Źródło skryptu nie jest prawidłowym plikiem"
 msgid "Scroll"
 msgstr "Zwój"
 
+#: screenreader-common/interruption
+msgid "Scroll Lock"
+msgstr "Scroll Lock"
+
+#: internal/app/commands.go:115
+msgid "Scroll Lock off"
+msgstr "Scroll Lock wyłączony"
+
+#: internal/app/commands.go:117
+msgid "Scroll Lock on"
+msgstr "Scroll Lock włączony"
+
 #: screenreader-common/internalui
 msgid "Search cleared"
 msgstr "Wyszukiwanie wyczyszczone"
@@ -2580,7 +2949,7 @@ msgstr "sadzonka"
 msgid "Select a temporary application override"
 msgstr "Wybierz tymczasowe ustawienia aplikacji"
 
-#: internal/config/config.go:129
+#: internal/config/config.go:133
 msgid "Select sound theme"
 msgstr "Wybierz motyw dźwiękowy"
 
@@ -2592,11 +2961,15 @@ msgstr "Zaznaczono wszystko"
 msgid "Selected channel or control"
 msgstr "Wybrany kanał lub element sterujący"
 
+#: screenreader-common/interruption
+msgid "Semicolon"
+msgstr "Średnik"
+
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Serial device"
 msgstr "Urządzenie szeregowe"
 
-#: internal/config/config.go:135
+#: internal/config/config.go:139
 msgid "Serial port"
 msgstr "Port szeregowy"
 
@@ -2608,16 +2981,20 @@ msgstr "pies pomocnik"
 msgid "Set a live region from one or two marks"
 msgstr "Ustaw obszar dynamiczny za pomocą jednego lub dwóch znaczników"
 
-#: internal/reader/regions.go:213
+#: internal/reader/regions.go:253
 msgid "Set window begin and end marks"
 msgstr "Ustaw początek i koniec okna."
 
-#: internal/app/application_overrides.go:183
-#: internal/app/application_overrides.go:356 internal/app/commands.go:85
+#: internal/app/application_overrides.go:181
+#: internal/app/application_overrides.go:357
+#: internal/app/application_profiles.go:163
+#: internal/app/application_profiles.go:213
+#: internal/app/application_profiles.go:268
+#: internal/app/application_profiles.go:293 internal/app/commands.go:127
 msgid "Settings are busy"
 msgstr "Ustawienia są zajęte"
 
-#: internal/app/runtime_settings.go:143
+#: internal/app/runtime_settings.go:144
 msgid ""
 "Settings saved, but key changes could not be applied: {0}. Previous keys "
 "remain active."
@@ -2661,6 +3038,10 @@ msgstr "torby na zakupy"
 msgid "Shopping Cart"
 msgstr "wózek sklepowy"
 
+#: screenreader-common/internalui
+msgid "Show hidden files"
+msgstr "Pokaż ukryte pliki"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Skateboard"
 msgstr "Deskorolka"
@@ -2684,6 +3065,10 @@ msgstr "Czaszka ze skrzyżowanymi piszczelami"
 #: screenreader-common/emoji/catalog.go
 msgid "Skunk"
 msgstr "skunks"
+
+#: screenreader-common/interruption
+msgid "Slash"
+msgstr "Ukośnik"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Sled"
@@ -2749,11 +3134,11 @@ msgstr "Piłka nożna"
 msgid "Socks"
 msgstr "skarpetki"
 
-#: internal/config/config.go:103
+#: internal/config/config.go:104
 msgid "Sound"
 msgstr "Dźwięk"
 
-#: internal/config/config.go:126
+#: internal/config/config.go:130
 msgid "Sound enabled"
 msgstr "Dźwięk włączony"
 
@@ -2764,6 +3149,10 @@ msgstr "Republika Południowej Afryki"
 #: screenreader-common/emoji/catalog.go
 msgid "South Korea"
 msgstr "Korea Południowa"
+
+#: screenreader-common/interruption
+msgid "Space"
+msgstr "Spacja"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Spaghetti"
@@ -2777,7 +3166,7 @@ msgstr "Hiszpania"
 msgid "Sparkles"
 msgstr "Iskierki"
 
-#: internal/config/config.go:102
+#: internal/config/config.go:103
 msgid "Speech"
 msgstr "Mowa"
 
@@ -2785,23 +3174,23 @@ msgstr "Mowa"
 msgid "Speech Dispatcher"
 msgstr "Speech Dispatcher"
 
-#: internal/config/config.go:137
+#: internal/config/config.go:141
 msgid "Speech Dispatcher module"
 msgstr "Moduł Speech Dispatcher"
 
-#: internal/config/config.go:133
+#: internal/config/config.go:137
 msgid "Speech enabled"
 msgstr "Mowa włączona"
 
-#: internal/config/config.go:138
+#: internal/config/config.go:142
 msgid "Speech language"
 msgstr "Język mowy"
 
-#: internal/app/screen_updates.go:81
+#: internal/app/screen_updates.go:86
 msgid "Speech restored"
 msgstr "Mowa przywrócona"
 
-#: internal/config/config.go:139
+#: internal/config/config.go:143
 msgid "Speech voice"
 msgstr "Głos"
 
@@ -2849,7 +3238,7 @@ msgstr "Gwiazda"
 msgid "Star-struck"
 msgstr "Zafascynowana twarz"
 
-#: internal/app/screen_updates.go:40
+#: internal/app/screen_updates.go:45
 msgid "Start Fenrir"
 msgstr "Uruchom Fenrir"
 
@@ -2973,11 +3362,11 @@ msgstr "telewizja"
 msgid "Tennis ball"
 msgstr "Piłka tenisowa"
 
-#: internal/preferences/settings.go:87
+#: internal/preferences/settings.go:88
 msgid "Test synthesizer"
 msgstr "Testuj syntezator"
 
-#: internal/app/fenrir_menu.go:230
+#: internal/app/fenrir_menu.go:237
 msgid "Testing voice"
 msgstr "Testowanie głosu"
 
@@ -2993,6 +3382,10 @@ msgstr "Wybrane ustawienie nie jest już dostępne"
 msgid "Thinking face"
 msgstr "Zamyślona twarz"
 
+#: internal/app/interruption_keys.go:64
+msgid "This key cannot be recorded"
+msgstr "Nie można zarejestrować tego klawisza"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Thumbs down"
 msgstr "Kciuk w dół"
@@ -3005,17 +3398,13 @@ msgstr "Kciuk w górę"
 msgid "Tiger Face"
 msgstr "głowa tygrysa"
 
-#: internal/config/config.go:105
+#: internal/config/config.go:106
 msgid "Time and date"
 msgstr "Czas i data"
 
-#: internal/config/config.go:109
+#: internal/config/config.go:110
 msgid "Time format"
 msgstr "Format czasu"
-
-#: internal/command/descriptions.go:70
-msgid "Toggle progress bar monitoring with ascending tones"
-msgstr "Przełącz monitorowanie paska postępu z rosnącymi tonami"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Tomato"
@@ -3033,7 +3422,7 @@ msgstr "Góra."
 msgid "Tornado"
 msgstr "tornado"
 
-#: internal/config/config.go:156
+#: internal/config/config.go:163
 msgid "Tracking mode"
 msgstr "Tryb śledzenia"
 
@@ -3097,6 +3486,10 @@ msgstr "Wyłącz tryb okna"
 msgid "Turtle"
 msgstr "Żółw"
 
+#: screenreader-common/internalui
+msgid "Type a file name first"
+msgstr "Najpierw wpisz nazwę pliku"
+
 #: screenreader-common/emoji/catalog.go
 msgid "Ukraine"
 msgstr "Ukraina"
@@ -3137,6 +3530,14 @@ msgstr "Stany Zjednoczone"
 #: internal/applicationoverrides/rogue/rogue.go:256
 msgid "Unseen"
 msgstr "Niewidoczne"
+
+#: screenreader-common/interruption
+msgid "Up Arrow"
+msgstr "Strzałka w górę"
+
+#: internal/app/application_profiles.go:118
+msgid "Update profile"
+msgstr "Aktualizuj profil"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Upside Down Face"
@@ -3206,7 +3607,7 @@ msgstr "Test głosu: Szybki brązowy lis przeskakuje nad leniwym psem."
 msgid "Volleyball"
 msgstr "Siatkówka"
 
-#: internal/config/config.go:127 internal/config/config.go:142
+#: internal/config/config.go:131 internal/config/config.go:146
 #: screenreader-common/voiceprofiles/editor.go
 msgid "Volume"
 msgstr "Głośność"
@@ -3226,10 +3627,6 @@ msgstr "Co do diabła?"
 #: screenreader-common/emoji/catalog.go
 msgid "Waffle"
 msgstr "gofr"
-
-#: internal/applicationoverrides/codex/codex.go:149
-msgid "Waiting for Codex bridge"
-msgstr "Oczekiwanie na most Codex"
 
 #: internal/applicationoverrides/rogue/rogue.go:258
 msgid "Wall"
@@ -3299,11 +3696,11 @@ msgstr "zwiędły kwiat"
 msgid "Wind Face"
 msgstr "dmuchająca twarz wiatru"
 
-#: internal/reader/regions.go:225
+#: internal/reader/regions.go:265
 msgid "Window Mode off for terminal {0}"
 msgstr "Tryb okna wyłączony dla terminala {0}"
 
-#: internal/reader/regions.go:219
+#: internal/reader/regions.go:259
 msgid "Window Mode on for terminal {0}"
 msgstr "Tryb okna włączony dla terminala {0}"
 
@@ -3327,7 +3724,7 @@ msgstr "Wilk"
 msgid "Word"
 msgstr "Słowo"
 
-#: internal/config/config.go:150
+#: internal/config/config.go:154
 msgid "Word echo"
 msgstr "Echo słów"
 
@@ -3338,6 +3735,10 @@ msgstr "Ziewająca twarz"
 #: screenreader-common/emoji/catalog.go
 msgid "Yellow heart"
 msgstr "Żółte serce"
+
+#: internal/app/application_profiles.go:273
+msgid "Yes"
+msgstr "Tak"
 
 #: screenreader-common/emoji/catalog.go
 msgid "Zany Face"
@@ -3394,11 +3795,11 @@ msgstr "strzałka w prawo"
 msgid "at"
 msgstr "małpa"
 
-#: internal/reader/reader.go:259
+#: internal/reader/reader.go:277
 msgid "autoread disabled"
 msgstr "Wyłączono automatyczne ogłaszanie dynamicznych zmian treści."
 
-#: internal/reader/reader.go:257
+#: internal/reader/reader.go:275
 msgid "autoread enabled"
 msgstr "Włączono ogłaszanie dynamicznych zmian treści."
 
@@ -3433,11 +3834,12 @@ msgstr "szeroki uśmiech"
 msgid "black"
 msgstr "Czarny"
 
-#: internal/app/clipboard.go:289 internal/presentation/text.go:35
-#: internal/reader/regions.go:191 internal/review/line_start.go:31
-#: internal/review/screen_range.go:39 internal/review/spelling.go:44
-#: internal/review/table.go:119 internal/review/table.go:202
-#: internal/review/vertical_character.go:31 internal/review/word.go:64
+#: internal/app/clipboard.go:290 internal/presentation/text.go:35
+#: internal/reader/history.go:50 internal/reader/regions.go:231
+#: internal/review/line_start.go:31 internal/review/screen_range.go:39
+#: internal/review/spelling.go:44 internal/review/table.go:119
+#: internal/review/table.go:202 internal/review/vertical_character.go:31
+#: internal/review/word.go:64 screenreader-common/internalui
 msgid "blank"
 msgstr "Pusta"
 
@@ -3465,7 +3867,7 @@ msgstr "Brązowo-żółty"
 msgid "bugged"
 msgstr "rozdrażnienie"
 
-#: internal/app/clipboard.go:101 internal/app/review_spelling.go:27
+#: internal/app/clipboard.go:102 internal/app/review_spelling.go:27
 msgid "cap"
 msgstr "duża"
 
@@ -3490,15 +3892,15 @@ msgstr "zaznaczone"
 msgid "clears the currently selected clipboard"
 msgstr "Czyści aktualnie zaznaczony showek."
 
-#: internal/app/clipboard.go:307
+#: internal/app/clipboard.go:308
 msgid "clipboard cleared"
 msgstr "Showek wyczyszczony"
 
-#: internal/app/clipboard.go:310 internal/app/clipboard.go:345
+#: internal/app/clipboard.go:311 internal/app/clipboard.go:346
 msgid "clipboard empty"
 msgstr "Showek pusty"
 
-#: internal/app/clipboard.go:403
+#: internal/app/clipboard.go:404
 msgid "clipboard exported to file"
 msgstr "Showek wyeksportowany do pliku."
 
@@ -3548,7 +3950,7 @@ msgstr "Aktualna linia"
 msgid "current word."
 msgstr "Aktualne słowo"
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:252
+#: internal/config/definitions.go:231 internal/reader/reader.go:270
 msgid "cursor tracking"
 msgstr "Śledzenie kursora."
 
@@ -3648,11 +4050,11 @@ msgstr "Wychodzi z trybu przeglądu."
 msgid "export the current fenrir clipboard to a file"
 msgstr "Wyeksportuj aktualny showek Fenrir do pliku."
 
-#: internal/app/clipboard.go:399
+#: internal/app/clipboard.go:400
 msgid "exported to the X session."
 msgstr "wyeksportowano do sesji X."
 
-#: internal/app/clipboard.go:380
+#: internal/app/clipboard.go:381
 msgid "failed to export to X clipboard. No available display found."
 msgstr ""
 "nie udało się wyeksportować do schowka X. Nie znaleziono dostępnego ekranu."
@@ -3748,7 +4150,7 @@ msgstr "ustawiono wiersz nagłówka"
 msgid "heart"
 msgstr "serce"
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:249
+#: internal/config/definitions.go:231 internal/reader/reader.go:267
 msgid "highlight tracking"
 msgstr "Śledzenie podświetlenia."
 
@@ -3917,6 +4319,10 @@ msgstr "wyciszony"
 msgid "neutral"
 msgstr "neutralność"
 
+#: screenreader-common/internalui
+msgid "newline"
+msgstr "nowy wiersz"
+
 #: internal/command/descriptions.go internal/command/descriptions.go:28
 #: internal/command/descriptions.go:29
 msgid "no description available"
@@ -3932,13 +4338,17 @@ msgstr "Brak kursora przeglądu."
 msgid "no table data"
 msgstr "brak danych tabeli"
 
-#: internal/reader/regions.go:173 internal/review/review.go:140
+#: internal/reader/regions.go:213 internal/review/review.go:140
 msgid "no text console"
 msgstr "brak konsoli tekstowej"
 
 #: internal/config/definitions.go:212 internal/punctuation/profile.go
 msgid "none"
 msgstr "brak"
+
+#: screenreader-common/internalui
+msgid "none chosen"
+msgstr "nie wybrano"
 
 #: internal/applicationoverrides/rogue/rogue.go:235
 msgid "north {0}"
@@ -3956,7 +4366,7 @@ msgstr "nadawanie wyłączone"
 msgid "number"
 msgstr "numer"
 
-#: internal/app/clipboard.go:352 internal/app/clipboard.go:407
+#: internal/app/clipboard.go:353 internal/app/clipboard.go:408
 msgid "paste clipboard"
 msgstr "wklej schowek"
 
@@ -3973,7 +4383,7 @@ msgstr "procent"
 msgid "places marks to select text to copy to the clipboard"
 msgstr "Ustawia znaczniki w tekście do skopiowania do schowka."
 
-#: internal/app/clipboard.go:279
+#: internal/app/clipboard.go:280
 msgid "please set begin and endmark"
 msgstr "ustaw znacznik początku i końca."
 
@@ -4011,14 +4421,14 @@ msgstr "cudzysłów"
 #: internal/command/descriptions.go:48
 msgid ""
 "read line to cursor pos, use review cursor if you are in review mode, "
-"otherwhise use text cursor"
+"otherwise use text cursor"
 msgstr ""
 "czytaj wiersz do kursora; w trybie przeglądu użyj kursora przeglądu, w "
 "pozostałych przypadkach kursora tekstowego"
 
 #: internal/command/descriptions.go:49
 msgid ""
-"read to end of line, use review cursor if you are in review mode, otherwhise "
+"read to end of line, use review cursor if you are in review mode, otherwise "
 "use text cursor"
 msgstr ""
 "Czyta tekst do końca linii. Używa kursora przeglądu (jeśli w trybie "
@@ -4059,11 +4469,11 @@ msgstr "prawy nawias kwadratowy"
 msgid "right paren"
 msgstr "prawy nawias okrągły"
 
-#: internal/reader/regions.go:259
+#: internal/reader/regions.go:299
 msgid "row {0}, column {1} to end of line"
 msgstr "wiersz {0}, kolumna {1} do końca wiersza"
 
-#: internal/reader/regions.go:261
+#: internal/reader/regions.go:301
 msgid "row {0}, column {1} to row {2}, column {3}"
 msgstr "wiersz {0}, kolumna {1} do wiersza {2}, kolumny {3}"
 
@@ -4071,7 +4481,7 @@ msgstr "wiersz {0}, kolumna {1} do wiersza {2}, kolumny {3}"
 msgid "screen is empty"
 msgstr "Ekran jest pusty."
 
-#: internal/reader/reader.go:158
+#: internal/reader/reader.go:161
 msgid "screen {0}"
 msgstr "Ekran {0}"
 
@@ -4158,31 +4568,31 @@ msgstr "mowa"
 msgid "speech and beeps"
 msgstr "mowa i sygnały"
 
-#: internal/app/commands.go:65 internal/app/feedback.go:45
+#: internal/app/commands.go:78 internal/app/feedback.go:45
 msgid "speech enabled"
 msgstr "Mowa włączona."
 
-#: internal/config/config.go:138
+#: internal/config/config.go:142
 msgid "speech language"
 msgstr "język mowy"
 
-#: internal/config/config.go:141
+#: internal/config/config.go:145
 msgid "speech pitch"
 msgstr "wysokość głosu"
 
-#: internal/config/config.go:140
+#: internal/config/config.go:144
 msgid "speech rate"
 msgstr "szybkość mowy"
 
-#: internal/app/commands.go:143
+#: internal/app/commands.go:197
 msgid "speech temporary disabled"
 msgstr "Mowa tymczasowo wyłączona."
 
-#: internal/config/config.go:139
+#: internal/config/config.go:143
 msgid "speech voice"
 msgstr "głos"
 
-#: internal/config/config.go:142
+#: internal/config/config.go:146
 msgid "speech volume"
 msgstr "głośność mowy"
 
@@ -4211,11 +4621,11 @@ msgstr "przekreślenie"
 msgid "surprised"
 msgstr "zaskoczenie"
 
-#: internal/presentation/text.go
+#: internal/presentation/text.go screenreader-common/internalui
 msgid "tab"
 msgstr "tabulator"
 
-#: internal/config/definitions.go:231 internal/reader/reader.go:246
+#: internal/config/definitions.go:231 internal/reader/reader.go:264
 msgid "table mode"
 msgstr "tryb tabeli"
 
@@ -4241,7 +4651,7 @@ msgid "unavailable"
 msgstr "niedostępne"
 
 #: internal/app/tutorial.go:107 internal/app/tutorial.go:161
-#: internal/reader/reader.go:261 internal/review/review.go:145
+#: internal/reader/reader.go:279 internal/review/review.go:145
 msgid "unbound"
 msgstr "nieprzypisane"
 
@@ -4293,7 +4703,7 @@ msgstr "{0} przycisk"
 msgid "{0} characters"
 msgstr "Liczba znaków: {0}"
 
-#: internal/app/internal_ui.go:144
+#: internal/app/internal_ui.go:148
 msgid "{0} closed"
 msgstr "{0} zamknięte"
 
@@ -4306,6 +4716,10 @@ msgid "{0} entry {1}"
 msgstr "{0} pole edycji {1}"
 
 #: screenreader-common/internalui
+msgid "{0} file {1}"
+msgstr "{0} plik {1}"
+
+#: screenreader-common/internalui
 msgid "{0} grid. {1}"
 msgstr "{0} siatka. {1}"
 
@@ -4316,6 +4730,10 @@ msgstr "{0} jest już w słowniku"
 #: screenreader-common/internalui
 msgid "{0} is required"
 msgstr "Pole {0} jest wymagane"
+
+#: screenreader-common/internalui
+msgid "{0} multiline entry {1}"
+msgstr "{0} wielowierszowe pole edycyjne {1}"
 
 #: screenreader-common/quicksettings/menu.go
 msgid "{0} not available"
@@ -4346,12 +4764,28 @@ msgid "{0} {1}"
 msgstr "{0} {1}"
 
 #: screenreader-common/internalui
+msgid "{0}, 1 item"
+msgstr "{0}, 1 element"
+
+#: screenreader-common/internalui
 msgid "{0}, button"
 msgstr "{0}, przycisk"
 
 #: screenreader-common/internalui
 msgid "{0}, edit: {1}"
 msgstr "{0}, pole edycji: {1}"
+
+#: screenreader-common/internalui
+msgid "{0}, file: {1}"
+msgstr "{0}, plik: {1}"
+
+#: screenreader-common/internalui
+msgid "{0}, folder"
+msgstr "{0}, folder"
+
+#: screenreader-common/internalui
+msgid "{0}, multiline edit: {1}"
+msgstr "{0}, wielowierszowe pole edycyjne: {1}"
 
 #: screenreader-common/internalui
 msgid "{0}, password edit, {1}"
@@ -4370,6 +4804,10 @@ msgid "{0}, {1}"
 msgstr "{0}, {1}"
 
 #: screenreader-common/internalui
+msgid "{0}, {1} items"
+msgstr "{0}, liczba elementów: {1}"
+
+#: screenreader-common/internalui
 msgid "{0}. row {1}, column {2}"
 msgstr "{0}. wiersz {1}, kolumna {2}"
 
@@ -4378,8 +4816,16 @@ msgid "{0}. row {1}, column {2}. {3} of {4}"
 msgstr "{0}. wiersz {1}, kolumna {2}. {3} z {4}"
 
 #: screenreader-common/internalui
+msgid "{0}. {1}"
+msgstr "{0}. {1}"
+
+#: screenreader-common/internalui
 msgid "{0}. {1} of {2}"
 msgstr "{0}. {1} z {2}"
+
+#: screenreader-common/internalui
+msgid "{0}: choose a file"
+msgstr "{0}: wybierz plik"
 
 #: internal/applicationoverrides/override.go:30
 msgid "{0}: {1}"
@@ -4398,6 +4844,9 @@ msgstr "{command_name}, Skróty {command_shortcuts}, Opis {command_description}"
 #: internal/app/tutorial.go internal/app/tutorial.go:66
 msgid "{} times "
 msgstr "{} razy "
+
+#~ msgid "Toggle progress bar monitoring with ascending tones"
+#~ msgstr "Przełącz monitorowanie paska postępu z rosnącymi tonami"
 
 #~ msgid "selected"
 #~ msgstr "zaznaczone"

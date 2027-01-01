@@ -26,12 +26,19 @@ import (
 	"git.stormux.org/storm/fenrir/internal/screen"
 )
 
-func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presentation.Message) {
+func changes(previous, next screen.Snapshot, cursorEcho bool) []presentation.Message {
+	return changesExceptRow(previous, next, cursorEcho, -1)
+}
+
+// Keep the original changed-row count when excluding history input. Masking
+// that row first would make concurrent output look like a single-row edit and
+// clip common prefixes from messages that ordinarily would be read in full.
+func changesExceptRow(previous, next screen.Snapshot, cursorEcho bool, excludedRow int) (output []presentation.Message) {
 	if slices.Equal(previous.Cells, next.Cells) {
-		if cursorEcho && next.Y != previous.Y {
+		if cursorEcho && next.Y != excludedRow && next.Y != previous.Y {
 			return []presentation.Message{presentation.LineMessage(next, next.Y)}
 		}
-		if cursorEcho && next.X != previous.X {
+		if cursorEcho && next.Y != excludedRow && next.X != previous.X {
 			return []presentation.Message{presentation.CharacterMessage(next.Line(next.Y)[next.X])}
 		}
 		return nil
@@ -39,7 +46,7 @@ func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presenta
 	// Keep navigation over unchanged text audible even when other rows change
 	// (mutt), but first read those changes. A dialog can finish drawing its
 	// body while moving the cursor onto an already drawn button row.
-	if cursorEcho && next.Y != previous.Y && strings.TrimSpace(next.Text(next.Y)) != "" && slices.Equal(previous.Line(next.Y), next.Line(next.Y)) {
+	if cursorEcho && next.Y != excludedRow && next.Y != previous.Y && strings.TrimSpace(next.Text(next.Y)) != "" && slices.Equal(previous.Line(next.Y), next.Line(next.Y)) {
 		defer func() {
 			output = append(output, presentation.LineMessage(next, next.Y))
 		}()
@@ -55,6 +62,9 @@ func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presenta
 		}
 		var result []presentation.Message
 		for row := next.Rows - shift; row < next.Rows; row++ {
+			if row == excludedRow {
+				continue
+			}
 			if text := next.Text(row); strings.TrimSpace(text) != "" {
 				result = append(result, presentation.Message{Text: text})
 			}
@@ -69,16 +79,26 @@ func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presenta
 	}
 	scrollStart, scrollEnd := 0, 0
 	if len(changedRows) > 1 {
-		scrollStart, scrollEnd = screen.ScrolledOverlap(previous, next)
-		kept := changedRows[:0]
-		for _, row := range changedRows {
-			if row < scrollStart || row >= scrollEnd {
+		var shift int
+		scrollStart, scrollEnd, shift = screen.ScrolledOverlap(previous, next)
+		// A new line can repeat the text its row already held. The row looks
+		// unchanged, but its old text is now in the overlap, so read it. A
+		// cursor inside the overlap means an edit, such as deleting a line
+		// above an editor's identical filler rows, rather than new output.
+		editing := next.Y >= scrollStart && next.Y < scrollEnd
+		var kept []int
+		for row := range next.Rows {
+			if row >= scrollStart && row < scrollEnd {
+				continue
+			}
+			repeated := !editing && row >= max(scrollEnd, scrollStart+shift) && row < scrollEnd+shift
+			if repeated || !slices.Equal(previous.Line(row), next.Line(row)) {
 				kept = append(kept, row)
 			}
 		}
 		changedRows = kept
 	}
-	if len(changedRows) == 1 && scrollStart == scrollEnd {
+	if len(changedRows) == 1 && changedRows[0] != excludedRow && scrollStart == scrollEnd {
 		row := changedRows[0]
 		before, after := previous.Line(row), next.Line(row)
 		// A shorter replacement prompt can also move the cursor left. Only
@@ -102,6 +122,13 @@ func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presenta
 		}
 		inserted := after[start:endAfter]
 		if len(inserted) != 0 && strings.TrimSpace(string(inserted)) != "" {
+			// A replaced output row is a complete message, not an edit at
+			// the application cursor. Diffing it can omit a player's name
+			// or a shared ending. Keep cursor-line edits and output that
+			// only adds text incremental, including streamed output.
+			if row != previous.Y && row != next.Y && strings.TrimSpace(string(before[start:endBefore])) != "" {
+				return []presentation.Message{{Text: next.Text(row)}}
+			}
 			if len(inserted) == 1 {
 				return []presentation.Message{presentation.CharacterMessage(inserted[0])}
 			}
@@ -110,6 +137,9 @@ func changes(previous, next screen.Snapshot, cursorEcho bool) (output []presenta
 	}
 	var result []presentation.Message
 	for _, row := range changedRows {
+		if row == excludedRow {
+			continue
+		}
 		if text := next.Text(row); strings.TrimSpace(text) != "" {
 			result = append(result, presentation.Message{Text: text})
 		}

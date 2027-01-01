@@ -82,7 +82,8 @@ func (s *echoSpeaker) sayCharacter(char rune, suffix ...string) {
 	if s.punctuation != nil {
 		text = s.punctuation.Character(char)
 	}
-	s.last = text + strings.Join(suffix, "")
+	// Clipboard text is the source rune, without spoken names or review context.
+	s.last = string(char)
 	for _, part := range suffix {
 		if s.punctuation != nil {
 			part = s.punctuation.Text(part, s.punctuationLevel)

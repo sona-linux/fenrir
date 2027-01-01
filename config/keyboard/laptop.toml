@@ -105,8 +105,13 @@ keys = ["FENRIR", "F4"]
 command = "mute"
 
 [[bindings]]
-name = "Automatic reading"
+name = "Temporary speech silence"
 keys = ["FENRIR", "ENTER"]
+command = "temp_disable_speech"
+
+[[bindings]]
+name = "Automatic reading"
+keys = ["FENRIR", "SHIFT", "ENTER"]
 command = "auto_read"
 
 [[bindings]]

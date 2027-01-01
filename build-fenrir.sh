@@ -58,7 +58,7 @@ cd -- "$projectDir"
 [[ $(uname -s) == Linux ]] || fail "Fenrir requires Linux."
 command -v pkg-config >/dev/null || fail "Install pkg-config and the native development libraries listed in README.md."
 missingLibraries=()
-for library in libevdev x11 vterm alsa; do
+for library in libevdev x11 vterm alsa libpulse; do
     if ! pkg-config --exists "$library"; then
         missingLibraries+=("$library")
     fi

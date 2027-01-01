@@ -39,9 +39,17 @@ func (a *application) handleInput(decision input.Decision) {
 	if a.quitting {
 		return
 	}
+	if decision.Lock != nil {
+		a.announceLock(*decision.Lock)
+		return
+	}
 	diagnostic.Record("input decision", "command", decision.Command, "forward", decision.Forward,
-		"interrupt", decision.Interrupt, "keypress", decision.Keypress, "typing", decision.Typing, "deletion", decision.Deletion,
+		"interrupt", decision.Interrupt, "keypress", decision.Keypress, "typing", decision.Typing, "deletion", decision.Deletion, "history", decision.History,
 		"ui_active", a.ui.active)
+	interruptSpeech := a.interruptsSpeech(decision)
+	if !decision.Interrupt && interruptSpeech {
+		a.voice.Interrupt()
+	}
 	if decision.Interrupt {
 		if decision.Forward && !a.ui.active && a.overrideCurrent != nil {
 			if observer, ok := a.overrideCurrent.adapter.(interface{ NoteKey(uint16) }); ok {
@@ -54,8 +62,13 @@ func (a *application) handleInput(decision input.Decision) {
 			a.cues.ClearProgress()
 		}
 		a.clipboards.feedback++
-		a.voice.Interrupt()
+		if interruptSpeech {
+			a.voice.Interrupt()
+		}
 		a.engine.NoteInput(decision.Forward && !a.ui.active, decision.Typing, decision.WordBoundary)
+		if decision.Forward && decision.History && !a.ui.active {
+			a.engine.NoteHistory()
+		}
 		if decision.Forward && decision.Deletion && !a.ui.active {
 			a.engine.NoteDeletion()
 		}
@@ -65,6 +78,9 @@ func (a *application) handleInput(decision input.Decision) {
 		a.present(i18n.T("speech enabled"), presentation.SpeechOn)
 	}
 	if a.ui.active {
+		if a.ui.handleRecording(decision) {
+			return
+		}
 		if a.ui.tutorial != nil {
 			if decision.Learn != nil {
 				if !decision.Interrupt {
@@ -80,8 +96,34 @@ func (a *application) handleInput(decision input.Decision) {
 	a.handleCommand(decision.Command)
 }
 
+// announceLock speaks a confirmed lock transition. The keyboard adapters send
+// one only after observing the state change, never for the key press alone.
+func (a *application) announceLock(change input.LockChange) {
+	var text string
+	switch change.Key {
+	case input.KeyCapsLock:
+		text = i18n.T("Caps Lock off")
+		if change.On {
+			text = i18n.T("Caps Lock on")
+		}
+	case input.KeyNumLock:
+		text = i18n.T("Num Lock off")
+		if change.On {
+			text = i18n.T("Num Lock on")
+		}
+	case input.KeyScrollLock:
+		text = i18n.T("Scroll Lock off")
+		if change.On {
+			text = i18n.T("Scroll Lock on")
+		}
+	default:
+		return
+	}
+	a.present(text, "")
+}
+
 func (a *application) handleCommand(id command.ID) {
-	if a.overrideTransition && id != "" && id != command.Quit && id != command.Mute {
+	if (a.overrideTransition || a.profileBusy) && id != "" && id != command.Quit && id != command.Mute {
 		a.voice.Say(i18n.T("Settings are busy"))
 		return
 	}
@@ -108,7 +150,7 @@ func (a *application) handleCommand(id command.ID) {
 		text, _ := datetime.FormatDate(a.settings.live.Presentation.DateTime.DateFormat, time.Now())
 		a.present(text, "")
 	case command.Quit:
-		if a.saver.busy {
+		if a.saver.busy || a.profileBusy {
 			a.quitAfterSave = true
 		} else {
 			a.quitting = true
@@ -124,14 +166,26 @@ func (a *application) handleCommand(id command.ID) {
 	case command.SaveSettings:
 		a.saveSettings()
 	case command.ProgressMonitor:
+		// Cycle on, speech off only, then off.
 		a.quick.markChanged("presentation.progress.enabled")
-		a.settings.live.Presentation.Progress.Enabled = !a.settings.live.Presentation.Progress.Enabled
-		a.settings.saveDraft.Presentation.Progress = a.settings.live.Presentation.Progress
-		a.engine.ConfigureProgress(a.settings.live.Presentation.Progress.Enabled)
-		if a.settings.live.Presentation.Progress.Enabled {
-			a.voice.Say(i18n.T("Progress monitoring enabled"))
-		} else {
+		progress := &a.settings.live.Presentation.Progress
+		switch {
+		case !progress.Enabled:
+			progress.Enabled, progress.OnlyWhenSpeechOff = true, false
+		case !progress.OnlyWhenSpeechOff:
+			progress.OnlyWhenSpeechOff = true
+		default:
+			progress.Enabled, progress.OnlyWhenSpeechOff = false, false
+		}
+		a.settings.saveDraft.Presentation.Progress = *progress
+		a.engine.ConfigureProgress(progress.Enabled)
+		switch {
+		case !progress.Enabled:
 			a.voice.Say(i18n.T("Progress monitoring disabled"))
+		case progress.OnlyWhenSpeechOff:
+			a.voice.Say(i18n.T("Progress monitoring only when speech is off"))
+		default:
+			a.voice.Say(i18n.T("Progress monitoring enabled"))
 		}
 	case command.Mute:
 		// This toggle lasts only for this session, including when settings

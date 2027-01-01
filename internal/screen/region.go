@@ -3,14 +3,51 @@
 
 package screen
 
-import "strings"
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
 
 // Region uses inclusive screen-cell coordinates, independently of text width
 // in bytes. ToLineEnd follows the current right edge when the terminal resizes.
 // Other coordinates stay fixed and are clipped only while reading/filtering.
 type Region struct {
-	Left, Top, Right, Bottom int
-	ToLineEnd                bool
+	Left      int  `toml:"left"`
+	Top       int  `toml:"top"`
+	Right     int  `toml:"right"`
+	Bottom    int  `toml:"bottom"`
+	ToLineEnd bool `toml:"to_line_end"`
+}
+
+// ReadingRegions is a terminal-independent profile snapshot. Live region keys
+// are the numbered slots 1 through 10, including gaps left by cleared slots.
+type ReadingRegions struct {
+	Window *Region           `toml:"window,omitempty"`
+	Live   map[string]Region `toml:"live,omitempty"`
+}
+
+func (r *ReadingRegions) Validate() error {
+	if r == nil {
+		return nil
+	}
+	valid := func(region Region) bool {
+		return min(region.Left, region.Top, region.Right, region.Bottom) >= 0 &&
+			region.Bottom >= region.Top && (region.ToLineEnd || region.Right >= region.Left)
+	}
+	if r.Window != nil && !valid(*r.Window) {
+		return fmt.Errorf("invalid reading window coordinates")
+	}
+	for slot, region := range r.Live {
+		number, err := strconv.Atoi(slot)
+		if err != nil || number < 1 || number > 10 || strconv.Itoa(number) != slot {
+			return fmt.Errorf("live region slot must be between 1 and 10")
+		}
+		if !valid(region) {
+			return fmt.Errorf("invalid live region %s coordinates", slot)
+		}
+	}
+	return nil
 }
 
 func (r Region) RightEdge(cols int) int {

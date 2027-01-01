@@ -28,8 +28,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jfreymuth/pulse"
-
 	"git.stormux.org/storm/fenrir/internal/presentation"
 )
 
@@ -126,7 +124,7 @@ func TestShutdownSubmitsFinalCueThenDrainsBeforeClose(t *testing.T) {
 	if buffer[0] != 0.4 || buffer[1] != -0.4 {
 		t.Fatal("shutdown tail lost", buffer)
 	}
-	if n, err := s.readSamples(buffer); n != 0 || err != pulse.EndOfData {
+	if n, err := s.readSamples(buffer); n != 0 || err != errSoundFinished {
 		t.Fatal("final stream did not terminate", n, err)
 	}
 	if err := <-result; err != nil {

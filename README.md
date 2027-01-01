@@ -15,7 +15,8 @@ See the [user manual](docs/user.md) for detailed usage documentation.
 - Desktop and laptop keyboard layouts, with an interactive tutorial.
 - A keyboard-operated settings menu and quick settings shortcuts.
 - Temporary built-in application overrides for Ninjam, NetworkManager's nmtui,
-  classic Rogue, and Codex CLI (with an optional event bridge).
+  and classic Rogue, plus your own application profiles created from the
+  Applications menu.
 - Speech Dispatcher and hardware speech synthesizer support.
 - Sound icons, progress tones, and indentation and text attribute feedback.
 - Multiple clipboards, optional persistent history, and X clipboard synchronization.
@@ -30,8 +31,12 @@ Build requirements:
 - Linux. The build script obtains the Go version required by [go.mod](go.mod)
   if a suitable version is not installed.
 - A C compiler and `pkg-config`.
-- Development headers and libraries for libevdev, X11, libvterm, and ALSA.
-  Their pkg-config names are `libevdev`, `x11`, `vterm`, and `alsa`.
+- Development headers and libraries for libevdev, X11, ALSA, and libpulse.
+  Their pkg-config names are `libevdev`, `x11`, `alsa`, and `libpulse`.
+  Debian provides the PulseAudio client headers in `libpulse-dev`.
+- libvterm development headers (`vterm.h`).
+
+The binary links to the PulseAudio client library (`libpulse.so.0`).
 
 Runtime requirements depend on the features you use:
 
@@ -39,6 +44,8 @@ Runtime requirements depend on the features you use:
 - PulseAudio or PipeWire's PulseAudio service for the default sound driver;
   ALSA output is also available.
 - Enchant 2 and a dictionary for your language for spell checking.
+- libvterm (`libvterm.so.0`) for X11 terminal mode (`-x`). Console mode does
+  not load or require it. Its development headers are still needed to build.
 - `xclip` for X clipboard synchronization.
 - libusb 1.0 for native DECtalk USB speech, or access to the configured serial
   device for a serial synthesizer.
@@ -143,8 +150,9 @@ systems that need root audio access.
 The default sound driver tries the user session first, then `/tmp/pulse.sock`
 created by the PipeWire configuration script, then the system-wide
 PulseAudio-compatible socket at `/run/pulse/native`. Set `PULSE_SERVER` to select
-a different socket or server explicitly. The sound driver does not read
-PulseAudio's `client.conf`.
+a different socket or server explicitly. libpulse reads its usual client
+configuration, including authentication settings. Fenrir supplies the server
+addresses and disables daemon autospawn.
 Speech output uses Speech Dispatcher's own audio configuration.
 
 Fenrir retries temporary speech initialization failures for up to 20 seconds
@@ -196,7 +204,7 @@ also require NumLock off.
 | Read screen | Fenrir+Keypad 5 | Fenrir+Shift+K |
 | Follow application cursor | Fenrir+Keypad Period | Fenrir+Slash |
 | Cycle tracking mode | Fenrir+Keypad Asterisk | Fenrir+Y |
-| Toggle progress tones | Keypad Plus | Fenrir+Shift+P |
+| Cycle progress tones: on, only when speech is off, off | Keypad Plus | Fenrir+Shift+P |
 
 Shortcuts shared by both layouts:
 
@@ -264,9 +272,14 @@ ordinary settings save directory. For example, Ninjam uses
 `applications/ninjam.toml`. Only customized values are stored; other values
 inherit ordinary settings. Returning to a shell prompt or selecting Default
 restores your ordinary settings, including previous unsaved adjustments.
+**New profile** in the Applications menu saves current settings, the reading
+window, and live regions under a program name. Saving an active profile also
+saves changes to its regions, including clearing them. Selecting Default clears
+the current terminal's regions. `sudo fenrir -i USER` copies a user's profiles,
+including their regions, to console Fenrir.
 See [application overrides](docs/user.md#application-overrides) for details and
 Ninjam's temporary region shortcuts. In the laptop layout, reading the current
-attributes now uses **Fenrir+Shift+A**.
+attributes uses **Fenrir+Shift+A**.
 
 ### Configuration files
 
@@ -377,7 +390,8 @@ their current attachment; other long-running notifiers must keep their terminal
 identity current. Both `say` and `notify` use these routing rules.
 
 `command application ID` selects an override for the reader's active terminal,
-like Fenrir+A. IDs are `default`, `networkmanager`, `ninjam`, `rogue`, and `codex`.
+like Fenrir+A. IDs are `default`, `networkmanager`, `ninjam`, `rogue`, and the
+names of your own profiles.
 In Fenrir+A, select an application and Tab to **Copy alias to clipboard** to
 copy a Bash alias that selects its override before launching the program.
 The program still launches if Fenrir or `socat` is unavailable.
@@ -415,7 +429,6 @@ Run the Go tests from the checkout root:
 
 ```bash
 GOWORK=off go test -race ./... -count=1
-python3 -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
 Build a fresh binary before running the private X11 integration checks:
@@ -425,8 +438,31 @@ export GOWORK=off
 go build -o /tmp/fenrir-test ./cmd/fenrir
 export FENRIR_TEST_BINARY=/tmp/fenrir-test
 xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_terminal.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 FENRIR_LOCKS_TEST_ONLY=1 python3 -B tests/native_terminal.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 FENRIR_CAPS_TEST_ONLY=1 python3 -B tests/native_terminal.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 FENRIR_MODIFIERS_TEST_ONLY=1 python3 -B tests/native_terminal.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 FENRIR_CAPTURE_TEST_ONLY=1 python3 -B tests/native_terminal.py
 xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_hardware_settings.py
 xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_hardware_speech.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_sound.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_dialogs.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_history.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_application_overrides.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_clipboard.py
+xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 -B tests/native_shared_clipboard.py
+python3 -B tests/native_notification_sound.py
+```
+
+`native_clipboard.py` needs `xclip`, and `native_notification_sound.py` needs the
+PipeWire tools. `tests/progress_demo.py` prints sample progress output for
+listening to progress tones in a running Fenrir.
+
+Two checks use installed programs. The first reads a made-up mailbox in `mutt`; the
+second opens `nmtui`, moves through its main menu and exits without changing anything:
+
+```bash
+FENRIR_MUTT_TEST=1 go test ./internal/terminal -run '^TestMuttCursorNavigation$' -count=1 -v
+FENRIR_APPLICATION_OVERRIDE_NATIVE=1 go test ./internal/terminal -run '^TestNetworkManagerOverrideNative$' -count=1 -v
 ```
 
 Run these native checks sequentially so separate `xvfb-run` launches cannot
@@ -504,8 +540,8 @@ The Default choice remains available even when no named profiles are saved.
 Removing a preset leaves the configured primary voice in place. Application
 settings do not edit the global preset catalog.
 
-Profiles and their editor are shared through `screenreader-common v0.8.0`,
-pinned for standalone builds. A sibling Go workspace can use local shared-module
+Profiles and their editor are shared through `screenreader-common`; `go.mod` pins
+the version used for standalone builds. A sibling Go workspace can use local shared-module
 changes during development.
 
 Run `go test ./...` and `go test -race ./internal/config ./internal/preferences

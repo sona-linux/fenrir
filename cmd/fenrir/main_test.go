@@ -233,3 +233,28 @@ func TestCheckConfigValidatesEffectiveModifierRoles(t *testing.T) {
 		}
 	}
 }
+
+func TestImportApplicationsRejectsUnknownUserBeforeStartup(t *testing.T) {
+	settingsPath := filepath.Join(t.TempDir(), "settings.toml")
+	if err := config.Save(settingsPath, config.Defaults()); err != nil {
+		t.Fatal(err)
+	}
+	for _, flag := range []string{"-i", "--import-applications"} {
+		var stdout, stderr bytes.Buffer
+		if status := run([]string{"--config", settingsPath, flag, "Username-does-not-exist"}, &stdout, &stderr); status != 2 || !strings.Contains(stderr.String(), "import applications") {
+			t.Fatal(flag, status, stdout.String(), stderr.String())
+		}
+	}
+}
+
+func TestImportApplicationsRejectsEmptyUser(t *testing.T) {
+	for _, option := range []string{"-i", "--import-applications"} {
+		var stdout, stderr bytes.Buffer
+		// --check-config makes a regression safe: it must not fall through
+		// into another mode when the import argument is empty.
+		status := run([]string{"--check-config", option, ""}, &stdout, &stderr)
+		if status != 2 || !strings.Contains(stderr.String(), "import applications") {
+			t.Fatal(option, status, stdout.String(), stderr.String())
+		}
+	}
+}

@@ -10,8 +10,6 @@ import (
 	"fmt"
 	"syscall"
 	"time"
-
-	"github.com/jfreymuth/pulse"
 )
 
 const audioPeriod = 5 * time.Millisecond
@@ -25,28 +23,7 @@ type pcmOutput interface {
 }
 
 func (s *Service) startPcm(pcm pcmOutput) {
-	drained := make(chan error, 1)
-	s.closeBackend = pcm.close
-	s.drainBackend = func(ctx context.Context) error {
-		select {
-		case err := <-drained:
-			return err
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-s.done:
-			return nil
-		}
-	}
-	s.workers.Go(func() {
-		err := s.runPcm(pcm)
-		drained <- err
-		if err != nil && !s.closed.Load() {
-			select {
-			case s.errors <- fmt.Errorf("ALSA playback: %w", err):
-			default:
-			}
-		}
-	})
+	s.startPlayback(pcm.close, func() error { return s.runPcm(pcm) }, "ALSA playback")
 }
 
 func (s *Service) runPcm(pcm pcmOutput) error {
@@ -75,7 +52,7 @@ func (s *Service) runPcm(pcm pcmOutput) error {
 			}
 			continue
 		}
-		if errors.Is(err, pulse.EndOfData) {
+		if errors.Is(err, errSoundFinished) {
 			ctx, cancel := context.WithTimeout(context.Background(), pcmTimeout)
 			defer cancel()
 			return s.drainPcm(ctx, pcm)

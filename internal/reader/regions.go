@@ -104,6 +104,45 @@ func (r *Reader) AutomaticSnapshot() screen.Snapshot {
 
 func (r *Reader) RegionRevision() uint64 { return r.regionRevision }
 
+// CaptureReadingRegions returns an independent snapshot for a profile save.
+// Nil represents a terminal with no reading window or live regions.
+func (r *Reader) CaptureReadingRegions(terminal int) *screen.ReadingRegions {
+	state := r.regions[terminal]
+	if state == nil || state.window == nil && !state.hasLive() {
+		return nil
+	}
+	state = cloneRegions(state)
+	result := &screen.ReadingRegions{Window: state.window, Live: make(map[string]screen.Region)}
+	for slot, region := range state.live {
+		if region != nil {
+			result.Live[strconv.Itoa(slot+1)] = *region
+		}
+	}
+	return result
+}
+
+// RestoreReadingRegions installs validated profile coordinates. Coordinates
+// outside the current screen remain saved and are clipped during reading.
+func (r *Reader) RestoreReadingRegions(terminal int, regions *screen.ReadingRegions) error {
+	if err := regions.Validate(); err != nil {
+		return err
+	}
+	state := &terminalRegions{}
+	if regions != nil {
+		state.window = regions.Window
+		for slot, region := range regions.Live {
+			number, _ := strconv.Atoi(slot) // Validate established canonical slot numbers.
+			state.live[number-1] = &region
+		}
+	}
+	if r.regions == nil {
+		r.regions = make(map[int]*terminalRegions)
+	}
+	r.regions[terminal] = cloneRegions(state)
+	r.resetRegionFeedback()
+	return nil
+}
+
 // liveSnapshot retains only live-region cells for progress detection alongside
 // a confirmed typing edit. Unlike automatic speech, progress may inspect them.
 func (s *terminalRegions) liveSnapshot(snapshot screen.Snapshot) screen.Snapshot {
@@ -136,6 +175,7 @@ func (s *terminalRegions) progressSnapshot(snapshot screen.Snapshot) screen.Snap
 }
 
 func (r *Reader) resetRegionFeedback() {
+	r.historyInput = false
 	r.regionRevision++
 	r.progress.Reset()
 	r.inputCount, r.inputBoundary = 0, false

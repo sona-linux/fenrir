@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"strings"
 
+	"git.stormux.org/storm/fenrir/internal/screen"
 	"github.com/pelletier/go-toml/v2"
 )
 
@@ -19,7 +20,7 @@ import (
 func ApplicationSetting(path string) bool {
 	switch path {
 	case "presentation.speech.enabled", "presentation.speech.rate", "presentation.speech.pitch", "presentation.speech.volume", "presentation.speech.module", "presentation.speech.language", "presentation.speech.voice",
-		"presentation.sound.enabled", "presentation.sound.volume", "presentation.progress.enabled",
+		"presentation.sound.enabled", "presentation.sound.volume", "presentation.progress.enabled", "presentation.progress.only_when_speech_off",
 		"presentation.time_and_date.time_format", "presentation.time_and_date.date_format",
 		"keyboard.character_echo", "keyboard.word_echo", "keyboard.echo_on_capslock":
 		return true
@@ -37,17 +38,40 @@ func ApplicationSetting(path string) bool {
 // OpenApplicationDocument overlays a sparse, current-schema profile on the
 // application's inherited settings. Missing files inherit everything.
 func OpenApplicationDocument(path string, base Settings) (*Document, error) {
-	doc := &Document{Settings: base, path: path, applicationBase: &base, applicationFields: make(map[string]bool)}
 	data, err := readDocument(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return doc, nil
+		return &Document{Settings: base, path: path, applicationBase: &base, applicationFields: make(map[string]bool)}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
+	return parseApplicationDocument(path, data, base)
+}
+
+// parseApplicationDocument strictly decodes profile data already read by the
+// caller, which may have used a confined directory handle.
+func parseApplicationDocument(path string, data []byte, base Settings) (*Document, error) {
+	doc := &Document{Settings: base, path: path, applicationBase: &base, applicationFields: make(map[string]bool)}
 	var fields map[string]any
 	if err := toml.Unmarshal(data, &fields); err != nil {
 		return nil, err
+	}
+	if regions, exists := fields["reading_regions"]; exists {
+		encoded, err := toml.Marshal(map[string]any{"reading_regions": regions})
+		if err != nil {
+			return nil, err
+		}
+		var metadata struct {
+			ReadingRegions screen.ReadingRegions `toml:"reading_regions"`
+		}
+		if err := toml.NewDecoder(bytes.NewReader(encoded)).DisallowUnknownFields().Decode(&metadata); err != nil {
+			return nil, err
+		}
+		if err := metadata.ReadingRegions.Validate(); err != nil {
+			return nil, err
+		}
+		doc.ReadingRegions = &metadata.ReadingRegions
+		delete(fields, "reading_regions")
 	}
 	var collect func(map[string]any, string) error
 	collect = func(fields map[string]any, prefix string) error {
@@ -69,7 +93,11 @@ func OpenApplicationDocument(path string, base Settings) (*Document, error) {
 	if err := collect(fields, ""); err != nil {
 		return nil, err
 	}
-	if err := toml.NewDecoder(bytes.NewReader(data)).DisallowUnknownFields().Decode(&doc.Settings); err != nil {
+	settingsData, err := toml.Marshal(fields)
+	if err != nil {
+		return nil, err
+	}
+	if err := toml.NewDecoder(bytes.NewReader(settingsData)).DisallowUnknownFields().Decode(&doc.Settings); err != nil {
 		return nil, err
 	}
 	if err := doc.Settings.Validate(); err != nil {
@@ -88,7 +116,21 @@ func (d *Document) ApplyApplication(base Settings) Settings {
 }
 
 func (d *Document) saveApplication(settings Settings) error {
+	data, err := d.applicationData(settings)
+	if err != nil {
+		return err
+	}
+	return saveData(d.path, data)
+}
+
+func (d *Document) applicationData(settings Settings) ([]byte, error) {
 	fields := make(map[string]any)
+	if err := d.ReadingRegions.Validate(); err != nil {
+		return nil, err
+	}
+	if d.ReadingRegions != nil {
+		fields["reading_regions"] = d.ReadingRegions
+	}
 	selectionChanged := false
 	for _, path := range []string{"presentation.speech.module", "presentation.speech.language", "presentation.speech.voice"} {
 		selectionChanged = selectionChanged || d.applicationFields[path] || !reflect.DeepEqual(settingValue(reflect.ValueOf(settings), path).Interface(), settingValue(reflect.ValueOf(*d.applicationBase), path).Interface())
@@ -118,11 +160,7 @@ func (d *Document) saveApplication(settings Settings) error {
 		}
 	}
 	visit(reflect.ValueOf(settings), reflect.ValueOf(*d.applicationBase), "")
-	data, err := toml.Marshal(fields)
-	if err != nil {
-		return err
-	}
-	return saveData(d.path, data)
+	return toml.Marshal(fields)
 }
 
 // ApplyApplicationSettings copies the supported live settings only. Inherited

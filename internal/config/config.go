@@ -28,6 +28,7 @@ import (
 	"git.stormux.org/storm/fenrir/internal/punctuation"
 	"git.stormux.org/storm/fenrir/internal/sound"
 	"git.stormux.org/storm/fenrir/internal/speech"
+	"git.stormux.org/storm/screenreader-common/interruption"
 	"git.stormux.org/storm/screenreader-common/voiceprofiles"
 	"io"
 	"os"
@@ -120,6 +121,9 @@ type Clipboard struct {
 
 type Progress struct {
 	Enabled bool `toml:"enabled"`
+	// OnlyWhenSpeechOff limits tones to while speech is muted or temporarily
+	// silenced. Enabled remains the master switch.
+	OnlyWhenSpeechOff bool `toml:"only_when_speech_off"`
 }
 
 type Sound struct {
@@ -149,6 +153,9 @@ type Keyboard struct {
 	CharacterEcho       bool     `toml:"character_echo" label:"Character echo" quick:"Character echo"`
 	WordEcho            bool     `toml:"word_echo" label:"Word echo" quick:"Word echo"`
 	EchoOnCapsLock      bool     `toml:"echo_on_capslock" label:"Echo on CapsLock" quick:"Echo on CapsLock"`
+	// Interruption is shared with Cthulhu. Its controls are added by the
+	// preferences package, since keys are recorded rather than typed.
+	Interruption interruption.Settings `toml:"interruption"`
 }
 type Reading struct {
 	Automatic               bool   `toml:"automatic" label:"Automatic reading"`
@@ -172,7 +179,7 @@ type Reading struct {
 }
 
 func Defaults() Settings {
-	return Settings{InternalUI: InternalUI{AnnounceGridCoordinates: true, AnnounceItemPosition: true}, Screen: Screen{IgnoredVTs: []int{}}, Review: Review{LineBreak: true, EndOfScreen: true, LeaveReviewOnCursorChange: true, LeaveReviewOnScreenChange: true}, Prompt: Prompt{ExactMatches: []string{}, CustomPatterns: []string{}}, Version: 3, Presentation: Presentation{DateTime: DateTime{TimeFormat: "locale", DateFormat: "locale"}, Progress: Progress{Enabled: true}, Sound: Sound{Enabled: true, Volume: 0.7, Driver: "pulse", Theme: "default", Device: "default"}, Speech: Speech{Enabled: true, Rate: 0, Volume: 100, Driver: "speech-dispatcher"}}, Keyboard: Keyboard{MultiPressTimeoutMS: int(input.DefaultMultiPressTimeout / time.Millisecond), Layout: "desktop", CharacterEcho: true}, Reading: Reading{Emoticons: true, RepeatedSymbolsMin: 4, Spellcheck: true, SpellcheckSound: true, Attributes: "none", AttributeFormat: presentation.DefaultAttributeFormat, Indentation: "none", RaisePitchForCapitals: true, Automatic: true, CursorEcho: true, Mode: "cursor", PunctuationProfile: "default", PunctuationLevel: "some"}, Clipboard: Clipboard{NumberOfClipboards: 200, ExportPath: "/tmp/fenrirClipboard"}, General: General{ScriptPath: "/usr/share/fenrirscreenreader/scripts", ScriptKeys: []string{"KEY_COMPOSE"}}, Scripts: Scripts{Workers: 2, QueueLimit: 16, OutputBytes: 1 << 20}, Remote: Remote{Enabled: true, EnableCommandRemote: true, EnableSettingsRemote: true}}
+	return Settings{InternalUI: InternalUI{AnnounceGridCoordinates: true, AnnounceItemPosition: true}, Screen: Screen{IgnoredVTs: []int{}}, Review: Review{LineBreak: true, EndOfScreen: true, LeaveReviewOnCursorChange: true, LeaveReviewOnScreenChange: true}, Prompt: Prompt{ExactMatches: []string{}, CustomPatterns: []string{}}, Version: 3, Presentation: Presentation{DateTime: DateTime{TimeFormat: "locale", DateFormat: "locale"}, Progress: Progress{Enabled: true}, Sound: Sound{Enabled: true, Volume: 0.7, Driver: "pulse", Theme: "default", Device: "default"}, Speech: Speech{Enabled: true, Rate: 0, Volume: 100, Driver: "speech-dispatcher"}}, Keyboard: Keyboard{MultiPressTimeoutMS: int(input.DefaultMultiPressTimeout / time.Millisecond), Layout: "desktop", CharacterEcho: true, Interruption: interruption.Settings{Mode: interruption.All, Keys: []string{}}}, Reading: Reading{Emoticons: true, RepeatedSymbolsMin: 4, Spellcheck: true, SpellcheckSound: true, Attributes: "none", AttributeFormat: presentation.DefaultAttributeFormat, Indentation: "none", RaisePitchForCapitals: true, Automatic: true, CursorEcho: true, Mode: "cursor", PunctuationProfile: "default", PunctuationLevel: "some"}, Clipboard: Clipboard{NumberOfClipboards: 200, ExportPath: "/tmp/fenrirClipboard"}, General: General{ScriptPath: "/usr/share/fenrirscreenreader/scripts", ScriptKeys: []string{"KEY_COMPOSE"}}, Scripts: Scripts{Workers: 2, QueueLimit: 16, OutputBytes: 1 << 20}, Remote: Remote{Enabled: true, EnableCommandRemote: true, EnableSettingsRemote: true}}
 }
 
 func (s Settings) Validate() error {
@@ -194,6 +201,9 @@ func (s Settings) Validate() error {
 	}
 	if s.Keyboard.MultiPressTimeoutMS < 1 || s.Keyboard.MultiPressTimeoutMS > 5000 {
 		return fmt.Errorf("keyboard.multi_press_timeout_ms must be between 1 and 5000")
+	}
+	if err := s.Keyboard.Interruption.Validate(); err != nil {
+		return fmt.Errorf("keyboard.interruption: %w", err)
 	}
 	if _, err := prompt.New(s.Prompt.ExactMatches, s.Prompt.CustomPatterns); err != nil {
 		return err
@@ -346,6 +356,17 @@ func saveData(path string, data []byte) error {
 }
 
 func saveDataWithPermissions(path string, data []byte, fileMode, dirMode os.FileMode) error {
+	return publishData(path, data, fileMode, dirMode, os.Rename)
+}
+
+// saveNewData publishes a complete private file without replacing an existing
+// destination, including one created concurrently. The temporary file is on
+// the same filesystem, so linking it is an atomic exclusive create.
+func saveNewData(path string, data []byte) error {
+	return publishData(path, data, 0600, 0700, os.Link)
+}
+
+func publishData(path string, data []byte, fileMode, dirMode os.FileMode, publish func(string, string) error) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, dirMode); err != nil {
 		return err
@@ -354,7 +375,7 @@ func saveDataWithPermissions(path string, data []byte, fileMode, dirMode os.File
 	if err != nil {
 		return err
 	}
-	// After a successful rename the temporary name no longer exists.
+	// A rename consumes the temporary name; a link leaves it to be removed.
 	defer func() { _ = os.Remove(file.Name()) }()
 	if _, err := file.Write(data); err != nil {
 		file.Close()
@@ -373,5 +394,5 @@ func saveDataWithPermissions(path string, data []byte, fileMode, dirMode os.File
 	if err := file.Close(); err != nil {
 		return err
 	}
-	return os.Rename(file.Name(), path)
+	return publish(file.Name(), path)
 }

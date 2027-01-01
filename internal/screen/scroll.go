@@ -26,13 +26,14 @@ import (
 // rows fixed. Suppress the longest contiguous shifted overlap, while leaving
 // every other changed row available for normal feedback. Partial overlaps
 // require two nonblank rows: a lone repeated label or a blank area is ambiguous.
-func ScrolledOverlap(previous, next Snapshot) (bestStart, bestEnd int) {
+// The returned shift is the number of rows the overlap moved up, or zero.
+func ScrolledOverlap(previous, next Snapshot) (bestStart, bestEnd, bestShift int) {
 	// Match a whole-screen scroll first, including sparse screens. Ignore
 	// whitespace-only overlaps, which cannot establish that anything scrolled.
 	firstText := slices.IndexFunc(next.Cells, func(cell rune) bool { return !unicode.IsSpace(cell) })
 	for shift := 1; shift < next.Rows && firstText >= 0 && firstText < (next.Rows-shift)*next.Cols; shift++ {
 		if slices.Equal(previous.Cells[shift*next.Cols:], next.Cells[:(next.Rows-shift)*next.Cols]) {
-			return 0, next.Rows - shift
+			return 0, next.Rows - shift, shift
 		}
 	}
 	bestText := 0
@@ -46,10 +47,10 @@ func ScrolledOverlap(previous, next Snapshot) (bestStart, bestEnd int) {
 				continue
 			}
 			if textRows >= 2 && textRows > bestText {
-				bestStart, bestEnd, bestText = start, row, textRows
+				bestStart, bestEnd, bestShift, bestText = start, row, shift, textRows
 			}
 			start, textRows = row+1, 0
 		}
 	}
-	return bestStart, bestEnd
+	return bestStart, bestEnd, bestShift
 }

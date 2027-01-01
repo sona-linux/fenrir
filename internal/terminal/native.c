@@ -4,12 +4,15 @@
 #include <X11/XKBlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
+#include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <locale.h>
 #include <linux/input-event-codes.h>
 #include <poll.h>
+#include <pthread.h>
 #include <pty.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
@@ -69,6 +72,71 @@ int terminal_wait(int master, int input, int output, int xfd, int wake, int writ
         (fds[1].revents || fds[2].revents || (fds[0].revents & POLLOUT) ? 4 : 0);
 }
 
+// Keep libvterm out of DT_NEEDED: console mode never calls this loader.
+// Derive symbol types from the build headers rather than copying the ABI.
+#define VTERM_SYMBOLS(X) \
+    X(vterm_free) \
+    X(vterm_get_size) \
+    X(vterm_input_write) \
+    X(vterm_keyboard_end_paste) \
+    X(vterm_keyboard_key) \
+    X(vterm_keyboard_start_paste) \
+    X(vterm_new) \
+    X(vterm_obtain_screen) \
+    X(vterm_obtain_state) \
+    X(vterm_output_read) \
+    X(vterm_screen_convert_color_to_rgb) \
+    X(vterm_screen_enable_altscreen) \
+    X(vterm_screen_flush_damage) \
+    X(vterm_screen_get_cbdata) \
+    X(vterm_screen_get_cell) \
+    X(vterm_screen_reset) \
+    X(vterm_screen_set_callbacks) \
+    X(vterm_set_size) \
+    X(vterm_set_utf8) \
+    X(vterm_state_get_cursorpos)
+
+static struct VTermAPI {
+#define DECLARE(symbol) __typeof__(&symbol) symbol;
+    VTERM_SYMBOLS(DECLARE)
+#undef DECLARE
+} vtermApi;
+static pthread_once_t vtermOnce = PTHREAD_ONCE_INIT;
+static int vtermStatus = 1;
+
+static void load_vterm(void) {
+    void *library = dlopen("libvterm.so.0", RTLD_NOW | RTLD_LOCAL);
+    if (!library) return;
+    struct VTermAPI loaded;
+#define LOAD(symbol) \
+    loaded.symbol = dlsym(library, #symbol); \
+    if (!loaded.symbol) { vtermStatus = 2; dlclose(library); return; }
+    VTERM_SYMBOLS(LOAD)
+#undef LOAD
+    vtermApi = loaded;
+    vtermStatus = 0;
+    // Retain the handle for the process lifetime so every emulator can use it.
+}
+#undef VTERM_SYMBOLS
+
+int terminal_vterm_load(void) {
+    pthread_once(&vtermOnce, load_vterm);
+    return vtermStatus;
+}
+void terminal_vterm_input(VTerm *vt, const char *bytes, size_t size) {
+    vtermApi.vterm_input_write(vt, bytes, size);
+}
+size_t terminal_vterm_output(VTerm *vt, char *bytes, size_t size) {
+    return vtermApi.vterm_output_read(vt, bytes, size);
+}
+void terminal_vterm_resize(VTerm *vt, int rows, int cols) {
+    vtermApi.vterm_set_size(vt, rows, cols);
+}
+void terminal_vterm_paste(VTerm *vt, int start) {
+    if (start) vtermApi.vterm_keyboard_start_paste(vt);
+    else vtermApi.vterm_keyboard_end_paste(vt);
+}
+
 static int terminal_property(VTermProp prop, VTermValue *value, void *user) {
     (void)value;
     if (prop == VTERM_PROP_ALTSCREEN) (*(uint64_t *)user)++;
@@ -76,23 +144,23 @@ static int terminal_property(VTermProp prop, VTermValue *value, void *user) {
 }
 static const VTermScreenCallbacks screen_callbacks = {.settermprop=terminal_property};
 VTerm *terminal_vterm(int rows, int cols) {
-    VTerm *vt = vterm_new(rows, cols);
+    VTerm *vt = vtermApi.vterm_new(rows, cols);
     if (!vt) return NULL;
-    vterm_set_utf8(vt, 1);
-    VTermScreen *screen = vterm_obtain_screen(vt);
-    vterm_screen_enable_altscreen(screen, 1);
-    vterm_screen_reset(screen, 1);
+    vtermApi.vterm_set_utf8(vt, 1);
+    VTermScreen *screen = vtermApi.vterm_obtain_screen(vt);
+    vtermApi.vterm_screen_enable_altscreen(screen, 1);
+    vtermApi.vterm_screen_reset(screen, 1);
     uint64_t *generation = calloc(1, sizeof(*generation));
-    if (!generation) { vterm_free(vt); return NULL; }
-    vterm_screen_set_callbacks(screen, &screen_callbacks, generation);
+    if (!generation) { vtermApi.vterm_free(vt); return NULL; }
+    vtermApi.vterm_screen_set_callbacks(screen, &screen_callbacks, generation);
     return vt;
 }
 void terminal_vterm_free(VTerm *vt) {
-    free(vterm_screen_get_cbdata(vterm_obtain_screen(vt)));
-    vterm_free(vt);
+    free(vtermApi.vterm_screen_get_cbdata(vtermApi.vterm_obtain_screen(vt)));
+    vtermApi.vterm_free(vt);
 }
 uint64_t terminal_generation(VTerm *vt) {
-    return *(uint64_t *)vterm_screen_get_cbdata(vterm_obtain_screen(vt));
+    return *(uint64_t *)vtermApi.vterm_screen_get_cbdata(vtermApi.vterm_obtain_screen(vt));
 }
 static uint32_t cell_color(VTermScreen *screen, VTermColor color) {
     uint32_t defaults = color.type & (VTERM_COLOR_DEFAULT_FG | VTERM_COLOR_DEFAULT_BG);
@@ -100,18 +168,18 @@ static uint32_t cell_color(VTermScreen *screen, VTermColor color) {
     // than guessing a named color from its current RGB value.
     if (defaults) return UINT32_C(1) << 31;
     if (VTERM_COLOR_IS_INDEXED(&color)) return (UINT32_C(1) << 30) | color.indexed.idx;
-    vterm_screen_convert_color_to_rgb(screen, &color);
+    vtermApi.vterm_screen_convert_color_to_rgb(screen, &color);
     return (color.rgb.red << 16) | (color.rgb.green << 8) | color.rgb.blue;
 }
 void terminal_cells(VTerm *vt, uint32_t *cells, TerminalAttribute *attributes, int count, int *x, int *y) {
     int rows, cols;
-    vterm_get_size(vt, &rows, &cols);
-    VTermScreen *screen = vterm_obtain_screen(vt);
-    vterm_screen_flush_damage(screen);
+    vtermApi.vterm_get_size(vt, &rows, &cols);
+    VTermScreen *screen = vtermApi.vterm_obtain_screen(vt);
+    vtermApi.vterm_screen_flush_damage(screen);
     for (int i = 0; i < count && i < rows * cols; i++) {
         VTermScreenCell cell;
         memset(&cell, 0, sizeof(cell));
-        vterm_screen_get_cell(screen, (VTermPos){.row=i/cols, .col=i%cols}, &cell);
+        vtermApi.vterm_screen_get_cell(screen, (VTermPos){.row=i/cols, .col=i%cols}, &cell);
         // A wide glyph's continuation occupies one cell, without repeating it.
         cells[i] = cell.chars[0] && cell.chars[0] != (uint32_t)-1 ? cell.chars[0] : ' ';
         attributes[i] = (TerminalAttribute){
@@ -123,7 +191,7 @@ void terminal_cells(VTerm *vt, uint32_t *cells, TerminalAttribute *attributes, i
         };
     }
     VTermPos cursor;
-    vterm_state_get_cursorpos(vterm_obtain_state(vt), &cursor);
+    vtermApi.vterm_state_get_cursorpos(vtermApi.vterm_obtain_state(vt), &cursor);
     *x = cursor.col;
     *y = cursor.row;
 }
@@ -161,21 +229,21 @@ int terminal_key(VTerm *vt, const TerminalEvent *event, char *bytes, int size) {
     }
     // Output queries are answered by the outer terminal. Never send a second
     // response from the reading emulator to the child.
-    while (vterm_output_read(vt, bytes, size)) {}
+    while (vtermApi.vterm_output_read(vt, bytes, size)) {}
     if (key != VTERM_KEY_NONE) {
         VTermModifier modifiers = VTERM_MOD_NONE;
         if (event->state & ShiftMask) modifiers |= VTERM_MOD_SHIFT;
         if (event->state & ControlMask) modifiers |= VTERM_MOD_CTRL;
         if (event->state & Mod1Mask) modifiers |= VTERM_MOD_ALT;
-        vterm_keyboard_key(vt, key, modifiers);
-        return vterm_output_read(vt, bytes, size);
+        vtermApi.vterm_keyboard_key(vt, key, modifiers);
+        return vtermApi.vterm_output_read(vt, bytes, size);
     }
     int length = event->length < size ? event->length : size;
     memcpy(bytes, event->text, length);
     return length;
 }
 
-struct TerminalX { Display *display; Window window; unsigned int numlock; int grabbed; XIM im; XIC ic; int scriptKeys[KEY_MAX+1]; int scriptKeyCount; unsigned char grabbedKeys[256]; };
+struct TerminalX { Display *display; Window window; unsigned int numlock, scrolllock; int grabbed, xkbEvent; XIM im; XIC ic; int scriptKeys[KEY_MAX+1]; int scriptKeyCount; unsigned char grabbedKeys[256]; };
 static int x_error;
 static int trap_error(Display *display, XErrorEvent *event) {
     (void)display;
@@ -208,13 +276,19 @@ static void observe_windows(TerminalX *x, Window window, int depth, int *remaini
 }
 static void collect_grabs(TerminalX *x, const int *keys, int count, unsigned char wanted[256]) {
     x->numlock = 0;
+    x->scrolllock = 0;
     XModifierKeymap *modifiers = XGetModifierMapping(x->display);
     KeyCode numlock = XKeysymToKeycode(x->display, XK_Num_Lock);
+    // Scroll Lock usually has no modifier under X; then it changes nothing
+    // and is never announced.
+    KeyCode scrolllock = XKeysymToKeycode(x->display, XK_Scroll_Lock);
     if (modifiers) {
         for (int mask=0; mask<8; mask++)
-            for (int k=0; k<modifiers->max_keypermod; k++)
-                if (numlock && modifiers->modifiermap[mask*modifiers->max_keypermod+k] == numlock)
-                    x->numlock |= 1u << mask;
+            for (int k=0; k<modifiers->max_keypermod; k++) {
+                KeyCode code = modifiers->modifiermap[mask*modifiers->max_keypermod+k];
+                if (numlock && code == numlock) x->numlock |= 1u << mask;
+                if (scrolllock && code == scrolllock) x->scrolllock |= 1u << mask;
+            }
         XFreeModifiermap(modifiers);
     }
     KeySym fixedKeys[] = {XK_Insert,
@@ -327,6 +401,11 @@ TerminalX *terminal_x_open(unsigned long window, int *error) {
     int remaining = 1024;
     observe_windows(x, window, 0, &remaining);
     install_grabs(x);
+    int opcode, errorBase, major = XkbMajorVersion, minor = XkbMinorVersion;
+    if (!XkbQueryExtension(x->display, &opcode, &x->xkbEvent, &errorBase, &major, &minor) ||
+        !XkbSelectEventDetails(x->display, XkbUseCoreKbd, XkbStateNotify,
+                              XkbAllStateComponentsMask, XkbModifierLockMask))
+        x_error = BadImplementation;
     Bool supported;
     XkbSetDetectableAutoRepeat(x->display, True, &supported);
     if (!supported) x_error = BadImplementation;
@@ -395,11 +474,43 @@ int terminal_x_state(TerminalX *x, int *active, int *numlock, int *capslock) {
     if (error == BadWindow) { *active = 0; return 0; }
     return error ? -EIO : 0;
 }
+// Bits match the console's KDGKBLED layout: 1 Scroll, 2 Num, 4 Caps.
+int terminal_x_lock_bits(TerminalX *x, unsigned int mods) {
+    int bits = 0;
+    if (mods & x->scrolllock) bits |= 1;
+    if (mods & x->numlock) bits |= 2;
+    if (mods & LockMask) bits |= 4;
+    return bits;
+}
+// Locked modifiers only: a lock key's base modifier stays set while it is
+// held, and XKB clears a lock on release when the press began locked.
+int terminal_x_locks(TerminalX *x, int *bits) {
+    XErrorHandler previous = begin_trap(x->display);
+    XkbStateRec state;
+    int haveState = XkbGetState(x->display, XkbUseCoreKbd, &state) == Success;
+    int error = end_trap(x->display, previous);
+    if (error || !haveState) return -EIO;
+    *bits = terminal_x_lock_bits(x, state.locked_mods);
+    return 0;
+}
 int terminal_x_next(TerminalX *x, TerminalEvent *event) {
     if (!XPending(x->display)) return 0;
     XEvent native;
     XNextEvent(x->display, &native);
     memset(event, 0, sizeof(*event));
+    if (native.type == x->xkbEvent) {
+        XkbStateNotifyEvent *state = &((XkbEvent *)&native)->state;
+        // Key-generated notifications preserve the transition's position in
+        // the input stream. Ignore programmatic changes and other XKB events.
+        if (state->xkb_type == XkbStateNotify &&
+            (state->changed & XkbModifierLockMask) && state->keycode &&
+            (state->event_type == KeyPress || state->event_type == KeyRelease)) {
+            event->type = 2;
+            event->keycode = state->keycode;
+            event->state = terminal_x_lock_bits(x, state->locked_mods);
+        }
+        return 1;
+    }
     if (native.type == DestroyNotify) return native.xdestroywindow.window == x->window ? -EPIPE : 1;
     if (native.type == CreateNotify) {
         XErrorHandler previous = begin_trap(x->display);
@@ -499,6 +610,8 @@ int terminal_key_code(unsigned long symbol, int keycode) {
     case XK_Page_Down: return KEY_PAGEDOWN;
     case XK_Insert: return KEY_INSERT;
     case XK_Caps_Lock: return KEY_CAPSLOCK;
+    case XK_Num_Lock: return KEY_NUMLOCK;
+    case XK_Scroll_Lock: return KEY_SCROLLLOCK;
     case XK_Multi_key: return KEY_COMPOSE;
     case XK_Menu: return KEY_MENU;
     case XK_Super_L: case XK_Meta_L: return KEY_LEFTMETA;

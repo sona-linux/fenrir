@@ -32,7 +32,7 @@ var config = catalogtool.Config{
 			return name == "MenuTitle" || strings.HasPrefix(name, "tutorial") && name != "tutorialMode"
 		},
 	},
-	Shared:      catalogtool.Shared{Emoji: true, QuickSettings: true, InternalUI: true, VoiceProfiles: true},
+	Shared:      catalogtool.Shared{Emoji: true, QuickSettings: true, InternalUI: true, VoiceProfiles: true, Interruption: true},
 	DynamicFile: "tools/translations/dynamic.json",
 	Extra:       punctuationNames,
 }

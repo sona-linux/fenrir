@@ -67,8 +67,8 @@ func TestCapitalChoicesAreIndependentAndKeepOriginalEcho(t *testing.T) {
 				}
 			}
 			echo.sayCharacter('E', " first character in cell Subject")
-			if echo.last != "E first character in cell Subject" {
-				t.Fatal("capital indication leaked into clipboard echo", echo.last)
+			if echo.last != "E" {
+				t.Fatal("capital indication or table context leaked into clipboard echo", echo.last)
 			}
 			beforePitch, beforeCues := len(voice.pitches), len(cues)
 			echo.Say("ALL CAPS line")

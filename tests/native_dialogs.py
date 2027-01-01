@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Storm Dragon
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Replay split dialog redraws through a real PTY and capture automatic SSIP.
+"""Replay dialog and message-row redraws through a real PTY and capture SSIP.
 
 Run: xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 tests/native_dialogs.py
 No installed I38, dialog, GNU Screen, live audio, or live keyboard is used.
@@ -14,6 +14,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 from native_terminal import KeyboardFixture, SpeechServer, wait_for
 
@@ -86,6 +87,19 @@ def main():
                 # No review key was used to obtain the missing text.
                 assert not (root / "input").exists() or not (root / "input").read_bytes()
                 print(f"PASS: {name}: automatic body speech followed by focused button", flush=True)
+
+            # A game's message browser replaces one output row while leaving
+            # the cursor parked on a blank bottom row. Shared player names
+            # and endings belong to each announcement.
+            start = emit_output(b"\x1b[2J\x1b[HPlayer entered the game.\x1b[25;1H")
+            spoken("Player entered the game", start)
+            for text in ("Player left the game", "Player entered the game", "Player left the game"):
+                start = emit_output(b"\x1b[H\x1b[2K" + text.encode() + b".\x1b[25;1H")
+                spoken(text, start)
+                time.sleep(0.1)  # Include duplicate speech from delayed redraws.
+                utterances = [item for item in server.events[start:] if item != "CANCEL"]
+                assert len(utterances) == 1 and text in utterances[0], (text, utterances)
+                print(f"PASS: replaced message reads {text!r} once in full", flush=True)
             keyboard.key("Insert+q")
             wait_for(lambda: (root / "finished").exists(), "reader shutdown")
             result = json.loads((root / "finished").read_text())

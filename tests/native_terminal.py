@@ -423,11 +423,11 @@ def main():
             def recorded():
                 return (root / "input").read_bytes() if (root / "input").exists() else b""
 
-            def focus_menu(label):
+            def focus_menu(label, chord="Tab"):
                 # Follow announced controls as settings are added or reordered.
                 for _ in range(64):
                     before = len(server.events)
-                    key("Tab")
+                    key(chord)
                     text = wait_for(lambda: next((item for item in reversed(server.events[before:])
                                                  if item != "CANCEL"), None), "next menu control")
                     if text == label:
@@ -461,11 +461,13 @@ def main():
                     key("Tab")
                     spoken(expected, start)
                 key("space", "Tab", "space")  # Script Caps Lock and Super on.
+                focus_menu("OK button")
                 start = len(server.events)
-                key("Tab", "Tab", "Return")
+                key("Return")
                 spoken("cannot be both a Fenrir key and a script key", start)
                 assert (root / "settings.toml").read_bytes() == originalSettings
-                key("Shift_L+Tab", "Shift_L+Tab", "space")  # Remove Script Super.
+                focus_menu("Super checked", "Shift_L+Tab")
+                key("space")  # Remove Script Super.
                 keyboard.grab_key(window, "Super_L")
                 start = len(server.events)
                 save_menu()
@@ -538,6 +540,53 @@ def main():
                 print("PASS: modifier checkbox announcements, rejected overlap without saving, passive grab conflict rollback, retry after held-key release, immediate key role changes, restarted Super review, Caps Lock script dispatch, Shift Caps toggle and ordinary typing")
                 return
 
+            if os.environ.get("FENRIR_LOCKS_TEST_ONLY") == "1":
+                def lock_messages(start):
+                    return [item for item in server.events[start:]
+                            if item.startswith(("Caps Lock ", "Num Lock ", "Scroll Lock "))]
+
+                for name, label in [("Caps_Lock", "Caps Lock"), ("Num_Lock", "Num Lock")]:
+                    for enabled in ["on", "off"]:
+                        start = len(server.events)
+                        key(name)
+                        spoken(label + " " + enabled, start)
+                        time.sleep(0.05)
+                        assert lock_messages(start) == [label + " " + enabled], server.events[start:]
+                start = len(server.events)
+                key("Scroll_Lock")
+                time.sleep(0.1)
+                assert not lock_messages(start), server.events[start:]
+                subprocess.run(["xmodmap", "-e", "add mod3 = Scroll_Lock"], check=True)
+                for enabled in ["on", "off"]:
+                    start = len(server.events)
+                    key("Scroll_Lock")
+                    spoken("Scroll Lock " + enabled, start)
+                    assert lock_messages(start) == ["Scroll Lock " + enabled], server.events[start:]
+
+                # A later programmatic change must not hide a queued physical
+                # transition or generate an announcement of its own.
+                start = len(server.events)
+                os.kill(state["pid"], signal.SIGSTOP)
+                try:
+                    wait_for(lambda: "State:\tT" in Path(f'/proc/{state["pid"]}/status').read_text(), "lock reader paused")
+                    key("Caps_Lock")
+                    keyboard.x11.XkbLockModifiers.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_uint, ctypes.c_uint]
+                    assert keyboard.x11.XkbLockModifiers(keyboard.display, 0x100, 2, 0)
+                    keyboard.x11.XSync(keyboard.display, 0)
+                finally:
+                    os.kill(state["pid"], signal.SIGCONT)
+                spoken("Caps Lock on", start)
+                time.sleep(0.1)
+                assert lock_messages(start) == ["Caps Lock on"], server.events[start:]
+                key("a")
+                wait_for(lambda: recorded() == b"a", "typing after queued locks")
+                assert not server.errors, server.errors
+                key("Insert+q")
+                wait_for(lambda: (root / "finished").exists(), "lock fixture quit")
+                assert json.loads((root / "finished").read_text()) == {"status": 0, "restored": True, "flagsRestored": True}
+                print("PASS: lock on/off announcements, unmapped Scroll Lock silence, mapped Scroll Lock, queued transitions and typing")
+                return
+
             if os.environ.get("FENRIR_CAPS_TEST_ONLY") == "1":
                 start = len(server.events)
                 key("Caps_Lock+i")
@@ -546,6 +595,7 @@ def main():
                 key("a")
                 wait_for(lambda: recorded() == b"a", "Caps modifier leaves lowercase typing")
                 key("Shift_L+Caps_Lock", "b")
+                spoken("Caps Lock on")
                 wait_for(lambda: recorded() == b"aB", "Shift Caps turns capitalization on")
                 start = len(server.events)
                 key("Caps_Lock+i")
@@ -553,6 +603,7 @@ def main():
                 key("c")
                 wait_for(lambda: recorded() == b"aBC", "reader chord preserves Caps on")
                 key("Caps_Lock+Shift_R", "d")
+                spoken("Caps Lock off")
                 wait_for(lambda: recorded() == b"aBCd", "Caps then Shift turns capitalization off")
                 start = len(server.events)
                 key("Caps_Lock+Shift_L+u")
@@ -1027,7 +1078,7 @@ def main():
                 restart(layoutMode)
                 spoken("prompt", start)
                 start = len(server.events)
-                key("Insert+KP_Enter" if layoutMode == "fixture" else "Insert+Return")
+                key("Insert+KP_Enter" if layoutMode == "fixture" else "Insert+Shift_L+Return")
                 spoken("autoread disabled", start)
                 start = len(server.events)
                 key("Insert+ctrl+s")
@@ -1113,7 +1164,7 @@ def main():
                     start = len(server.events)
                     key(chord)
                     spoken("Speech Dispatcher module default", start)
-                for expected in (["Progress monitoring disabled", "Progress monitoring enabled"] if layoutMode == "fixture" else []):
+                for expected in (["Progress monitoring only when speech is off", "Progress monitoring disabled", "Progress monitoring enabled"] if layoutMode == "fixture" else []):
                     # Ordinary bare KP+ must acquire the X11 grab itself.
                     start = len(server.events)
                     key("KP_Add")
@@ -1339,7 +1390,7 @@ def main():
                 spoken("Unbound actions", start)
                 start = len(server.events)
                 key("Down")
-                spoken("Shortcuts unbound" if layoutMode == "laptop" else "Unbound actions", start)
+                spoken("Unbound actions", start)  # This layout binds every command.
                 start = len(server.events)
                 key("Right", "Down")
                 spoken("Plugins", start)

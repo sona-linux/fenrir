@@ -36,8 +36,8 @@ func TestSharedSpeechPunctuationAndPreparedCharacterFeedback(t *testing.T) {
 	echo.sayCharacter('?')
 	echo.punctuationLevel = "some"
 	echo.sayCharacter('?', " first character in cell path/to")
-	if echo.last != "question? first character in cell path/to" {
-		t.Fatal("clipboard echo lost raw table header", echo.last)
+	if echo.last != "?" {
+		t.Fatal("character name or table context leaked into clipboard echo", echo.last)
 	}
 	got := strings.Join(voice.messages, "|")
 	if got != "a slash b|question?|a b|question?|question? first character in cell path slash to" {

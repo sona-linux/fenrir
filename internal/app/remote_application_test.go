@@ -17,7 +17,7 @@ func TestRemoteApplicationSelectionAndDefault(t *testing.T) {
 	for _, terminalMode := range []bool{true, false} {
 		a, _ := persistenceApplication(t, terminalMode)
 		overrideRead(t, a, overrideScreen(1, "ninjam"))
-		for _, id := range []string{"ninjam", "networkmanager", "rogue", "codex", "default"} {
+		for _, id := range []string{"ninjam", "networkmanager", "rogue", "default"} {
 			if got := runtimeRequest(a, "COMMAND APPLICATION "+id); got != "" {
 				t.Fatal(id, got)
 			}
@@ -48,7 +48,7 @@ func TestRemoteApplicationRejectsInvalidAndUnavailableRequests(t *testing.T) {
 	overrideRead(t, a, overrideScreen(1, "ninjam"))
 	a.selectOverride("ninjam")
 	selected := a.overrides[1]
-	for _, parameter := range []string{"", "unknown", "ninjam extra", "default extra"} {
+	for _, parameter := range []string{"", "unknown", "codex", "ninjam extra", "default extra"} {
 		if got := runtimeRequest(a, "COMMAND APPLICATION "+parameter); got == "" || a.overrides[1] != selected {
 			t.Fatal("invalid request changed selection", parameter, got)
 		}

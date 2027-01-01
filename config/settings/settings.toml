@@ -33,9 +33,13 @@ pitch = 0
 volume = 100
 
 # Tone feedback is independent of speech and automatic reading.
-# Toggle with NumLock-off KP+ (desktop) or Fenrir+Shift+P (laptop).
+# Cycle on, speech off only, and off with NumLock-off KP+ (desktop) or
+# Fenrir+Shift+P (laptop). With only_when_speech_off, tones play only while
+# speech is muted or temporarily disabled; any key that restores speech
+# stops them.
 [presentation.progress]
 enabled = true
+only_when_speech_off = false
 
 # Select presets with current examples in Presentation > Time and date.
 [presentation.time_and_date]
@@ -59,6 +63,16 @@ character_echo = true
 word_echo = false
 # Enables character echo while CapsLock is on, even if character_echo is false.
 echo_on_capslock = false
+
+[keyboard.interruption]
+# Which keys passed to applications stop speech; shared with Cthulhu.
+# "all": every key except Shift, Alt, Super, Meta and AltGr by themselves.
+# "common": Control, Enter, Space, Escape and the arrow keys.
+# "custom": only the keys listed below, recorded from the Keyboard tab.
+# Fenrir commands and the Fenrir Menu always interrupt speech.
+mode = "all"
+# XKB key names, such as "Tab", "Return", "Control_R", "Up" or "F8".
+keys = []
 
 [internal_ui]
 # Spoken detail in Fenrir-owned grids, such as Emoji and Spellcheck.
@@ -99,7 +113,7 @@ indentation = "none"
 attributes = "none"
 attribute_format = "Background fenrirBGColor,Foreground fenrirFGColor,fenrirUnderline,fenrirBold,fenrirBlink, Font fenrirFont,Fontsize fenrirFontSize"
 
-# File-only prompt customization, applied at launch. See docs/prompt-silence.md.
+# Extra prompts that end temporary speech silence; file-only, applied at launch.
 # Built-in shell/password/confirmation and Worked-for completion detection stays active.
 [prompt]
 exact_matches = []

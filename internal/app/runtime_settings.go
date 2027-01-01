@@ -114,6 +114,7 @@ func (a *application) applySavedSettings(saved config.Settings, speechApplied bo
 	a.settings.live.Keyboard.CharacterEcho = saved.Keyboard.CharacterEcho
 	a.settings.live.Keyboard.WordEcho = saved.Keyboard.WordEcho
 	a.settings.live.Keyboard.EchoOnCapsLock = saved.Keyboard.EchoOnCapsLock
+	a.settings.live.Keyboard.Interruption = saved.Keyboard.Interruption.Clone()
 	a.engine.ConfigureEcho(a.settings.live.Keyboard.CharacterEcho, a.settings.live.Keyboard.WordEcho, a.settings.live.Keyboard.EchoOnCapsLock)
 	a.quick.changed = false
 	a.quick.selectionChanged = false
@@ -161,7 +162,7 @@ func (a *application) applyQuickSettings() {
 }
 
 func (a *application) openSettings() {
-	if a.saver.busy || a.speechPending {
+	if a.saver.busy || a.speechPending || a.profileBusy {
 		a.ui.failed("Could not open Fenrir Menu: {0}", fmt.Errorf("settings save in progress"))
 		return
 	}
@@ -172,7 +173,7 @@ func (a *application) openSettings() {
 		a.ui.speechOverride = &selected
 	}
 	if selected := a.overrideCurrent; selected != nil {
-		a.ui.openApplicationSettings(a.settingsToSave(), selected.path, selected.base, i18n.T(selected.adapter.Name()))
+		a.ui.openApplicationSettings(a.settingsToSave(), selected.path, selected.base, overrideName(selected.adapter))
 		return
 	}
 	if a.quick.changed {
@@ -222,6 +223,9 @@ func (a *application) saveMenuSettings(doc *config.Document, draft config.Settin
 	speechApplied := a.settings.speechAvailable && (sameDevice || profileSelected) && !sameSpeechSelection(draftSpeech, liveSpeech)
 	// The menu preview may already be speaking with this selection.
 	previewed := a.preview.active && sameSpeechSelection(a.preview.selection, draftSpeech)
+	if selected := a.overrideCurrent; selected != nil {
+		doc.ReadingRegions = a.engine.CaptureReadingRegions(selected.terminal)
+	}
 	if !a.saver.start(a.ctx, draft, func() error {
 		var prepared speech.Transport
 		if speechApplied && !previewed {

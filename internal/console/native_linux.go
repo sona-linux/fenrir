@@ -37,10 +37,20 @@ static int console_state(int fd, int *mode, unsigned char *leds) {
     return 0;
 }
 
-static int toggle_caps_lock(int fd) {
+static int toggle_caps_lock(int fd, unsigned char *after) {
     unsigned char leds;
     if (ioctl(fd, KDGKBLED, &leds) < 0) return -errno;
     if (ioctl(fd, KDSKBLED, (unsigned long)(leds ^ LED_CAP)) < 0) return -errno;
+    if (ioctl(fd, KDGKBLED, &leds) < 0) return -errno;
+    *after = leds & (LED_SCR | LED_NUM | LED_CAP);
+    return 0;
+}
+
+// KDGKBLED reports the foreground console's lock flags, which drive typing,
+// rather than KDGETLED's lights, which KDSETLED can override independently.
+static int console_locks(int fd, unsigned char *leds) {
+    if (ioctl(fd, KDGKBLED, leds) < 0) return -errno;
+    *leds &= LED_SCR | LED_NUM | LED_CAP;
     return 0;
 }
 
@@ -118,6 +128,10 @@ type Device struct {
 	virtual *C.struct_libevdev_uinput
 	grabbed bool
 	syncing bool
+	// Lock keys forwarded in the current packet and the foreground console's
+	// lock flags sampled before the first of them reached the kernel.
+	lockKeys   []uint16
+	lockBefore uint8
 }
 
 func openDevice(path string) (*Device, error) {
@@ -177,6 +191,7 @@ func (d *Device) release(router *input.Router) error {
 		errs = append(errs, d.forward(C.EV_SYN, C.SYN_REPORT, 0))
 	}
 	router.Drop(d.fd)
+	d.lockKeys = nil
 	if d.grabbed {
 		errs = append(errs, kernelError(C.libevdev_grab(d.dev, C.LIBEVDEV_UNGRAB)))
 		d.grabbed = false
@@ -328,6 +343,8 @@ func (k *Keyboards) UpdateModifiers(fenrirKeys, scriptKeys []string) (bool, erro
 }
 
 func (k *Keyboards) Poll(textMode, numLock bool, handle func(input.Decision)) error {
+	// Shared by every device in this pass: lock state belongs to the console,
+	// and a Num Lock press refreshes it for the keys queued after it.
 	if !textMode {
 		for _, device := range k.devices {
 			if device.grabbed {
@@ -339,7 +356,7 @@ func (k *Keyboards) Poll(textMode, numLock bool, handle func(input.Decision)) er
 		k.router.Reset()
 	}
 	for path, device := range k.devices {
-		drained, err := k.drain(device, numLock, handle)
+		drained, err := k.drain(device, &numLock, handle)
 		if errors.Is(err, syscall.ENODEV) || errors.Is(err, syscall.EIO) {
 			_ = device.close(&k.router) // The device is already gone.
 			delete(k.devices, path)
@@ -368,7 +385,7 @@ func (k *Keyboards) Poll(textMode, numLock bool, handle func(input.Decision)) er
 				return kernelError(code)
 			}
 			device.syncing = true
-			ready, err := k.drain(device, numLock, handle)
+			ready, err := k.drain(device, &numLock, handle)
 			if err != nil || !ready || device.held() {
 				C.libevdev_grab(device.dev, C.LIBEVDEV_UNGRAB)
 				if err != nil {
@@ -388,7 +405,7 @@ func (k *Keyboards) Poll(textMode, numLock bool, handle func(input.Decision)) er
 	return nil
 }
 
-func (k *Keyboards) drain(device *Device, numLock bool, handle func(input.Decision)) (bool, error) {
+func (k *Keyboards) drain(device *Device, numLock *bool, handle func(input.Decision)) (bool, error) {
 	// Bound each pass so busy input can't starve VT checks, speech, or quit.
 	for count := 0; count < 256; count++ {
 		var event C.struct_input_event
@@ -408,7 +425,9 @@ func (k *Keyboards) drain(device *Device, numLock bool, handle func(input.Decisi
 			return false, kernelError(code)
 		}
 		if code == C.LIBEVDEV_READ_STATUS_SYNC && !device.syncing {
+			// Dropped events leave no reliable before/after pair for a lock.
 			device.syncing = true
+			device.lockKeys = nil
 			continue
 		}
 		if !device.grabbed {
@@ -419,31 +438,99 @@ func (k *Keyboards) drain(device *Device, numLock bool, handle func(input.Decisi
 			if event.value != 0 && !device.syncing && diagnostic.Enabled() {
 				diagnostic.Timing("keyboard event age", time.UnixMicro(int64(C.input_event_time_us(&event))))
 			}
-			decision = k.router.Key(device.fd, uint16(event.code), int32(event.value), numLock, device.syncing)
+			decision = k.router.Key(device.fd, uint16(event.code), int32(event.value), *numLock, device.syncing)
 			if err := k.uiText(uint16(event.code), decision); err != nil {
 				return false, err
 			}
 		}
+		var locks []input.LockChange
 		if decision.ToggleCapsLock {
 			file, err := os.OpenFile("/dev/tty0", os.O_RDONLY|syscall.O_NOCTTY, 0)
 			if err != nil {
 				return false, err
 			}
-			toggleErr := kernelError(C.toggle_caps_lock(C.int(file.Fd())))
+			var after C.uchar
+			toggleErr := kernelError(C.toggle_caps_lock(C.int(file.Fd()), &after))
 			if err := errors.Join(toggleErr, file.Close()); err != nil {
 				return false, err
 			}
+			locks = append(locks, input.LockChange{Key: input.KeyCapsLock, On: uint8(after)&input.LockCaps != 0})
+		}
+		if event._type == C.EV_KEY && event.value == 1 && decision.Forward && !device.syncing && input.LockBit(uint16(event.code)) != 0 {
+			device.armLock(uint16(event.code), numLock)
 		}
 		if decision.Forward {
 			if err := device.forward(uint16(event._type), uint16(event.code), int32(event.value)); err != nil {
 				return false, err
 			}
+			if event._type == C.EV_SYN && event.code == C.SYN_REPORT {
+				locks = append(locks, device.resolveLocks(numLock)...)
+			}
 		}
-		if decision.Keypress || decision.Interrupt || decision.Command != "" || decision.UI != nil {
+		if decision.Keypress || decision.Interrupt || decision.Command != "" || decision.UI != nil || decision.Released != 0 {
 			handle(decision)
+		}
+		for _, lock := range locks {
+			handle(input.Decision{Lock: &lock})
 		}
 	}
 	return false, nil
+}
+
+// readLocks is replaced in tests, which cannot open the foreground console.
+var readLocks = consoleLocks
+
+func consoleLocks() (uint8, error) {
+	file, err := os.OpenFile("/dev/tty0", os.O_RDONLY|syscall.O_NOCTTY, 0)
+	if err != nil {
+		return 0, err
+	}
+	var leds C.uchar
+	queryErr := kernelError(C.console_locks(C.int(file.Fd()), &leds))
+	return uint8(leds), errors.Join(queryErr, file.Close())
+}
+
+// armLock samples lock flags before a forwarded lock key press reaches the
+// kernel. The input core applies key events at the following SYN_REPORT, so
+// this sample cannot already include the press. It also refreshes the pass's
+// Num Lock value, which was sampled before any queued key was read.
+func (d *Device) armLock(key uint16, numLock *bool) {
+	if len(d.lockKeys) == 0 {
+		before, err := readLocks()
+		if err != nil {
+			// Without a baseline, silence is safer than guessing the state.
+			diagnostic.Record("lock state unavailable", "error", err)
+			return
+		}
+		d.lockBefore = before
+		*numLock = before&input.LockNum != 0
+	}
+	d.lockKeys = append(d.lockKeys, key)
+}
+
+// resolveLocks runs after the packet's SYN_REPORT was written to uinput. The
+// kernel keyboard handler processes it synchronously, so the flags now show
+// the result. Report only the pressed key's own lock, and only if it changed.
+// Keys later in the same pass then route with the new Num Lock state.
+func (d *Device) resolveLocks(numLock *bool) []input.LockChange {
+	if len(d.lockKeys) == 0 {
+		return nil
+	}
+	keys := d.lockKeys
+	d.lockKeys = nil
+	after, err := readLocks()
+	if err != nil {
+		diagnostic.Record("lock state unavailable", "error", err)
+		return nil
+	}
+	*numLock = after&input.LockNum != 0
+	var locks []input.LockChange
+	for _, key := range keys {
+		if change, ok := input.ResolveLock(key, d.lockBefore, after); ok {
+			locks = append(locks, change)
+		}
+	}
+	return locks
 }
 
 func (d *Device) feedback() error {

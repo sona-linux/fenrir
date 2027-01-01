@@ -81,6 +81,7 @@ func newSession(settings config.Settings, order []string, title string, applicat
 			}
 			if section.ID == "keyboard" && !application {
 				tab.Controls = append(tab.Controls, modifierControls(settings)...)
+				tab.Controls = append(tab.Controls, interruptionControls(settings.Keyboard.Interruption)...)
 			}
 			if section.ID == "presentation.speech" {
 				driver, _ := speech.FindDriver(settings.Presentation.Speech.Driver)
@@ -232,6 +233,9 @@ func settingsValues(session *internalui.Session, base config.Settings, applicati
 	}
 	if !application {
 		if err := modifierSettings(values, &base); err != nil {
+			return config.Settings{}, err
+		}
+		if err := interruptionSettings(values, &base); err != nil {
 			return config.Settings{}, err
 		}
 	}

@@ -9,6 +9,15 @@ or a systemd user manager. Use init-independent Linux interfaces and detect the
 capabilities actually available. Fenrir must work on non-systemd distributions,
 including Artix.
 
+## CRITICAL: Act on Key Down
+
+Commands act and speak when a key goes down, not when it comes up. Waiting for
+release makes the reader feel slow even when it is fast. Act on key up only when
+there is no other way, or when the feature itself is about the release, such as
+a modifier tapped alone. If a side effect must wait for held keys, such as input
+sent to an application, speak on key down and let only that side effect wait.
+Say why in a comment wherever code waits for a release.
+
 ## Project Structure & Module Organization
 
 Fenrir is a Linux console screen reader with an X11 terminal mode. This checkout
@@ -19,13 +28,19 @@ remote control. Go tests live beside their packages as `*_test.go`.
 
 `config/` holds TOML settings, keyboard layouts, punctuation profiles, and sound
 assets. `internal/i18n/locale/` holds translations. `docs/` contains manuals;
-`tools/` contains maintenance utilities. `src/fenrirscreenreader/` retains Python
-sources, while `tests/` includes Python unit, integration, and native fixtures.
+`tools/` contains maintenance utilities. `tests/` holds Python drivers and C
+helpers for native integration checks against the built Go binary.
+
+The Python reader is deprecated and kept only in git history for reference. Do
+not port changes to it or restore its sources.
 
 Reader-independent Go code shared with Cthulhu lives in
 `git.stormux.org/storm/screenreader-common`; check it before duplicating pure
-data or behavior. The emoji catalog is shared there. Keep Fenrir's picker form,
-console/X11 input, clipboard action, and translations here. For shared changes,
+data or behavior. It holds the emoji catalog, form toolkit, quick settings, voice
+profiles, Speech Dispatcher client, interruption keys, date/time formats,
+phonetic alphabet, tones, hardware synthesizer support, and translation tools.
+Keep Fenrir's picker form, console/X11 input, clipboard action, and translations
+here. For shared changes,
 test the common package, tag a version, and update the pinned module in
 `go.mod`; keep local `go.work` or `replace` paths out of commits. New shared
 labels also require `go run ./tools/translations update` and `check`.
@@ -33,7 +48,7 @@ labels also require `go run ./tools/translations update` and `check`.
 ## Build, Test, and Development Commands
 
 Use Linux, Go 1.27.2 or newer, a C compiler, and `pkg-config`, with development
-libraries for libevdev, X11, libvterm, and ALSA. See `README.md` for runtime dependencies.
+libraries for libevdev, X11, libvterm, ALSA, and libpulse. See `README.md` for runtime dependencies.
 
 - `go build -o fenrir ./cmd/fenrir`: build the executable beside its resources.
 - `./fenrir --config config/settings/settings.toml --check-config`: validate settings without opening devices.

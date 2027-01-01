@@ -153,24 +153,25 @@ func TestExitWaitsForPendingSpeechChangeAndRestoresBeforeShellOutput(t *testing.
 	}
 }
 
-func TestCodexShellExitWithoutBridgeClosure(t *testing.T) {
+func TestShellExitWithStaleApplicationContent(t *testing.T) {
 	for _, pendingSpeech := range []bool{false, true} {
 		t.Run(fmt.Sprint(pendingSpeech), func(t *testing.T) {
 			a, voice, _ := selectionApplication(t, true)
 			a.prepareSpeech = func(config.Speech) (speech.Transport, error) { return &preparedVoice{}, nil }
-			composer := overrideScreen(1, "› hello")
-			composer.X = 7
-			overrideRead(t, a, composer)
-			a.selectOverride("codex")
-			overrideRead(t, a, composer)
+			application := overrideScreen(1, "ninjam")
+			overrideRead(t, a, application)
+			a.selectOverride("ninjam")
+			overrideRead(t, a, application)
 			baseline := a.overrideCurrent.underlying.settings.live
 			if pendingSpeech {
 				if response := requestSelection(t, a, "SET speech#voice=Temporary;speech#module=fixture"); response != "" {
 					t.Fatal(response)
 				}
 			}
-			shell := overrideScreen(1, "[Username@host directory] $")
-			copy(shell.Line(20), []rune("› previous composer"))
+			shell := application
+			shell.Cells = slices.Clone(application.Cells)
+			clear(shell.Line(23))
+			copy(shell.Line(23), []rune("[Username@host directory] $"))
 			shell.X = len([]rune(shell.Text(23))) + 1
 			overrideRead(t, a, shell)
 			if pendingSpeech {
@@ -178,7 +179,7 @@ func TestCodexShellExitWithoutBridgeClosure(t *testing.T) {
 				overrideRead(t, a, shell)
 			}
 			if a.overrideCurrent != nil || a.overrides[1] != nil || !reflect.DeepEqual(a.settings.live, baseline) {
-				t.Fatal("shell retained Codex settings without a bridge close event")
+				t.Fatal("shell retained application settings with stale application content")
 			}
 			next := shell
 			next.X--
@@ -224,9 +225,8 @@ func TestApplicationsMenuActivatesOnlyOnEnterAndReleasesCapture(t *testing.T) {
 		{"down", "NetworkManager"},
 		{"down", "Ninjam"},
 		{"down", "Rogue"},
-		{"down", "Codex"},
-		{"down", "Codex"},
-		{"up", "Rogue"},
+		{"down", "Rogue"},
+		{"up", "Ninjam"},
 	} {
 		a.ui.handle(internalui.Key{Name: step.key})
 		if got := voice.messages[len(voice.messages)-1]; got != step.want {
@@ -255,15 +255,15 @@ func TestApplicationsMenuActivatesOnlyOnEnterAndReleasesCapture(t *testing.T) {
 	if a.ui.session.Values()["applications.application"].Selected != 2 {
 		t.Fatal("active item not selected")
 	}
-	a.ui.handle(internalui.Key{Name: "tab"})
-	a.ui.handle(internalui.Key{Name: "tab"}) // Skip Copy alias to reach Cancel.
+	for range 5 { // Skip the profile buttons and Copy alias to reach Cancel.
+		a.ui.handle(internalui.Key{Name: "tab"})
+	}
 	a.ui.handle(internalui.Key{Name: "enter"})
 	if a.ui.active || a.overrides[1] == nil {
 		t.Fatal("Cancel button changed selection")
 	}
 	a.openApplications()
 	a.ui.handle(internalui.Key{Name: "down"}) // Rogue
-	a.ui.handle(internalui.Key{Name: "down"}) // Codex
 	a.ui.handle(internalui.Key{Name: "down"}) // list wraps to Default
 	a.ui.handle(internalui.Key{Name: "enter"})
 	if a.savesUnavailable() || a.engine.TrackingMode() != "cursor" {
@@ -417,9 +417,21 @@ func TestOverrideRestoresUserRegionsAndPreservesRawReview(t *testing.T) {
 	if !strings.Contains(voice.messages[len(voice.messages)-1], "[ ]mute") {
 		t.Fatal("raw screen replaced", voice.messages)
 	}
-	a.selectOverride("default")
+	a.restoreOverride(func() {})
 	if after := a.engine.Command(command.ReadLiveRegion1).Text; after != before {
 		t.Fatal("user region lost", before, after)
+	}
+	if err := a.engine.SetWindow(0, 0, 1, 1); err != nil {
+		t.Fatal(err)
+	}
+	a.engine.RestoreSession(a.engine.CaptureSession(), 2)
+	a.selectOverride("default")
+	if after := a.engine.Command(command.ListReadingRegions).Text; after != "No reading regions set" {
+		t.Fatal("explicit Default retained reading regions", after)
+	}
+	overrideRead(t, a, overrideScreen(2, "ninjam"))
+	if after := a.engine.Command(command.ReadLiveRegion1).Text; after != before {
+		t.Fatal("Default cleared another terminal's region", after)
 	}
 }
 

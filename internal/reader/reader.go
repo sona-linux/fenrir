@@ -19,6 +19,7 @@
 package reader
 
 import (
+	"slices"
 	"strconv"
 	"time"
 
@@ -51,8 +52,7 @@ type Reader struct {
 	lastCompletedWord                        string
 	inputAt                                  time.Time
 	applicationInputAt                       time.Time
-	applicationActivity                      bool
-	applicationActivityAt                    time.Time
+	historyInput                             bool
 	attributeConfigured, attributeResumeMode string
 	attributeMode, attributeFormat           string
 	lastAttribute                            screen.Attribute
@@ -95,15 +95,18 @@ func (r *Reader) Update(next screen.Snapshot) []presentation.Message {
 func (r *Reader) UpdateApplication(next screen.Snapshot, frame applicationoverrides.Frame) (output []presentation.Message) {
 	r.completedWords = nil
 	previous := r.screen
-	r.applicationActivity = next.Active && frame.Recognized && frame.OwnsPresentation && frame.Activity && r.progressEnabled
+	history := !frame.OwnsPresentation && r.historyChanged(previous, next)
 	// Python runs cursor-change commands only after recent direct application
 	// input (300 ms). Reader commands and passive output must preserve review.
 	if !r.keepReviewOnCursorChange && r.review.Active() && !r.applicationInputAt.IsZero() && time.Since(r.applicationInputAt) < 300*time.Millisecond &&
 		previous.Active && next.Active && previous.Terminal == next.Terminal && previous.Generation == next.Generation &&
-		previous.Rows == next.Rows && previous.Cols == next.Cols && (previous.X != next.X || previous.Y != next.Y || frame.Recognized && frame.FocusChanged) {
+		previous.Rows == next.Rows && previous.Cols == next.Cols && (previous.X != next.X || previous.Y != next.Y || history || frame.Recognized && frame.FocusChanged) {
 		r.review.ResumeTracking()
 	}
 	switched := r.review.Update(next)
+	if history || switched || !next.Active || previous.Y != next.Y || frame.OwnsPresentation {
+		r.historyInput = false
+	}
 	r.screen = next
 	path := "screen-changes"
 	if diagnostic.Enabled() {
@@ -172,6 +175,7 @@ func (r *Reader) UpdateApplication(next screen.Snapshot, frame applicationoverri
 			typingNext = inputSnapshot(typingNext, *frame.Input)
 		}
 	}
+	cursorInput := r.inputCount == 0
 	if echo, matched := r.typingEcho(typingPrevious, typingNext); matched {
 		r.progress.Reset()
 		if !frame.OwnsPresentation && r.progressEnabled && regions.hasLive() {
@@ -192,37 +196,50 @@ func (r *Reader) UpdateApplication(next screen.Snapshot, frame applicationoverri
 	}
 	if !frame.OwnsPresentation && r.progressEnabled {
 		deletionRow := -1
-		if len(deleted) > 0 {
+		if len(deleted) > 0 || history {
 			deletionRow = next.Y
 		}
 		r.progress.Update(regions.progressSnapshot(previous), regions.progressSnapshot(next), deletionRow)
 	}
+	if len(deleted) > 0 {
+		path = "deletion-echo"
+		if !r.automatic || frame.OwnsPresentation {
+			return deletionEcho(deleted)
+		}
+		// Read other output once, without diffing the edited row as passive
+		// output or losing deletion feedback to a simultaneous status redraw.
+		before := regions.filteredSnapshot(previous, true, true)
+		after := r.AutomaticSnapshot()
+		before.Cells = slices.Clone(before.Cells)
+		copy(before.Line(next.Y), after.Line(next.Y))
+		return append(changes(before, after, false), deletionEcho(deleted)...)
+	}
 	if !r.automatic {
 		path = "automatic-disabled"
-		if len(deleted) > 0 {
-			path = "deletion-echo"
-			return r.deletionEcho(deleted, next)
-		}
 		return nil
 	}
 	if frame.OwnsPresentation {
-		if len(deleted) > 0 {
-			return r.deletionEcho(deleted, next)
-		}
-		if frame.InputCursor && frame.Input != nil && r.cursorEcho && !r.review.Active() &&
-			!r.applicationInputAt.IsZero() && time.Since(r.applicationInputAt) < 300*time.Millisecond &&
-			frame.Input.Contains(previous.X, previous.Y, next.Cols) && frame.Input.Contains(next.X, next.Y, next.Cols) &&
-			regions.allows(next.X, next.Y, next.Cols, true, true) {
-			return inputCursorFeedback(typingPrevious, typingNext)
-		}
 		return nil
 	}
 	readingPrevious := regions.filteredSnapshot(previous, true, true)
 	readingNext := r.AutomaticSnapshot()
+	if history && r.trackingMode == "cursor" && r.cursorEcho && !r.review.Active() && regions.allows(next.X, next.Y, next.Cols, true, true) {
+		path = "history"
+		message := historyMessage(readingPrevious, readingNext)
+		// Exclude only the recalled row from ordinary diff speech. Concurrent
+		// game messages and status changes must still be announced once.
+		return append(changesExceptRow(readingPrevious, readingNext, false, next.Y), message)
+	}
 	if r.trackingMode == "highlight" && !r.review.Active() {
 		if output := highlights(readingPrevious, readingNext); len(output) > 0 {
 			path = "highlight"
 			return output
+		}
+	}
+	if cursorInput && r.trackingMode == "cursor" && r.cursorEcho && !r.review.Active() {
+		if feedback := r.directCursorFeedback(previous, next); len(feedback) > 0 {
+			path = "cursor-feedback"
+			return append(changes(readingPrevious, readingNext, false), feedback...)
 		}
 	}
 	return changes(readingPrevious, readingNext, r.trackingMode == "cursor" && r.cursorEcho && !r.review.Active() && regions.allows(next.X, next.Y, next.Cols, true, true))
@@ -231,6 +248,7 @@ func (r *Reader) UpdateApplication(next screen.Snapshot, frame applicationoverri
 // Command returns the complete feedback for one action, without retaining
 // presentation state for callers to retrieve after dispatch.
 func (r *Reader) Command(id command.ID) presentation.CommandResult {
+	r.historyInput = false
 	r.applicationInputAt = time.Time{}
 	r.progressDeletionAt = time.Time{}
 	if result, handled := r.regionCommand(id); handled {

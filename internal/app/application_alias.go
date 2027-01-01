@@ -22,10 +22,11 @@ func applicationAlias(id, socketPath string) string {
 		program = "nmtui"
 	case "ninjam":
 		program = "cninjam"
-	case "rogue", "codex":
-		program = id
-	default:
+	case "default", "":
 		return ""
+	default:
+		// Rogue and user profiles are named after their programs.
+		program = id
 	}
 	if socketPath == "" {
 		socketPath = control.MainSocket

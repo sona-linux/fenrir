@@ -86,6 +86,8 @@ def main():
             wait_for(lambda: json.loads(historyPath.read_text())["entries"] == ["second copy", "first copy"],
                      "both copies retained")
             wait_for(lambda: export_matches(first, "first copy"), "first reader retains selection")
+            # A reader looks for other readers' copies every 200 ms.
+            time.sleep(0.5)
             action(first, "Insert+Home", "second copy")
             action(first, "Insert+Next", "first copy")
             action(second, "Insert+Control_L+Shift_L+c", "clipboard cleared")

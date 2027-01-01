@@ -373,7 +373,7 @@ func TestTerminalReadersRejectAmbiguityAndRecoverAfterOwnerFailure(t *testing.T)
 	}
 }
 
-// Screen reattachment and Codex's app-server can leave the caller outside the
+// Screen reattachment and detached helpers can leave the caller outside the
 // reader's descendant tree. The connecting process retains its X11 identity.
 func TestWindowRoutingWithoutReaderAncestor(t *testing.T) {
 	for _, consoleFirst := range []bool{true, false} {
@@ -396,7 +396,7 @@ func TestWindowRoutingWithoutReaderAncestor(t *testing.T) {
 				startReaderProcess(t, options.Directory, "tty")
 			}
 			// This client is a sibling, not a child, of the terminal reader.
-			text := "command application codex"
+			text := "command application ninjam"
 			checkReceipt(t, externalRequest(t, mainPath, text), terminal.pid, text)
 			t.Setenv("WINDOWID", "43")
 			second := startReaderProcess(t, options.Directory, "terminal")

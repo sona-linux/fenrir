@@ -66,8 +66,9 @@ Retries cannot repair missing services, incorrect permissions, a wrong server,
 or a missing playback device. A successful Speech Dispatcher protocol exchange
 also does not prove audible output: an output module can accept a request and
 fail inside its own audio backend. PipeWire, PulseAudio and Speech Dispatcher
-still need appropriate configuration. In particular, PulseAudio's libpulse
-autospawn behavior does not imply that a PipeWire service will start itself.
+still need appropriate configuration. Fenrir disables libpulse daemon
+autospawn and retries its configured addresses while waiting for the sound
+server to become available.
 
 ## Verification
 
@@ -77,7 +78,13 @@ over the active reader:
 ```sh
 go test -race ./internal/audio ./internal/speech ./internal/sound ./internal/app
 go test ./...
+python3 -B tests/native_notification_sound.py
 ```
+
+The Python fixture supplies a private PipeWire null sink. To exercise the same
+test against a private PulseAudio null sink, set `FENRIR_TEST_PULSE_SERVER` to
+its `unix:/path/to/socket` address and run
+`go test -race ./internal/sound -run '^TestPrivatePulseNotificationAndShutdown$' -count=1`.
 
 For optional isolated Speech Dispatcher startup checks using its dummy module:
 

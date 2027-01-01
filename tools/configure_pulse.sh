@@ -2,30 +2,31 @@
 
 # This script configures Pulse to work both in the graphical environment and in the console with root apps.
 
+configSuccess=true
 if [[ $(whoami) != "root" ]]; then
 # Get the current user's XDG_HOME
 xdgPath="${XDG_CONFIG_HOME:-$HOME/.config}"
-mkdir -p "$xdgPath/pulse"
+mkdir -p "$xdgPath/pulse" || configSuccess=false
 
 # Warn user if we are going to overwrite an existing default.pa
 if [ -f "$xdgPath/pulse/default.pa" ]; then
-    read -p "This will replace the current file located at $xdgPath/pulse/default.pa, press enter to continue or control+c to abort. " continue
+    read -r -p "This will replace the current file located at $xdgPath/pulse/default.pa, press enter to continue or control+c to abort. "
 fi
 echo '.include /etc/pulse/default.pa
 load-module module-switch-on-connect
-load-module module-native-protocol-unix auth-anonymous=1 socket=/tmp/pulse.sock' > $xdgPath/pulse/default.pa
+load-module module-native-protocol-unix auth-anonymous=1 socket=/tmp/pulse.sock' > "$xdgPath/pulse/default.pa" || configSuccess=false
 echo "If you have not yet done so, please run this script as root to write the client.conf file."
 else
 # This section does the root part:
 xdgPath="/root/.config"
-mkdir -p "$xdgPath/pulse"
+mkdir -p "$xdgPath/pulse" || configSuccess=false
 
-# Warn user if we are going to overwrite an existing default.pa
-if [ -f "$xdgPath/pulse/default.pa" ]; then
-    read -p "This will replace the current file located at $xdgPath/pulse/default.pa, press enter to continue or control+c to abort. " continue
+# Warn user if we are going to overwrite an existing client.conf
+if [ -f "$xdgPath/pulse/client.conf" ]; then
+    read -r -p "This will replace the current file located at $xdgPath/pulse/client.conf, press enter to continue or control+c to abort. "
 fi
 
-cat << EOF > "$xdgPath/pulse/client.conf"
+cat << EOF > "$xdgPath/pulse/client.conf" || configSuccess=false
 # This file is part of PulseAudio.
 #
 # PulseAudio is free software; you can redistribute it and/or modify
@@ -67,9 +68,9 @@ echo "If you have not yet done so, run this script as your normal user to write 
 fi
 
 # If there were no errors tell user to restart, else warn them errors happened.
-if [ $? -eq 0 ]; then
-echo "Configuration created successfully, please restart Pulseaudio or your system, for changes to take affect."
+if [ "$configSuccess" = true ]; then
+    echo "Configuration created successfully, please restart Pulseaudio or your system, for changes to take effect."
 else
-echo "Errors were encountered whilst writing the configuration, please correct them manually."
+    echo "Errors were encountered whilst writing the configuration, please correct them manually."
+    exit 1
 fi
-exit 0

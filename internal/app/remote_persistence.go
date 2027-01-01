@@ -21,7 +21,7 @@ func (a *application) remoteSettingsRequest(text string, request control.Request
 	if a.savesUnavailable() && (verb == "SAVE" || verb == "SAVEAS") {
 		return "Save unavailable.", false
 	}
-	if a.overrideTransition {
+	if a.overrideTransition || a.profileBusy {
 		return "Settings are busy; try again after the current operation", false
 	}
 	if a.speechPending {
@@ -128,7 +128,7 @@ func (a *application) settingsSaveResult(err error) {
 		remoteReply(reply, response)
 	} else if a.overrideCurrent != nil && err == nil {
 		a.saver.busy = false
-		a.voice.Say(i18n.Format("{0} application settings saved.", i18n.T(a.overrideCurrent.adapter.Name())))
+		a.voice.Say(i18n.Format("{0} application settings saved.", overrideName(a.overrideCurrent.adapter)))
 	} else {
 		a.saver.result(err, a.voice)
 	}

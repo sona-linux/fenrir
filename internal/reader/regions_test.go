@@ -188,7 +188,7 @@ func TestReadingWindowAndLiveRegionComposeWithoutRestrictingReview(t *testing.T)
 	}
 	next = fixture("changed outer", "IN qbc NEW", "IN XYZ NEW")
 	next.X, next.Y = r.screen.X, r.screen.Y
-	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('q')}) {
+	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{{Text: "   qbc"}}) {
 		t.Fatal("inside window did not speak", got)
 	}
 	regionCommand(t, r, command.ClearWindow, "Window Mode off for terminal 2")
@@ -290,6 +290,91 @@ func TestLiveRegionFilteringPreservesScrollAndDeletion(t *testing.T) {
 	next.X = 7
 	if got := r.Update(next); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('X')}) {
 		t.Fatal("ruler hid deletion feedback", got)
+	}
+}
+
+func TestLiveRegionPreservesDirectCursorAndDeletionFeedback(t *testing.T) {
+	for _, action := range []string{"left", "down", "backspace", "delete"} {
+		for _, covered := range []bool{false, true} {
+			t.Run(action+"/covered="+strconv.FormatBool(covered), func(t *testing.T) {
+				r := New()
+				r.ConfigureEcho(false, false, false)
+				before := fixture("first", "abc", "status 1")
+				before.X, before.Y = 3, 1
+				if action == "down" {
+					before.Y = 0
+				}
+				r.Update(before)
+				row := 2
+				if covered {
+					row = 1
+				}
+				regionMark(t, r, 0, row)
+				regionCommand(t, r, command.SetLiveRegion, "Live region 1 set")
+				// Restore the application's cursor after the marked review.
+				r.Update(before)
+				r.Command(command.FollowCursor)
+				r.NoteInput(true, false, false)
+				after := fixture("first", "abc", "status 2")
+				after.X, after.Y = 2, 1
+				want := presentation.CharacterMessage('c')
+				switch action {
+				case "down":
+					want = presentation.Message{Text: "abc"}
+				case "backspace", "delete":
+					if action == "delete" {
+						before.X = 2
+						r.Update(before)
+					}
+					r.NoteDeletion()
+					after = fixture("first", "ab", "status 2")
+					after.X, after.Y = 2, 1
+				}
+				got := r.Update(after)
+				if len(got) == 0 || !reflect.DeepEqual(got[len(got)-1], want) {
+					t.Fatal("live region silenced direct input", got, want)
+				}
+			})
+		}
+	}
+}
+
+func TestLiveRegionCursorFeedbackRespectsReadingControls(t *testing.T) {
+	for _, mode := range []string{"passive", "expired", "automatic off", "cursor off", "review", "outside window"} {
+		t.Run(mode, func(t *testing.T) {
+			r := New()
+			before := fixture("first", "abc", "status")
+			before.X, before.Y = 3, 1
+			r.Update(before)
+			regionMark(t, r, 0, 1)
+			regionCommand(t, r, command.SetLiveRegion, "Live region 1 set")
+			r.Update(before)
+			r.Command(command.FollowCursor)
+			if mode != "passive" {
+				r.NoteInput(true, false, false)
+			}
+			switch mode {
+			case "expired":
+				r.applicationInputAt = time.Now().Add(-time.Second)
+			case "automatic off":
+				r.Configure(false, true)
+			case "cursor off":
+				r.Configure(true, false)
+			case "review":
+				r.ConfigureReview(true, true, false, true)
+				r.Command(command.CurrentLine)
+				r.NoteInput(true, false, false)
+			case "outside window":
+				if err := r.SetWindow(0, 0, before.Cols-1, 0); err != nil {
+					t.Fatal(err)
+				}
+			}
+			after := before
+			after.X--
+			if got := r.Update(after); len(got) != 0 {
+				t.Fatal("cursor feedback bypassed reading controls", got)
+			}
+		})
 	}
 }
 

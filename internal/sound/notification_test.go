@@ -6,7 +6,9 @@ package sound
 import (
 	"context"
 	"errors"
+	"net"
 	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 	"time"
@@ -120,35 +122,6 @@ func TestNotificationMissingAndZeroVolumeSkipWaiting(t *testing.T) {
 	}
 }
 
-func TestPulseNotificationBoundaryStopsFeedingUntilDrained(t *testing.T) {
-	s := notificationService(t)
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
-	result := queueNotification(t, s, ctx)
-	drainRequests := make(chan *notificationPlayback, 1)
-	buffer := make([]float32, 4)
-	s.readPulseSamples(buffer, drainRequests)
-	if count, err := s.readPulseSamples(buffer, drainRequests); count != 0 || err != nil {
-		t.Fatal(count, err)
-	}
-	var request *notificationPlayback
-	select {
-	case request = <-drainRequests:
-	case <-ctx.Done():
-		t.Fatal("Pulse did not request drain")
-	}
-	if count, err := s.readPulseSamples(buffer, drainRequests); count != 0 || err != nil {
-		t.Fatal("Pulse fed silence before drain", count, err)
-	}
-	s.drainNotification(request, func(context.Context) error { return nil })
-	if count, err := s.readPulseSamples(buffer, drainRequests); count != len(buffer) || err != nil {
-		t.Fatal("Pulse did not resume", count, err)
-	}
-	if err := <-result; err != nil {
-		t.Fatal(err)
-	}
-}
-
 func TestPCMNotificationDrainsAndContinuesPlayback(t *testing.T) {
 	s := notificationService(t)
 	pcm := &fakePCM{}
@@ -192,7 +165,15 @@ func TestPrivatePulseNotificationAndShutdown(t *testing.T) {
 	if server == "" {
 		t.Skip("run tests/native_notification_sound.py for a private null sink")
 	}
-	t.Setenv("PULSE_SERVER", server)
+	// The first socket accepts connections but never completes the handshake.
+	// A timed-out address must still allow playback on the next server.
+	stalled := filepath.Join(t.TempDir(), "stalled.sock")
+	listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: stalled, Net: "unix"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	t.Setenv("PULSE_SERVER", "unix:"+stalled+" "+server)
 	s, err := Open([]string{"../../config/sound/default"}, Options{Driver: "pulse", Device: "default", Volume: .7})
 	if err != nil {
 		t.Fatal(err)
@@ -200,12 +181,12 @@ func TestPrivatePulseNotificationAndShutdown(t *testing.T) {
 	defer s.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	for range 2 {
+	for index := range 2 {
 		if err := s.PlayWait(ctx, presentation.Notification); err != nil {
-			t.Fatal(err)
+			t.Fatalf("notification %d: %v", index+1, err)
 		}
 	}
 	if err := s.Finish(ctx); err != nil {
-		t.Fatal(err)
+		t.Fatalf("shutdown sound: %v", err)
 	}
 }

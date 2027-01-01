@@ -75,9 +75,9 @@ cursor. Return to the application cursor with the Follow cursor
 shortcut. By default, application cursor movement or a screen change
 also leaves review.
 
-  -----------------------------------------------------------------------
+  ------------------------------------------------------------------------
   Action                  Desktop                 Laptop
-  ----------------------- ----------------------- -----------------------
+  ----------------------- ----------------------- ------------------------
   Previous / current /    Keypad 7 / 8 / 9        Fenrir+U / I / O
   next line
 
@@ -99,13 +99,27 @@ also leaves review.
   Screen before / after   Fenrir+Keypad 8 / 2     Fenrir+Shift+I / Comma
   cursor
 
-  Character above / below Fenrir+Control+Keypad 8 Fenrir+Control+I /
-                          / 2                     Comma
+  Character above / below Fenrir+Control+Keypad 8 Fenrir+Control+I / Comma
+                          / 2
 
   Follow cursor           Fenrir+Keypad Period    Fenrir+Slash
 
   Review position         Keypad Period           Fenrir+Shift+Period
-  -----------------------------------------------------------------------
+
+  First / last character  Fenrir+Control+Keypad 1 Fenrir+Control+M /
+  on screen               / 3                     Period
+
+  Cursor line / column    Fenrir+Control+Keypad 7 Fenrir+Control+Shift+U /
+  number                  / 9                     O
+
+  Read line up to / from  Fenrir+Control+Keypad 4 Fenrir+Control+Shift+J /
+  cursor                  / 6                     L
+
+  Attributes at cursor    Keypad Minus            Fenrir+Shift+A
+  ------------------------------------------------------------------------
+
+Fenrir+Keypad Minus turns attribute feedback on or off for the session
+in both layouts.
 
 Press the current-line or current-word shortcut twice quickly to spell
 the text, or three times for phonetic reading. Press the
@@ -156,15 +170,44 @@ text-selection mark instead.
 
 Speech and automatic reading
 
-- Control interrupts speech.
+- Control interrupts speech. By default, so does any other key except
+  Shift, Alt, Super and AltGr pressed by themselves.
 - Fenrir+F4 toggles mute.
-- Keypad Enter on desktop temporarily silences speech. Speech can return
-  on the next keypress or a newly recognized prompt or completion.
-- Fenrir+Keypad Enter on desktop, or Fenrir+Enter on laptop, toggles
-  automatic reading of new text.
+- Keypad Enter on desktop, or Fenrir+Enter on laptop, temporarily
+  silences speech. Speech can return on the next keypress or a newly
+  recognized prompt or completion.
+- Fenrir+Keypad Enter on desktop, or Fenrir+Shift+Enter on laptop,
+  toggles automatic reading of new text.
 - Fenrir+Backspace passes the next key through to the application.
 
+The Keys that interrupt speech setting in the Keyboard tab of the Fenrir
+Menu chooses which keys typed into applications stop speech. Cthulhu
+offers the same three choices with the same keys:
+
+- All keys interrupt, the default.
+- Control, Enter, Space, Escape, and arrow keys. Both Control keys and
+  keypad Enter count; letters, Tab and Shift let speech continue.
+- Define interruption keys. Activate Record interruption keys, then
+  press each key to record it, including Tab, Enter, Space and Escape.
+  Press and release a modifier by itself to record it. Control+Enter
+  finishes and Control+Escape cancels; recording replaces the previous
+  keys. The Defined interruption keys list shows the result. Press OK to
+  save.
+
+Fenrir commands and keys pressed in the Fenrir Menu always interrupt
+speech.
+
 Character echo, word echo, and cursor echo can be configured separately.
+With automatic reading and cursor echo enabled in cursor tracking mode,
+bare Up and Down read the whole recalled command when the application
+replaces text on the same cursor row. Similar commands are read in full
+even if only one character differs. Recognized, unchanged shell prompts
+are omitted; unfamiliar prompts remain part of the line so command text
+is not accidentally discarded. Returning to an empty command is
+announced as blank. Ordinary vertical navigation, application overrides,
+and reading-region filters retain their usual behavior. Wrapped commands
+that move the cursor to another row use ordinary screen reading.
+
 Punctuation levels are none, some, most, and all. At some and most,
 punctuation inside words, URLs, email addresses, and filenames is also
 named, without adding sentence pauses. Apostrophes within words and
@@ -238,8 +281,9 @@ Application overrides
 Press Fenrir+A to open Applications. Up and Down select an item; Enter
 activates it and closes the menu. Escape or the Cancel button closes the
 menu without changing the selection. Tab and Shift+Tab move between the
-list, Copy alias to clipboard, Cancel, and the tab selector. The active
-override is initially selected.
+list, New profile, Update profile, Delete profile, Copy alias to
+clipboard, Cancel, and the tab selector. The active override is
+initially selected.
 
 Type the start of a name to jump to it: n selects NetworkManager, then i
 selects Ninjam. Searching ignores letter case and does not activate the
@@ -249,18 +293,17 @@ search. Unmatched characters announce No matches and leave the last
 matching search intact.
 
 Start the application normally, then select its override. This menu does
-not launch programs. Choose Default to restore the settings and reading
-regions that were in effect before the override. Overrides are built
-into Fenrir and are never selected automatically or remembered across
-restarts.
+not launch programs. Choose Default to restore ordinary settings and
+clear the current terminal’s reading window and live regions. Overrides
+are never selected automatically or remembered across restarts.
 
 To launch a program with its override, select its name in this list,
 then Tab to Copy alias to clipboard and press Enter. This copies a Bash
 alias into Fenrir’s clipboard without selecting the override or closing
 the menu. Paste it into your Bash configuration, such as ~/.bashrc, and
 load that configuration in a new shell. The aliases use the executable
-names cninjam, nmtui, rogue, and codex; Default has no alias. Existing
-aliases with those names are replaced when you load the definition.
+names cninjam, nmtui, and rogue; Default has no alias. Existing aliases
+with those names are replaced when you load the definition.
 
 The alias requests the override through socat, then launches the real
 program with the arguments you supplied. Errors remain visible, and the
@@ -287,15 +330,15 @@ save directory. For example:
   ~/.local/share/stormux/fenrirscreenreader/settings/applications/ninjam.toml.
 - With --config /path/settings.toml: /path/applications/ninjam.toml.
 
-NetworkManager uses networkmanager.toml; Rogue uses rogue.toml; Codex
-uses codex.toml. The directory and file are created on the first
-successful save. Files contain only customized settings; omitted values
-inherit ordinary settings followed by the built-in application defaults.
-A customized voice selection saves module, language, and voice together
-so a later change to the ordinary voice does not break that selection.
-Profiles are loaded when their override first recognizes the
-application; restarting Fenrir still starts with Default. Reselect the
-application to reload an edited file.
+NetworkManager uses networkmanager.toml; Rogue uses rogue.toml. The
+directory and file are created on the first successful save. Files
+contain only customized settings; omitted values inherit ordinary
+settings followed by the built-in application defaults. A customized
+voice selection saves module, language, and voice together so a later
+change to the ordinary voice does not break that selection. Profiles are
+loaded when their override first recognizes the application; restarting
+Fenrir still starts with Default. Reselect the application to reload an
+edited file.
 
 Application settings include voice, rate, pitch, volume, reading
 behavior, sound enablement/volume, and typing echo. Startup settings
@@ -307,6 +350,70 @@ unavailable while an application is active. Saving is blocked during
 context transitions or failed voice restoration. A malformed profile or
 unavailable voice leaves ordinary settings in effect and reports an
 error. Select the application again after correcting the file.
+
+Your own application profiles
+
+The list also includes profiles you create, after the built-in
+applications. To create one, adjust settings for the program, for
+example with the quick settings keys. Then press Fenrir+A, Tab to New
+profile, and press Enter. Type the program’s command name, such as mutt,
+and press Enter or activate Create. Names are saved in lower case and
+may contain letters, numbers, dot, plus, underscore, and hyphen. The
+menu returns with the new profile selected.
+
+A new profile saves the current terminal’s reading window and numbered
+live regions when you confirm its name. It also saves application
+settings that differ from your saved ordinary settings. If there are no
+regions or customized settings, it is created empty and inherits
+ordinary settings until you update it.
+
+Update profile adds the current differences to the selected profile.
+Settings already in the profile are kept unless you have changed them
+again. Saving while the profile is active, with Fenrir+F or
+Fenrir+Control+S, also updates it.
+
+Saving or updating the active profile records its current reading window
+and live regions, including cleared slots. Clearing regions and then
+saving removes them from that profile. When updating a profile that is
+not active, current regions replace its saved regions if any are set;
+otherwise its saved regions are kept. Ordinary settings saves do not
+save regions.
+
+Saved regions load when you select the profile, including after
+restarting Fenrir or importing profiles. They keep their fixed row and
+column coordinates; regions outside a smaller screen are clipped, and a
+single-mark region still extends to the end of its line as the width
+changes. If a status bar moves to another row after resizing, redefine
+its region and save the profile again.
+
+Delete profile asks for confirmation; No has focus first. Deleting the
+active profile restores Default first. Built-in applications cannot be
+deleted. To reset a built-in application, delete its file as described
+above.
+
+Your own profiles do not detect the program on screen. They apply as
+soon as they are selected and end at the next fresh shell prompt, like
+the built-in overrides. Select one just before starting the program, or
+copy its alias: the alias for mutt runs mutt.
+
+Copying profiles to console Fenrir
+
+Profiles made in fenrir -x are saved in your home directory, while
+console Fenrir running as root uses
+/etc/fenrirscreenreader/settings/applications/. To copy your profiles,
+run:
+
+    sudo fenrir -i USERNAME
+
+--import-applications USERNAME is the long form. Fenrir copies valid
+profiles from that user’s
+~/.local/share/stormux/fenrirscreenreader/settings/applications/ into
+the applications directory beside the settings it loads, then exits
+without opening devices. Profiles that already exist there are skipped
+and listed, so your console changes are never overwritten. Delete one
+first to replace it. Invalid files are listed by name and skipped. If
+the user has no profiles, Fenrir reports the directory it checked. A
+running Fenrir sees imported profiles the next time you open Fenrir+A.
 
 For example, a rate-only profile contains current TOML setting names,
 with no top-level version field:
@@ -350,12 +457,13 @@ region reads:
   Fenrir+3   Connection, tempo, and interval position
 
 Fenrir+Shift+B lists these application assignments. Existing user
-regions are preserved and restored when the override ends. Review, Read
-Screen, and copying continue to expose the actual terminal text,
-including its literal X marks. Chat history is baselined on activation,
-resize, buffer changes, and history paging to avoid announcing old
-messages as new. Messages that appear and disappear between screen
-captures cannot be recovered reliably.
+regions are preserved and restored when the override ends automatically.
+Selecting Default explicitly clears them. Review, Read Screen, and
+copying continue to expose the actual terminal text, including its
+literal X marks. Chat history is baselined on activation, resize, buffer
+changes, and history paging to avoid announcing old messages as new.
+Messages that appear and disappear between screen captures cannot be
+recovered reliably.
 
 The laptop shortcut for reading attributes is Fenrir+Shift+A; Fenrir+A
 opens Applications in both layouts.
@@ -385,7 +493,8 @@ These explicit reads include their region names. Names are supported by
 the shared application-region API, so other overrides can use them as
 needed. Fenrir+Shift+B lists the assignments. Slots 7 through 10 remain
 available for manual regions. Existing user regions are preserved while
-the override is active and restored when it ends, as with Ninjam.
+the override is active and restored when it ends automatically, as with
+Ninjam. Selecting Default explicitly clears them.
 
 Directions give cell offsets, for example “bat, north 2, east 3.”
 Descriptions use only displayed symbols; they do not reveal hidden
@@ -403,107 +512,37 @@ without touching the active reader:
 
     FENRIR_ROGUE_TEST_BINARY=/usr/bin/rogue go test ./internal/terminal -run TestRogueLiveOverride -v
 
-Codex CLI
-
-The Codex override replaces automatic terminal diffs with completed
-assistant messages. It suppresses tool output, streaming fragments, and
-redraws. Manual screen review remains available, and typing echo is
-limited to the composer. Messages are retained in memory even while
-speech is muted or automatic reading is disabled. Existing lifecycle
-alerts remain separate from reply reading. Left/Right navigation retains
-character feedback inside the composer. While Codex is working, the
-existing activity tone sounds once every four seconds without requiring
-redraws. It stops for approval/question waits and completion, respects
-the sound and progress toggles, and remains independent of speech mute.
-
-  -----------------------------------------------------------------------
-  Shortcut                            Codex information
-  ----------------------------------- -----------------------------------
-  Fenrir+1 through Fenrir+9           Recent completed assistant
-                                      messages, newest first
-
-  Fenrir+0                            Working, ready, waiting for
-                                      approval or an answer, finished, or
-                                      interrupted
-  -----------------------------------------------------------------------
-
-Select Codex with Fenrir+A, type c, then Enter. Select Default to leave
-the override. Without its bridge, the override suppresses automatic
-screen changes and the status shortcut says Waiting for Codex bridge.
-
-The optional bridge requires Python 3 and Fenrir remote command control
-enabled. Merge a command hook invoking
-python3 /absolute/path/to/fenrir/tools/codex_bridge.py into each of
-these events in ~/.codex/hooks.json: SessionStart, UserPromptSubmit,
-PermissionRequest, PostToolUse, Stop, Interrupt, and SessionEnd. For
-example, one event entry is:
-
-    {
-      "hooks": {
-        "SessionStart": [{"hooks": [{"type": "command", "command": "python3 /absolute/path/to/fenrir/tools/codex_bridge.py", "timeout": 3}]}]
-      }
-    }
-
-Preserve existing hooks. Review and trust the added hooks through
-Codex’s /hooks interface; restart or resume Codex if required by the
-installed version. Starting or resuming a conversation starts a detached
-bridge follower; submitting a prompt also restarts it if necessary. The
-bridge never speaks or answers approvals.
-
-The follower reads only the transcript path supplied by that
-conversation’s hook and verifies its session identifier. It accepts
-completed assistant events, never tool results, reasoning, or streamed
-deltas. It keeps the nine latest replies in memory and writes only
-status, conversation identifiers, and lock files to a private runtime
-directory. Switching conversations replaces the terminal binding;
-packets from an older conversation cannot overwrite the new history.
-Existing history is loaded silently on attachment or bridge restart.
-Long replies are transported in chunks and announced only after
-assembly; the current per-message limit is 1 MiB. The worker stops when
-Codex exits or a SessionEnd hook runs.
-
-X11 routing requires the same WINDOWID as the Fenrir instance; Linux
-console routing uses Codex’s controlling VT and the reader’s existing
-authorization. Other windows and consoles do not receive the replies.
-This local bridge does not forward SSH audio or attach a remote Codex
-server to a local terminal.
-
-The transcript parser was checked against Codex CLI 0.165.0. It uses
-Codex’s local completed-event records, rather than a public subscription
-API; a changed record format may require an update. Status comes from
-hooks and recorded turn events, not the terminal’s animated activity
-label. Check Fenrir+0 after resuming.
-
-For a private protocol and keyboard test without live speech or Codex
-requests:
-
-    go build -o fenrir ./cmd/fenrir
-    python3 -m unittest discover -s tests -p test_codex_bridge.py
-    xvfb-run -a env FENRIR_PRIVATE_X11=1 python3 tests/native_codex.py
-
-Real acceptance still needs a Codex reply spoken once after completion,
-working status on demand, history review, composer typing,
-approval/question handling, and returning to ordinary reading after
-choosing Default or exiting Codex.
-
 Clipboard
 
 Use review navigation to place two marks around text with Fenrir+X, then
 press Fenrir+C to copy it. In table mode Fenrir+X sets headers instead.
 
-  Shortcut                   Action
-  -------------------------- -------------------------------------
-  Fenrir+Shift+X             Read marked text
-  Fenrir+Control+Shift+X     Remove marks
-  Fenrir+C                   Copy marked text
-  Fenrir+Control+C           Copy last presented text
-  Fenrir+Shift+C             Read selected clipboard
-  Fenrir+Control+Shift+C     Clear selected clipboard
-  Fenrir+Home / End          First / last clipboard
-  Fenrir+PageUp / PageDown   Previous / next clipboard
-  Fenrir+V                   Paste selected clipboard
-  Fenrir+F5 / F6             Import from / export to file
-  Fenrir+F7 / F8             Import from / export to X clipboard
+  -----------------------------------------------------------------------
+  Shortcut                            Action
+  ----------------------------------- -----------------------------------
+  Fenrir+Shift+X                      Read marked text
+
+  Fenrir+Control+Shift+X              Remove marks
+
+  Fenrir+C                            Copy marked text
+
+  Fenrir+Control+C (laptop:           Copy last presented text
+  Fenrir+Control+U)
+
+  Fenrir+Shift+C                      Read selected clipboard
+
+  Fenrir+Control+Shift+C              Clear selected clipboard
+
+  Fenrir+Home / End                   First / last clipboard
+
+  Fenrir+PageUp / PageDown            Previous / next clipboard
+
+  Fenrir+V                            Paste selected clipboard
+
+  Fenrir+F5 / F6                      Import from / export to file
+
+  Fenrir+F7 / F8                      Import from / export to X clipboard
+  -----------------------------------------------------------------------
 
 clipboard.number_of_clipboards limits history; the default is 200.
 clipboard.export_path selects the import/export file, initially
@@ -535,10 +574,14 @@ copies the selected emoji to Fenrir’s clipboard. Escape closes the menu.
 
 Reading windows and live regions
 
-Reading regions belong to the current terminal and last for the reader
-session. A reading window restricts automatic reading to a rectangle.
-Live regions exclude changing areas from automatic speech while allowing
-explicit reading and progress monitoring.
+Reading regions belong to the current terminal. They last for the reader
+session unless you save them in an application profile. A reading window
+restricts automatic reading to a rectangle. Live regions exclude
+changing areas from automatic speech while allowing explicit reading and
+progress monitoring. Arrow-key navigation and confirmed Backspace/Delete
+feedback remain available inside live regions. Typed-character and word
+echo remain filtered there. Selecting Default clears the current
+terminal’s regions without deleting the profile’s saved definitions.
 
 Outside table mode, place two marks with Fenrir+X to define opposite
 corners. Press Fenrir+Keypad Slash on desktop or Fenrir+Control+8 on
@@ -568,10 +611,11 @@ separate from Fenrir’s sound cues. For an X11 terminal session, run
 ./fenrir -x as your regular user. With sudo, Fenrir uses SUDO_UID to
 locate the invoking user’s PulseAudio socket. The default sound driver
 tries the user session, then /tmp/pulse.sock, then /run/pulse/native.
-Set PULSE_SERVER to select an explicit server; the sound driver does not
-read PulseAudio’s client.conf. The sound service must already be running
-and accessible to the reader. See Speech synthesizers for Speech
-Dispatcher addresses and autostart behavior.
+Set PULSE_SERVER to select an explicit server. libpulse reads its usual
+client configuration, including authentication settings. Fenrir supplies
+the server addresses and disables daemon autospawn. The sound service
+must already be running and accessible to the reader. See Speech
+synthesizers for Speech Dispatcher addresses and autostart behavior.
 
 If root sound needs additional configuration, the checkout includes
 configure_pulse.sh for PulseAudio and configure_pipewire.sh for
@@ -593,9 +637,14 @@ soundicons.toml.
 
 Progress tones are controlled separately from speech and automatic
 reading. Press Keypad Plus on desktop or Fenrir+Shift+P on laptop to
-toggle them. Fenrir recognizes percentages, fractions, progress bars,
-and activity indicators; tones rise with progress. Startup behavior is
-set by presentation.progress.enabled.
+cycle them through on, only when speech is off, and off. In the “only
+when speech is off” mode, tones play while speech is muted, temporarily
+disabled, or automatic reading is off (Fenrir+Keypad Enter on desktop or
+Fenrir+Shift+Enter on laptop). They stop when automatic reading and
+speech are both enabled again. Fenrir recognizes percentages, fractions,
+progress bars, and activity indicators; tones rise with progress.
+Startup behavior is set by presentation.progress.enabled and
+presentation.progress.only_when_speech_off.
 
 Configuration files
 
@@ -647,10 +696,10 @@ socket is missing or refuses connections, Fenrir requests
 speech-dispatcher --spawn and briefly retries. The daemon’s
 configuration controls whether spawning is allowed. SPEECHD_CMD can
 select another executable. Autostart is limited to Unix sockets and
-local loopback TCP servers. When sudo changes the account, start Speech
-Dispatcher as the invoking user first; Fenrir will not launch a
-root-owned daemon for that user. Settings discovery never starts a
-daemon or interrupts the active speaking client.
+local loopback TCP servers. With sudo, Fenrir starts a missing local
+daemon as the invoking user, never as root; see audio startup and
+recovery. Settings discovery never starts a daemon or interrupts the
+active speaking client.
 
 Hardware driver IDs are dectalk, dectalk-usb, litetalk, doubletalk, and
 tripletalk. Serial drivers require presentation.speech.hardware_device,
@@ -766,13 +815,13 @@ Other supported operations include:
 - command clipboard TEXT: add text to the clipboard.
 - command exportclipboard: export the selected clipboard.
 - command application ID: select default, networkmanager, ninjam, rogue,
-  or codex for this reader’s active terminal, like Fenrir+A. This
-  requires command remote control. An empty reply means selection
-  succeeded; invalid IDs, busy settings, and restoration failures return
-  an error. Application recognition and profile loading happen later,
-  when the application appears; this command does not launch it. default
-  restores ordinary settings. Use a private socket when targeting a
-  particular reader.
+  or the name of one of your own profiles for this reader’s active
+  terminal, like Fenrir+A. This requires command remote control. An
+  empty reply means selection succeeded; invalid IDs, busy settings, and
+  restoration failures return an error. Application recognition and
+  profile loading happen later, when the application appears; this
+  command does not launch it. default restores ordinary settings. Use a
+  private socket when targeting a particular reader.
 - command window X1 Y1 X2 Y2: set a reading window, using zero-based,
   inclusive coordinates.
 - command resetwindow: clear the window.
@@ -826,6 +875,10 @@ Fenrir runs as fenrir [options]. Use --help for the built-in reference.
 
   --write-config PATH                  Write effective settings to a file
                                        and exit
+
+  -i USER, --import-applications USER  Copy USER’s application profiles
+                                       into this settings directory and
+                                       exit
 
   --speech-driver ID                   Override the configured speech
                                        driver

@@ -4,19 +4,10 @@
 package reader
 
 import (
-	"git.stormux.org/storm/fenrir/internal/presentation"
-	"git.stormux.org/storm/fenrir/internal/screen"
 	"slices"
-)
 
-// Cursor feedback requires unchanged composer text. Comparing masked snapshots
-// allows simultaneous tool/status redraws outside the input field to stay quiet.
-func inputCursorFeedback(previous, next screen.Snapshot) []presentation.Message {
-	if !slices.Equal(previous.Cells, next.Cells) {
-		return nil
-	}
-	return changes(previous, next, true)
-}
+	"git.stormux.org/storm/fenrir/internal/screen"
+)
 
 // SessionState preserves shortcut-only state as well as configuration. Screen,
 // input timestamps and detached review positions are deliberately not restored.
@@ -54,6 +45,7 @@ func (r *Reader) CaptureTerminalSession(terminal int) SessionState {
 }
 
 func (r *Reader) RestoreSession(state SessionState, terminal int) {
+	r.historyInput = false
 	r.automatic = state.automatic
 	r.ConfigureTracking(state.mode)
 	r.attributeConfigured, r.attributeMode, r.attributeResumeMode = state.attributeConfigured, state.attributeMode, state.attributeResumeMode

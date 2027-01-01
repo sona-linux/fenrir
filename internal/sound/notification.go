@@ -9,8 +9,6 @@ import (
 	"math"
 	"time"
 
-	"github.com/jfreymuth/pulse"
-
 	"git.stormux.org/storm/fenrir/internal/presentation"
 )
 
@@ -62,33 +60,4 @@ func (s *Service) drainNotification(request *notificationPlayback, drain func(co
 	request.err = drain(ctx)
 	close(request.drained)
 	return request.err
-}
-
-// Pulse's protocol reader sends buffer requests through an unbuffered channel.
-// A callback blocked for the whole drain would also block its drain reply. Yield
-// empty reads at a paced interval so requests are consumed without feeding any
-// more samples (including silence) until the server acknowledges the drain.
-func (s *Service) readPulseSamples(samples []float32, drainRequests chan<- *notificationPlayback) (int, error) {
-	if s.draining != nil {
-		timer := time.NewTimer(audioPeriod)
-		defer timer.Stop()
-		select {
-		case <-s.draining.drained:
-			s.draining = nil
-		case <-s.done:
-			return 0, pulse.EndOfData
-		case <-timer.C:
-			return 0, nil
-		}
-	}
-	count, err := s.readSamples(samples)
-	if !errors.Is(err, errNotificationDrain) {
-		return count, err
-	}
-	select {
-	case drainRequests <- s.draining:
-		return 0, nil
-	case <-s.done:
-		return 0, pulse.EndOfData
-	}
 }

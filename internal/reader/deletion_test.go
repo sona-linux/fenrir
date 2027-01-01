@@ -35,6 +35,7 @@ func TestDeletionEchoWithAutomaticReadingDisabled(t *testing.T) {
 			before := fixture(trial.before, "background")
 			before.X = trial.beforeX
 			r.Update(before)
+			r.ensureRegions().live[0] = &screen.Region{Right: before.Cols - 1}
 			r.Command(command.CurrentLine)
 			r.NoteInput(true, false, false)
 			r.NoteDeletion()
@@ -61,7 +62,7 @@ func TestDeletionEchoWithAutomaticReadingDisabled(t *testing.T) {
 }
 
 func TestDeletionEchoRejectsUnconfirmedChanges(t *testing.T) {
-	for _, mode := range []string{"no key", "expired", "other key", "reader command", "redraw", "cursor only", "no echo", "new terminal", "new buffer", "resize", "inactive", "live region"} {
+	for _, mode := range []string{"no key", "expired", "other key", "reader command", "redraw", "cursor only", "no echo", "new terminal", "new buffer", "resize", "inactive"} {
 		t.Run(mode, func(t *testing.T) {
 			r := New()
 			r.Configure(false, true)
@@ -96,11 +97,9 @@ func TestDeletionEchoRejectsUnconfirmedChanges(t *testing.T) {
 				after.X = 4
 			case "inactive":
 				after.Active = false
-			case "live region":
-				r.ensureRegions().live[0] = &screen.Region{Right: before.Cols - 1}
 			}
 			if got := r.Update(after); len(got) != 0 {
-				t.Fatal("unconfirmed or excluded deletion spoke", got)
+				t.Fatal("unconfirmed deletion spoke", got)
 			}
 			if mode == "new terminal" || mode == "new buffer" || mode == "resize" || mode == "inactive" {
 				if got := r.Update(before); len(got) != 0 {
