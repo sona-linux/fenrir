@@ -34,6 +34,7 @@ import (
 type Emulator struct {
 	native     *C.VTerm
 	rows, cols int
+	margins    marginTracker
 }
 
 func loadVTerm() error {
@@ -62,7 +63,31 @@ func newEmulator(rows, cols int) (*Emulator, error) {
 
 func (e *Emulator) close() { C.terminal_vterm_free(e.native) }
 
+// feed sends output to libvterm, which ignores insert and delete character
+// (ICH and DCH) on rows outside the scroll region. xterm obeys them there, and
+// programs such as GNU Screen edit an input line below the region with them.
+// Lift the region around each one so the snapshot matches the real terminal.
 func (e *Emulator) feed(bytes []byte) {
+	start := 0
+	for i, value := range bytes {
+		edit := e.margins.next(value)
+		if edit == "" {
+			continue
+		}
+		e.write(bytes[start:i])
+		start = i + 1
+		var x, y C.int
+		C.terminal_cursor(e.native, &x, &y)
+		// libvterm already holds the sequence up to its final byte, perhaps
+		// from an earlier read. CAN drops it. Setting a region homes the
+		// cursor, so put it back each time.
+		cursor := fmt.Sprintf("\x1b[%d;%dH", int(y)+1, int(x)+1)
+		e.write([]byte("\x18\x1b[r" + cursor + edit + "\x1b[" + e.margins.region + "r" + cursor))
+	}
+	e.write(bytes[start:])
+}
+
+func (e *Emulator) write(bytes []byte) {
 	if len(bytes) == 0 {
 		return
 	}

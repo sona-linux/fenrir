@@ -159,6 +159,11 @@ void terminal_vterm_free(VTerm *vt) {
     free(vtermApi.vterm_screen_get_cbdata(vtermApi.vterm_obtain_screen(vt)));
     vtermApi.vterm_free(vt);
 }
+void terminal_cursor(VTerm *vt, int *x, int *y) {
+    VTermPos cursor;
+    vtermApi.vterm_state_get_cursorpos(vtermApi.vterm_obtain_state(vt), &cursor);
+    *x = cursor.col; *y = cursor.row;
+}
 uint64_t terminal_generation(VTerm *vt) {
     return *(uint64_t *)vtermApi.vterm_screen_get_cbdata(vtermApi.vterm_obtain_screen(vt));
 }

@@ -209,6 +209,79 @@ func TestPTYChatScrollRegionPreservesFixedRows(t *testing.T) {
 	}
 }
 
+// A chat client keeps its input line below the scroll region. Editing inside
+// that line must change what Fenrir reads, however the output is split.
+func TestPTYInsertAndDeleteOutsideScrollRegion(t *testing.T) {
+	const line = "\x1b[1;1Habove\x1b[2;4r\x1b[6;1Hsay [ {x"
+	for _, trial := range []struct {
+		name, output, want string
+		x                  int
+	}{
+		{"delete", line + "\x1b[4D\x1b[2P", "say {x", 4},
+		{"default count", line + "\x1b[2D\b\x1b[P", "say [{x", 5},
+		{"insert", line + "\x1b[2D\x1b[1@(", "say [ ({x", 7},
+		{"above the region", line + "\x1b[1;1H\x1b[2P", "say [ {x", 0},
+		{"control inside sequence", line + "\x1b[5D\x1b[1\bP", "sa [ {x", 2},
+		{"after region reset", line + "\x1b[r\x1b[6;5H\x1b[2P", "say {x", 4},
+		{"after full reset", line + "\x1bc\x1b[6;1Hsay [ {x\x1b[6;5H\x1b[2P", "say {x", 4},
+		{"title is not a sequence", line + "\x1b]2;\x1b\\\x1b]2;[2P\a", "say [ {x", 8},
+	} {
+		t.Run(trial.name, func(t *testing.T) {
+			for _, size := range []int{1, len(trial.output)} {
+				emulator, err := newEmulator(6, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer emulator.close()
+				for rest := []byte(trial.output); len(rest) > 0; rest = rest[min(size, len(rest)):] {
+					emulator.feed(rest[:min(size, len(rest))])
+				}
+				snapshot := emulator.snapshot(true, false)
+				if snapshot.Text(5) != trial.want || snapshot.X != trial.x {
+					t.Fatalf("reads of %d: got %q at %d, want %q at %d", size, snapshot.Text(5), snapshot.X, trial.want, trial.x)
+				}
+				if trial.name == "above the region" && snapshot.Text(0) != "ove" {
+					t.Fatalf("row above the region: %q", snapshot.Text(0))
+				}
+			}
+		})
+	}
+	// The region itself must survive the edit: rows outside it stay put.
+	emulator, err := newEmulator(6, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer emulator.close()
+	emulator.feed([]byte("\x1b[2;1Hone\r\ntwo\r\nthree" + line + "\x1b[1P\x1b[4;1H\nfour"))
+	snapshot := emulator.snapshot(true, false)
+	for row, want := range []string{"above", "two", "three", "four", "", "say [ {x"} {
+		if snapshot.Text(row) != want {
+			t.Fatalf("scroll after edit, row %d: got %q, want %q", row, snapshot.Text(row), want)
+		}
+	}
+}
+
+func TestPTYDeletionEchoAndReviewOutsideScrollRegion(t *testing.T) {
+	emulator, err := newEmulator(6, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer emulator.close()
+	engine := reader.New()
+	emulator.feed([]byte("\x1b[2;4r\x1b[6;1Hsay [x\b"))
+	engine.Update(emulator.snapshot(true, false))
+	emulator.feed([]byte("\b\x1b[1P"))
+	if got := engine.Update(emulator.snapshot(true, false)); !reflect.DeepEqual(got, []presentation.Message{presentation.CharacterMessage('[')}) {
+		t.Fatal("deleted character", got)
+	}
+	if got := engine.Command(command.CurrentChar).Text; got != "x" {
+		t.Fatalf("character after deletion: %q", got)
+	}
+	if got := engine.Command(command.CurrentLine).Text; got != "say x" {
+		t.Fatalf("line after deletion: %q", got)
+	}
+}
+
 func TestTerminalEnvironmentValidation(t *testing.T) {
 	t.Setenv("WINDOWID", "invalid")
 	if _, err := Open(nil, nil, input.Router{}); err == nil || !strings.Contains(err.Error(), "WINDOWID") {

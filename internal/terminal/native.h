@@ -27,6 +27,7 @@ size_t terminal_vterm_output(VTerm *vt, char *bytes, size_t size);
 void terminal_vterm_resize(VTerm *vt, int rows, int cols);
 void terminal_vterm_paste(VTerm *vt, int start);
 uint64_t terminal_generation(VTerm *vt);
+void terminal_cursor(VTerm *vt, int *x, int *y);
 typedef struct { uint32_t foreground, background, style; } TerminalAttribute;
 void terminal_cells(VTerm *vt, uint32_t *cells, TerminalAttribute *attributes, int count, int *x, int *y);
 int terminal_key(VTerm *vt, const TerminalEvent *event, char *bytes, int size);
